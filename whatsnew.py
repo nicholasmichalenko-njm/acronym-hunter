@@ -9,8 +9,10 @@ WHATS_NEW = {
                 "The rest of the document is evidence too, for terms of three letters or more. Your list's meaning written anywhere in it clears the "
                 "document. A different phrase with the same first letters holds the term once there, and the card shows the phrase and its page. A "
                 "phrase counts when it is written with capitals, or at least twice in small letters.",
-                "A held place has two answers first. Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. One answer "
-                "settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered place by place.",
+                "A held place asks what the term means in that document, with a button for each meaning it may have. Press one and the term is assigned to it "
+                "there. A meaning not on your list is added to it, beside the ones there. With only one possible meaning there is a single button, Assign to "
+                "that meaning. One answer settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered "
+                "place by place.",
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
                 "on your lists are not reopened.",
                 "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses."],

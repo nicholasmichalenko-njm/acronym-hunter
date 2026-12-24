@@ -253,7 +253,7 @@ def _button(bar, key, icon, kind, fn, word):
                     + f"QToolButton[now=\"true\"]:disabled{{border:2px solid {fg};color:{fg}}}")
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
     bar.flow.addWidget(b)
-    if key not in ("same", "both"):                        # 4.348.0: a held place's two are not his to pick (heldcard)
+    if key != "assign":                                    # 4.348.0: a held place's button is not his to pick (heldcard)
         bar.btns[key] = b
     return b
 
@@ -427,7 +427,7 @@ def _fill(q, op, f):
     doubt = DD.several_known(op.session, t)
     meaning = DD.picked_text(f)
     q.line = f"{t}: " + ("several meanings known" if doubt else meaning or "no meaning yet")
-    held = HC.bar_fill(q, f)                               # 4.348.0 (HP-A): Same Meaning and Keep Both in place of Add
+    held = HC.bar_fill(q, f)                               # 4.348.0 (HP-A): Assign, or Choose Meaning, in place of Add
     for key, b in q.btns.items():
         if key == "add":
             b.setVisible(not held)

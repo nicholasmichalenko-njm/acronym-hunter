@@ -137,6 +137,10 @@ check("... both ways: the phrase does not clear a document that spells out the o
 s = session(); s.scan([BOX, SPL]); s.add(["PDR"], f"{PRE}; {PAY}")
 check("a phrase never picks the document's meaning", DB.meaning_of(s, "PDR", "Kestrel_Box.docx") == "" and held(s) == [], (DB.meaning_of(s, "PDR", "Kestrel_Box.docx"), held(s)))
 
+NONE = word("Kestrel_None.docx", ("1. NOTE", "The PDR is ready."))
+s.scan([BOX, SPL, NONE]); k = next(iter(DB.holds(s)))[0]; DB.answer(s, k, "PDR", "same")
+check("settled with none of the list's meanings said: none is taken as the document's", held(s) == [] and DB.meaning_of(s, "PDR", "Kestrel_None.docx") == "", held(s))
+
 # ---- added from a place
 s = session(); s.scan([BOX]); s.add(["PDR"], PRE)
 k = {x.split(chr(39))[1][0]: AG.place_of(x) for x in s.results["PDR"]["locations"]}

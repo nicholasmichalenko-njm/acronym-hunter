@@ -5998,7 +5998,10 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
       Read from a picture             the reader was not sure of the word
   - The meaning on your list, written anywhere in the document, clears it. A meaning beside the term counts before any
     phrase. A phrase counts when it is written with capitals, or at least twice in small letters.
-  - Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. Undo takes either back.
+  - The card asks what the term means in that document, with a button for each meaning it may have: those on your list,
+    the one the document says, and any other known. Press one, or type another, and the term is assigned to it there. A
+    meaning not on your list is added to it, beside the ones there. With only one possible meaning there is a single
+    button, Assign to that meaning. Undo takes it back.
   - One answer settles the whole document. A document that spells out both meanings, and a doubtful reading, are answered
     place by place.
   - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on

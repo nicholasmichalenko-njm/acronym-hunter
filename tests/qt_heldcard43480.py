@@ -1,6 +1,6 @@
 """4.348.0 offscreen (HP-A, open item 271; his cards 2026-12-24: "Settle the sure, hold the doubtful", "Hold once per
-document", "Keep both meanings"): a held place on Decide. Its box, the counts, the Decision Card's reason line with Same
-Meaning and Keep Both, the Quick Bar's two buttons, Undo, the Term List and the documents' counts. Fictional content."""
+document", "Keep both meanings"): a held place on Decide. Its box, the counts, the Decision Card's reason line and
+a button for each meaning it may have, the Quick Bar's button, Undo, the Term List and the documents' counts. Fictional content."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -73,7 +73,7 @@ def scan(paths):
 
 
 s = scan([SOW, ICD, MEM, TWO])
-from skqt import cardmin as CM, quickbar as QB
+from skqt import cardmin as CM, decidecard as DD, quickbar as QB
 
 
 def show(doc, part=""):
@@ -104,7 +104,7 @@ def undo():
 # ------------------------------------------------------------------ Add settles the sure places
 show("SOW", "SCOPE")
 b = pick("PDR")
-check("a term to decide: the card as before, no reason line, no Same Meaning", getattr(b, "held", None) is None and "ame Meaning" not in b.main.text(), b.main.text())
+check("a term to decide: the card as before, no reason line, not Assign", getattr(b, "held", None) is None and "Assign" not in b.main.text(), b.main.text())
 b.main.click(); app.processEvents()
 check("PDR is added with its meaning", s.results["PDR"]["effort"] == "In the list" and DB._definition(s, "PDR") == PRE, DB._definition(s, "PDR"))
 show("SOW", "PLAN")
@@ -136,40 +136,50 @@ check("the card says why, in one line", b.held is not None and b.why_held.text()
 check("... with where it is spelled out on hover", "PARTS" in b.why_held.toolTip() or "2" in b.why_held.toolTip(), b.why_held.toolTip())
 from PySide6.QtWidgets import QLabel
 check("... its State Line says to decide", any(x.text().startswith("To decide.") for x in b.findChildren(QLabel)), [x.text() for x in b.findChildren(QLabel)][:6])
-check("Same Meaning first, then Keep Both", b.main.text() == "Same Meaning" and b.b_both.text() == "Keep Both" and b.b_both.isEnabled(), b.main.text())
-check("... each says what it does in the meanings' words", PRE in b.main.toolTip() and PAY in b.b_both.toolTip(), (b.main.toolTip(), b.b_both.toolTip()))
-check("... no check says it is added here", not any(getattr(x, "now", False) for x in b.why.values()))
-check("the other choices stay", b.why["here"].isEnabled() and b.why["effort"].isEnabled() and b.b_later.isEnabled())
-check("the card is wide enough for its words", b.main.width() >= b.main.fontMetrics().horizontalAdvance("Same Meaning") and b.b_both.width() >= b.b_both.fontMetrics().horizontalAdvance("Keep Both"),
-      (b.main.width(), b.b_both.width()))
-from skqt import decidecard as DD
-DD.choose(b, PAY); app.processEvents()
-check("only the other meaning picked: Same Meaning waits, Keep Both adds it", not b.main.isEnabled() and b.b_both.isEnabled(), b.main.toolTip())
-DD.choose(b, PRE); app.processEvents()
-check("the list's meaning picked: Same Meaning, and Keep Both still has the one spelled out", b.main.isEnabled() and PAY in b.b_both.toolTip(), b.b_both.toolTip())
+offers = lambda b: [x.small.name for x in b.choices_held]
 
-# ------------------------------------------------------------------ Same Meaning
+
+def press(b, mean):
+    next(x for x in b.choices_held if x.small.name == mean).click(); app.processEvents()
+
+
+check("it asks what the term means, with a button for each meaning it may have (his words 2026-12-24 14:47 MT: \"very clear that the decision is to assign it to the meaning\")",
+      b.asks.text() == "What does PDR mean in this document?" and offers(b) == [PRE, PAY] and all(x.isVisibleTo(b) for x in b.choices_held), offers(b))
+check("... each says where it is from, and which one is added to the list", [x.small.says for x in b.choices_held] == ["On your list", "Found in this document, adds it to your list"],
+      [x.small.says for x in b.choices_held])
+check("... whole on hover", PAY in b.choices_held[1].toolTip() and "added" in b.choices_held[1].toolTip() and "stays as it is" in b.choices_held[0].toolTip(), b.choices_held[1].toolTip())
+check("... none is taken for him: Enter does nothing yet", not b.main.isEnabled() and b.main.text() == "Pick a Meaning Above", b.main.text())
+check("... both lines fit in the button", all(x.small.geometry().bottom() < x.height() and x.small.y() >= 14 for x in b.choices_held), [x.small.geometry() for x in b.choices_held])
+check("no check says it is added here", not any(getattr(x, "now", False) for x in b.why.values()))
+check("the other choices stay", b.why["here"].isEnabled() and b.why["effort"].isEnabled() and b.b_later.isEnabled())
+b.typed.setText("Kestrel Integrated Ground Station Preliminary Design Review and Production Readiness Board"); DD.refresh(b)
+check("a meaning typed is on the main button, cut when it is long, whole on hover", b.main.isEnabled() and b.main.text().startswith("Assign to Kestrel") and b.main.text().endswith("\u2026")
+      and "Readiness Board" in b.main.toolTip() and "adds it" in b.main.small.says, (b.main.text(), b.main.small.says))
+b.typed.clear(); DD.refresh(b)
+check("... and off it again", not b.main.isEnabled())
+
+# ------------------------------------------------------------------ a meaning on the list
 b = pick("PDR")
 b.keys["enter"](); app.processEvents()
-check("Enter is Same Meaning: the document is settled, the list as it was", not DB.terms(s).get("PDR") and DB._definition(s, "PDR") == PRE, DB.holds(s))
-check("... the line says so, and the next find is shown", "PDR" in op.undo_lab.text() and op.sel and op.items[op.sel[0]]["term"] == "KQV", op.undo_lab.text())
+check("Enter waits while there are several", DB.terms(s).get("PDR") == 1)
+b.keys["1"](); app.processEvents()
+check("one press assigns it: the document is settled, the list as it was", not DB.terms(s).get("PDR") and DB._definition(s, "PDR") == PRE, DB.holds(s))
+check("... the line says so, and the next find is shown", f"PDR means {PRE} in this document" in op.undo_lab.text() and op.sel and op.items[op.sel[0]]["term"] == "KQV", op.undo_lab.text())
 undo()
 check("Undo holds it again, on its card", DB.terms(s).get("PDR") == 1 and op.bar is not None and getattr(op.bar, "held", None) is not None, DB.holds(s))
 
-# ------------------------------------------------------------------ Keep Both
+# ------------------------------------------------------------------ the other meaning
 show("ICD", "BOX")
 b = pick("PDR")
-b.b_both.click(); app.processEvents()
-check("Keep Both adds the other meaning to the term", DB.listed(DB._definition(s, "PDR")) == [PRE, PAY], DB._definition(s, "PDR"))
+press(b, PAY)
+check("a meaning not on the list is added to it, beside the one there", DB.listed(DB._definition(s, "PDR")) == [PRE, PAY], DB._definition(s, "PDR"))
 check("... and the document is settled; one that says neither is asked once", [k for k, t in DB.holds(s) if t == "PDR"] == [k for k, t in DB.holds(s) if t == "PDR" and "Note" in k]
       and DB.terms(s).get("PDR") == 1, DB.holds(s))
 show("Note")
 b = pick("PDR")
-check("... its card names the reason; both are on the list, so Keep Both waits", b.why_held.text() == DB.SEVERAL and not b.b_both.isEnabled() and b.main.isEnabled(), b.why_held.text())
-DD.choose(b, PAY); app.processEvents()
-check("... Same Meaning says which of them", PAY in b.main.toolTip() and b.main.isEnabled(), b.main.toolTip())
-b.main.click(); app.processEvents()
-check("... and that is kept for the document", DB.meaning_of(s, "PDR", "Kestrel_D_Note.docx") == PAY, DB.meaning_of(s, "PDR", "Kestrel_D_Note.docx"))
+check("... its card names the reason and offers both, none taken", b.why_held.text() == DB.SEVERAL and offers(b) == [PRE, PAY] and not b.main.isEnabled(), offers(b))
+press(b, PAY)
+check("... the one pressed is kept for the document", DB.meaning_of(s, "PDR", "Kestrel_D_Note.docx") == PAY and DB.listed(DB._definition(s, "PDR")) == [PRE, PAY], DB.meaning_of(s, "PDR", "Kestrel_D_Note.docx"))
 undo()
 show("ICD", "BOX")
 DB.answer(s, next(k for k, t in DB.holds(s) if t == "PDR"), "PDR", "same")
@@ -183,26 +193,21 @@ check("Add answers for the document in view", not any("Memo" in k for k, t in DB
 check("... the other document is held once, with its reason", [(h["why"]) for (k, t), h in DB.holds(s).items() if t == "KQV" and "Note" in k] == ["several"], DB.holds(s))
 show("Note")
 b = pick("KQV")
-check("two others are known: Keep Both waits for the one meant", b.why_held.text() == DB.SEVERAL and not b.b_both.isEnabled() and "pick" in b.b_both.toolTip(), b.b_both.toolTip())
-DD.also(b, "Kestrel Quiet Valve"); app.processEvents()
-check("... + Also on it: Keep Both adds it", b.b_both.isEnabled() and "Kestrel Quiet Valve" in b.b_both.toolTip(), b.b_both.toolTip())
-b.typed.setText("Kestrel Quota View"); DD.pick(b, 1); b.typed.setText("Kestrel Quota View"); DD.refresh(b)
-check("... or one typed", "Kestrel Quota View" in b.b_both.toolTip(), b.b_both.toolTip())
+check("every meaning known is offered, the list's first", b.why_held.text() == DB.SEVERAL and offers(b)[0] == "Kestrel Quality Vault"
+      and set(offers(b)) == {"Kestrel Quality Vault", "Kestrel Quick Vehicle", "Kestrel Quiet Valve"}, offers(b))
 
 # ------------------------------------------------------------------ the Quick Bar
 b = pick("KQV")
 CM.minimize(op); app.processEvents()
 q = QB.place(op)
-check("the Quick Bar: Same Meaning and Keep Both in place of Add", q is not None and q.held["same"].isVisibleTo(q) and q.held["both"].isVisibleTo(q) and not q.btns["add"].isVisibleTo(q),
-      q)
+check("the Quick Bar: Choose Meaning in place of Add", q is not None and q.held["assign"].isVisibleTo(q) and q.held["assign"].text() == "Choose Meaning" and not q.btns["add"].isVisibleTo(q), q)
 check("... its line says why", DB.SEVERAL.lower() in q.line.lower(), q.line)
-check("... Keep Both opens the card when the meaning is his to pick", q.held["both"].isEnabled())
-q.held["same"].click(); app.processEvents()
-check("... Same Meaning settles it", not any(t == "KQV" for _k, t in DB.holds(s)), DB.holds(s))
-undo()
+q.held["assign"].click(); app.processEvents()
+check("... it opens the card and takes none", any(t == "KQV" for _k, t in DB.holds(s)) and op.bar.isVisible() and len(op.bar.choices_held) == 3)
+CM.minimize(op); app.processEvents()
 show("SOW", "SCOPE"); pick("PDR")
 q = QB.place(op)
-check("a find with no doubt: Add as before", q is not None and q.btns["add"].isVisibleTo(q) and not q.held["same"].isVisibleTo(q))
+check("a find with no doubt: Add as before", q is not None and q.btns["add"].isVisibleTo(q) and not q.held["assign"].isVisibleTo(q))
 CM.expand(op); app.processEvents()
 
 # ------------------------------------------------------------------ Author review at a held place
@@ -223,15 +228,28 @@ op.refresh() if hasattr(op, "refresh") else ap.fill(); app.processEvents()
 show("SOW", "PLAN")
 check("a doubtful reading is to decide at its place", kind("PDR") == "decide", kind("PDR"))
 b = pick("PDR")
-check("... its card says why, with Same Meaning first", b.held is not None and b.why_held.text() == "Read from a picture with low confidence" and b.main.text() == "Same Meaning", b.main.text())
-check("... Keep Both waits for a meaning", not b.b_both.isEnabled(), b.b_both.toolTip())
-check("... Same Meaning is for this place", "this place" in b.main.toolTip(), b.main.toolTip())
+check("... its card says why; the list has two, so it asks what it means here", b.held is not None and b.why_held.text() == "Read from a picture with low confidence" and b.asks.text() == "What does PDR mean at this place?", b.main.text())
+row0 = dict(s.effort.rows["PDR"]); s.effort.rows["PDR"]["Definition"] = PRE
+s.results["PDR"]["text_defs"], keep_defs = [], s.results["PDR"].get("text_defs")
+sp0, s.results["PDR"]["spelled"] = s.results["PDR"]["spelled"], []
+DB._save(s); b = pick("PDR"); op.sel = []; b = pick("PDR")
+check("one possible meaning: a single button that says it, and no question", b.asks is None and not b.choices_held and b.main.isEnabled() and b.main.text() == f"Assign to {PRE}" and b.main.small.says == "At this place",
+      (b.main.text(), b.main.small.says, offers(b)))
+if os.environ.get("SHOT"):
+    b.grab().save(os.path.join(os.environ["SHOT"], "one.png"))
+CM.minimize(op); app.processEvents()
+q = QB.place(op)
+check("... and the Quick Bar has the same one", q.held["assign"].text() == f"Assign to {PRE}" and q.held["assign"].isVisibleTo(q), q.held["assign"].text())
+if os.environ.get("SHOT"):
+    q.grab().save(os.path.join(os.environ["SHOT"], "bar1.png"))
+CM.expand(op); app.processEvents(); b = op.bar
 b.main.click(); app.processEvents()
 show("SOW", "PLAN")
 check("... and settles it", kind("PDR") == "list", kind("PDR"))
 undo()
 check("... Undo holds it again", DB.held(s, op.key, "PDR") is not None or any(h["why"] == "read" for h in DB.holds(s).values()))
-s.results["PDR"].pop("read_conf")
+s.results["PDR"].pop("read_conf"); s.results["PDR"]["spelled"], s.results["PDR"]["text_defs"] = sp0, keep_defs or []
+s.effort.rows["PDR"]["Definition"] = row0["Definition"]; DB._save(s)
 ap.fill(); app.processEvents()
 
 # ------------------------------------------------------------------ HP-C: a matching phrase elsewhere in the document
@@ -243,16 +261,18 @@ show("SOW", "SCOPE")
 check("a phrase elsewhere holds the document's first place", kind("PDR") == "decide", kind("PDR"))
 b = pick("PDR")
 check("... its card says which and where", b.held is not None and b.why_held.text().startswith("This document also says Pressure Drop Ratio (under "), b.why_held.text())
-check("... Keep Both is ready with the phrase, Same Meaning is for the whole document", b.b_both.isEnabled() and "Pressure Drop Ratio" in b.b_both.toolTip()
-      and "whole document" in b.main.toolTip(), (b.b_both.toolTip(), b.main.toolTip()))
+check("... it offers the phrase after the list's two, and takes none", offers(b) == [PRE, PAY, "Pressure Drop Ratio"] and not b.main.isEnabled(), offers(b))
 if os.environ.get("SHOT"):
     b.grab().save(os.path.join(os.environ["SHOT"], "phrase-card.png"))
+CM.minimize(op); app.processEvents()
 q = QB.place(op)
-check("... the Quick Bar says it too", q is None or "also says Pressure Drop Ratio" in q.line, getattr(q, "line", ""))
+if os.environ.get("SHOT"):
+    q.grab().save(os.path.join(os.environ["SHOT"], "bar.png"))
+check("... the Quick Bar says it too", "also says Pressure Drop Ratio" in q.line, getattr(q, "line", ""))
 CM.expand(op); app.processEvents()
 show("SOW", "SCOPE"); b = pick("PDR")
-b.b_both.click(); app.processEvents()
-check("... Keep Both adds it", "Pressure Drop Ratio" in DB._definition(s, "PDR"), DB._definition(s, "PDR"))
+press(b, "Pressure Drop Ratio")
+check("... pressing it adds it", "Pressure Drop Ratio" in DB._definition(s, "PDR"), DB._definition(s, "PDR"))
 undo()
 check("... Undo takes it off", "Pressure Drop Ratio" not in DB._definition(s, "PDR"), DB._definition(s, "PDR"))
 s.results["PDR"].pop("phrases"); s.results["PDR"]["spelled"] = said[0]

@@ -217,7 +217,7 @@ def relabel(f):
         except RuntimeError:                                     # a card closed under it
             pass
     if getattr(f, "held", None):
-        __import__("skqt.heldcard", fromlist=["x"]).words(f)     # 4.348.0: Same Meaning and Keep Both
+        __import__("skqt.heldcard", fromlist=["x"]).words(f)     # 4.348.0: Assign to its meaning
         return fixed
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
@@ -382,12 +382,14 @@ def build(op, host, items):
         dec = [x["definition"] for x in f.all_means if x["decided"]]
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
         f.decided_means = list(dec)
+    if one and f.held:
+        HC.meanings(op, f, m)                              # 4.348.0: a button for each meaning it may have
+    elif one:
         box, col = _box()
         f.inline_rows, f.mean_scroll, f.b_all = _scrolled(f, col), None, None    # 4.188.1: every meaning, here
         f.mean_scroll = getattr(f, "_scroll", None)
         f.sug_btns = [r.text for r in f.inline_rows]      # the meanings' words, where each is from, in its color
         _typed_row(f, col)
-        HC.fill_in(f)
         m.addWidget(box)
     else:
         import acrplace as AP
@@ -405,7 +407,7 @@ def build(op, host, items):
     from . import notwhy as NW
     from . import cardrows as CR
     f.review_on = DC.tagged(s, __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), terms)
-    fns = {"add": (lambda: HC.answer(op, f, "same")) if f.held else (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
+    fns = {"add": (lambda: HC.assign(op, f)) if f.held else (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
            "later": lambda: DC.untag(op, f) if f.review_on else HC.review(op, f) if f.held else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"], f.four["later"] = CR.add_row(op, f, m, fns["add"], fns["later"], one)   # CS-A: one row, orange and purple
     f.b_keep = None
@@ -432,6 +434,8 @@ def build(op, host, items):
         f.keys["T"] = lambda: (f.typed.setFocus(), f.typed.selectAll())
         f.keys["M"] = lambda: open_all(op, f)
         f.keys["F"] = lambda: open_fix(op, f)
+    if f.held:
+        HC.keys(f)
     f.fold = lambda: 0                                     # CS-A: nothing folds; the card is one size and scrolls
     f.steady = True                                        # CS-A (design item 1): acrmargin.place keeps one size
     v.addStretch(1)                                        # 4.187.12: stretched tall, the room goes below the controls

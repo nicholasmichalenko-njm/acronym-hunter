@@ -417,15 +417,15 @@ def _with(old, mean):
 
 def answer(s, key, term, use, mean="", looked=True):
     """Same Meaning ("same") or Keep Both ("both") at a held place. mean: the other meaning, when it is not the one
-    filled in; with "same", which of the list's meanings it is. The answer covers a doubtful reading at that place too, unless
+    filled in; with "same", which of the list's meanings it is (not said: none is kept as the document's). The answer covers a doubtful reading at that place too, unless
     he has not looked at it (looked). Returns the function that takes it back, or None."""
     h = held(s, key, term)
     if h is None or use not in ("same", "both"):
         return None
     old = _definition(s, term)
     means = listed(old)
-    mean = " ".join(str(mean or (h["other"] if use == "both" else means[0])).split())
-    if not mean:
+    mean = " ".join(str(mean or (h["other"] if use == "both" else means[0] if len(means) == 1 else "")).split())
+    if not mean and use == "both":
         return None
     st = _store(s)
     was = copy.deepcopy(st.get(term))
