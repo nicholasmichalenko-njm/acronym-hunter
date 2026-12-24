@@ -124,7 +124,11 @@ check("Global Lists has them", "notetopics" in w.refs_page.cards)
 
 # ---- the tools, on their pages
 lib = w.pages["library"]
-check("Documents: Make a Word File from a PDF and Full Text under More", lib.bar.action(LT.WORD) is not None and lib.bar.action(LT.FULL) is not None)
+ran, was = [], LT.run
+LT.run = lambda h, k, paths=None: ran.append(k)
+lib.foot.linkActivated.emit("redline"); lib.foot.linkActivated.emit("fulltext"); LT.run = was
+check("Documents: Make a Word File from a PDF and Full Text are links under the list, with no More menu (his words 2026-12-10)", LT.WORD in lib.foot.text()
+      and LT.FULL in lib.foot.text() and ran == ["redline", "fulltext"] and not lib.bar.more_menu.actions(), (lib.foot.text(), ran))
 acts = [a.text() for a in w.assign_page.focus_more.menu().actions() if a.isVisible()]
 check("Shred > More: Themes and Shred Accuracy", {"Themes", "Shred Accuracy"} <= set(acts), acts)
 w.go("settings"); pump()

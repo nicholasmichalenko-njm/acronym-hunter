@@ -215,7 +215,7 @@ REDLINE = ("redline", "The effort", "Redlining",
    "You already have the Word file: select the PDF and press Put its comments into my Word file.... The comments go "
    "into a dated copy of your file; your file is not changed.",
    "Right-click a row to prepare it as slides or as a document, or without the comments, and to find the file. "
-   "Documents > More > Make a Word File from a PDF... does all of this for a file in one step, with no effort needed.",
+   "Documents, under the list: Make a Word File from a PDF... does all of this for a file in one step, with no effort needed.",
    "Check: Check the copy lists every word added, dropped or changed against the PDF. Check the returned redline... lists "
    "the edits made with Track Changes off. Double-click a finding to see it on the page.",
    "Exceptions: Read the redline's changes... then Export to Excel or Word."],
