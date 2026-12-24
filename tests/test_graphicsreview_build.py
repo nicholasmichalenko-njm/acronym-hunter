@@ -57,7 +57,8 @@ if os.environ.get("SK_TEST_REVIEW_BUILD") == "1":
     exe = os.path.join(tmp, "dist", "GraphicsReview", "GraphicsReview" + (".exe" if os.name == "nt" else ""))
     rep = os.path.join(tmp, "selftest.txt")
     q = subprocess.run([exe, "--selftest", rep], capture_output=True, text=True, timeout=120,
-                       env=dict(os.environ, QT_QPA_PLATFORM="offscreen", SK_REVIEW_HOME=os.path.join(tmp, "home")))
+                       # the slim Windows program carries only the windows platform
+                       env=dict(os.environ, QT_QPA_PLATFORM="windows" if os.name == "nt" else "offscreen", SK_REVIEW_HOME=os.path.join(tmp, "home")))
     got = open(rep, encoding="utf-8").read() if os.path.isfile(rep) else q.stderr[-800:]
     check("the built program passes its self test without the engine", q.returncode == 0 and "PASS" in got and "engine not loaded" in got, got)
     inside = [os.path.relpath(os.path.join(d, f), tmp) for d, _ds, fs in os.walk(os.path.join(tmp, "dist")) for f in fs]
