@@ -3,7 +3,8 @@
 styles are the template's own. Never a Word table style: when the part's source had one, what it draws is read into the
 cells. Everything is in the units Word's macros take: points, wdLineStyle numbers, line widths in eighths of a point.
 
-  read(tbl, names, styles)   {"columns", "widths", "align", "margins", "rows": [...]}
+  read(tbl, names, styles)   {"columns", "widths", "width", "align", "margins", "foot", "rows": [...]}; foot is the edge
+                             under the last row, cell by cell
   a row     {"role", "height", "exact", "keep", "repeat", "cells"}; role is caption, header, body, band, total or note
   a cell    {"span", "style", "align", "valign", "fill", "top", "left", "bottom", "right", and only where the part itself
              types them over the style: "font", "size", "bold", "color", "before", "after"}
@@ -76,6 +77,14 @@ def _margins(els):
                 if x is not None and x.get(q("type"), "dxa") == "dxa":
                     m[side] = _int(x.get(q("w"))) / 20
     return m
+
+
+def _width(el, total):
+    """The table's own width: "100%" of the text, "468" points, or the columns' total when the file leaves it to Word."""
+    kind, w = (el.get(q("type")) or "dxa", str(el.get(q("w")) or "")) if el is not None else ("auto", "")
+    if kind == "pct":
+        return f"{float(w[:-1]) if w.endswith('%') else _int(w) / 50:g}%"
+    return f"{(_int(w) if kind == 'dxa' and _int(w) else total) / 20:g}"
 
 
 def _typed(p, sid, styles):
@@ -194,6 +203,7 @@ def read(tbl, names, styles):
     jc, ind = _kid(pr, "jc"), _kid(pr, "tblInd")
     out = {"columns": wide, "widths": [round(100 * g / total, 2) for g in grid] if total and len(grid) == wide and all(grid) else [],
            "align": ALIGN.get(jc.get(q("val")) if jc is not None else "left", 0), "indent": _int(ind.get(q("w"))) / 20 if ind is not None else 0,
+           "width": _width(_kid(pr, "tblW"), total), "foot": [c["bottom"] for c in rows[-1]["cells"]] if rows else [],
            "margins": _margins([_kid(s, "tblPr", "tblCellMar") for s in chain] + [_kid(pr, "tblCellMar")]), "rows": []}
     roles, seen = _roles(rows, names), {}
     for r, role in zip(rows, roles):

@@ -61,6 +61,7 @@ d = TD.read(etree.fromstring(f"<w:body {NSW}>{TBL}</w:body>")[0], names, styles)
 rows = {r["role"]: r for r in d["rows"]}
 check("the rows' roles: caption, header, body, the second look, total", [r["role"] for r in d["rows"]] == ["caption", "header", "body", "band", "total"], [r["role"] for r in d["rows"]])
 check("columns, their widths as shares, and where the table stands", (d["columns"], d["widths"], d["align"]) == (3, [50.0, 30.0, 20.0], 1), d)
+check("its own width in points, and the edge under its last row", d["width"] == "450" and d["foot"] == ["1|8|1F3864"] * 3, (d["width"], d["foot"]))
 check("the cells' margins in points", d["margins"] == {"top": 0.0, "left": 4.0, "bottom": 0.0, "right": 4.0}, d["margins"])
 cap = rows["caption"]["cells"][0]
 check("the caption row: one cell over all columns, its style and fill", (cap["span"], cap["style"], cap["fill"]) == (3, "Caption", "1F3864"), cap)
@@ -74,6 +75,7 @@ check("the outer edges are the table's own", cap["top"] == "1|8|1F3864" and rows
 check("a cell's own edge wins", rows["total"]["cells"][0]["top"] == "7|6|000000", rows["total"]["cells"][0])
 check("no Word table style is named, and none of the words are in it", "Grid" not in json.dumps(d) and "Item" not in json.dumps(d) and "Hours" not in json.dumps(d))
 plain = TD.read(etree.fromstring(f'<w:body {NSW}><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="100"/></w:tblGrid>{tr(tc("Risk"))}{tr(tc("x"))}{tr(tc("Note: made up"))}</w:tbl></w:body>')[0], names, styles)
+check("a width as a share of the text; one left to Word is the columns' total", [TD._width(etree.fromstring(f'<w:tblW {NSW} w:w="{w}" w:type="{k}"/>'), 2000) for w, k in (("5000", "pct"), ("90%", "pct"), ("0", "auto"))] == ["100%", "90%", "100"] and plain["width"] == "5", plain["width"])
 check("no caption row: the first row is the header; a note at the end is a note", [r["role"] for r in plain["rows"]] == ["header", "body", "note"], [r["role"] for r in plain["rows"]])
 
 # ---- in the effort data
