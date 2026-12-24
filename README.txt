@@ -6006,7 +6006,7 @@ QUICK PARTS YOU CAN DEPEND ON (4.343.0 and 4.344.0)
 
 DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
   - Adding a term settles every place that is surely right, in documents scanned now and later. A doubtful place stays
-    To Decide, in its color and in the count, and its card says why:
+    To Decide, in its color and in the count, for one of these reasons:
       Spelled out here as ...         the document gives the term another meaning than the list
       Several meanings known          the Acronym Database has more than one, and the document does not say which
       This document also says ...     another phrase in the document has the same first letters (terms of three letters
@@ -6014,10 +6014,11 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
       Read from a picture             the reader was not sure of the word
   - The meaning on your list, written anywhere in the document, clears it. A meaning beside the term counts before any
     phrase. A phrase counts when it is written with capitals, or at least twice in small letters.
-  - The card asks what the term means in that document, with a button for each meaning it may have: those on your list,
-    the one the document says, and any other known. Press one, or type another, and the term is assigned to it there. A
-    meaning not on your list is added to it, beside the ones there. With only one possible meaning there is a single
-    button, Assign to that meaning. Undo takes it back.
+  - The card asks what the term means in that document. Pick one of the meanings it may have, or type another. A tag says
+    where each is from: In Effort List (green), In This Document (its place on hover), In Database and so on.
+  - The main button follows your pick. For a meaning on your list it says Assign to that meaning, and the list stays as it
+    is. For a new one it says Add as Another Meaning, and adds it beside the ones there. With only one possible meaning,
+    nothing needs picking. Undo takes it back.
   - One answer settles the whole document. A document that spells out both meanings, and a doubtful reading, are answered
     place by place.
   - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on

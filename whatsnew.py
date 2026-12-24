@@ -3,15 +3,14 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 
 WHATS_NEW = {
     "4.348.0": ["Adding an acronym settles every place that is surely right and holds the doubtful ones (your words of 2026-12-24: \"the issue is knowing "
-                "if all the found items for that acronym are accurate\"). A held place stays To Decide, and its card says why.",
+                "if all the found items for that acronym are accurate\"). A held place stays To Decide.",
                 "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
                 "when the term was read from a picture with low confidence.",
                 "The rest of the document is evidence too, for terms of three letters or more. Your list's meaning written anywhere in it clears the "
-                "document. A different phrase with the same first letters holds the term once there, and the card shows the phrase and its page. A "
+                "document. A different phrase with the same first letters holds the term once there, and the card offers the phrase as a meaning, tagged In This Document. A "
                 "phrase counts when it is written with capitals, or at least twice in small letters.",
-                "A held place asks what the term means in that document, with a button for each meaning it may have. Press one and the term is assigned to it "
-                "there. A meaning not on your list is added to it, beside the ones there. With only one possible meaning there is a single button, Assign to "
-                "that meaning. One answer settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered "
+                "A held place asks what the term means in that document. Pick one of the meanings it may have, each tagged with where it is from (In Effort "
+                "List in green), or type another. The button then says Assign to that meaning, or Add as Another Meaning when it is new. One answer settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered "
                 "place by place.",
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
                 "on your lists are not reopened.",

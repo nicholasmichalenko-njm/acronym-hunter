@@ -3,22 +3,25 @@ is knowing if all the found items for that acronym are accurate"; his cards: "Se
 per document", "Keep both meanings". The Decision Card says why the place is held and assigns the term to a meaning, by his
 words 2026-12-24 14:47 MT: "It needs to be very clear that the decision is to assign it to the meaning. And if there is more
 than one meaning, then maybe it could show the multiple potential meanings for the acronym only when there are more than one".
-Several possible meanings: "What does PDR mean in this document?" and a button for each; one press assigns it. One: a single
-button, Assign to that meaning (Enter). A meaning that is not on the list is added to it, beside those there. The app never
-picks one of several. The Quick Bar has the single button, or Choose Meaning, which opens the card. Author Review keeps the
+Several possible meanings: "What does PDR mean in this document?", he picks one, and the one button says what will happen (his words
+14:53 MT: "if a single meaning is added and the user selects another from the list or types one in that is different from
+what was already been added, the button should say add as another meaning"): Assign to a meaning on the list, Add as Another
+Meaning for a new one. One pick at a time, since the question has one answer. The app never picks one of several; with only
+one possible, it is the button's. The Quick Bar has the same button, or Choose Meaning, which opens the card. Author Review keeps the
 list as it is, marks the term and settles the place. Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QFrame, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QRadioButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 import acrdoubt as DB
 import diag
-from . import cardtiles as CT, design as D
+from . import design as D
 
-ON_LIST, ADDS = "On your list", "adds it to your list"
+ON_LIST, HERE, NEW = "In Effort List", "In This Document", "New"       # the tags, by his words 2026-12-24 14:54 MT
 SAID = "Found in this document"
-PICK, CHOOSE = "Pick a Meaning Above", "Choose Meaning"
+PICK, CHOOSE, ANOTHER = "Pick a Meaning Above", "Choose Meaning", "Add as Another Meaning"
 SHOWN = 3               # past this many the choices scroll
+WIDE, TALL = 340, 170   # a row's width on the card; the tallest the choices get before they scroll
 
 
 class Small(QLabel):
@@ -56,6 +59,44 @@ class Small(QLabel):
         self.setGeometry(10, (self.b.height() + self.b.fontMetrics().height() - high) // 2, room, high)
 
 
+class Choice(QFrame):
+    """One meaning to pick: a round mark, the meaning, and a bold tag that says where it is from: In Effort List in green, as the row is,
+    In This Document in amber, the others quiet. The one
+    picked has a thick outline, so the green only ever says that it is on the list."""
+
+    def __init__(self, f, mean, src):
+        super().__init__()
+        self.f, self.meaning, self.mine = f, mean, src == ON_LIST
+        t = D.tokens()
+        self.setObjectName("heldRow"); self.setCursor(Qt.PointingHandCursor); self.setToolTip(tip(f, mean, src))
+        h = QHBoxLayout(self); h.setContentsMargins(7, 5, 7, 5); h.setSpacing(6)
+        self.mark = QRadioButton(); self.mark.setAutoExclusive(False); self.mark.setFocusPolicy(Qt.NoFocus)
+        self.tag = QLabel(tag(src))
+        self.mark.setAccessibleName(f"{mean}, {self.tag.text()}")
+        self.mark.clicked.connect(lambda _c=False: self.take())
+        self.text = QLabel(mean); self.text.setTextFormat(Qt.PlainText); self.text.setWordWrap(True)
+        self.text.setStyleSheet("font-weight:600;background:transparent")
+        self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        fg, bg = (t["surface"], t["ok"]) if self.mine else (t["warn"], t["warn_soft"]) if src == SAID else (t["head"], t["head_soft"])
+        self.tag.setStyleSheet(f"background:{bg};color:{fg};border-radius:4px;padding:2px 7px;font-size:8pt;font-weight:700")
+        h.addWidget(self.mark); h.addWidget(self.text, 1); h.addWidget(self.tag)
+        f.mean_rows.append(self); self.show_on()
+
+    def show_on(self, _on=None):
+        """decidecard.refresh, after a pick or a letter typed: the one the button would use."""
+        t, on = D.tokens(), bool(meant(self.f)) and DB.norm(meant(self.f)) == DB.norm(self.meaning)
+        self.mark.setChecked(on)
+        edge = f"2px solid {t['accent']};margin:0" if on else f"1px solid {t['ok'] if self.mine else t['border_strong']};margin:1px"
+        self.setStyleSheet(f"QFrame#heldRow{{background:{t['ok_soft'] if self.mine else t['surface']};border-radius:6px;border:{edge}}}")
+
+    def take(self):
+        from . import decidecard as DD
+        DD.choose(self.f, self.meaning)
+
+    def mousePressEvent(self, _e):
+        self.take()
+
+
 def of(op, terms):
     """The hold of the find a card is opening on, or None."""
     return DB.held(op.session, getattr(op, "key", None), terms[0]) if len(terms) == 1 else None
@@ -65,6 +106,14 @@ def prepare(op, f, terms):
     """Before the card is laid out: its hold."""
     f.held, f.why_held, f.choices_held = of(op, terms), None, []
     return f.held
+
+
+def tag(src):
+    """The short word on a meaning: where it is from."""
+    if src in (ON_LIST, SAID):
+        return ON_LIST if src == ON_LIST else HERE
+    low = src.casefold()
+    return next((w for k, w in (("acronym database", "In Database"), ("customer", "From Customer"), ("text", "In the Text")) if k in low), NEW)
 
 
 def where(f):
@@ -79,20 +128,19 @@ def possible(f):
     more = [(f.held["other"], SAID)] if f.held["other"] and f.held["why"] != "several" else []
     for m, src in more + [(x["definition"], x["src"]) for x in f.all_means if not x["decided"]]:
         if DB.norm(m) and DB.norm(m) not in have:
-            have.add(DB.norm(m)); out.append((m, f"{src}, {ADDS}"))
+            have.add(DB.norm(m)); out.append((m, src))
     return out
 
 
 def line(f, col):
-    """Why it is held, on the card's own notes."""
+    """Why it is held, on the card's own notes; shown when the meanings to pick from do not say it (a doubtful reading)."""
     f.why_held = D.label(f.held["line"], None)
     f.why_held.setStyleSheet(f"color:{D.tokens()['warn']}"); f.why_held.setToolTip(f.held["tip"])
     col.addWidget(f.why_held)
 
 
 def meanings(op, f, m):
-    """In place of the card's meanings: with several possible, the question and a button for each; then the box to type
-    another. m: the card's own column."""
+    """In place of the card's meanings: with several possible, the question and each to pick; then the box to type another. m: the card's own column."""
     from . import cardrows as CR, decidecard as DD
     t, f.offers = f.terms[0], possible(f)
     f.inline_rows, f.sug_btns, f.mean_scroll, f.b_all, f.asks = [], [], None, None, None
@@ -100,18 +148,17 @@ def meanings(op, f, m):
     if len(f.offers) > 1:
         f.asks = D.label(f"What does {t} mean {where(f)}?", None); f.asks.setTextFormat(Qt.PlainText)
         f.asks.setStyleSheet("font-weight:600"); m.addWidget(f.asks)
+        f.why_held.setVisible(f.held["why"] == "read")        # his words 14:55 MT: "the line above about it being in the doc can go away"; the tag says it
         inner = QWidget(); ic = QVBoxLayout(inner); ic.setContentsMargins(6, 6, 6, 2); ic.setSpacing(4)
         for mean, src in f.offers:
-            b = D.button(mean, "secondary", lambda _c=False, mean=mean: assign(op, f, mean), tip(f, mean, src))
-            b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.small = Small(b, mean, src)
-            ic.addWidget(b); f.choices_held.append(b)
+            b = Choice(f, mean, src); ic.addWidget(b); f.choices_held.append(b)
         ic.addStretch(1)
         sa = QScrollArea(); sa.setWidget(inner); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
         sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         many = len(f.offers) > SHOWN                          # the next one is cut in half, so the scroll is seen
-        sa.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn if many else Qt.ScrollBarAlwaysOff)
-        n = SHOWN - 0.5 if many else len(f.offers)
-        sa.setFixedHeight(max(CR.MEANS_H, int(n * (f.choices_held[0].sizeHint().height() + 4)) + 6)); col.addWidget(sa)
+        sa.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn if many else Qt.ScrollBarAsNeeded)
+        high = [b.heightForWidth(WIDE) + 4 for b in f.choices_held[:SHOWN]]
+        sa.setFixedHeight(max(CR.MEANS_H, min(TALL, sum(high) - (high[-1] // 2 if many else 0) + 8))); col.addWidget(sa)
         f.mean_scroll = f._scroll = sa
     DD._typed_row(f, col)
     f.typed.setPlaceholderText("Another meaning: type it"); f.typed.setToolTip("Right-click for subscript, superscript and symbols")
@@ -119,22 +166,25 @@ def meanings(op, f, m):
 
 
 def keys(f):
-    """The meanings' keys press their buttons; there is nothing to pick first."""
+    """A meaning's key picks it; Enter presses the button."""
     for k in range(1, 6):
-        f.keys[str(k)] = (lambda k=k: f.choices_held[k - 1].click() if k <= len(f.choices_held) else None)
+        f.keys[str(k)] = (lambda k=k: f.choices_held[k - 1].take() if k <= len(f.choices_held) else None)
     f.keys["0"] = f.keys["M"] = lambda: None
 
 
-def tip(f, mean, src=""):
+def tip(f, mean, src=ON_LIST):
     t = f.terms[0]
-    return (f"{t} means {mean} {where(f)}. " + ("Your list stays as it is." if src == ON_LIST or not src else
-            f"{mean} is added to {t} on the effort list, beside the meanings there."))
+    if src == ON_LIST:
+        return f"{t} means {mean} {where(f)}. Your list stays as it is."
+    if src == SAID:
+        src = f.held["line"] + (f" ({f.held['tip']})" if f.held["tip"] and f.held["tip"] != f.held["line"] else "")
+    return (f"{src}. " if src != NEW else "") + f"{t} means {mean} {where(f)}, and {mean} is added to {t} on the effort list, beside the meanings there."
 
 
 def meant(f):
-    """The meaning the main button assigns: the one typed, or the only one possible; "" while there are several."""
-    typed = " ".join(f.typed.text().split())
-    return typed or (f.offers[0][0] if len(f.offers) == 1 else "")
+    """The meaning the main button is for: the one typed, the one picked, or the only one possible; "" while he has yet to pick."""
+    typed = " ".join(f.typed.text().split()) if getattr(f, "typed", None) is not None else ""
+    return typed or (f.picked[0] if f.chose and f.picked else "") or (f.offers[0][0] if len(f.offers) == 1 else "")
 
 
 def on_list(f, mean):
@@ -145,11 +195,14 @@ def words(f):
     """The main button follows the box (decidecard.relabel)."""
     if getattr(f.main, "small", None) is None:
         f.main.small = Small(f.main)
-    mean = meant(f)
-    src = ON_LIST if not mean or on_list(f, mean) else ADDS
+    mean, t = meant(f), f.terms[0]
+    mine = not mean or on_list(f, mean)
     f.main.setEnabled(bool(mean))
-    f.main.small.say(f"Assign to {mean}" if mean else PICK, (where(f)[:1].upper() + where(f)[1:] + (f", {ADDS}" if src == ADDS else "")) if mean else "")
-    f.main.setToolTip(tip(f, mean, src) if mean else f"Assign {f.terms[0]}: pick its meaning above, or type another")
+    if mean and not mine and DB.listed(DB._definition(f.op.session, t)):
+        f.main.small.say(ANOTHER, f"Adds {mean} to {t}, used {where(f)}")
+    else:                                                  # on the list, or the first meaning the term gets
+        f.main.small.say(f"Assign to {mean}" if mean else PICK, (where(f)[:1].upper() + where(f)[1:] + ("" if mine else ", added to your list")) if mean else "")
+    f.main.setToolTip(tip(f, mean, ON_LIST if mine else NEW) if mean else f"Pick what {t} means above, or type another meaning")
 
 
 def assign(op, f, mean=None):
@@ -189,7 +242,7 @@ def bar_buttons(q, make):
 
 
 def bar_press(op, f, _key=None):
-    """Assigns the only possible meaning; with several, opens the card, where they are."""
+    """Presses the card's own button; with several and none picked, opens the card, where they are."""
     return f.main.click() if meant(f) else __import__("skqt.cardmin", fromlist=["x"]).peek(op)
 
 
@@ -200,7 +253,7 @@ def bar_fill(q, f):
     b.setVisible(on)
     if on:
         mean = meant(f)
-        b.setText(b.fontMetrics().elidedText(f"Assign to {mean}", Qt.ElideRight, 260) if mean else CHOOSE)
+        b.setText(b.fontMetrics().elidedText(f.main.small.name, Qt.ElideRight, 260) if mean else CHOOSE)
         b.setToolTip(f.main.toolTip() if mean else f"Opens the Decision Card with the {len(f.offers)} meanings {f.terms[0]} may have")
         q.line = f"{f.terms[0]}: {f.held['line'][:1].lower()}{f.held['line'][1:]}"
     return on

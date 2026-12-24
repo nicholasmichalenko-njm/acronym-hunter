@@ -217,7 +217,7 @@ def relabel(f):
         except RuntimeError:                                     # a card closed under it
             pass
     if getattr(f, "held", None):
-        __import__("skqt.heldcard", fromlist=["x"]).words(f)     # 4.348.0: Assign to its meaning
+        __import__("skqt.heldcard", fromlist=["x"]).words(f)     # 4.348.0: Assign to it, or Add as Another Meaning
         return fixed
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
@@ -383,7 +383,7 @@ def build(op, host, items):
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
         f.decided_means = list(dec)
     if one and f.held:
-        HC.meanings(op, f, m)                              # 4.348.0: a button for each meaning it may have
+        HC.meanings(op, f, m)                              # 4.348.0: the meanings it may have, to pick one
     elif one:
         box, col = _box()
         f.inline_rows, f.mean_scroll, f.b_all = _scrolled(f, col), None, None    # 4.188.1: every meaning, here
