@@ -394,8 +394,10 @@ def with_properties(data, props):
                 old = zin.read("docProps/custom.xml").decode("utf-8")
                 have = "".join(p for p in _re.findall(r"<property .*?</property>", old, _re.S)
                                if not any(f'name="{_e(k)}"' in p for k in custom))
+            # numbered after the ones kept: Word calls a file damaged when two properties share a number
+            first = max([99] + [int(n) for n in _re.findall(r'<property [^>]*?pid="(\d+)"', have)]) + 1
             items = "".join(f'<property fmtid="{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}" pid="{n}" name="{_e(k)}"><vt:lpwstr>{_e(v)}</vt:lpwstr></property>'
-                            for n, (k, v) in enumerate(custom.items(), start=100))
+                            for n, (k, v) in enumerate(custom.items(), start=first))
             z.writestr("docProps/custom.xml", (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="{CP}" '
                                                f'xmlns:vt="{VT}">{have}{items}</Properties>').encode("utf-8"))
     return out.getvalue()

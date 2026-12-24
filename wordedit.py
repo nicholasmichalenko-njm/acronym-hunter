@@ -8,6 +8,7 @@ save there is kept as a new version, and the page before it and every original s
 
 Fields typed as {volume_name} or picked from the app's Fields list stay fields. Nothing leaves the PC."""
 import datetime, os, shutil
+from sys import platform as sys_platform
 
 SUB = "Editing"
 
@@ -37,9 +38,13 @@ def open_in_word(path, opener=None):
     if opener is not None:
         opener(path)
         return True
-    import sys
-    if not sys.platform.startswith("win"):
+    if not sys_platform.startswith("win"):
         return False
+    try:                                                     # 4.344.0: Word itself, for a PC set to open Word files with
+        os.startfile("winword.exe", "open", f'"{path}"')     # noqa: S606, S607  another program (his opens them in Notepad)
+        return True
+    except OSError:
+        pass
     try:
         os.startfile(path)                                   # noqa: S606  the dated working copy only
         return True

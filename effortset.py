@@ -26,6 +26,7 @@ SET parts under the same names. An effort's set.json names the set it started fr
 
     as_set(sid)              inside it, on this thread, base() is that Global set
     as_effort(root)          the same for an effort's own set, open or not (4.334.0)
+    own(ws)                  the same when there is an effort with a set, else as it is (4.344.0)
     dir_of(config_dir, sid)  a Global set's folder
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
@@ -129,6 +130,12 @@ def as_effort(root):
         yield
     finally:
         _local.dir = was
+
+
+def own(ws):
+    """Inside it, on this thread, base() is the effort's own set, whatever the window has in view; nothing changes for no
+    effort or one without a set (4.344.0)."""
+    return as_effort(ws.root) if ws is not None and has(ws.root) else contextlib.nullcontext()
 
 
 def as_global():
