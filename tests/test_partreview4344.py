@@ -45,6 +45,25 @@ PT.with_properties = real
 check("a link that fails says so, leaves the document as it was and no half file", said and open(doc, "rb").read() == keep
       and sorted(os.listdir(d)) == ["Kestrel.docx", "Kestrel.dotx"], os.listdir(d))
 
+# the same for the other three that write a Word file: the last step refused, as when the file is open in Word
+import partedit as PE, partmark as PM, partvariant as PV
+twice = "".join(f'<w:bookmarkStart w:id="{n}" w:name="_SKP_0a1b2c3d_0a1b2c3d"/><w:bookmarkEnd w:id="{n}"/>' for n in (1, 2))
+with zipfile.ZipFile(doc, "w") as z:
+    z.writestr("word/document.xml", f'<w:document xmlns:w="{W}"><w:body><w:p>{twice}</w:p></w:body></w:document>')
+move, os.replace = os.replace, stop
+left = []
+try:
+    for nm, do in (("partmark", lambda: PM.tidy(doc)), ("partedit", lambda: PE._write(os.path.join(d, "a.docx"), {}, {})),
+                   ("partvariant", lambda: PV._write([], {}, os.path.join(d, "b.docx")))):
+        try:
+            do(); left.append(nm + " did not say so")
+        except OSError:
+            left += [nm + ": " + f for f in os.listdir(d) if f.endswith(".part")]
+finally:
+    os.replace = move
+check("... nor do the others that write a Word file", not left, left)
+check("... and the bookmarks are told apart when it can be written", PM.tidy(doc) == 1 and not [f for f in os.listdir(d) if f.endswith(".part")])
+
 # which paragraphs are captions by their style
 p = el('<w:p><w:pPr><w:pStyle w:val="Gone1"/></w:pPr></w:p>')[0]
 c = el('<w:p><w:pPr><w:pStyle w:val="Cap7"/></w:pPr></w:p>')[0]

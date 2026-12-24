@@ -122,8 +122,12 @@ def tidy(path):
             new[n] = b
     if new:
         tmp = path + ".part"
-        with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
-            for i in zin.infolist():
-                out.writestr(i, new.get(i.filename) or zin.read(i.filename))
-        os.replace(tmp, path)
+        try:
+            with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+                for i in zin.infolist():
+                    out.writestr(i, new.get(i.filename) or zin.read(i.filename))
+            os.replace(tmp, path)
+        finally:
+            if os.path.exists(tmp):                    # stopped part-way: no half file left
+                os.remove(tmp)
     return done

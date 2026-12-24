@@ -103,11 +103,15 @@ def _write(path, files, types):
     etree.SubElement(root, f"{{{PR}}}Relationship", Id="rId1", Type=f"{R}/officeDocument", Target="word/document.xml")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".part"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", _bytes(ct)); z.writestr("_rels/.rels", _bytes(root))
-        for n in sorted(files):
-            z.writestr(n, files[n])
-    os.replace(tmp, path)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("[Content_Types].xml", _bytes(ct)); z.writestr("_rels/.rels", _bytes(root))
+            for n in sorted(files):
+                z.writestr(n, files[n])
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):                    # stopped part-way: no half file left
+            os.remove(tmp)
     return path
 
 
