@@ -133,7 +133,7 @@ def _key(name, set_name):
 def global_now():
     """True while no effort's own set is in use: only then is the library the Global one."""
     try:
-        return not __import__("effortset").active()
+        return __import__("effortset").in_global()
     except Exception:  # noqa: BLE001
         return True
 

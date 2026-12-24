@@ -219,6 +219,24 @@ def use_now(page):
 
 
 def at_open(w):
+    """The version the folder holds, then the Global template sets (4.332.0: made the first time)."""
+    said = _at_open(w)
+    try:
+        if __import__("globalsets").ensure(w.config_dir):
+            said = said or share_now(w)
+        if w.ws is not None:
+            adopt(w)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return said
+
+
+def adopt(w):
+    """An effort from before the sets gets the name of the one it starts from; its values stay (globalsets.adopt)."""
+    return __import__("globalsets").adopt(w.config_dir, w.ws, w.effort_path)
+
+
+def _at_open(w):
     """When the app opens: a linked PC takes a newer version by itself, unless it can update and has changes waiting
     (then it is only told). Returns what was said ("" when nothing happened)."""
     try:

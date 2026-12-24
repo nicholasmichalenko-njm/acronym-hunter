@@ -51,7 +51,7 @@ WHERE_NAME = {"prodstd": "Formatting", "effortfmt": "the effort's Formatting", "
 
 
 def _path(config_dir):
-    return os.path.join(__import__("effortset").base(config_dir), FILE)
+    return os.path.join(__import__("effortset").shared(config_dir), FILE)
 
 
 def load(config_dir):
@@ -88,7 +88,8 @@ def save(config_dir, data):
         json.dump(body, f, indent=1, ensure_ascii=False)
     os.replace(p + ".tmp", p)
     try:                                               # RU1: the Rules tab of the Global Standards workbook follows
-        __import__("teamlib").mark_dirty(config_dir)
+        with __import__("effortset").as_global():          # kept once, in the first set's workbook
+            __import__("teamlib").mark_dirty(config_dir)
     except Exception:  # noqa: BLE001
         pass
 

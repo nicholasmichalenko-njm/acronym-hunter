@@ -36,7 +36,7 @@ _SW = re.compile(r"^\\[A-Za-z*#@!]$")
 
 
 def _path(config_dir):
-    return os.path.join(__import__("effortset").base(config_dir), FILE)
+    return os.path.join(__import__("effortset").shared(config_dir), FILE)
 
 
 def _new_id():
@@ -82,7 +82,8 @@ def save(config_dir, recipes):
     os.replace(tmp, _path(config_dir))
     try:                                               # 4.7.0: the Fields sheet follows
         import teamlib
-        teamlib.mark_dirty(config_dir)
+        with __import__("effortset").as_global():          # kept once, in the first set's workbook
+            teamlib.mark_dirty(config_dir)
     except Exception:  # noqa: BLE001
         pass
     return True

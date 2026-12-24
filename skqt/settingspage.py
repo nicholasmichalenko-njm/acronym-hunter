@@ -434,6 +434,7 @@ class SettingsPage(QWidget):
             W.Workspace(W.data_dir_for(path), name).set("root_up", len(home))
         EF.create_all(path, {"Effort": name, "Client": values.get("client", ""), "Solicitation": values.get("solicitation", ""),
                              "Internal": values.get("internal_no", "")})
+        __import__("globalsets").start(h.config_dir, path, values.get("starts_from") or "efforts")   # 4.332.0 (TS-1)
         __import__("docfolders").start(path)             # DF1: the tree's types and colors (4.171.0 to DF1: four unnumbered folders)
         values = dict(values)
         values["customer_dir"] = values.get("customer_dir") or EF.folder(path, "customer")

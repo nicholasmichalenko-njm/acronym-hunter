@@ -363,7 +363,7 @@ def keep_before(path, keep_dir):
 
 
 def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, keep_dir=None, kind=None, owner=None,
-          refused=None):
+          refused=None, starts=None):
     """Write the workbook (to a .tmp, then in place). kind, owner (4.59.0): what its Read me tab says it is and whose
     (Global Standards by default; Effort Standards for an effort's). keep_dir (4.58.0): the config folder, where a workbook written in
     an older format is copied once before the plain shape is written over it. own_cols: {sheet: [column names people added]}, kept. volumes
@@ -433,16 +433,17 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
     for r in sheets[SETTINGS]:
         ws.append([r["Name"]] + ([r.get(VOLUME, "")] if volumes is not None else []) + [to_cell(r["Value"]), ""])
     _dress(ws, sh, head, fill, get_column_letter, freeze="B2")
-    ws = make(FIELDS)
-    own = list((own_cols or {}).get(FIELDS) or [])
-    header = ["ID", "Name", "Category", "Status", "Changed"] + [lab for lab, _k in FIELD_COLS] + \
-        ["Menu group", "Show in menu", "Notes", "Tags", OTHER] + own
-    ws.append(header)
-    BG.put_back(FIELDS, sheets[FIELDS], refused)
-    for r in sheets[FIELDS]:
-        ws.append([to_cell(r.get(h)) for h in header])
-    _dress(ws, header, head, fill, get_column_letter)
-    dressing.append((ws, FIELDS, header, len(header) + 1)); heads[FIELDS] = header
+    if recipes is not None or volumes is not None:             # 4.332.0: another Global set's workbook has none (kept once)
+        ws = make(FIELDS)
+        own = list((own_cols or {}).get(FIELDS) or [])
+        header = ["ID", "Name", "Category", "Status", "Changed"] + [lab for lab, _k in FIELD_COLS] + \
+            ["Menu group", "Show in menu", "Notes", "Tags", OTHER] + own
+        ws.append(header)
+        BG.put_back(FIELDS, sheets[FIELDS], refused)
+        for r in sheets[FIELDS]:
+            ws.append([to_cell(r.get(h)) for h in header])
+        _dress(ws, header, head, fill, get_column_letter)
+        dressing.append((ws, FIELDS, header, len(header) + 1)); heads[FIELDS] = header
     if volumes is None:                                         # 4.10.0: the theme's colors and fonts (the team's book)
         import themebook as TB
         ws = make(TB.SHEET)
@@ -464,7 +465,7 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
         dressing.append((ws, sheet, list(cols) + own, len(cols) + len(own) + 1)); heads[sheet] = list(cols) + own
     import bookreadme as BR                                     # 4.59.0: the Read me tab says what it is; About goes
     BR.write(wb, kind or (BR.EFFORT if volumes is not None else BR.GLOBAL), owner or "", FORMAT,
-             ("Stationkeeper " + str(getattr(diag, "VERSION", "") or "")).strip())
+             ("Stationkeeper " + str(getattr(diag, "VERSION", "") or "")).strip(), starts=starts)
     refs = BG.write_tab(make(BG.TAB), heads)                    # the words the drop-downs read, on one tab
     for ws, sheet, header, start in dressing:
         BW.dress(ws, sheet, header, start, refs)

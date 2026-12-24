@@ -215,7 +215,10 @@ check("choices made on purpose", json.load(open(_os, encoding="utf-8"))["format"
 import notetopics as NTO                                                             # 4.330.0 (NT-1)
 NTO.add_shared(_rcfg, "Range")
 check("note topics", json.load(open(os.path.join(_rcfg, NTO.FILE), encoding="utf-8"))["format"] == F.number("note topics") == NTO.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 61, len(F.FORMATS))   # 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+import globalsets as GSS                                                              # 4.332.0 (TS-1)
+GSS.ensure(_gsc := os.path.join(tmp, "gs_cfg"))
+check("template sets", json.load(open(os.path.join(_gsc, GSS.FILE), encoding="utf-8"))["format"] == F.number("template sets") == GSS.FORMAT)
+check("every kind is checked here", len(F.FORMATS) == 62, len(F.FORMATS))   # 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

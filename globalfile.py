@@ -41,7 +41,8 @@ def write(folder, n):
         raise ValueError(f"Version {n} is not complete in the folder.")
     out = os.path.join(folder, file_name(n))
     with zipfile.ZipFile(out + ".tmp", "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(os.path.join(folder, GF.vname(n), GF.MANIFEST), GF.MANIFEST)
+        said = {k: v for k, v in man.items() if k != "sets_from"}       # 4.332.0: with the sets an older app left out
+        z.writestr(GF.MANIFEST, json.dumps(dict(said, sets=True) if GF.has_sets(man) else said, indent=1, ensure_ascii=False))
         for m in sorted(man["files"]):
             z.write(GF._member_path(folder, n, m), m)
     os.replace(out + ".tmp", out)
@@ -79,7 +80,7 @@ def _unpack(path, into):
 def _rows(config_dir, folder):
     """What the folder's version in use would change on this PC, one row a change: was (this PC), now (the version)."""
     return [{"part": r["part"], "what": r["what"], "was": r["new"], "now": r["old"]}
-            for r in GF.waiting(config_dir, folder)][:MOST_ROWS]
+            for r in GF.waiting(config_dir, folder, taking=True)][:MOST_ROWS]
 
 
 def _keep(config_dir, man, rows, got):
