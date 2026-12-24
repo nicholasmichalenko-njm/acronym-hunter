@@ -87,9 +87,13 @@ APP_DATA = "Stationkeeper Data"   # 4.30.3: what the app publishes for the Word 
 
 def app_data_docs(lib):
     """The documents that are only the app's own published files (README, manifest, rules, schema, the effort's template
-    and dictionary under Stationkeeper Data), added by mistake before 4.30.3."""
+    and dictionary under Stationkeeper Data), added by mistake before 4.30.3. 4.329.1: only what is in the effort's own
+    Stationkeeper Data folder, beside its list. Programs and Quick work are kept inside a folder of that name, so
+    every program document was taken for the app's, dropped, and added again as the customer's."""
+    pub = _key(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(lib.folder))), APP_DATA)) + os.sep
+
     def own(v):
-        return APP_DATA.casefold() in [x.casefold() for x in os.path.normpath(v.get("path") or "").split(os.sep)]
+        return bool(v.get("path")) and _key(v["path"]).startswith(pub)
     return [d for d in lib.all if d.get("versions") and all(own(v) for v in d["versions"])]
 
 
@@ -102,6 +106,30 @@ def drop_app_data(lib):
     if gone:
         lib.save()
     return [d.get("name", "") for d in gone]
+
+
+LABELS_DONE = "program_labels_checked"     # the program's setting: not_customers looked at it
+
+
+def not_customers(ws, lib):
+    """4.329.1: a program's documents that the folder check dropped and added back as the customer's, For the shred (4.29.2
+    to 4.329.0; see app_data_docs), have no type again. Only what the check itself put there: a type a person gave a
+    document is said to be theirs (role_by), and a file added in the window keeps where it came from. Once a program: a
+    label given after that is never looked at. Returns the names."""
+    import programs as PG
+    if lib is None or not PG.holds(ws) or ws.get(LABELS_DONE):
+        return []
+    ws.set(LABELS_DONE, True)
+    out = []
+    for d in lib.all:
+        v = (d.get("versions") or [{}])[0]
+        if (d.get("category", "customer") == CUSTOMER and d.get("role") == "matrix" and (d.get("role_by") or {}).get("suggested")
+                and not v.get("source")):
+            d.update(category=AUTO, role="not_needed", type="", initial="")
+            out.append(d.get("name", ""))
+    if out:
+        lib.save()
+    return out
 
 
 def _skip(name):

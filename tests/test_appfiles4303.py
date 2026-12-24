@@ -40,6 +40,15 @@ check("they are taken off the list; our document stays", sorted(gone) == ["READM
 check("the app's files themselves are untouched", all(os.path.isfile(os.path.join(pub, rel)) for rel in files))
 lib2 = DV.Library(os.path.join(data, "documents")).load()
 check("it is saved, and a second pass finds nothing to do", [d["name"] for d in lib2.all] == ["Osprey notes"] and WA.drop_app_data(lib2) == [])
+# 4.329.1: a home kept inside Stationkeeper Data (a program, quick work): only its own published folder is the app's
+home = os.path.join(tmp, "Stationkeeper Data", "Programs", "Heron")
+hlib = DV.Library(os.path.join(home, "Heron_Program_List - app data", "documents")).load()
+for p, nm in ((os.path.join(home, "Program Documents", "Heron Manual.txt"), "Heron Manual"),
+              (os.path.join(home, ED.FOLDER, "README.txt"), "README")):
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(nm)
+    hlib.add(p, S(nm + " text."), doc_name=nm)
+check("a program's own documents are never taken for the app's files; its published files still are", WA.drop_app_data(hlib) == ["README"]
+      and [d["name"] for d in hlib.all] == ["Heron Manual"], [d["name"] for d in hlib.all])
 n = sum(checks)
 print(f"APP FILES 4303 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
