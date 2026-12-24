@@ -5998,8 +5998,8 @@ QUICK PARTS YOU CAN DEPEND ON (4.343.0 and 4.344.0)
     together; without the template, Word shows its own Quick Parts only.
   - A table's design is its Quick Part, kept as you drew it. Word's own table styles are not used, asked for or checked.
   - Stationkeeper Macros 1.66.0 works from the same list. Quick Parts finds one, puts it in, saves the selection as one and
-    updates the ones in a document that have changed. Fix This Table gives a table a table Quick Part's look. Fix Numbers
-    makes caption and page numbers follow Formatting.
+    updates the ones in a document that have changed. Fix This Table gives a table a table Quick Part's look. Update
+    Field Codes (Fix Numbers in 1.66.0) makes caption and page numbers follow Formatting.
   - Word changes a document only when the template it is attached to and the template named in the file are both the
     effort's. On any other template it changes nothing on its own and says why.
   - A Quick Part saved in Word comes to this effort's list the next time the effort is open here, marked Added from Macro.
@@ -6016,7 +6016,7 @@ RANGES OF TABLES AND FIGURES (4.345.0)
   - Fig. 2-1, Table A-1, and an appendix or volume that is one of the draft's own headings are found as typed references.
 
 THE FIELD CHECK (4.346.0)
-  - Technical Editing > Copy Review has a new kind, Fields. It lists a field that names a style the draft does not have, a
+  - Technical Editing > Copy Review has a new kind, Field codes. It lists a field that names a style the draft does not have, a
     missing bookmark or document property, a link to an outside file, a date that changes each time the file opens, a file
     name or path, and a field that shows an error.
   - It reads the text, tables, text boxes, headers, footers and notes. The same field in several headers is one finding.
@@ -6026,13 +6026,14 @@ THE FIELD CHECK (4.346.0)
 FIELDS BY WHAT THEY DO (4.347.0)
   - Rules > Field recipes > Field by What It Does... lists fields in plain words. Pick one, answer what it asks (which
     heading, which word, which number to start at), and see what it shows. See the code shows the code.
-  - Add to Quick Parts keeps it on the open effort's Quick Parts, in the category Fields, and on Field recipes. With no
-    effort open it goes on the Global ones. The next template made has it.
-  - A range of tables, and a reference with its page, are made in Word, where the tables are.
-  - Word reads the same list from the effort's Stationkeeper Data folder.
+  - Add to Quick Parts keeps it on the open effort's Quick Parts, in the category Field Codes, and on Field recipes. With
+    no effort open it goes on the Global ones. The next template made has it.
+  - Word reads the same list from the effort's Stationkeeper Data folder: Insert Field Code, in Stationkeeper Macros 1.67.0.
+  - A cross-reference is not on this list. Insert Cross-reference in Word makes one, with or without its page, a first
+    through a last, or a list.
 
 REFERENCES THAT HOLD (4.347.0, with Stationkeeper Macros 1.67.0)
-  - Fix Numbers in Word remembers, inside the document, what each cross-reference points to: the caption or heading, its
+  - Update Field Codes in Word remembers, inside the document, what each cross-reference points to: the caption or heading, its
     words and its section. When one is moved or typed again with the same words, its references point to it again.
   - It is put right only when exactly one has those words. Otherwise it is listed with the closest ones, for you to choose.
   - A file with no memory yet uses the newest draft of each volume filed on Documents.

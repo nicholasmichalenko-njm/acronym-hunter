@@ -27,9 +27,9 @@ check("the four he was shown are on it", {"Page 3 of 12 for this volume", "The h
       <= {r["name"] for r in FN.NEEDS}, [r["name"] for r in FN.NEEDS])
 check("no name or question holds a field code", not any(re.search(r"\\|STYLEREF|SEQ|PAGE\b|TOC|DOCPROPERTY", r["name"] + " ".join(a["words"] for a in r["asks"])) for r in FN.NEEDS))
 check("each one's sample is worked out, with the answers it starts with", all(FN.sample(FN.text(r["id"])) and "Error" not in FN.sample(FN.text(r["id"]))
-      for r in FN.NEEDS if not r["word_only"]), [(r["id"], FN.sample(FN.text(r["id"]))) for r in FN.NEEDS if not r["word_only"]])
+      for r in FN.NEEDS), [(r["id"], FN.sample(FN.text(r["id"]))) for r in FN.NEEDS])
 check("each asks at most two things", all(len(r["asks"]) <= 2 for r in FN.NEEDS))
-check("a range and a reference with its page are Word's alone", [r["id"] for r in FN.NEEDS if r["word_only"]] == ["range", "ref_page"])
+check("no cross-reference is on the list: it is another tool", not [r for r in FN.NEEDS if r["where"] == "Cross-reference" or not r["text"]] and all(r["text"] and r["sample"] for r in FN.for_word({})))
 
 # ------------------------------------------------------------ the codes and samples
 def made(nid, **a):
@@ -46,7 +46,7 @@ check("... or at another number", made("count", word="Action Item", start="101")
 check("a list of tables", made("list_of")[0] == '{ TOC \\h \\z \\c "Table" }' and "table" in made("list_of")[1].lower(), made("list_of"))
 for nid, a, why in (("heading", {"style": ""}, "style"), ("count", {"start": "x"}, "number"), ("count", {"word": '"} { DATE'}, "letters"), ("heading", {"style": 'A" } { DATE } {"'}, "quotation")):
     check(f"an answer that cannot work is said, in words: {a}", why in FN.problem(nid, a), FN.problem(nid, a))
-check("... and answers that can say nothing", not any(FN.problem(r["id"]) for r in FN.NEEDS if not r["word_only"]))
+check("... and answers that can say nothing", not any(FN.problem(r["id"]) for r in FN.NEEDS))
 check("no made field changes by itself or names a file", not any(re.search(r"\{ (DATE|TIME|FILENAME)\b", FN.text(r["id"])) for r in FN.NEEDS))
 
 # ------------------------------------------------------------ made in the app
@@ -54,7 +54,7 @@ ES.enter(cfg, root)
 got = FN.make(cfg, ws, "count", {"word": "Action Item", "start": "101"})
 lib = TL.Library(cfg)
 it = next((i for i in lib.shelf("quickpart") if lib.base_of(i) == got["name"]), None)
-check("it is on the effort's Quick Parts, by its sample", got["name"] == "Action Item 101" and it is not None and lib.menu_of(it) == ("Fields", "docParts"), got)
+check("it is on the effort's Quick Parts, by its sample", got["name"] == "Action Item 101" and it is not None and lib.menu_of(it) == ("Field Codes", "docParts"), got)
 check("... and in the effort's template", [x["name"] for x in (PRL.load(cfg)["company"].get("quick_parts") or {}).get("entries") or []] == ["Action Item 101"])
 check("... and on Field Recipes, so the checks know it", any(r["name"] == "Action Item 101" and r["codes"] == ["= 100 + { SEQ Action_Item }"] for r in FR.load(cfg)), FR.load(cfg)[-1])
 xml = __import__("zipfile").ZipFile(lib.source_path(lib.values(it)["source"])).read("word/glossary/document.xml").decode()
@@ -65,11 +65,6 @@ again = FN.make(cfg, ws, "count", {"word": "Action Item", "start": "101"})
 check("made twice, there is one", again["had"] and len(TL.Library(cfg).shelf("quickpart")) == 1 and sum(r["name"] == "Action Item 101" for r in FR.load(cfg)) == 1, again)
 got = FN.make(cfg, ws, "heading", {"style": "Heading 1"}, name="Header: section title")
 check("a name of his own is kept", got["name"] == "Header: section title")
-try:
-    FN.make(cfg, ws, "range", {}); ok = False
-except ValueError:
-    ok = True
-check("one that is Word's alone is not made here", ok)
 with ES.as_global():
     check("an effort's own are never on the Global lists", not TL.Library(cfg).shelf("quickpart") and not any(r["name"] == "Action Item 101" for r in FR.load(cfg)))
 with ES.as_global():

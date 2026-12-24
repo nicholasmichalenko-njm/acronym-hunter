@@ -1,4 +1,4 @@
-"""The field check in Copy Review, kind Fields (4.346.0, RF-5 of open item 270; the design is
+"""The field check in Copy Review, kind Field codes (4.346.0, RF-5 of open item 270; the design is
 claude/stationkeeper-cross-references-direction.md, "References that hold, ranges, and fields by what they do", point 8).
 It reports and never fixes; each finding is a comment in the edited copy.
 
@@ -18,7 +18,7 @@ from lxml import etree
 from prodengine.engine.pkg import Package, NS
 from prodengine.engine.ordered import q
 
-GROUP = "Fields"
+GROUP = "Field codes"
 STYLE, MISSING, OUTSIDE, DATE, NAME, ERROR = ("field_style", "field_missing", "field_outside", "field_date", "field_name", "field_error")
 # (id, what Copy Review calls it, level, example)
 RULES = ((STYLE, "A field that names a style the draft does not have", "Fix", 'STYLEREF "Old Title"'),

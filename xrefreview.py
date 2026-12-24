@@ -299,7 +299,7 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
             info.update(points="(the target was deleted)", will="Error! Reference source not found.", target=None, do="relink")
             fix, why = "Choose the target, then Accept", (f"It points to {x.target}, which is no longer in the draft. "
                                                          "Choose what it should point to; Word re-points it.")
-            m = memory.get(x.target)                      # 4.347.0 (RF-3): what Fix Numbers in Word kept of it
+            m = memory.get(x.target)                      # 4.347.0 (RF-3): what Update Field Codes in Word kept of it
             if m:
                 info["was"] = m
                 why = f"It pointed to {RM.was(m)}, and that link is lost. Choose what it should point to; Word re-points it."

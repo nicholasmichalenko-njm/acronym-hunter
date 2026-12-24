@@ -20,7 +20,7 @@ class FieldNeed(QDialog):
         row = QHBoxLayout(); v.addLayout(row, 1)
         self.list = QListWidget(); self.list.setWordWrap(True); self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); row.addWidget(self.list, 1)
         for r in FN.NEEDS:
-            it = QListWidgetItem(r["name"] + (" (in Word)" if r["word_only"] else "")); it.setData(Qt.UserRole, r["id"]); self.list.addItem(it)
+            it = QListWidgetItem(r["name"]); it.setData(Qt.UserRole, r["id"]); self.list.addItem(it)
         side = QWidget(); s = QVBoxLayout(side); s.setContentsMargins(0, 0, 0, 0); s.setSpacing(D.SPACE["s"]); row.addWidget(side, 1)
         self.title = D.label("", "h2"); self.title.setWordWrap(True); s.addWidget(self.title)
         self.form = QFormLayout(); self.form.setRowWrapPolicy(QFormLayout.WrapAllRows); s.addLayout(self.form)
@@ -63,10 +63,9 @@ class FieldNeed(QDialog):
         r, got = self.need(), self.answers()
         why = FN.problem(r["id"], got)
         t = "" if why else FN.text(r["id"], got)
-        self.shows.setText(("" if r["word_only"] else why) if why else f"It shows: {FN.sample(t)}")
-        self.note.setText(r["note"] + (" Use Insert a Field in the Word macros." if r["word_only"] else ""))
+        self.shows.setText(why if why else f"It shows: {FN.sample(t)}")
+        self.note.setText(r["note"])
         self.code.setText(t)
-        self.b_code.setVisible(not r["word_only"]); self.code.setVisible(self.code.isVisible() and not r["word_only"])
         self.b_add.setEnabled(not why)
 
     def see_code(self):

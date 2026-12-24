@@ -114,7 +114,7 @@ def check(path):
         items.append({"kind": PROPS, "where": "File properties", "text": m.group(1)})
     import refmemory
     if refmemory.kept(path):                               # 4.347.0 (RF-3)
-        items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Fix Numbers in Word"})
+        items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Update Field Codes in Word"})
     head = "(before the first heading)"
     for p in body.iter(W + "p"):
         ppr = p.find(W + "pPr")

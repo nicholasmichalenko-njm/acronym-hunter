@@ -1,14 +1,15 @@
 """Fields by what they do (4.347.0, RF-4 of open item 270; the design is claude/stationkeeper-cross-references-direction.md,
 "References that hold, ranges, and fields by what they do", point 7; his pick 2026-12-23 22:39 MT, "Both, from one list").
 
-NEEDS is the one list, in plain words. Each row: id, name, where (fieldrecipes.WHERE), note, asks, text, word_only.
+NEEDS is the one list, in plain words. Each row: id, name, where (fieldrecipes.WHERE), note, asks, text.
   text   what it writes: words, and each field in { }. <key> is an answer: a style reads as its heading level (1) or its name
          in quotation marks, a level as its number; <key:id> is a count's name, <key-1> one less. text_from stands in for
          text when start is not 1.
   asks   {"key", "words", "kind", "options", "value"}; kind: style, level, label, word, number, property
 text(id, answers) writes it, problem() says why it cannot, sample() shows it on fieldpreview's sample page. make() keeps one as a
 Quick Part and a field recipe, on the open effort's lists or the Global ones. for_word(std) is the list the Word macros read, in
-the effort data (partdata.py); a row with word_only needs a place in the open document. Nothing leaves the PC."""
+the effort data (partdata.py). A cross-reference is not a row here: Insert Cross-reference in Word makes it (his words 2026-12-24).
+Nothing leaves the PC."""
 import os
 import re
 import shutil
@@ -19,15 +20,15 @@ import fieldpreview as FP
 LEVELS = tuple(f"Heading {n}" for n in range(1, 10))
 LABELS = ("Table", "Figure", "Exhibit", "Equation")
 PROPERTIES = ("Title", "Subject", "Company", "Author", "Manager", "Category", "Keywords")
-CATEGORY = "Fields"
+CATEGORY = "Field Codes"
 
 
 def _ask(key, words, kind, value, options=()):
     return {"key": key, "words": words, "kind": kind, "value": value, "options": list(options)}
 
 
-def _need(nid, name, where, text, note="", asks=(), text_from="", word_only=False):
-    return {"id": nid, "name": name, "where": where, "text": text, "text_from": text_from, "note": note, "asks": list(asks), "word_only": word_only}
+def _need(nid, name, where, text, note="", asks=(), text_from=""):
+    return {"id": nid, "name": name, "where": where, "text": text, "text_from": text_from, "note": note, "asks": list(asks)}
 
 
 NEEDS = (
@@ -53,8 +54,6 @@ NEEDS = (
     _need("property", "A fact kept once for the whole file, such as its title", "Header or footer", '{ DOCPROPERTY "<property>" }',
           "Change it once in the file's properties and it changes everywhere.", [_ask("property", "Which one?", "property", "Title", PROPERTIES)]),
     _need("saved", "The date the file was last saved", "Header or footer", '{ SAVEDATE \\@ "MMMM d, yyyy" }', "It changes when the file is saved, not when it is opened."),
-    _need("range", "A range of tables or figures, such as Tables 2-1 through 2-6", "Cross-reference", "", "Made in Word, where the tables are.", word_only=True),
-    _need("ref_page", "A reference with its page, such as Figure 3-2 on page 14", "Cross-reference", "", "Made in Word, where the figure is.", word_only=True),
 )
 _BY = {r["id"]: r for r in NEEDS}
 
@@ -67,8 +66,6 @@ def answers(nid, given=None):
 def problem(nid, given=None):
     """Why these answers cannot be used, in words; "" when they can."""
     r, got = _BY[nid], answers(nid, given)
-    if r["word_only"]:
-        return "This one is made in Word."
     for a in r["asks"]:
         v = got[a["key"]]
         if a["kind"] in ("style", "property"):
@@ -240,5 +237,5 @@ def for_word(std):
     out = []
     for r in NEEDS:
         asks = [dict(a, options=styles(std) if a["kind"] == "style" else a["options"]) for a in r["asks"]]
-        out.append(dict(r, asks=asks, sample="" if r["word_only"] else sample(text(r["id"]))))
+        out.append(dict(r, asks=asks, sample=sample(text(r["id"]))))
     return out

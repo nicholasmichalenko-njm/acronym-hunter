@@ -168,13 +168,13 @@ check("a locked date does not change, so it is fine", rules(extra=lock) == [])
 IDS = ("field_style", "field_missing", "field_outside", "field_date", "field_name", "field_error")
 p = draft(("FILENAME", "Vol1.docx"), ("DATE", "March 3, 2027"))
 for lv in T.LEVELS:
-    got = [f["rule"] for f in T.review(p, lv) if f["group"] == "Fields"]
+    got = [f["rule"] for f in T.review(p, lv) if f["group"] == "Field codes"]
     check(f"Copy Review lists them at {lv}", got == ["field_name", "field_date"], got)
-check("a rule turned off drops its findings", [f["rule"] for f in T.review(p, "full", {"off": ["field_date"]}) if f["group"] == "Fields"] == ["field_name"])
-got = [f for f in T.review(p) if f["group"] == "Fields"]
+check("a rule turned off drops its findings", [f["rule"] for f in T.review(p, "full", {"off": ["field_date"]}) if f["group"] == "Field codes"] == ["field_name"])
+got = [f for f in T.review(p) if f["group"] == "Field codes"]
 out = os.path.join(d, "out.docx"); n = TD.write(p, got, out)
 check("accepted, each is a comment in the copy and changes no words", n["comments"] == 2 and n["changes"] == 0 and n["skipped"] == 0, n)
-hp = draft(extra=header); got = [f for f in T.review(hp) if f["group"] == "Fields"]
+hp = draft(extra=header); got = [f for f in T.review(hp) if f["group"] == "Field codes"]
 n = TD.write(hp, got, os.path.join(d, "out2.docx"))
 check("... a header's too, on the first words", n["comments"] == 2 and n["skipped"] == 0, n)
 cfg = os.path.join(d, "cfg"); os.makedirs(cfg)

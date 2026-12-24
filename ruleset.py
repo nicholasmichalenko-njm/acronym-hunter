@@ -89,8 +89,7 @@ WRITING_META = {
     "heading_case": (SWITCH, "2.65", "Copy Review fixes it; Word: Fix Heading Case (tracked, with a comment)"),
     # 4.267.0 (V1, his cards of 2026-12-20 16:15 to 16:20 MT): voice, flag only; Chicago sets none of these
     "voice_person": (CHOICE, "", "Copy Review checks it; the author rewrites"),
-    # 4.345.0 (RF-1): his pick 2026-12-23 22:38 MT, "Through"
-    "xref_range_word": (CHOICE, "", "Copy Review checks it"),
+    "xref_range_word": (CHOICE, "", "Copy Review checks it"),      # 4.345.0 (RF-1): his pick 2026-12-23 22:38 MT, "Through"
     "voice_tense": (SWITCH, "", "Copy Review checks it; the author rewrites"),
     "voice_weak": (SWITCH, "", "Copy Review checks it against the Style Sheet's weak words; the author rewrites"),
 }
@@ -102,8 +101,7 @@ BASIS = {
     "voice_tense": "Ours, resting on plain language: the Federal Plain Language Guidelines ask for the simplest verb form. "
                    "One tense per section is ours.",
     "voice_weak": "Ours. Chicago sets no rule for promises.",
-    "xref_range_word": "Ours. Chicago takes a word, not a dash, after from or between. A word keeps the hyphens in 2-1 and 2-6 "
-                       "apart from the range.",
+    "xref_range_word": "Ours. Chicago takes a word, not a dash, after from or between. A word keeps 2-1 and 2-6 apart.",
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
@@ -159,8 +157,7 @@ FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car
               "Period on every item": "with a period on every item", "No end marks": "with no end mark",
               "Title case": "title case (Chicago 8.159: Plan for the Ground Segment)",
               "Sentence case": "sentence case (Plan for the ground segment)",
-              "through": "with through (Tables 2-1 through 2-6)", "to": "with to (Tables 2-1 to 2-6)",
-              "En dash": "with an en dash (Tables 2-1\u20132-6)",
+              "through": "with through (Tables 2-1 through 2-6)", "to": "with to (Tables 2-1 to 2-6)", "En dash": "with an en dash (Tables 2-1\u20132-6)",
               "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
 PERSON_WORDS = {"Not set": "as the draft does most (we or the company name)", "We": "as we",
                 "The company name": "by the company name"}

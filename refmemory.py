@@ -5,7 +5,7 @@ when the bookmark is lost, this says which caption or heading it stood on, so it
   read(path)     a draft's own: a row for each hidden bookmark on a caption or heading that something points to: bookmark,
                  kind (Table, Figure..., or Heading), part (label: its label and number, number, words, after: all after the
                  number, all), words without the number, section, alike (how many of that kind have those words)
-  kept(path)     {bookmark: the same}: what Fix Numbers in Stationkeeper Macros 1.67.0 left in the document,
+  kept(path)     {bookmark: the same}: what Update Field Codes in Stationkeeper Macros 1.67.0 left in the document,
                  in document variables named SK References, SK References 2...
   for_word(ws)   the newest filed drafts' rows, for a document with no memory of its own (partdata)
   strip(root)    takes the memory out of word/settings.xml for a copy that goes out

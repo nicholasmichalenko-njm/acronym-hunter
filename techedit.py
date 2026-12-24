@@ -19,7 +19,7 @@ GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Voice"
 LEVELS = {"full": ("Full copy review", GROUPS),
           "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases",
                                                          "Cross-references")),
-          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references", "Fields"))}
+          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references", "Field codes"))}
 SENTENCE_MAX = 25                                   # decision 2; 4.271.0: STE 6.3 (his card 2026-12-20 22:37 MT)
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
@@ -58,7 +58,7 @@ NUMBERED_PART = re.compile(r"\b(Section|Volume|Figure|Table|Attachment|Appendix|
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
 # 4.262.0 to 4.264.0 (TE5 to TE7, "Later groups" of claude/stationkeeper-technical-editing-direction.md): more kinds to
 # filter by in Copy Review's list (the page's controls stay as they are)
-LATER_GROUPS = ("Numbers", "Punctuation", "Hyphens", "Units", "Lists", "Headings", "Fields")
+LATER_GROUPS = ("Numbers", "Punctuation", "Hyphens", "Units", "Lists", "Headings", "Field codes")
 GROUPS += LATER_GROUPS
 LEVELS["full"] = ("Full copy review", GROUPS)
 LEVELS["consistency"] = (LEVELS["consistency"][0], LEVELS["consistency"][1] + LATER_GROUPS)
@@ -274,7 +274,7 @@ def rules():
         ("xref_range_ends", "Cross-references", "A range or list that runs backwards, mixes kinds or names a number that is not there", FIX, "Tables 2-6 through 2-1"),
         ("xref_range", "Cross-references", "A range or list with a number typed by hand, not linked", CHECK, "Tables 2-1 through 2-6"),
         ("xref_range_word", "Cross-references", "A range or list worded another way than Rules says", CHECK, "Tables 2-1 to 2-6"),
-        *((i, "Fields", finds, level, ex) for i, finds, level, ex in FC.RULES))]      # 4.346.0 (RF-5): fieldcheck.py
+        *((i, "Field codes", finds, level, ex) for i, finds, level, ex in FC.RULES))]      # 4.346.0 (RF-5): fieldcheck.py
 
 
 RULE = {r["id"]: r for r in rules()}
@@ -534,7 +534,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
         except Exception:  # noqa: BLE001  (a file the field reader refuses: the rest of the review stands)
             import diag
             diag.swallowed()
-    if xpath and "Fields" in groups:                       # 4.346.0 (RF-5): reports only
+    if xpath and "Field codes" in groups:                       # 4.346.0 (RF-5): reports only
         try:
             out += FC.findings(xpath, on)
         except Exception:  # noqa: BLE001  (as above)

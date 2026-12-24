@@ -1,5 +1,5 @@
 """RF-3, the app's half (open item 270): what each cross-reference of a draft points to, read from the draft itself, goes to
-Word with the effort data, so Fix Numbers can repair a document with no memory of its own; Copy Review reads the memory
+Word with the effort data, so Update Field Codes can repair a document with no memory of its own; Copy Review reads the memory
 Word keeps in a document and names what a broken reference pointed to; a copy for submission has no memory in it.
 Fictional Kestrel files."""
 import json, os, sys, tempfile, zipfile
@@ -111,7 +111,7 @@ f = next(x for x in X.findings(draft(os.path.join(tmp, "o.docx"), lost=True)) if
 check("no memory: as before", f["xref"]["target"] is None and "no longer in the draft" in f["why"], f)
 
 # ---- a copy for submission
-check("Leftovers names it", [i for i in LO.check(m)["items"] if "Fix Numbers" in i["text"]] and not [i for i in LO.check(p)["items"] if "Fix Numbers" in i["text"]], LO.check(m)["items"])
+check("Leftovers names it", [i for i in LO.check(m)["items"] if "Update Field Codes" in i["text"]] and not [i for i in LO.check(p)["items"] if "Update Field Codes" in i["text"]], LO.check(m)["items"])
 r = SS.strip(m); st = zipfile.ZipFile(r["out"]).read("word/settings.xml").decode("utf-8")
 check("Strip setup takes it out, and leaves other variables", "SK References" not in st and 'w:name="Mine"' in st and RM.kept(r["out"]) == {}, st)
 check("the volume itself is as it was", RM.kept(m) != {})
