@@ -4,7 +4,8 @@ uploaded"). One window for every place a document can go, for one document or se
 effort, a program, a new one, or the Acronym Finder. It takes the place of Move to..., Move to another effort... (4.181.0,
 skqt/docmoveeffort) and Take out to the Acronym Finder... (4.190.0).
 
-An effort asks the folder; a program keeps its files in Program Documents. Between an effort and a program the type is
+An effort asks the folder, from its own; a program keeps its files in Program Documents, and asks which folder only when it
+has subfolders there. No folder of one side is offered, or made, on the other. Between an effort and a program the type is
 asked in the same window, since their lists differ: it is never guessed, and a type both sides have is kept. What goes
 with the document (its versions, finds, decisions, readings, the terms it alone put on the list) is said before it goes.
 The work is docmove's; the document then leaves through the Trash here, so nothing is lost.
@@ -120,7 +121,17 @@ class MoveTo(QDialog):
         return "program" if t == NEW_PROGRAM or t in MV.programs(self.host.efforts) else "effort"
 
     def asks_folder(self):
-        return self.target() == HERE or self.target() != FINDER and self.to_side() == "effort"
+        return self.target() != FINDER and (self.to_side() == "effort" or len(self.program_folders()) > 1)
+
+    def program_folders(self):
+        """The folders of the program picked: Program Documents, then what is in it."""
+        import programs as PG
+        t = self.target()
+        if t == NEW_PROGRAM:
+            return [PG.DOCS]
+        from . import doctree as DT
+        got = DT.choices(self.page) if t == HERE else F.places(_lib_at(self.host, t))
+        return [PG.DOCS] + [p for p in got if p != PG.DOCS and (t == HERE or p.startswith(PG.DOCS + "/"))]
 
     def asks_type(self):
         return self.to_side() != self.side
@@ -128,7 +139,7 @@ class MoveTo(QDialog):
     def picked(self):
         t = self.target()
         for w, on in ((self.name, t in (NEW, NEW_PROGRAM)), (self.saved, t == NEW), (self.folder, self.asks_folder()),
-                      (self.fixed, t not in (HERE, FINDER) and self.to_side() == "program"), (self.type, self.asks_type())):
+                      (self.fixed, t != FINDER and self.to_side() == "program" and not self.asks_folder()), (self.type, self.asks_type())):
             self._show(w, on)
         self._fill_folder(); self._fill_type(); self._say()
         self.check()
@@ -151,7 +162,11 @@ class MoveTo(QDialog):
             gives = {p: T.folder_type(lib, p) for p in places}
         self.folder.blockSignals(True)
         self.folder.clear()
-        for p in [""] + places:
+        if self.to_side() == "program":                       # never loose beside Program Documents
+            places = self.program_folders()
+        else:
+            places = [""] + places
+        for p in places:
             self.folder.addItem(DT.name_of(p, lib), p)
         mine = T.of(self.lib, d)
         at = now if now in places or t == HERE else next((p for p in places if gives.get(p) in mine and gives.get(p)), "")
@@ -217,14 +232,14 @@ class MoveTo(QDialog):
     def check(self):
         why = self.why()
         self.reason.setText(why); self.reason.setVisible(bool(why))
-        still = self.target() == HERE and all(F.place_of(self.lib, d) == self.folder.currentData() for d in self.docs)
+        still = self.target() == HERE and all(F.place_of(self.lib, d) == self.answer()["place"] for d in self.docs)
         self.go.setEnabled(not why and not still)
         return why
 
     def answer(self):
         t = self.target()
         if t == HERE:
-            return {"place": self.folder.currentData()}
+            return {"place": self.folder.currentData() if self.asks_folder() else self.program_folders()[0]}
         a = {"terms": self.terms.isChecked() and bool(self.listed)}
         if t == FINDER:
             return dict(a, finder=True)
