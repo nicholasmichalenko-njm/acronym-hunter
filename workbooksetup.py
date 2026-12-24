@@ -500,6 +500,7 @@ def write(paras, pg, out_path, template=None):
     if tmp is None:                                    # QP-2: its author sees the template's Quick Parts in Word
         import templatelink as TK
         TK.link(out_path, template)
+        TK.beside(out_path, template)
     return out_path
 
 

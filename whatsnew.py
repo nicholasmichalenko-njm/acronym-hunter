@@ -11,7 +11,7 @@ WHATS_NEW = {
     "4.343.0": ["The Quick Parts in a template are the ones on your list: the name, category and menu you gave them, with every style they need. A style with the same "
                 "name is used once, never doubled.",
                 "Captions and page numbers inside a Quick Part follow Formatting.",
-                "A setup is attached to its Word template, so its authors have the effort's Quick Parts in Word.",
+                "A setup is attached to its Word template, so its authors have the effort's Quick Parts in Word. A copy of the template is kept beside it: keep the two together.",
                 "Word's own table styles are gone from the app: none is put on, asked for or checked. A table's design is its Quick Part, kept as you drew it."],
     "4.341.0": ["Copy Review and Word now work as one technical edit. After Review, and after each answer, the effort's data tells Word which findings no "
                 "macro can fix. Word's new Technical Edit window (Stationkeeper Macros 1.59.0) lists them under By Hand.",

@@ -74,6 +74,7 @@ SN.add_ref(M, "1.1 Thermal Design", path=os.path.join(d, "Kestrel Thermal Analys
 SN.add_ref(M, "1.1 Thermal Design", note="Use the eclipse numbers from the analysis.")
 out3 = ST.make_all(M, os.path.join(d, "exports3"), cfg, effort_name="Kestrel")
 cm = SCM.comments_of(out3[0]["setup"])
+check("QP-2: its template is beside each setup too, where Word looks on another PC", all(os.path.isfile(os.path.join(os.path.dirname(x["setup"]), os.path.basename(x["template"]))) for x in out))
 check("QP-2: with comments in it, the setup is still attached to its template", TK.linked(out3[0]["setup"]) == os.path.abspath(out3[0]["template"]))
 check("Make the setup: each reference for authors is a Word comment on its heading", len(cm) == 2
       and ("Stationkeeper", "Reference: Kestrel Thermal Analysis.docx (section 3)") in cm, cm)

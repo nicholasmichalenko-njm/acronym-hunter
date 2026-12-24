@@ -5986,8 +5986,9 @@ QUICK PARTS YOU CAN DEPEND ON (4.343.0 and 4.344.0)
   - Edit in Word opens the part itself. Save it there, then press Save Back: the styles, lists, headers and pictures come
     with it. The version before is kept.
   - A template gets each Quick Part with the styles it needs. Captions and page numbers inside a part follow Formatting.
-  - A setup is attached to the template it was made from, so its authors find the effort's Quick Parts in Word. Moving or
-    deleting that template breaks the link; Word then shows its own Quick Parts only.
+  - A setup is attached to the template it was made from, so its authors find the effort's Quick Parts in Word. A copy
+    of the template is kept beside the setup, because Word looks there on another author's PC. Send or move the two
+    together; without the template, Word shows its own Quick Parts only.
   - A table's design is its Quick Part, kept as you drew it. Word's own table styles are not used, asked for or checked.
   - Stationkeeper Macros 1.66.0 works from the same list. Quick Parts finds one, puts it in, saves the selection as one and
     updates the ones in a document that have changed. Fix This Table gives a table a table Quick Part's look. Fix Numbers

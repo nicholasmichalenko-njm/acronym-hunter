@@ -10,10 +10,11 @@ Word is not told to update the document's styles when it opens (linkStyles stays
 
   target, path_of   the address Word writes for a path, and back
   link              attaches a template to a document
+  beside            a copy of the template in the document's folder, where Word looks when the address is not there
   linked            the template a document is attached to
   name_in, name_of  the template name a document carries; the name a template goes by
 Nothing leaves the PC."""
-import os, re, zipfile
+import filecmp, os, re, shutil, zipfile
 from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape, unescape
 
@@ -140,3 +141,26 @@ def link(path, template, version=None):
         if os.path.exists(tmp):                        # stopped part-way: no half file beside the document
             os.remove(tmp)
     return True
+
+
+def beside(path, template):
+    """A copy of the template in the document's own folder. Word looks there, and in no folder below it, when the
+    template is not at its address: on another author's PC the synced folder has another path (seen in Word 2026-12-24).
+    Returns the copy's path; "" when it could not be made. A different file of that name is never written over."""
+    if os.path.splitext(template)[1].lower() not in TEMPLATES or not os.path.isfile(template):
+        return ""                                      # a Word document is not attached, so a copy would do nothing
+    to = os.path.join(os.path.dirname(os.path.abspath(path)), os.path.basename(template))
+    tmp = to + ".part"
+    try:
+        if os.path.exists(to):
+            return to if os.path.samefile(to, template) or filecmp.cmp(to, template, shallow=False) else ""
+        shutil.copyfile(template, tmp)
+        os.replace(tmp, to)
+        return to
+    except OSError:                                    # the setup itself is whole and attached
+        import diag
+        diag.swallowed()
+        return ""
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
