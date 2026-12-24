@@ -104,6 +104,6 @@ def make_quick_part(std, part, kind, name, category="", gallery="", parts_dir=""
     src = QM.make_source(parts_dir, [{"name": name, "category": category or "Stationkeeper", "gallery": gallery, "xml": b[kind],
                                       "media": b.get(kind + "_media") or []}], label=name)
     entry = {"name": name, "category": category or "Stationkeeper", "source": os.path.basename(src), "gallery": gallery, "made_here": True}
-    qp = std.setdefault("quick_parts", {"one_gallery": True, "entries": []})
+    qp = std.setdefault("quick_parts", {"one_gallery": False, "entries": []})
     qp["entries"] = [e for e in qp.get("entries") or [] if e.get("name") != name] + [entry]
     return entry

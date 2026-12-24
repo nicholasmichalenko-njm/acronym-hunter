@@ -60,7 +60,7 @@ rows = [(pg.cats.item(r).text(), pg.cats.item(r).data(Qt.UserRole), pg.cats.item
 heads = [t for t, k, _l in rows if k is None]
 keys = [k for _t, k, _l in rows if k]
 check("one list, the page first, then text and tables", heads == ["THE PAGE", "TEXT AND TABLES"]
-      and keys == ["page_setup", "pagination", "hf", "sections", "toc", "theme", "fonts", "heading_numbering", "lists", "table_styles", "table_looks", "captions"], rows)
+      and keys == ["page_setup", "pagination", "hf", "sections", "toc", "theme", "fonts", "heading_numbering", "lists", "table_looks", "captions"], rows)
 check("... styles and covers are not in it (Styles and Quick Parts hold them)", not {"para_styles", "char_styles", "covers", "titles", "backers"} & set(keys))
 check("a heading cannot be picked; the first section is", pg.cats.currentRow() == 1 and not (pg.cats.item(0).flags() & Qt.ItemIsSelectable))
 check("each section knows its library", dict((k, l) for _t, k, l in rows if k)["hf"] == "layout" and dict((k, l) for _t, k, l in rows if k)["lists"] == "formatting")

@@ -109,8 +109,8 @@ check("Quick Parts by what they are (3.98.0): the CUI header under Headers and f
 pp.tabs.setCurrentIndex(8); app.processEvents()
 check("Quick Parts: their own tab, one row each", pp.kind == "quick" and pp.rows.count() == 2)
 pp.rows.clearSelection(); pp.rows.item(0).setSelected(True)
-check("a Quick Part's row: Change it, Open in Word, Bring back, Details (3.98.0)", [a.text() for a in pp.row_menu(run=False).actions()][:4]
-      == ["Change it...", "Open in Word", "Bring back as a new version...", "Details: category, gallery, pages it fills..."])
+check("a Quick Part's row: Change it, Draw with Word, Details (Rename, Edit in Word and Save Back are on the row, QP-3)", [a.text() for a in pp.row_menu(run=False).actions()][:4]
+      == ["Change it...", "Draw with Word", "Details: pages it fills, its own fonts...", "Versions..."])
 check("the right side shows no fill-ins for a Quick Part", not pp.fills.isVisibleTo(w))
 from PySide6.QtWidgets import QLabel as _QL
 uses = [pp.rows.itemWidget(pp.rows.item(i)).findChild(_QL, "partUses") for i in range(pp.rows.count())]

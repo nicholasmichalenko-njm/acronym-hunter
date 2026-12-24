@@ -57,7 +57,7 @@ def place(lib, item):
     """(library, category) for an item."""
     k = item.get("kind")
     if k == "quickpart":
-        return "quickparts", str(_values(lib, item).get("category") or "") or NO_CATEGORY
+        return "quickparts", lib.menu_of(item)[0] or NO_CATEGORY
     if k == "style":
         t = _values(lib, item).get("type")
         return "formatting", {"character": "char_styles", "table": "table_styles"}.get(t, "para_styles")

@@ -12,7 +12,8 @@ it stays to decide, though the term is on the list. Every sign is decided in _si
             out beside the term outranks any phrase
   read      the term was read there from a picture, and the reader was not sure of it (below READ_SURE; HP-B)
 A place with the last is held and answered on its own. For the others a document is held once, at its first place; one that
-spells out both the list's meaning and another is held at each place that spells out the other. Same Meaning settles it under the list's; Keep Both adds the other meaning to the term.
+spells out both the list's meaning and another is held at each place that spells out the other.
+He assigns the term to a meaning (skqt/heldcard): one on the list settles it, a new one is added beside those there.
 
 What is kept, by term and document, in the effort's settings under KEY (it goes with the document, acrdocpart.SETTINGS):
   "seen"               settled before 4.348.0: what the document spelled out then (None until it is scanned again)
@@ -22,7 +23,7 @@ A place id is the meaning (or the line read) and which of its places in the docu
 when what it spells out has changed.
 
 holds(s) -> {(page, term): hold}; held(s, page, term) -> hold or None; hold: {"term", "key", "doc", "why", "line", "tip",
-"other" (the meaning Keep Both adds, "" when it is his to pick), "listed" (the list holds both already)}
+"other" (the other meaning that is offered, "" when it is his to pick), "listed" (the list holds both already)}
 answer(s, page, term, "same" or "both", meaning) -> what takes it back; added(s, terms, page) an Add is an answer too
 for_doc(s, term, *names) -> the term's definition with that document's own meaning first
 Rules only (No AI); nothing leaves the PC. No Qt."""
@@ -238,7 +239,7 @@ def _records(s, t, doc):
 
 
 def _stands(r, mine):
-    """An answer holds, unless it was Keep Both and that meaning has left the list since."""
+    """An answer holds, unless it added a meaning and that meaning has left the list since."""
     return r.get("use") == "same" or r.get("use") == "both" and norm(r.get("mean")) in mine
 
 
@@ -416,8 +417,9 @@ def _with(old, mean):
 
 
 def answer(s, key, term, use, mean="", looked=True):
-    """Same Meaning ("same") or Keep Both ("both") at a held place. mean: the other meaning, when it is not the one
-    filled in; with "same", which of the list's meanings it is (not said: none is kept as the document's). The answer covers a doubtful reading at that place too, unless
+    """The answer "same" (a meaning on the list) or "both" (another, added beside them) at a held place. mean: the other meaning, when it is not the one
+    filled in; with "same", which of the list's meanings it is (not said: none is kept as
+    the document's). The answer covers a doubtful reading at that place too, unless
     he has not looked at it (looked). Returns the function that takes it back, or None."""
     h = held(s, key, term)
     if h is None or use not in ("same", "both"):

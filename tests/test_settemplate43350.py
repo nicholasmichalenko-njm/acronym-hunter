@@ -115,7 +115,8 @@ with zipfile.ZipFile(word) as zi, zipfile.ZipFile(tabled, "w") as zo:
 import prodlearn as PL
 with ES.as_global():
     seen = PL.learn(tabled, PRL.engine_ready(PRL.load(cfg)["company"]))
-check("(the file does hold a Word table style)", "Harbor Grid" in str((seen.areas.get("table_styles") or {}).get("layer")), seen.error or sorted(seen.areas))
+check("(the file does hold a Word table style, and is read)", b"Harbor Grid" in zipfile.ZipFile(tabled).read("word/styles.xml") and "styles" in seen.areas, seen.error or sorted(seen.areas))
+check("4.343.0: learning from a file no longer offers its Word table styles", "Harbor Grid" not in str(seen.areas) and "table_styles" not in seen.areas, sorted(seen.areas))
 s2, _n = ST.from_word(cfg, "Tabled", "efforts", tabled)
 with ES.as_set(s2["id"]):
     co2 = PRL.load(cfg)["company"]

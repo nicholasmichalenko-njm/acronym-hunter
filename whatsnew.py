@@ -16,6 +16,17 @@ WHATS_NEW = {
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
                 "on your lists are not reopened.",
                 "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses."],
+    "4.344.0": ["Quick Parts, one page: each row has its picture, name, category and the menu it has in Word. Rename changes the name in every template made from "
+                "then on. Edit in Word opens the part itself, and Save Back takes in what you saved with its styles, lists and pictures.",
+                "A Quick Part in a document remembers which one it is. When you change one, Word lists the documents' old ones and updates those you pick, only when "
+                "the document is on the effort's template (your rule of 2026-12-23).",
+                "Stationkeeper Macros 1.66.0 has three new tools for this: Quick Parts, Fix This Table and Fix Numbers. What someone saves as a Quick Part in Word comes to "
+                "the effort's list, marked Added from Macro, and never to the Global one."],
+    "4.343.0": ["The Quick Parts in a template are the ones on your list: the name, category and menu you gave them, with every style they need. A style with the same "
+                "name is used once, never doubled.",
+                "Captions and page numbers inside a Quick Part follow Formatting.",
+                "A setup is attached to its Word template, so its authors have the effort's Quick Parts in Word. A copy of the template is kept beside it: keep the two together.",
+                "Word's own table styles are gone from the app: none is put on, asked for or checked. A table's design is its Quick Part, kept as you drew it."],
     "4.342.0": ["Submission Check and Check the Drafts now read a number such as Table 2-7 as one table. They used to read it as Tables 2 to 7, and "
                 "said tables were missing or never mentioned when they were fine.",
                 "Tables 2-1 to 2-6 counts as a mention of all six, and so does a list such as Tables 2-1, 2-2, and 2-3. Figures and exhibits "
@@ -749,34 +760,6 @@ WHATS_NEW = {
                "red, and the selected part says what a template would do about it.",
                "Make templates checks the Quick Parts against the style sets: it names each style a Quick Part uses that "
                "the template's style sets lack. Until now such a style came in from the Quick Part's own file, unseen."],
-    "4.36.0": ["Effort Formatting shows where the effort's standards differ from the Global Standards: each difference on "
-               "its own row, in color, with this effort's value and the Global value side by side.",
-               "The effort's own value is the one in use. Choose Global on a row to use the Global value there, and "
-               "This effort to go back. Neither value is lost, so each choice is made and unmade in one click.",
-               "See the changes..., Take for this effort and Send to the Global Standards are gone from the effort."],
-    "4.35.1": ["Create another version... on a style's row makes another style of the same name for the sets you tick, "
-               "such as a tighter Body for Page-limited RFP. A set holds one style of a name, and the two are told apart "
-               "by their sets. Each has its own history; a change reaches the sets on that version and only those.",
-               "Bring in from a file on Styles shows each value a document would change in a style you have, before "
-               "anything changes. Two ways: Only what differs (your style keeps everything else) or Everything the "
-               "document has (your style becomes the document's).",
-               "A style brought in over one you have is that style's new latest version, for every set that uses it. "
-               "Keep both and Skip stay on the row; Bring in no longer waits for an answer on each."],
-    "4.35.0": ["A style has one history. Each saved change is a new version, and the latest is the one in use in every "
-               "set that uses the style. For a different look in one set, use Duplicate...",
-               "Versions... on a style's row lists every version, latest first, with when, who and what changed. "
-               "Restore this version puts an earlier one on top as a new version; nothing is removed.",
-               "More > Restore every style as of... takes every style back to a time you pick, after showing which "
-               "would change. More > Undo the restore puts back what was latest."],
-    "4.34.0": ["Global Standards has its own page, in the menu beside Settings. It opens whether or not an effort is open "
-               "and always changes the Global Standards; an open effort keeps its own standards.",
-               "A change saved there reaches everyone at once: no Update button. Other PCs get it the next time they "
-               "open Stationkeeper. The number is in the window's title on every PC.",
-               "Who has it: each PC that reads the linked folder leaves its own line, with the version it is on.",
-               "Save a file to share... writes the Global Standards in one file for a PC with no shared folder."],
-    "4.33.1": ["A style's form names its numbering: a heading level's style says Heading numbering and its level, a list "
-               "level's style says which list. Change the numbering... opens that scheme in the standards, where every "
-               "level of it is set; your saved schemes stay in the library."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

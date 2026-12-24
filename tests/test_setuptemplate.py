@@ -57,6 +57,9 @@ pm = re.search(r'w:styleId="SKPMDirection".*?</w:style>', sty, re.S).group(0)
 check("PM direction in its style, shown (as chosen)", 'w:pStyle w:val="SKPMDirection"' in doc and "<w:vanish" not in pm and "Lead with the test campaign" in doc)
 check("no colors typed on the text: the styles carry them", 'w:color w:val="7030A0"' not in doc.split("<w:body>")[1])
 check("the file says which template and version it was written on", "SK Template Version" in z.read("docProps/custom.xml").decode())
+import templatelink as TK
+check("QP-2: each setup is attached to the template it was made on", all(TK.linked(x["setup"]) == os.path.abspath(x["template"])
+      and TK.name_in(x["setup"]) == TK.name_of(x["template"]) == x["template_name"] for x in out), [TK.linked(x["setup"]) for x in out])
 import templatecheck as TC
 vr = TC.validate(out[0]["setup"])
 check("the setup passes the validation report: every style it uses is defined, every field points somewhere", not vr.problems(), vr.text())
@@ -71,6 +74,8 @@ SN.add_ref(M, "1.1 Thermal Design", path=os.path.join(d, "Kestrel Thermal Analys
 SN.add_ref(M, "1.1 Thermal Design", note="Use the eclipse numbers from the analysis.")
 out3 = ST.make_all(M, os.path.join(d, "exports3"), cfg, effort_name="Kestrel")
 cm = SCM.comments_of(out3[0]["setup"])
+check("QP-2: its template is beside each setup too, where Word looks on another PC", all(os.path.isfile(os.path.join(os.path.dirname(x["setup"]), os.path.basename(x["template"]))) for x in out))
+check("QP-2: with comments in it, the setup is still attached to its template", TK.linked(out3[0]["setup"]) == os.path.abspath(out3[0]["template"]))
 check("Make the setup: each reference for authors is a Word comment on its heading", len(cm) == 2
       and ("Stationkeeper", "Reference: Kestrel Thermal Analysis.docx (section 3)") in cm, cm)
 check("... none in a volume with no references", SCM.count(out3[1]["setup"]) == 0 if len(out3) > 1 else True)
@@ -107,6 +112,7 @@ out4 = ST.make_all(M, os.path.join(d, "exports4"), cfg, effort_name="Kestrel")
 txt = [t for t in DP.texts(out4[0]["setup"]) if t.strip()]
 check("the cover is placed first inside the setup, filled", txt[0] == out4[0]["volume"], txt[:3])
 check("the back cover is placed last", txt[-1] == "Kestrel Back Cover", txt[-2:])
+check("QP-2: with designs placed in it, the setup is still attached to its template", TK.linked(out4[0]["setup"]) == os.path.abspath(out4[0]["template"]))
 check("each design is its own Word section", DP.sections(out4[0]["setup"]) >= DP.sections(out3[0]["setup"]) + 2)
 with _zf.ZipFile(out4[0]["setup"]) as z:
     names = z.namelist(); doc = z.read("word/document.xml").decode(); sty = z.read("word/styles.xml").decode()

@@ -568,7 +568,7 @@ TOPICS = [
    "footer on a page; a table look as a sample table; captions as sample captions; the TOC as entries.",
    "Draw with Word: Word draws covers, title pages, back covers, headers and footers and the TOC as they will print, and the "
    "picture is kept until the item changes."],
-  ["Table looks (fills and borders by row role) are here; Word table styles are in Formatting Standards."]),
+  ["Table looks (fills and borders by row role) are here. A table's design is a Quick Part; Word's own table styles are not used."]),
  ("profiles", "Templates", "Effort Profiles",
   "Each effort type's profiles (Technical Volume, Management Volume, Orals...), built by picking from the libraries: one part "
   "per decision, filled from Formatting Standards, Quick Parts and Layout, with the RFP's size limits checked as you pick.",
@@ -750,7 +750,7 @@ TOPICS = [
    "What Check reports: each section that has checks (Captions, Table of contents, Headers and footers, Page sizes and "
    "margins) lists them at the bottom. Check reads them; nothing is changed.",
    "Quick Parts: Add from a template or document... lists the Quick Parts every template from this standard carries, "
-   "all in Word's Quick Parts gallery under your numbered categories. Their fonts and sizes follow this standard's styles "
+   "each in the Word menu it has on the Quick Parts page. Their fonts and sizes follow this standard's styles "
    "(3.48.0): typed fonts and sizes inside them come off when a template is made, symbol fonts aside. Tick Keep its own "
    "fonts for a Quick Part that must stay exactly as built.",
    "Fields (called Fill-ins before 3.25.0): field codes for a value typed once that shows everywhere: a cover style read "

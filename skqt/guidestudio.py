@@ -25,7 +25,7 @@ STUDIO = \
 FORMATSTD = \
 ("formatstd", "Templates", "Page Layout",
   "The page and what sits on it, in one list (4.28.0: Formatting and Layout are one screen). The page: page setups, pagination, "
-  "headers and footers, sections, the contents. Text and tables: theme, font sets, heading numbering, lists, table styles, table looks, captions.",
+  "headers and footers, sections, the contents. Text and tables: theme, font sets, heading numbering, lists, table looks, captions.",
   "When a new template or Word document comes in; when the team changes a style; before building an effort profile.",
   ["Three panes: the categories with their counts; the category's items with their effort types, status, version and where each "
    "came from; the selected item's picture and every value it holds.",
@@ -145,6 +145,8 @@ DESIGNS = \
    "On the right, What fills it: type the fill-in each styled paragraph takes, or leave it blank to keep the words as written.",
    "To change a page: right-click, Open in Word, save your changes as a new file, then Bring back as a new version... The "
    "version you started from stays; Name this version... says what each one is for.",
+   "A Quick Part's row has Rename, Edit in Word and Word menu. Edit in Word opens the part on its own; save it and close it there, "
+   "then press Save Back on the row: every set that uses the part has the change. Word menu says where authors find it in Word.",
    "Drag rows onto a part set on the left. A set holds one version of each part."],
   ["Setups already made keep the copy of the page they used.",
    "A table's sample row repeats once per entry when Setup fills it (an Acronyms table: term, meaning).",

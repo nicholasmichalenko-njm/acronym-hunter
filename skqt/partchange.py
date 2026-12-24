@@ -1,12 +1,10 @@
 """Change a part (3.98.0; canvas "Libraries and Sets", board 5): three ways, each saved as a new version (the version it
 came from stays). 1. The style first: the styles the part names (change them on Styles and every part follows) and the
 formatting typed into it, which the styles cannot change (Let the styles decide). 2. Make a variant: cell padding, the
-table's width, its column widths, its rows' height, its table style, a paragraph style swapped for another; with a
-name and the set it goes into. 3. Anything else in Word: Open in Word, then Bring back as a new version. Rules:
+table's width, its column widths, its rows' height, a paragraph style swapped for another; with a
+name and the set it goes into. 3. Anything else: Edit in Word, then Save Back on its row (partrow). Rules:
 partvariant. Nothing leaves the PC."""
-import os
-
-from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLineEdit,
+from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout, QLineEdit,
                                QVBoxLayout)
 
 import diag
@@ -32,7 +30,7 @@ class ChangePart(QDialog):
         self.page, self.lib, self.iid = page, page.lib, iid
         self.item = self.lib.get(iid)
         self.path, self.name = PV.source_of(self.lib, self.item)
-        self.setWindowTitle(f"Change {self.name}")
+        self.setWindowTitle(f"Change {self.lib.base_of(self.item)}")
         self.resize(1240, 700)
         self.result_item = None
         h = QHBoxLayout(self); h.setSpacing(D.SPACE["l"])
@@ -53,7 +51,7 @@ class ChangePart(QDialog):
         v1.addWidget(self.typed_box); v1.addStretch(1)
         h.addWidget(c1, 2)
         # 2 make a variant
-        c2, v2 = _col(f"2  MAKE A VARIANT: {self.name.upper()} v{self.item.get('version') or 1}")
+        c2, v2 = _col(f"2  MAKE A VARIANT: {self.lib.base_of(self.item).upper()} v{self.item.get('version') or 1}")
         self.table = PV.table_of(self.path, self.name)
         f = QFormLayout(); f.setHorizontalSpacing(12); v2.addLayout(f)
         self.pad = {}
@@ -70,11 +68,6 @@ class ChangePart(QDialog):
             f.addRow("Column widths (in)", self.cols)
             self.row_h = QDoubleSpinBox(); self.row_h.setRange(0, 5); self.row_h.setDecimals(2); self.row_h.setSpecialValueText("as it is")
             self.row_h.setValue(float(self.table["row_height"] or 0)); f.addRow("Row height, at least (in)", self.row_h)
-            self.tstyle = QComboBox(); self.tstyle.addItem(f"{self.table['style'] or 'none'} (as it is)", "")
-            for nm, typ in self.used:
-                if typ == "table" and nm != self.table["style"]:
-                    self.tstyle.addItem(nm, nm)
-            f.addRow("Table style", self.tstyle)
         else:
             f.addRow(D.label("This part has no table: its paragraph styles can be swapped.", "muted"))
         self.swap_from = QComboBox(); self.swap_to = QComboBox()
@@ -108,15 +101,11 @@ class ChangePart(QDialog):
         h.addWidget(c2, 4)
         # 3 anything else: in Word
         c3, v3 = _col("3  ANYTHING ELSE: IN WORD")
-        v3.addWidget(D.label("<b>Open in Word</b> opens this version on its own in a small Word file. Change anything Word can, "
-                             "then save. The library copy stays as it was until you bring it back.", None))
-        self.b_open = D.button("Open in Word", None, lambda: self.open_word()); v3.addWidget(self.b_open)
-        self.back_label = QLineEdit(); self.back_label.setPlaceholderText("Name the version you bring back")
-        v3.addWidget(self.back_label)
-        self.b_back = D.button("Bring back as a new version...", None, lambda: self.bring_back()); v3.addWidget(self.b_back)
+        v3.addWidget(D.label("<b>Edit in Word</b> opens it on its own. Change anything Word can, save it and close it, then press "
+                             "<b>Save Back</b> on its row. It stays as it is here until then.", None))
+        self.b_open = D.button("Edit in Word", None, lambda: self.open_word()); v3.addWidget(self.b_open)
         v3.addStretch(1)
         h.addWidget(c3, 2)
-        self.opened = ""
 
     # ------------------------------------------------------------ actions
     def open_styles(self):
@@ -159,8 +148,6 @@ class ChangePart(QDialog):
                 o["columns"] = cols
             if self.row_h.value() > 0 and self.row_h.value() != (self.table["row_height"] or 0):
                 o["row_height"] = self.row_h.value()
-            if self.tstyle.currentData():
-                o["table_style"] = self.tstyle.currentData()
         if self.swap_from.currentData() and self.swap_to.currentData() and self.swap_from.currentData() != self.swap_to.currentData():
             o["swap"] = {self.swap_from.currentData(): self.swap_to.currentData()}
         return o
@@ -177,24 +164,11 @@ class ChangePart(QDialog):
         return self.done_with(it, st, "variant")
 
     def open_word(self):
-        import tempfile
-        out = PV.export(self.lib, self.item, tempfile.mkdtemp(prefix="sk_part_"))
-        self.opened = out or ""
-        if out and not os.environ.get("AH_TEST"):
-            from PySide6.QtCore import QUrl
-            from PySide6.QtGui import QDesktopServices
-            QDesktopServices.openUrl(QUrl.fromLocalFile(out))
-        self.page.host.status("Opened in Word. Save it, then Bring back as a new version." if out else "The part could not be opened.")
+        """QP-3: one way to change a part in Word, the row's own."""
+        from . import partrow
+        out = partrow.edit(self.page, "q:" + self.item["id"])
+        self.reject()
         return out
-
-    def bring_back(self, path=None):
-        if path is None:
-            path, _f = QFileDialog.getOpenFileName(self, "The part saved in Word", os.path.dirname(self.opened) if self.opened else "",
-                                                   "Word (*.docx *.dotx)")
-            if not path:
-                return None
-        it, st = PV.bring_back(self.lib, self.item, path, self.back_label.text().strip())
-        return self.done_with(it, st, "from Word")
 
 
 def change(page, iid, run=True):

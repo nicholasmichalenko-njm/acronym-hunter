@@ -38,8 +38,8 @@ w.go("formatstd"); app.processEvents()
 fp = w.formatstd_page
 check("the first time it opens, the standards become library items", fp.converted and fp.converted["new"] > 5 and "library items" in fp.note.text())
 cats = [fp.cats.item(r).text() for r in range(fp.cats.count())]
-check("the categories, each with its count (3.98.0: paragraph and character styles are on Styles)", {t for k_, t, _ks in LC.CATEGORIES["formatting"] if k_ not in ("para_styles", "char_styles")} <= {c.split(" (")[0] for c in cats}
-      and "Paragraph styles" not in [c.split(" (")[0] for c in cats] and fp.moved_note.isVisibleTo(w), cats)   # 4.28.0: in Page Layout's one list
+check("the categories, each with its count (3.98.0: paragraph and character styles are on Styles)", {t for k_, t, _ks in LC.CATEGORIES["formatting"] if k_ not in ("para_styles", "char_styles", "table_styles")} <= {c.split(" (")[0] for c in cats}
+      and not {"Paragraph styles", "Table styles"} & {c.split(" (")[0] for c in cats} and fp.moved_note.isVisibleTo(w), cats)   # 4.28.0: in Page Layout's one list
 fp.select_category("para_styles"); app.processEvents()
 names = [fp.t.item(r, 0).text() for r in range(fp.t.rowCount())]
 check("a category lists its items with effort types, status, version and where each came from",

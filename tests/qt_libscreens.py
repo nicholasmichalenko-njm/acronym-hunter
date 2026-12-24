@@ -53,7 +53,8 @@ check("a Quick Part shows its card as a sketch, and every value", qp.picture.sou
       and not qp.picture.grab().isNull())
 n = qp.set_category("09 Kestrel moved")
 check("Category... moves a Quick Part to another category", n == 1 and qp.category() == "09 Kestrel moved"
-      and TL.Library(cfg).values(TL.Library(cfg).get(first["id"]))["category"] == "09 Kestrel moved")
+      and TL.Library(cfg).menu_of(TL.Library(cfg).get(first["id"]))[0] == "09 Kestrel moved"      # 4.343.0 (QP-1): on the part
+      and TL.Library(cfg).values(TL.Library(cfg).get(first["id"]))["category"] != "09 Kestrel moved")   # ... not in what finds it in its file
 qp.select(first["id"])
 check("Pages... types its pages", qp.type_pages(3) and qp.t.item(qp.t.currentRow(), 5).text().startswith("3 (typed)"))
 

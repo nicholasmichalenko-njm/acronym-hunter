@@ -81,9 +81,11 @@ def of_item(lib, it):
     src = v.get("source") or ""
     if not src:
         return []
-    by = of_file(lib.source_path(src))
-    return list(by.get(key(v.get("entry") or lib.base_of(it), v.get("category") or ""))
-                or by.get(key(v.get("entry") or lib.base_of(it), "")) or [])
+    by, name = of_file(lib.source_path(src)), v.get("entry") or lib.base_of(it)
+    hit = by.get(key(name, v.get("category") or ""))
+    if hit is None:                                    # its category was changed in the app before QP-1: by its name alone
+        hit = next((x for k, x in by.items() if k.split("\n")[0] == name), [])
+    return list(hit)
 
 
 def library_names(lib):
