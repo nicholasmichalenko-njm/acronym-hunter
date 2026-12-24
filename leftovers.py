@@ -18,7 +18,7 @@ TRACKED = "Tracked change"
 PLACE = "Placeholder"
 KINDS = (SETUP, PROPS, REFS, CHOICE, HIDDEN, WHITE, COMMENT, TRACKED, PLACE)
 WHY = {SETUP: "The setup's reference text (the RFP's words, PM direction, notes) left in the volume. Plan > Setup > Strip setup... makes a clean copy.",
-       PROPS: "A file property the setup wrote. Strip setup... takes it out (or File > Info > Properties).",
+       PROPS: "Something Stationkeeper wrote in the file. Strip setup... takes it out (or File > Info > Properties, or Metadata Clean Copy in Word).",
        HIDDEN: "Hidden text prints into a PDF when Print hidden text is on, and Document Inspector shows it to anyone.",
        WHITE: "White text on a light page is invisible, but it is still in the file and the PDF.",
        COMMENT: "A comment still in the file.",
@@ -112,6 +112,9 @@ def check(path):
         custom = z.read("docProps/custom.xml").decode("utf-8", "replace") if "docProps/custom.xml" in names else ""
     for m in re.finditer(r'name="(Stationkeeper[^"]*)"', custom):
         items.append({"kind": PROPS, "where": "File properties", "text": m.group(1)})
+    import refmemory
+    if refmemory.kept(path):                               # 4.347.0 (RF-3)
+        items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Fix Numbers in Word"})
     head = "(before the first heading)"
     for p in body.iter(W + "p"):
         ppr = p.find(W + "pPr")

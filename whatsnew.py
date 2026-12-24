@@ -6,7 +6,11 @@ WHATS_NEW = {
                 "First and last term on this page, and Table number by chapter.",
                 "Each one shows a sample and asks only what it needs. The code is written for you; See the code shows it.",
                 "Add to Quick Parts puts it on the open effort's Quick Parts, or the Global ones, and on Field recipes so the checks know it.",
-                "Word gets the same list, for the next Stationkeeper Macros release's Insert a Field."],
+                "Word gets the same list, for the next Stationkeeper Macros release's Insert a Field.",
+                "Lost cross-references can be put right. With Stationkeeper Macros 1.67.0, Fix Numbers in Word remembers what each one points to. When a caption is moved or typed again "
+                "with the same words, its references find it again. The last draft filed on Documents helps a file that has no memory yet.",
+                "Copy Review says what a broken cross-reference pointed to, and picks the caption or heading when only one has the same words.",
+                "Strip setup takes that memory out of the copy you send."],
     "4.346.0": ["Copy Review has a new kind, Fields. It lists a field that names a style the draft does not have, a missing bookmark or document "
                 "property, a link to an outside file, a date that changes each time the file opens, a file name or path the customer would see, "
                 "and a field that shows an error.",

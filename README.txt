@@ -6029,3 +6029,11 @@ FIELDS BY WHAT THEY DO (4.347.0)
     effort open it goes on the Global ones. The next template made has it.
   - A range of tables, and a reference with its page, are made in Word, where the tables are.
   - Word reads the same list from the effort's Stationkeeper Data folder.
+
+REFERENCES THAT HOLD (4.347.0, with Stationkeeper Macros 1.67.0)
+  - Fix Numbers in Word remembers, inside the document, what each cross-reference points to: the caption or heading, its
+    words and its section. When one is moved or typed again with the same words, its references point to it again.
+  - It is put right only when exactly one has those words. Otherwise it is listed with the closest ones, for you to choose.
+  - A file with no memory yet uses the newest draft of each volume filed on Documents.
+  - Technical Editing > Copy Review says what a broken cross-reference pointed to, and picks the target when only one fits.
+  - Leftovers lists the memory, and Strip setup takes it out of the copy you send.

@@ -20,6 +20,7 @@ import datetime, difflib, json, os, re
 from prodengine.engine.pkg import Package, NS
 from prodengine.engine.ordered import q
 from prodengine.pe import docmap as D
+import refmemory as RM
 import xrefrange as XG
 
 GROUP = "Cross-references"
@@ -274,6 +275,7 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
     per = {}
     for i, el in enumerate(pels):
         per[i] = _para_fields(el)
+    memory = RM.kept(path) if isinstance(path, str) else {}
     used, live = set(), {}                               # live: {(para, field): its target, None for a broken one}
     for x in dm.xrefs:
         text, fields = per.get(x.para, ("", []))
@@ -297,6 +299,15 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
             info.update(points="(the target was deleted)", will="Error! Reference source not found.", target=None, do="relink")
             fix, why = "Choose the target, then Accept", (f"It points to {x.target}, which is no longer in the draft. "
                                                          "Choose what it should point to; Word re-points it.")
+            m = memory.get(x.target)                      # 4.347.0 (RF-3): what Fix Numbers in Word kept of it
+            if m:
+                info["was"] = m
+                why = f"It pointed to {RM.was(m)}, and that link is lost. Choose what it should point to; Word re-points it."
+                hits = [t for t in tg if _is_it(t, m)]
+                if len(hits) == 1 and m["alike"] <= 1:
+                    out.append(choose(_finding(state, x.para, a, b, text, sec.get(x.para, ""), shown, fix, f"It pointed to {RM.was(m)}, and "
+                                               "that link is lost. One in the draft has those words. Accept: Word re-points it.", info), hits[0]))
+                    continue
         else:
             info["points"] = t["text"] if t else (x.target_now or x.target)
             info["will"] = _shows_as(t, how) if t else shown
@@ -379,6 +390,14 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
     return sorted(out, key=lambda f: (f["para"], f["start"]))
 
 
+def _is_it(t, m):
+    """Whether a target has the kind and the words a lost one had."""
+    if m["kind"] == "Heading":
+        return t["kind"] == "heading" and RM.same(re.sub(r"^(?:[.:]|\s)+", "", RM._LEAD.sub("", t["text"]))) == RM.same(m["words"])
+    c = RM._CAP.match(t["text"]) if t["kind"] == "caption" else None
+    return bool(c) and t["label"].lower() == m["kind"].lower() and RM.same(re.sub(r"^(?:[.:]|\s)+", "", t["text"][c.end():])) == RM.same(m["words"])
+
+
 def _live_at(fields, live, para, a, b):
     """(is a cross-reference, its target) for the number at a to b of a paragraph."""
     for k, (fa, fb, _ins) in enumerate(fields):
@@ -406,6 +425,10 @@ def closest(tg, f):
         num = _norm_num(m.group(1))
     near = x.get("points") or x.get("shows") or ""
     said = _words_of(f.get("sentence")) - {k.lower() for k in KINDS}
+    m = x.get("was") or {}                                # 4.347.0: what it pointed to comes before what the sentence says
+    was = _words_of(m.get("words"))
+    if was:
+        word = word or ("" if m["kind"] == "Heading" else m["kind"])
 
     def score(t):
         same_kind = (t["label"] == word) if word else t["kind"] == "caption"
@@ -413,7 +436,8 @@ def closest(tg, f):
         like = difflib.SequenceMatcher(None, near.lower(), t["text"].lower()).ratio()
         title = _words_of(t["text"]) - {t["label"].lower()}
         says = len(title & said) / len(title) if title else 0
-        return (-int(same_kind), -round(says, 2), -int(same_num), -round(like, 2), t["para"])
+        kept = len(title & was) / len(title | was) if was else 0
+        return (-round(kept, 2), -int(same_kind), -round(says, 2), -int(same_num), -round(like, 2), t["para"])
     return sorted(tg, key=score)
 
 

@@ -8,6 +8,7 @@ menus and styles are the ones Word has.
   table_designs   the table Quick Parts as designs (tabledesign)
   captions        how Formatting numbers captions: label, name of the count, chapter level, separators, style, place
   page_numbers    how Formatting numbers the pages of each part of a volume, and which style starts the part
+  references      what the last filed drafts' cross-references point to (refmemory, 4.347.0)
   fields          fields by what they do: the one list the app and Word share (fieldneeds, 4.347.0)
 Only what the effort's own files hold; nothing leaves the PC."""
 import os
@@ -117,7 +118,13 @@ def page_numbers(std):
     return out
 
 
+def references_print(ws):
+    import refmemory
+    return refmemory.print_of(ws)
+
+
 def build(path, std, ws=None, entries=()):
     parts, designs = of_template(path, entries) if path and os.path.isfile(path) else ([], [])
     return {"schema_version": "1.0", "templates": template_names(ws), "quick_parts": parts, "table_designs": designs,
-            "captions": captions(std), "page_numbers": page_numbers(std), "fields": __import__("fieldneeds").for_word(std)}
+            "captions": captions(std), "page_numbers": page_numbers(std), "fields": __import__("fieldneeds").for_word(std),
+            "references": __import__("refmemory").for_word(ws)}
