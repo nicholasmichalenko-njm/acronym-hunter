@@ -39,10 +39,10 @@ w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.p
 check("Template's tabs: Templates, From profiles, Effort Profiles (4.29.1: Template Studio is Setup's)", MW.TABS["templates"] == [("templates", "Templates"), ("tplprofiles", "From profiles"),
                                                                                                            ("profiles", "Effort Profiles")])
 check("the page's title and the role that has it", TITLES["templates"][0] == "Templates" and "tplprofiles" in TITLES and RA.allowed("Production", "tplprofiles")
-      and MW.GROUP_OF.get("tplprofiles") == "Standards and Formatting" and "tplprofiles" in MW.MainWindow.NO_EFFORT)
-w.rail_go("templates"); app.processEvents()
+      and MW.GROUP_OF.get("tplprofiles") == "Template" and "tplprofiles" in MW.MainWindow.NO_EFFORT)
+w.go("templates"); app.processEvents()
 pg = w.named_page
-check("the Template entry opens the templates you name, with no effort open", w.stack.currentWidget() is pg and w.ws is None)
+check("Templates opens (from a set, 4.333.0) on the templates you name, with no effort open", w.stack.currentWidget() is pg and w.ws is None)
 check("empty: one way in", pg.empty.isVisibleTo(w) and not pg.area.isVisibleTo(w) and pg.cards == {})
 check("4.175.0 (RA1): Add... at the top of the page is its way to a new template; five commands or fewer", w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5)
 w.go("tplprofiles"); app.processEvents()

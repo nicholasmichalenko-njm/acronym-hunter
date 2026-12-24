@@ -79,7 +79,7 @@ def _places(page, term):
 # has a tick for each database; one Author Review toggle; Find in the documents (C9)
 ROW = ("Edit...", "Change type...", "Correct the term...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents")
 TAG, UNTAG = "Tag: Author Review", "Remove tag for Author Review"
-DATABASES = (("mine", "My database (this PC)"),)     # AM2 adds more (C7); one tick each
+DATABASES = (("mine", "Acronym Database"),)     # AM2 adds more (C7); one tick each
 
 
 def tagged(page, terms=None):

@@ -245,7 +245,7 @@ def export(sess, folder, scope=None, approved_only=False):
     import app_gui as A
     for line in (("Effort", L.name), ("List made", datetime.datetime.now().strftime("%Y-%m-%d %H:%M")),
                  ("Last scan", max((str(r.get("Last found") or "") for r in rows), default="") or "not recorded"),
-                 ("Working from", DT.line(DT.state(A.CONFIG_DIR))),   # 4.47.0: the Datum's number
+                 ("Working from", DT.line(DT.state(A.CONFIG_DIR))),   # 4.47.0: the Global version's number
                  ("Lists", "; ".join(f"{x['name']} ({', '.join(x['types'])})" for x in xs)),
                  AR.GREEN_SAYS, ("Files scanned", len(files))) + tuple(("", f) for f in files):
         about.append(list(line))

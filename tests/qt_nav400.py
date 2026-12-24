@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Graphics Review", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Global Lists", "Effort Activity", "Effort Backup", "Settings"],
+      ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Rules", "Graphics Review", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Quick Parts", "Template Sets", "Words and Terms", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("Nothing open"))
@@ -100,8 +100,8 @@ check("the board's orange button starts a new effort at Documents", w.stack.curr
 # Team
 check("4.60.0: no Team entry; what it held is in the menu", "team" not in w.step_btns and {"rules", "refs"} <= set(w.step_btns))   # 4.126.0: Check a Draft is a Quick tool
 w.rail_go("rules"); app.processEvents()
-check("Rules opens from the menu, under Standards and Formatting", w.stack.currentWidget() is w.pages["rules"] and w.step_btns["rules"].isChecked()
-      and w.page_crumb.text() == "Standards and Formatting" and not w.next_bar.isVisibleTo(w), w.page_crumb.text())
+check("Rules opens from the menu, an entry of its own (4.333.0)", w.stack.currentWidget() is w.pages["rules"] and w.step_btns["rules"].isChecked()
+      and w.page_crumb.text() == "" and not w.next_bar.isVisibleTo(w), w.page_crumb.text())
 check("Ctrl+K finds Rules", any(r[1] == "Rules" for r in __import__("skqt.helpcenter", fromlist=["x"]).open_finder(w, run=False).entries))
 print(f"QT NAV 400 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

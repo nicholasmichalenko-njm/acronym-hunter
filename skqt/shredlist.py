@@ -480,10 +480,10 @@ class ListPage(QWidget):
                         "words": it.get("modal", ""), "text": " ".join((it.get("text") or "").split()), "loc": it.get("loc", ""),
                         "suggest": (types.get(sug) or {}).get("name", sug) if sug else ""})
         try:
-            mark = DT.mark(DT.state(h.config_dir))
+            mark = DT.line(DT.state(h.config_dir))
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            mark = "No Production Datum installed"
+            mark = "Global version: none"
         about = [["Documents", ", ".join(files)], ["Made", datetime.datetime.now().strftime("%Y-%m-%d %H:%M")],
                  ["Rows", len(out)], ["Working from", mark],
                  ["Note", "A draft from Shred's table: the rows shown, in the order shown."]]

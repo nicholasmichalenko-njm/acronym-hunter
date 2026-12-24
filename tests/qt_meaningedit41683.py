@@ -1,6 +1,6 @@
 """4.168.3 offscreen (ME1; Nicholas 2026-12-09 11:58 MT: "modify meaning options from the app and have it update the
 database. I'm seeing some inconsistent capitalization and I want to resolve these as I go"). On the list, a meaning
-from this PC's database has Edit beside it, in the define pass and among the suggestions; the correction is written to
+from the Acronym Database has Edit beside it, in the define pass and among the suggestions; the correction is written to
 the database at once, the meaning shown changes, and where this effort's list uses the old wording it is corrected
 too. A customer's meaning has no Edit (it is the customer's). Fictional content (Kestrel)."""
 import csv, os, sys, tempfile, time
@@ -72,7 +72,7 @@ w.go("acrlist"); app.processEvents()
 lp.f_status.setCurrentText("No definition yet"); app.processEvents()
 lp.select(["KTV"]); app.processEvents()
 edits = [b for b in lp.others_view.findChildren(QPushButton) if b.text() == "Edit"]
-check("in the define pass each database meaning has Edit beside it", len(edits) == 2 and all("database" in b.toolTip() for b in edits), [b.text() for b in lp.others_view.findChildren(QPushButton)])
+check("in the define pass each database meaning has Edit beside it", len(edits) == 2 and all("Acronym Database" in b.toolTip() for b in edits), [b.text() for b in lp.others_view.findChildren(QPushButton)])
 got = ME.correct(lp, "KTV", "Kestrel test vehicle", "Kestrel Test Vehicle"); app.processEvents()
 check("a correction is written to the database at once", got == "changed" and db("KTV") == ["Kestrel Television", "Kestrel Test Vehicle"], (got, db("KTV")))
 labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]

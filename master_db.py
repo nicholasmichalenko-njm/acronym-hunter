@@ -123,7 +123,7 @@ def _key(r):
 
 
 def merge_master(new_rows):
-    """Merge a master database into this PC's database. Returns {"added", "removed", "same", "total"}."""
+    """Merge a master database into the Acronym Database. Returns {"added", "removed", "same", "total"}."""
     eng = _eng()
     cur = eng.read_db_rows()
     want = {}

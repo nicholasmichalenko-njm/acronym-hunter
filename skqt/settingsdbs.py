@@ -3,7 +3,7 @@
 His words, 2026-12-16 18:08 MT: "Adding Acronym database files should be in the Settings since they are global. I need
 to be able to add multiple global ones and have it clear about which ones the process is running against."
 
-A list with a tick per database (My database (this PC) first; it cannot be removed), and Add a database..., Remove,
+A list with a tick per database (Acronym Database first; it cannot be removed), and Add a database..., Remove,
 Remove all. The ticks are the same as the Databases dropdown on the Acronyms tabs (acrtopline). acrdbs keeps them.
 
 install(page, v) -> the card, with page.dbs, page.fill_databases, page.add_databases, page.remove_database,
@@ -29,8 +29,8 @@ def fill(page):
         it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
         it.setCheckState(Qt.Checked if on else Qt.Unchecked)
     page.dbs.blockSignals(False)
-    page.dbs_line.setText(f"The scan runs against the ticked ones: {acrdbs.summary()}. Add to database writes to My "
-                          "database (this PC); the others are read where they are and never changed.")
+    page.dbs_line.setText(f"The scan runs against the ticked ones: {acrdbs.summary()}. Add to database writes to the "
+                          "Acronym Database; the others are read where they are and never changed.")
     page.dbs.setFixedHeight(min(8, max(2, page.dbs.count())) * 24 + 6)
     return acrdbs.entries()
 
@@ -50,7 +50,7 @@ def remove(page):
     it = page.dbs.currentItem()
     key = it.data(Qt.UserRole) if it is not None else None
     if key in (None, acrdbs.MINE):
-        page.host.status("My database (this PC) stays: untick it to leave it out of the scan.")
+        page.host.status("Acronym Database stays: untick it to leave it out of the scan.")
         return None
     acrdbs.remove(key)
     fill(page); _changed(page)

@@ -2,7 +2,7 @@
 document. For example, I am defining a lot of acronyms that are defined in the document somewhere, oftentimes near the
 acronym itself."). A meaning the text itself spells out, "Kestrel Ground Station (KGS)" or "KGS (Kestrel Ground
 Station)", is kept with the find as it is read and shown as a suggestion with its place. The stated order stands (the
-effort's list, the customer's list, the customer's documents, this PC's database): a database meaning the text spells
+effort's list, the customer's list, the customer's documents, the Acronym Database): a database meaning the text spells
 out goes first among the database's, in the database's own wording; one only the text has follows it, ahead of the
 rest of the database. Fill takes the text's one meaning when nothing else disagrees. Fictional content (Kestrel)."""
 import os, sys, tempfile
@@ -48,14 +48,14 @@ d = {"text_defs": [{"definition": "kestrel ground station", "where": P2}], "in_d
 xs = AS.suggestions(d)
 check("a database meaning the text spells out is first of the database's, in the database's own wording",
       [x["definition"] for x in xs] == ["Kestrel Ground Station", "Kestrel Gate Switch"], xs)
-check("... still from this PC's database (it can be corrected there), and it says the text has it, with the place",
-      xs[0]["source"] == "This PC" and xs[0].get("text") == P2 and xs[0]["why"] == "In this PC's database, and from the text, p. 2", xs[0])
-check("... the other is as before", xs[1]["why"] == "In this PC's database" and not xs[1].get("text"), xs[1])
+check("... still from the Acronym Database (it can be corrected there), and it says the text has it, with the place",
+      xs[0]["source"] == "This PC" and xs[0].get("text") == P2 and xs[0]["why"] == "In the Acronym Database, and from the text, p. 2", xs[0])
+check("... the other is as before", xs[1]["why"] == "In the Acronym Database" and not xs[1].get("text"), xs[1])
 d = {"text_defs": [{"definition": "Kestrel Ground Segment", "where": SEC}], "in_db": True, "definitions": ["Kestrel Gate Switch"]}
 xs = AS.suggestions(d)
 check("a meaning only the text has comes before the database's, as From the text with its place",
       [(x["definition"], x["source"], x["why"]) for x in xs] == [("Kestrel Ground Segment", "Text", "From the text, under 1. SCOPE OF WORK"),
-                                                                 ("Kestrel Gate Switch", "This PC", "In this PC's database")], xs)
+                                                                 ("Kestrel Gate Switch", "This PC", "In the Acronym Database")], xs)
 d = {"text_defs": [{"definition": "Kestrel Ground Segment", "where": SEC}], "client_definitions": ["Kestrel Ground Station"],
      "custdef_all": [{"definition": "Kestrel Ground Segment", "where": SEC}], "list_definition": "Kestrel Gateway Site"}
 xs = AS.suggestions(d)

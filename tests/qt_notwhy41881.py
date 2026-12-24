@@ -89,7 +89,7 @@ def pick(term, n=0):
     return op.bar
 
 
-# three meanings known for ZQPM: the customer's list, then two in this PC's database (fictional)
+# three meanings known for ZQPM: the customer's list, then two in the Acronym Database (fictional)
 s.results["ZQPM"].update(client_definitions=["Kestrel Quarter Plan Monitor"], client_sources=["Kestrel Acronym List.xlsx"],
                          in_db=True, definitions=["Kestrel Quick Power Module", "Kestrel Quality Process Manual",
                                                   "Kestrel Queue Planning Matrix"])

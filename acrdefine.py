@@ -2,7 +2,7 @@
 and have them auto proceed to define"; cards T13 and T14).
 
 The terms in the effort's list with no definition, each with the meanings known for it (the customer's list first, then
-the customer's documents, then this PC's database: acrmeanings.others), and the ones that can be filled without a
+the customer's documents, then the Acronym Database: acrmeanings.others), and the ones that can be filled without a
 choice: a term with exactly one known meaning. The customer's list wins over the database, so one meaning in the
 customer's list is that one; a term with two or more meanings left to choose from is never filled.
 

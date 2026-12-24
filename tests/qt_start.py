@@ -51,8 +51,15 @@ check("... Create effort waits for a name", not f.create_btn.isEnabled())
 f.name.setText("Kestrel Thermal"); app.processEvents()
 check("4.79.0: a name alone is not enough; Saved in is never guessed", not f.create_btn.isEnabled() and f.saved.folder() == ""
       and f.path() == "", (f.saved.folder(), f.path()))
-fields = sorted(f.findChild(QFormLayout).itemAt(i, QFormLayout.LabelRole).widget().text() for i in range(f.findChild(QFormLayout).rowCount()))
+fields = sorted(f.findChild(QFormLayout).itemAt(i, QFormLayout.LabelRole).widget().text() for i in range(f.findChild(QFormLayout).rowCount())
+                if f.findChild(QFormLayout).isRowVisible(i))
 check("4.79.0: the window asks two things, Effort name and Saved in", fields == ["Effort name", "Saved in"], fields)
+import effortset as ES, globalsets as GSS                                      # 4.332.0 (TS-1): once there are sets, which one it starts from
+GSS.ensure(w.config_dir); f.fill_sets()
+check("4.332.0: with more than one Global set the window asks which it starts from, Efforts first",
+      f.form.isRowVisible(f.starts) and [f.starts.itemText(i) for i in range(f.starts.count())] == ["Efforts", "Page-Limited Efforts", "Programs"]
+      and f.values()["starts_from"] == "efforts")
+f.starts.setCurrentIndex(1)
 check("... with one button that does the job, Create effort", f.create_btn.text() == "Create effort"
       and not [b for b in f.findChildren(QPushButton) if b.text() in ("More options", "Effort types...")])
 where = os.path.join(tmp, "My efforts"); os.makedirs(where)
@@ -72,6 +79,7 @@ name = f.create()
 app.processEvents()
 check("Create effort makes it and opens it on the Overview", name == "Kestrel Thermal" and w.effort_name == "Kestrel Thermal"
       and w.stack.currentWidget() is w.overview_page)       # 4.61.0: a new effort opens on the Overview
+check("... with its own set started from the one picked", (ES.info(w.ws.root).get("starts") or {}) == {"id": "limited", "name": "Page-Limited Efforts"}, ES.info(w.ws.root).get("starts"))
 w.go("home"); app.processEvents()
 check("... and the cards page shows the effort, not the form", hp.scroll.isVisibleTo(w) and not hp.start_wrap.isVisibleTo(w))
 root = w.ws.root
@@ -79,10 +87,10 @@ rec = RR.Record(root)
 import datum as DT
 from skqt import datummark as DM
 lab = DM.started_label(w)
-check("the effort remembers the Production Datum it was started on, and its details say so (4.47.1)",
-      w.ws.get(DT.STARTED_KEY, None) == 0 and DT.started(w.ws) == "Started with no Production Datum installed" and lab.text() == DT.started(w.ws) and not lab.isHidden(),
+check("the effort remembers the Global version it was started on, and its details say so (4.47.1)",
+      w.ws.get(DT.STARTED_KEY, None) == 0 and DT.started(w.ws) == "Started with no Global version" and lab.text() == DT.started(w.ws) and not lab.isHidden(),
       (w.ws.get(DT.STARTED_KEY, None), lab.text()))
-check("Make the setup's readiness list names what this PC works from, and never blocks on it", DM.ready_row(w) == (True, "Production Datum: none installed", 0), DM.ready_row(w))
+check("Make the setup's readiness list names what this PC works from, and never blocks on it", DM.ready_row(w) == (True, "Global version: none", 0), DM.ready_row(w))
 reg = w.efforts.get("Kestrel Thermal")
 check("... its own folders, made in the folder chosen", os.path.isdir(reg.get("customer_dir", "")) and os.path.isdir(reg.get("volumes_dir", ""))
       and os.path.normcase(reg.get("customer_dir", "")).startswith(os.path.normcase(where)), reg.get("customer_dir"))
@@ -133,7 +141,7 @@ check("Files and sources: Acronym sources names the acronym database, and says n
       rp.sources.acr.text() == "Acronym database, read for every effort" and "No program" in rp.sources.acr_note.text()
       and rp.sources.open_db.text() == "Open")
 rp.sources.open_db.click(); app.processEvents()
-check("... Open goes to Global Lists", w.stack.currentWidget() is w.refs_page)
+check("... Open goes to Words and Terms", w.stack.currentWidget() is w.refs_page)
 n = sum(checks)
 print(f"QT START {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

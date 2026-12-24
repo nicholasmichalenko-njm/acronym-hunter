@@ -204,6 +204,7 @@ def new_program(host, name=None):
         host.status(why)
         return None
     name = PG.create(host.efforts, app_gui.DATA_DIR, name)
+    __import__("globalsets").start(host.config_dir, (host.efforts.get(name) or {}).get("path", ""), "programs")   # 4.332.0
     diag.activity("program_created")
     host.fill_efforts()
     open_program(host, name)

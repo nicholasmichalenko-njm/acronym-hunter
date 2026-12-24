@@ -14,7 +14,7 @@ class UnitsDialog(QDialog):
         self.host = host
         self.setWindowTitle("Units of measurement"); self.resize(820, 520)
         v = QVBoxLayout(self)
-        v.addWidget(D.label("The team's units, kept in this PC's acronym database as Type Unit. Those ticked Always listed go "
+        v.addWidget(D.label("The team's units, kept in the Acronym Database as Type Unit. Those ticked Always listed go "
                             "in each volume's Units of Measurement table; the units captured in Shred (Unit of measurement, under "
                             "More...) join their own effort's acronym list and table.", "muted"))
         self.t = QTableWidget(0, 4); self.t.setHorizontalHeaderLabels(["Unit", "What it means", "System", "Always listed"])

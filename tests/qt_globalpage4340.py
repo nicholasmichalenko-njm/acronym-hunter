@@ -37,13 +37,15 @@ cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 F = os.path.join(tmp, "Shared", "Global Standards"); os.makedirs(F)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
-check("4.175.0 (RA1; his words of 2026-12-10): Global Standards is no entry in the menu", all(k != "globalstd" for k, _t in dict(RAIL)["Standards and Formatting"]))
+check("4.175.0 (RA1; his words of 2026-12-10): Global Standards is no entry in the menu", all(k != "globalstd" for k, _t in [e for _g, items in RAIL for e in items]))
 w.go("globalstd"); app.processEvents()
+check("its old key opens Template Sets (4.333.0)", w.stack.currentWidget() is w.tplsets_page)
+w.go("styles"); app.processEvents()
 gp = w.std_bar.open_version(run=False).page          # the version line on every standards page opens the card and who has it
 vis = lambda b: not b.isHidden()
-check("its old key opens Styles; the card is in the window the version line opens", w.stack.currentWidget() is w.styles_page
-      and w.page_title.text() == "Styles" and gp.gs_card.title.text() == "Global Standards" and gp.edit_card.isHidden(), w.page_title.text())
-check("not connected: one sentence and one way to Settings; no setup buttons, no count", "No Production Datum is installed" in gp.gs_folder.text()
+check("the card is in the window the version line opens", w.stack.currentWidget() is w.styles_page
+      and w.page_title.text() == "Efforts" and gp.gs_card.title.text() == "Global Standards" and gp.edit_card.isHidden(), w.page_title.text())
+check("not connected: one sentence and one way to Settings; no setup buttons, no count", "no Global version yet" in gp.gs_folder.text()
       and vis(gp.gs_setup) and not hasattr(gp, "gs_link") and not vis(gp.who_count) and not vis(gp.who_card), gp.gs_folder.text())
 check("there is no Update button and no Put back (ST14)", not hasattr(gp, "gs_update") and not hasattr(GV, "update_dialog"))
 words = (gp.gs_folder.text() + gp.edit_card.title.text() + GV.NOT_CONNECTED + " ".join(b.text() for b in gp.edit_buttons.values())).lower()
@@ -55,11 +57,11 @@ check("an empty shared folder: what this PC has becomes version 1", GF.versions(
 rules(11)
 gp.refresh(); app.processEvents()
 check("a save is shared at once: version 2 is in the folder with no button pressed", GF.versions(F) == [1, 2] and GS.state(cfg)["version"] == 2, GF.versions(F))
-check("the number is in the window's title", "Production Datum 2" in w.windowTitle(), w.windowTitle())
+check("the number is in the window's title", "Global version 2" in w.windowTitle(), w.windowTitle())
 rules(12)
 said = GV.share_now(w)
-check("the next save is the next version, and the person is told", GF.versions(F) == [1, 2, 3] and "Global Standards 3" in said and "is shared" in said
-      and "Production Datum 3" in w.windowTitle(), said)
+check("the next save is the next version, and the person is told", GF.versions(F) == [1, 2, 3] and "Global version 3" in said and "is shared" in said
+      and "Global version 3" in w.windowTitle(), said)
 check("with nothing saved since, nothing is shared", GV.share_now(w) == "" and GF.versions(F) == [1, 2, 3])
 rules(13)
 check("the tick shares too", GV.watch(w) != "" and GF.versions(F) == [1, 2, 3, 4])
@@ -87,11 +89,11 @@ root = w.ws.root
 w.go("styles"); app.processEvents()
 check("in the effort, a standards page changes the effort's own set", w.std_bar.side() == "effort" and "Osprey" in w.std_bar.where.text()
       and ES.base(cfg) == ES.set_dir(root), w.std_bar.where.text())
-w.std_bar.b_global.click(); app.processEvents()
-check("Global Standards on the page's switch puts them in view with the effort still open (4.175.0)", w.stack.currentWidget() is w.styles_page
+w.std_bar.open_from(); app.processEvents()
+check("the set the effort starts from opens from the bar, with the effort still open (4.333.0)", w.stack.currentWidget() is w.styles_page
       and w.effort_name == "Osprey" and ES.base(cfg) == cfg)
 w.go("rules"); app.processEvents()
-check("the next standards page says Global Standards and changes the Global Standards", w.stack.currentWidget() is w.rules_page
+check("Rules on the Global side says so and changes the Global Standards", w.stack.currentWidget() is w.rules_page
       and w.std_bar.side() == "shared" and "Global Standards.xlsx" in w.std_bar.where.text() and ES.base(cfg) == cfg, w.std_bar.where.text())
 d = PRL.load(cfg); d["company"]["variables"]["body_font"] = "Global Font"; PRL.save(cfg, d)
 n_before = len(GF.versions(F))
@@ -111,14 +113,14 @@ with open(os.path.join(other, "rules.json"), "w") as fh:
     json.dump({"format": 1, "rules": [{"id": "r1", "limit": 20}]}, fh)
 GF.share(other, F, by="Ada")
 gp.refresh(); app.processEvents()
-check("a PC on an earlier version is told the newer one is ready, with who, and Use it now", f"Production Datum {top + 1} is ready, updated by Ada" in gp.gs_ready.text() and vis(gp.gs_use), gp.gs_ready.text())
+check("a PC on an earlier version is told the newer one is ready, with who, and Use it now", f"Global version {top + 1} is ready, updated by Ada" in gp.gs_ready.text() and vis(gp.gs_use), gp.gs_ready.text())
 rules(9)
 said = GV.at_open(w)
 check("this PC's own change is not shared over the newer version; it is told what Use it now replaces",
       GF.versions(F)[-1] == top + 1 and GS.state(cfg)["version"] == top and "is ready" in said and "replaces what this PC changed itself" in said, said)
 gp.refresh(); said = GV.use_now(gp); app.processEvents()
 check("Use it now takes it, says what it replaced and where the backup is, and the title follows", GS.state(cfg)["version"] == top + 1
-      and "replaced this PC's own changes in: Rules" in said and "Global Standards backups" in said and f"Production Datum {top + 1}" in w.windowTitle(), said)
+      and "replaced this PC's own changes in: Rules" in said and "Global Standards backups" in said and f"Global version {top + 1}" in w.windowTitle(), said)
 with open(os.path.join(other, "rules.json"), "w") as fh:
     json.dump({"format": 1, "rules": [{"id": "r1", "limit": 21}]}, fh)
 GF.share(other, F, by="Ada")
@@ -126,7 +128,7 @@ real = GF.can_update
 GF.can_update = lambda _f: False                                 # a PC whose account cannot write to the folder
 gp.refresh(); app.processEvents()
 check("a PC that only reads says so, and takes the newer version by itself when it opens", "reads the Global Standards from it" in gp.gs_folder.text()
-      and f"Production Datum {top + 2}" in GV.at_open(w) and GS.state(cfg)["version"] == top + 2, gp.gs_folder.text())
+      and f"Global version {top + 2}" in GV.at_open(w) and GS.state(cfg)["version"] == top + 2, gp.gs_folder.text())
 rules(99)
 check("... and shares nothing of its own", GV.share_now(w) == "" and GF.versions(F)[-1] == top + 2)
 GF.can_update = real

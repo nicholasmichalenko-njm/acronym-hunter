@@ -1,6 +1,71 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.27.2 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.30.8 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.30.8": ["Acronyms: capital-letter terms written together with a slash, an ampersand, a hyphen, a period or an underscore "
+               "are offered once: the joined term, or its pieces when each piece is a term of its own. Never both.",
+               "More on the card: These are separate terms (on a joined term) and This is one term (on a piece). The answer is "
+               "kept with the effort and holds on every later scan.",
+               "A term of nine capitals or more is found. A Roman numeral (Volume III) is not offered. A term that starts with a "
+               "digit is one term, not a unit."],
+    "4.30.7": ["Acronyms, The list: the card no longer piles up as you decide (buttons and boxes from earlier cards stayed behind).",
+               "The card's two lines are Candidate and Definition. Words selected on the page show on the card, with As the candidate "
+               "and As the definition; the second text box under the page is gone.",
+               "A term clicked on the page is selected in the list too. Each suggested definition is listed once. Sources and "
+               "timeline is under More.",
+               "Styles: a paragraph style's own form (double-click it) sets line spacing, indents and tabs, and says which list "
+               "level a numbered style is."],
+    "4.30.5": ["Fixed: the program could end by itself while you decided acronyms quickly. The next term's picture is no longer "
+               "drawn ahead on a second thread.",
+               "Bringing styles into a set: where the set already has a style of that name with other values, the row says "
+               "Duplicate style with different values detected, with Keep both, Replace and Skip.",
+               "Keep both brings the file's style in under a numbered name (Body Text 2). A set never holds two styles of the same name.",
+               "Bring in waits until each flagged row is answered."],
+    "4.30.4": ["Large documents, Shred: selecting a piece, putting a type on it, typing thousands at once and Undo no longer wait "
+               "on the size of the document. Saving a large matrix is several times faster.",
+               "Acronyms, The list: click a boxed reading on the page to decide the term in it; click a row of the list to go back.",
+               "Acronyms: a search fills the list once, a moment after your last key, and no small windows flash.",
+               "If the program ever ends by itself, the record kept for support now names the part that failed."],
+    "4.30.3": ["Large documents: a decision on Acronyms no longer freezes the window, with thousands of finds. Decide one or many, "
+               "add one or many to the effort list, or switch between Undecided, Added and Ignored.",
+               "Your decisions are saved by themselves a moment after the last one: Saving your decisions, then Decisions saved, "
+               "shows beside the tabs. There is no step to take.",
+               "Reading a file says the page it is on, the picture on that page, the time so far and the time left.",
+               "Documents no longer takes the app's own published files (Stationkeeper Data) as documents."],
+    "4.30.2": ["Styles: a set owns its styles. Two sets can each have a style of the same name with its own values; neither replaces the other.",
+               "An identical style used by several sets is one style, shown once with the sets that use it.",
+               "Bringing styles into a set asks only where that set already has the name with other values: keep the set's, take the "
+               "file's, or keep both. A v1 / v2 switch shows only where a set keeps both.",
+               "Changing a style from inside a set changes it for that set only, unless you pick every set that uses it.",
+               "A set can say what it is used for (RFP, RFI, program documents): More > What this set is used for."],
+    "4.30.1": ["The app's own working folders are out of sight in File Explorer: each effort's app data folder and the program's "
+               "_local_sandbox. The folders you work in are untouched.",
+               "Effort Record > More > Open the backups folder reaches the effort's backups whatever File Explorer shows.",
+               "Hidden is not locked: File Explorer's Hidden items still shows them."],
+    "4.30.0": ["Global Standards: the foundation every effort starts from is one set with a version number (Settings > Team data).",
+               "A small window says Stationkeeper is opening while it starts, so there is no need to click again.",
+               "Styles: double-click a style to see or change it. Right-click > Duplicate. Paragraph and character styles are told apart.",
+               "Bringing styles in: every style is ticked, one box sets the set, and a style you already have joins the set."],
+    "4.29.3": ["The Overview shows the effort's picture, its name in large type and the large due date again.",
+               "Shred: the bar at the selection wraps and can be dragged by its grip. Capture and Ask a question are on it.",
+               "Acronyms: how many finds are left shows large and follows each decision. Scan again is on the bar.",
+               "Fixed: correcting a reading to a term already added no longer sends that term back to undecided."],
+    "4.29.2": ["The marks read Redlined Deliverable and Filled-in Deliverable. The mark and its tile on Deliverables stay in step.",
+               "A file dropped in the customer's folder is added by itself, For the shred. Redlines sits under 01_proposal.",
+               "Graphics lists every picture the reader saw. A graphic need links to the picture that answers it.",
+               "The Effort list shows the customer's page beside the selected term."],
+    "4.29.1": ["Acronyms: Ignore here on the page, Ignore in this effort on the lists. No Next bar under a step.",
+               "Settings > Appearance > Colors: Station navy, Slate and teal, or My colors by hex value, with Reset.",
+               "Calendar has Add a date. Template Studio is a tab of Setup. Making a template is on for everyone.",
+               "Add files once an amendment is in and one question asks which package brought them."],
+    "4.29.0": ["Names: the Dashboard is the Overview. Rules & Dates is Submission Checklist. L to M is Crosswalk.",
+               "Changes is Amendments. Acros & Abs is Acronyms. Theme tags is Themes. Evaluation is Evaluation Criteria.",
+               "Piece types: Content Instruction, Format & Submission, Key Date, Evaluation Criterion, Response Structure."],
+    "4.28.2": ["A template is its own named thing: Templates > Template. Name it, pick what goes in, make it.",
+               "An effort picks a template for each volume: Setup > More > Templates for the volumes...",
+               "Team defaults moved from Settings to the Team page."],
+    "4.28.0": ["Templates is its own group in the menu: Styles, Quick Parts, Page Layout, Template.",
+               "Formatting and Layout are one screen, Page Layout. Parts is named Quick Parts.",
+               "Team keeps Rules, Check a Draft and Team References."],
     "4.27.2": ["The top bar's button is Quick note. Undo left the bar: Ctrl+Z, a line at the foot, and History.",
                "Quick tools is at the bottom of the menu.",
                "Unfiled is a list on Quick tools, not an effort to switch to."],

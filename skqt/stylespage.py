@@ -15,7 +15,7 @@ import diag
 import stylelib as SL
 import styleown as SO
 import templatelib as TL
-from . import design as D
+from . import design as D, setvaluesview as SVV
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from . import stylestockview as SV          # 4.97.0 (FS1): where each style is kept, the count line, Rename
@@ -195,6 +195,7 @@ class StylesPage(QWidget):
         self.b_file = self.bar.add("Make a Word file with these styles...", lambda: SV.make_file(self),   # 4.131.0 (FS5)
                                    "A new Word file with a sample line for each style of the set shown (or every Approved style "
                                    "when no set is picked), each built from its row on the Styles tab. You pick where it is saved.")
+        self.bar.more("Bring in from Another Set...", lambda: SVV.bring_others(self, "style"), "The styles other Global sets have and this one does not")
         self.bar.more("New set...", lambda: self.new_set())
         self.bar.more("Rename this set...", lambda: self.rename_set())
         self.bar.more("What this set is used for...", lambda: self.used_for(), "The kind of effort it is for: RFP, RFI, program documents")
@@ -208,7 +209,7 @@ class StylesPage(QWidget):
         self.tab_rows = None
         body = QHBoxLayout(); body.setSpacing(D.SPACE["l"])
         left = QVBoxLayout(); left.setSpacing(D.SPACE["s"])
-        left.addWidget(D.label("SETS", "faint", wrap=False))
+        left.addWidget(D.label("STYLE SETS", "faint", wrap=False))
         self.sets = SetList(self)
         self.sets.currentItemChanged.connect(lambda cur, _p: self.pick_set(cur.data(Qt.UserRole) if cur is not None else None))
         left.addWidget(self.sets, 1)
@@ -222,13 +223,15 @@ class StylesPage(QWidget):
         self.b_keep = D.button("Keep", None, lambda: self.keep_newer())
         nh.addWidget(self.b_move); nh.addWidget(self.b_keep)
         self.notice.hide(); mid.addWidget(self.notice)
-        head = QHBoxLayout(); head.setContentsMargins(8, 0, 8, 0)
+        self.strip = SVV.ItemStrip(self, "style", lambda: self.review(self.cur_item())); mid.addWidget(self.strip)     # 4.334.0 (TS-3)
+        self.head_box = QWidget(); head = QHBoxLayout(self.head_box); head.setContentsMargins(8, 0, 8, 0)
         for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W - 8)):     # 4.28.1; 4.97.0
             lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
             head.addWidget(D.label(t, "label", wrap=False), 1)
-        mid.addLayout(head)
+        mid.addWidget(self.head_box)
         self.rows = Rows(self)
+        self.rows.itemSelectionChanged.connect(lambda: self.strip.show_item(self.cur_item()))
         self.rows.itemDoubleClicked.connect(lambda li: self.review(li.data(Qt.UserRole)))    # 4.30.1: review or change it here
         mid.addWidget(self.rows, 1)
         self.empty = D.EmptyState("No styles yet", "Bring in the styles of a Word file or template you already use: each one is "
@@ -245,6 +248,7 @@ class StylesPage(QWidget):
         self.lib.fresh()
         SV.read_tab(self)                                  # 4.97.0: the Styles tab as last read, each time the page opens
         SV.join(self, say=True)                            # 4.110.0 (FS4): joined as it opens, and said
+        self.strip.reread()                                # 4.334.0: which set each comes from
         self.fill_sets()
         self.fill_rows()
 
@@ -285,14 +289,20 @@ class StylesPage(QWidget):
         only = SV.add_tab_only(self)                       # 4.97.0: the tab's rows the app does not have, greyed
         SV.fill_line(self)
         has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
-        self.rows.setVisible(has); self.empty.setVisible(not has)
+        self.rows.setVisible(has); self.head_box.setVisible(has); self.empty.setVisible(not has)
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style{_pl(len(rows))}" if k else f"{len(rows)} style{_pl(len(rows))} · {len(SL.sets(self.lib))} set{_pl(len(SL.sets(self.lib)))}")
                            if has else "")
         items = rows
         self.fill_notice()
+        self.strip.show_item(self.cur_item())
         return items
+
+    def cur_item(self):
+        """The one style selected ("" when none or several are)."""
+        ids = [i for i in self.selected_ids() if i]
+        return ids[0] if len(ids) == 1 else ""
 
     def row_widget(self, it, v, versions=None):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(8, 6, 8, 6); h.setSpacing(0)
@@ -314,8 +324,9 @@ class StylesPage(QWidget):
         kind = D.label(("Character" if SL.kind_of(v) == "character" else "Paragraph") + " style", "faint", wrap=False)   # 4.30.1
         kind.setObjectName("styleKind"); cv.addWidget(kind)
         src = SO.source_words(self.lib, it, v, version=bool(versions and len(versions) > 1))
-        if src:
-            cv.addWidget(D.label(src, "muted"))
+        for words in (src, self.strip.words(it["id"])):    # 4.334.0: and the set it comes from
+            if words:
+                cv.addWidget(D.label(words, "muted"))
         chips = QWidget(); cf = FlowLayout(chips, 4)
         in_sets = SL.sets_of(self.lib, it["id"])
         if not in_sets:                                    # 4.30.2: a style no set uses says so

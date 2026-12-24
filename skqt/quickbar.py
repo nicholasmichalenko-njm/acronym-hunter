@@ -16,7 +16,7 @@ features have a button right there near the box and the preview window (so peopl
 or as quickly)? I don't want to get rid of that big decision box". His cards: CS-Q2 "Four-icon bar under the box", CS-Q3
 "Card's pick, waits on doubt".
 
-Add (the meaning picked on the card; greyed when this PC's database knows two or more meanings, so he picks on the card),
+Add (the meaning picked on the card; greyed when the Acronym Database knows two or more meanings, so he picks on the card),
 Not a term: this effort, Not text on a picture find or Ordinary word on a typed one (call e), Edit the find (opens it on
 the card). Each press is the card's own button, so what it does, its line and its Undo are the card's. Same icons and
 colors as the card's tiles; the hover names each. One find at a time, not several picked, and hidden while Edit the find or

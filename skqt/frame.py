@@ -14,7 +14,7 @@ def simplify(w):
     __import__("skqt.undoline", fromlist=["x"]).install(w)
     w.effort_box.setVisible(False)
     w.statusBar().addPermanentWidget(w.saved)
-    from . import datummark                                   # 4.47.0: the Production Datum's mark, on every page
+    from . import datummark                                   # 4.47.0: a newer Global version, said on every page
     datummark.install(w)
     orig = w.show_mode_chip
 

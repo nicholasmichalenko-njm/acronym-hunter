@@ -20,7 +20,9 @@ stays. A sync conflict copy ("Global Standards-PCNAME.xlsx") is reported, never 
 the first run writes the files from the cache, and the JSON stays. Nothing leaves the PC."""
 import hashlib, json, os, re, shutil, time
 
+import bookreadme as BR
 import diag
+import effortset as ES
 from counted import s as _pl
 
 BOOK = "Global Standards.xlsx"
@@ -60,6 +62,9 @@ def book_path(config_dir, settings=None):
     Excel has that one open it is used as it is and renamed the next time."""
     d = folder(config_dir, settings)
     new, old = os.path.join(d, BOOK), os.path.join(d, OLD_BOOK)
+    if ES.set_here():                                    # 4.332.0 (TS-1): another Global set has a workbook of its own
+        new = os.path.join(d, _bk(config_dir) + ".xlsx")
+        old = os.path.join(d, state(config_dir).get("file") or os.path.basename(new))      # its name before a new one
     if not os.path.isfile(new) and os.path.isfile(old):
         try:
             os.replace(old, new)
@@ -69,7 +74,19 @@ def book_path(config_dir, settings=None):
 
 
 def _state_path(config_dir):
-    return os.path.join(config_dir, STATE)
+    sid = ES.set_here()                                  # 4.332.0: beside the sets, not among them (they are shared)
+    return os.path.join(config_dir, "template_sets_state", sid + ".json") if sid else os.path.join(config_dir, STATE)
+
+
+def _bk(config_dir):
+    """What the workbook of the Global set in view is called."""
+    sid = ES.set_here()
+    return BR.SET_BOOK.format(__import__("globalsets").name_of(config_dir, sid) or sid) if sid else "Global Standards"
+
+
+def _lists(config_dir):
+    """The lists' tabs: kept once, in the Global Standards workbook."""
+    return {} if ES.set_here() else __import__("listsbook").load_all(config_dir)
 
 
 def state(config_dir):
@@ -81,9 +98,9 @@ def state(config_dir):
 
 
 def _save_state(config_dir, st):
-    os.makedirs(config_dir, exist_ok=True)
-    st["format"] = 1                                     # formats.py "team library state"
     p = _state_path(config_dir)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    st["format"] = 1                                     # formats.py "team library state"
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         json.dump(st, f, indent=1)
     os.replace(p + ".tmp", p)
@@ -108,7 +125,8 @@ def _sha(p):
 def mark_dirty_file(path):
     """A list saved in the config folder (banned_words.csv, author_list.json...): the workbook follows."""
     try:
-        return mark_dirty(os.path.dirname(os.path.abspath(path)))
+        with ES.as_global():
+            return mark_dirty(os.path.dirname(os.path.abspath(path)))
     except Exception:  # noqa: BLE001
         return False
 
@@ -137,8 +155,7 @@ def refused(config_dir, ws=None):
 
 def take_said():
     """The lines the last writes left for the person (a workbook read first, rows changed in both places)."""
-    out = list(_said)
-    del _said[:]
+    out, _said[:] = list(_said), []
     return out
 
 
@@ -173,13 +190,13 @@ def _merge_book(config_dir, p, st, settings=None):
     import standardsbook as SB
     theirs = SB.read(p)
     if theirs["problems"]:
-        _said.extend("The Global Standards workbook changed and could not be read, so your changes are not "
+        _said.extend(f"The {_bk(config_dir)} workbook changed and could not be read, so your changes are not "
                      "written over it yet: " + x for x in theirs["problems"])
         return "unread"
     data = PRL.load(config_dir)
-    recipes = FR.load(config_dir)
+    recipes = None if ES.set_here() else FR.load(config_dir)
     SB.stamp_since(data["company"], st.get("rows") or {})
-    mine = _mine(lambda t: SB.write(t, data["company"], recipes, st.get("own_cols") or {}, LB.load_all(config_dir),
+    mine = _mine(lambda t: SB.write(t, data["company"], recipes, st.get("own_cols") or {}, _lists(config_dir),
                                     refused=st.get("refused")))
     merged, rep = BM.merge(_base(config_dir, p), mine, theirs, readonly=LB.READ_ONLY)
     res = SB.apply(data["company"], recipes, merged, removed_answer=(st.get("answers") or {}).get("removed"))
@@ -188,15 +205,16 @@ def _merge_book(config_dir, p, st, settings=None):
     try:
         data["company"] = res["company"]
         PRL.save(config_dir, data)
-        FR.save(config_dir, res["recipes"])
-        LB.apply(config_dir, merged)
+        if not ES.set_here():
+            FR.save(config_dir, res["recipes"])
+            LB.apply(config_dir, merged)
     finally:
         _reading = False
     st["own_cols"] = res["own_cols"]
     st["refused"] = theirs.get("refused") or []             # 4.175.0: the cells this reading could not use
     _save_state(config_dir, st)
-    _said.extend(BM.said("The Global Standards workbook", rep))
-    _said.extend(__import__("bookguard").said(st["refused"], "The Global Standards workbook"))
+    _said.extend(BM.said(f"The {_bk(config_dir)} workbook", rep))
+    _said.extend(__import__("bookguard").said(st["refused"], f"The {_bk(config_dir)} workbook"))
     diag.activity("team_book_merged", rows=rep["taken"], warnings=len(rep["both"]))
     return "merged"
 
@@ -212,11 +230,11 @@ def write_book(config_dir, settings=None):
     st = state(config_dir)
     seen = _stamp(p)
     if seen is not None and SB.newer(p):                    # 4.57.0: a newer format is never written over
-        _said.append("The Global Standards workbook: " + __import__("bookshape").FORMAT_NEWER + " Your changes wait.")
+        _said.append(f"The {_bk(config_dir)} workbook: " + __import__("bookshape").FORMAT_NEWER + " Your changes wait.")
         return "unread"
     why = SB.wrong_kind(p, "Global Standards") if seen is not None else None
     if why:                                                 # 4.59.0: the wrong kind is never written over
-        _said.append("The Global Standards workbook: " + why + " Your changes wait.")
+        _said.append(f"The {_bk(config_dir)} workbook: " + why + " Your changes wait.")
         return "unread"
     if seen is not None and _moved(p, st.get("book"), st.get("sha")):
         if _merge_book(config_dir, p, st, settings) == "unread":
@@ -228,8 +246,8 @@ def write_book(config_dir, settings=None):
     SB.stamp_since(data["company"], st.get("rows") or {})        # Changed: the app, on the rows it changed
     try:
         import listsbook as LB                              # 4.7.1: the small lists as sheets
-        SB.write(p, data["company"], FR.load(config_dir), st.get("own_cols") or {}, LB.load_all(config_dir),
-                 keep_dir=config_dir, kind="Global Standards",   # 4.58.0: a copy first; 4.59.0: its Read me
+        SB.write(p, data["company"], None if ES.set_here() else FR.load(config_dir), st.get("own_cols") or {}, _lists(config_dir),
+                 keep_dir=config_dir, kind="Global Standards", owner=_bk(config_dir)[:-13] if ES.set_here() else None,   # 4.58.0: a copy first; 4.59.0: its Read me
                  refused=st.get("refused"))                      # 4.175.0: a cell not used keeps what was typed
     except PermissionError:
         st["dirty"], st["waiting"] = True, time.strftime("%Y-%m-%d %H:%M")
@@ -243,7 +261,7 @@ def write_book(config_dir, settings=None):
         PRL.save(config_dir, data)
     finally:
         _reading = False
-    st.update(dirty=False, waiting="", book=_stamp(p), sha=_sha(p), written=time.strftime("%Y-%m-%d %H:%M"),
+    st.update(dirty=False, waiting="", file=os.path.basename(p), book=_stamp(p), sha=_sha(p), written=time.strftime("%Y-%m-%d %H:%M"),
               rows=SB.row_hashes(company))
     _save_state(config_dir, st)
     BM.keep_base(config_dir, p)
@@ -280,17 +298,16 @@ def read_book(config_dir, settings=None, removed_answer=None, force=False):
         return out
     data = PRL.load(config_dir)
     answer = removed_answer or (st.get("answers") or {}).get("removed")
-    res = SB.apply(data["company"], FR.load(config_dir), book, removed_answer=answer)
+    res = SB.apply(data["company"], None if ES.set_here() else FR.load(config_dir), book, removed_answer=answer)
     global _reading
     _reading = True
     try:
         data["company"] = res["company"]
         PRL.save(config_dir, data)
-        FR.save(config_dir, res["recipes"])
-        import listsbook as LB                              # 4.7.1: the list sheets into each list's own file
-        lists_read = LB.apply(config_dir, book)
-        for sheet in lists_read:
-            res["changed"].append((sheet, ""))
+        if not ES.set_here():
+            FR.save(config_dir, res["recipes"])
+            import listsbook as LB                          # 4.7.1: the list sheets into each list's own file
+            res["changed"] += [(sheet, "") for sheet in LB.apply(config_dir, book)]
     finally:
         _reading = False
     st.update(book=now, sha=sha, problems=[], own_cols=res["own_cols"], read=time.strftime("%Y-%m-%d %H:%M"),
@@ -556,26 +573,29 @@ def tick(config_dir, settings=None):
     said, res = [], {}
     try:
         if not os.path.isfile(p):
-            if write_book(config_dir, settings) == "written":
-                said.append("The Global Standards workbook was written in the Global Standards folder.")
+            if write_book(config_dir, settings) == "written" and not ES.set_here():
+                said.append(f"The {_bk(config_dir)} workbook was written in the Global Standards folder.")
         elif state(config_dir).get("dirty"):
             got = write_book(config_dir, settings)
             if got == "waiting" and state(config_dir).get("waiting"):
-                said.append("The Global Standards workbook is open in Excel: your changes are written when it closes.")
+                said.append(f"The {_bk(config_dir)} workbook is open in Excel: your changes are written when it closes.")
         else:
             if state(config_dir).get("book") == _stamp(p) and not os.path.isfile(
                     __import__("bookmerge").base_path(config_dir, p)):
                 __import__("bookmerge").keep_base(config_dir, p)   # 4.56.2: the first base, from a workbook not changed since
             res = read_book(config_dir, settings)
             if res.get("read") and res.get("changed"):
-                said.append(f"Read from the Global Standards workbook: {len(res['changed'])} change{_pl(len(res['changed']))}.")
+                said.append(f"Read from the {_bk(config_dir)} workbook: {len(res['changed'])} change{_pl(len(res['changed']))}.")
             for pr in res.get("problems") or []:
                 said.append(pr)
-            said += __import__("bookguard").said(res.get("refused"), "The Global Standards workbook")   # 4.175.0
+            said += __import__("bookguard").said(res.get("refused"), f"The {_bk(config_dir)} workbook")   # 4.175.0
             if res.get("conflicts"):
                 said.append("A copy of the workbook from another PC is in the Global Standards folder: " + ", ".join(res["conflicts"])
                             + ". It was not read; keep the one you want.")
         said += take_said()
+        if ES.set_here():                                       # the lists and the Word files are kept once
+            res["said"] = said
+            return res
         ls = sync_lists(config_dir, settings)                   # 4.7.1
         if ls["in"] or ls["dics"]:
             said.append("Read from the Global lists: " + ", ".join([os.path.basename(x) for x in ls["in"]] + ls["dics"]) + ".")
@@ -587,6 +607,17 @@ def tick(config_dir, settings=None):
     except Exception:  # noqa: BLE001  the window must never stop over the library
         diag.swallowed()
     res["said"] = said
+    return res
+
+
+def tick_all(config_dir, settings=None):
+    """The tick for every Global set: the first's result, with what the others said and changed added (4.332.0)."""
+    with ES.as_global():
+        res = tick(config_dir, settings)
+        others = [s["id"] for s in __import__("globalsets").sets(config_dir)[1:]]
+    for sid in others:
+        with ES.as_set(sid):
+            res["said"] = (res.get("said") or []) + tick(config_dir, settings)["said"]
     return res
 
 
@@ -621,13 +652,14 @@ def _effort_write(ws, p, config_dir=None, kind=None, owner=None):
     import standardsbook as SB
     lay = EFM.layer(ws)
     names = _volume_names(config_dir)
+    starts = BR.starts_word(_effort_cfg(config_dir), ws)
     ov = EFM.eff_of(ws).get("over_vol") or {}
     vols = sorted(((names.get(t, t), EFM.layer(ws, t)) for t in ov), key=lambda x: x[0].casefold())
     import ruleset as RS                                   # RU1 (4.243.0): the rules in use, on a Rules tab
     rules = {"Rules": (list(RS.EFFORT_COLS), RS.sheet_rows(_effort_cfg(config_dir), ws))}
     return SB.write(p, lay, None, (ws.get("effort_book") or {}).get("own_cols") or {}, lists=rules, volumes=vols,
                     keep_dir=_effort_cfg(config_dir),      # 4.58.0: a copy first, before the plain names
-                    kind=kind, owner=owner, refused=(ws.get("effort_book") or {}).get("refused"))   # 4.175.0
+                    kind=kind, owner=owner, starts=starts, refused=(ws.get("effort_book") or {}).get("refused"))   # 4.175.0
 
 
 def write_effort_book(ws, effort_path, effort_name, config_dir=None):
@@ -670,7 +702,7 @@ def write_effort_book(ws, effort_path, effort_name, config_dir=None):
     except PermissionError:
         return "waiting"
     eb = dict(ws.get("effort_book") or {})
-    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False)
+    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False, starts=BR.starts_word(cfg, ws) or "")
     ws.set("effort_book", eb)
     BM.keep_base(cfg, p)
     return "written"
@@ -746,7 +778,7 @@ def effort_tick(ws, effort_path, effort_name):
     try:
         p = effort_book_path(effort_path, effort_name, _effort_cfg())
         eb = ws.get("effort_book") or {}
-        if not os.path.isfile(p) or eb.get("dirty"):
+        if not os.path.isfile(p) or eb.get("dirty") or BR.starts_moved(_effort_cfg(), ws, eb):
             return write_effort_book(ws, effort_path, effort_name)
         import bookmerge as BM
         if eb.get("stamp") == _stamp(p) and not os.path.isfile(BM.base_path(_effort_cfg(), p)):

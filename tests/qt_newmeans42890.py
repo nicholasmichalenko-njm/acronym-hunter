@@ -1,6 +1,6 @@
 """4.289.0 offscreen (open item 228). His words 2026-12-21 16:46 MT: "I just want it to grab pg, populate the term with
 exactly what it read in my selection box and, if it exists, offer the suggested meanings". The card for words the scan
-never found now offers the meanings this PC's acronym databases hold for its term, as buttons that fill the Definition
+never found now offers the meanings the acronym databases this PC reads hold for its term, as buttons that fill the Definition
 box (nothing is picked for him); they follow the Term box as it is changed. Fictional content (the Kestrel program)."""
 import csv, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))

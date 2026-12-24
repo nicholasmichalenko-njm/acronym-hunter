@@ -1,6 +1,6 @@
-"""4.154.0 (DB1), offscreen: The list's Show has Not in my database: every term in the list the database does not hold
+"""4.154.0 (DB1), offscreen: The list's Show has Not in the Acronym Database: every term in the list the database does not hold
 at all (his words, 2026-12-07 10:44 MT: "we do often run into items that are not in our list and I need to be able to add
-them to database if I want and to choose not to if not"). Add to my database shows with it, takes only the selected
+them to database if I want and to choose not to if not"). Add to the Acronym Database shows with it, takes only the selected
 rows, and carries each term's Type. Nothing goes to the database by itself. Fictional content only."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,15 +49,15 @@ AM.add_manual(s, "dBW", "Unit", "decibel watts", "", ("results", "list"))
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 items = [lp.f_status.itemText(i) for i in range(lp.f_status.count())]
-check("Show has Not in my database", ELP.NOTINDB in items, items)
+check("Show has Not in the Acronym Database", ELP.NOTINDB in items, items)
 lp.f_status.setCurrentText(ELP.NOTINDB); lp.fill(); app.processEvents()
 check("it lists the terms the database does not hold at all", sorted(lp.terms) == ["KQM", "dBW"], lp.terms)
-check("Add to my database shows with it", lp.b_adddb.isVisibleTo(lp))
+check("Add to the Acronym Database shows with it", lp.b_adddb.isVisibleTo(lp))
 check("nothing went to the database by itself", open(A.DB_FILE, encoding="utf-8").read() == DB_BEFORE)
 lp.table.selectRow(lp.terms.index("dBW")); app.processEvents()
 got = lp.add_to_db()
 rows = {r[0]: r for r in A.read_db_rows()}
-check("Add to my database takes only the selected row, with its Type", "dBW" in rows and rows["dBW"][1] == "Unit"
+check("Add to the Acronym Database takes only the selected row, with its Type", "dBW" in rows and rows["dBW"][1] == "Unit"
       and "KQM" not in rows, rows)
 lp.fill(); app.processEvents()
 check("... and it leaves the Show", lp.terms == ["KQM"], lp.terms)

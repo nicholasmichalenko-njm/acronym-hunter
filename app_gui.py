@@ -594,7 +594,7 @@ def load_database():
     exclude_db = {}
     exclude_upper = set()
 
-    rows = __import__("acrdbs").raw_rows()             # 4.252.0 (AM2, C7): every ticked database, My database first
+    rows = __import__("acrdbs").raw_rows()             # 4.252.0 (AM2, C7): every ticked database, the Acronym Database first
     if not rows:
         _exclusion_lists(include_db, exclude_db, exclude_upper, [], [], {})   # 4.188.0: the workbook holds with no database
         return include_db, exclude_db, exclude_upper

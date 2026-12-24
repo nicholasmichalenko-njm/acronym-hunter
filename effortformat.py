@@ -4,9 +4,8 @@ The Global Standards (Production Standards: the Global Standards, volume profile
 hold for every effort. An effort keeps its own changes in its workspace: for every volume in it ("over") or for one
 volume ("over_vol"[profile id]). The values efforts change most are named here (FIELDS); every other value is reached
 through the full editor on the effort's layer. The RFP's own format rules (Submission Rules, kind Format) are offered
-beside each value. Make it global writes an effort's change into a global layer (the Global Standards, a volume profile
-or the effort type), records it in the global change history (with what it was, so it can be put back), and takes it
-off the effort. Nothing here changes the Global Standards except Make it global. Rules only; nothing leaves the PC."""
+beside each value. A value put in a Global set (setvalues.give, 4.334.0; before it, Make it global) is kept in the change
+history with what it was, so it can be put back. Nothing else here changes a Global set. Rules only; nothing leaves the PC."""
 import copy, datetime, getpass, json, os
 
 import prodrules as PRL
@@ -293,19 +292,7 @@ def breaks(shown, key, rfp_map):
     return str(shown) != str(want)
 
 
-# ------------------------------------------------------------------ back to the team
-def targets(config_dir, ws, tid=None):
-    """[(target key, words)] a change can be kept in: every effort, every volume of this kind, every effort of this
-    effort type."""
-    data, eid, default, _v = ids(config_dir, ws)
-    t = PRL.type_of(data, tid or default)
-    out = [("team", "The Global Standards: every effort"), ("type:" + t["id"], f"The {t['name']} profile: that kind of volume in every effort")]
-    et = PRL.effort_type_of(data, eid)
-    if et:
-        out.append(("etype:" + et["id"], f"The {et['name']} effort type: every effort of that type"))
-    return out
-
-
+# ------------------------------------------------------------------ what was put in a Global set
 def _target_layer(data, target):
     if target == "team":
         return data["company"]
@@ -318,38 +305,9 @@ def _target_layer(data, target):
     return e
 
 
-def keep_for_team(config_dir, ws, key, target, tid=None, who=None):
-    """Write this effort's value for a field into a team layer, record it in the global change history, and take it
-    off the effort (the global value now gives it). Returns the history entry, or None when the effort sets nothing."""
-    mine = _layer_value(ws, key, tid)
-    if mine is None:
-        return None
-    data = PRL.load(config_dir)
-    lay = _target_layer(data, target)
-    f = FIELD[key]
-    if f[4] == "position":
-        base = copy.deepcopy(lay.get("captions") or data["company"].get("captions") or [])
-        was = _caption_pos(base, f[3][1])
-        for c in base:
-            if c.get("label") == f[3][1] and c.get("part", "body") == "body":
-                c["position"] = mine
-        prev = copy.deepcopy(lay.get("captions"))
-        lay["captions"] = base
-        undo = {"path": ["captions"], "value": prev}
-    elif key == "heading_font":
-        was = _dig(lay, ("style_defs", "Heading 1", "font"))
-        prev = {h: _dig(lay, ("style_defs", h, "font")) for h in HEADINGS}
-        for h in HEADINGS:
-            _put(lay, ("style_defs", h, "font"), mine)
-        undo = {"heading_fonts": prev}
-    else:
-        was = _dig(lay, f[3])
-        _put(lay, f[3], mine)
-        undo = {"path": list(f[3]), "value": was}
-    PRL.save(config_dir, data)
-    set_value(config_dir, ws, key, None, tid)
-    entry = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "by": who or getpass.getuser(), "target": target,
-             "field": key, "what": f"{f[1]}: {f[2]}", "was": was, "now": mine, "undo": undo}
+def remember(config_dir, entry, who=None):
+    """One more line of the change history. Returns the entry with its time and who."""
+    entry = dict(entry, at=datetime.datetime.now().isoformat(timespec="seconds"), by=who or getpass.getuser())
     with open(os.path.join(config_dir, HISTORY), "a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry
@@ -363,13 +321,15 @@ def history(config_dir):
         return []
 
 
-def undo_last(config_dir):
-    """Put the team layer back as it was before the last Make it global. Returns the entry put back, or None."""
+def undo_last(config_dir, place=None):
+    """Put the team layer back as it was before the last value put in a Global set. Returns the entry put back, or None."""
     hist = history(config_dir)
     live = [h for h in hist if not h.get("undone")]
     if not live:
         return None
     h = live[-1]
+    if h["target"].startswith("set:"):                       # 4.334.0 (TS-3): one Global set's value
+        return _undone(config_dir, hist, h) if __import__("setvalues").ungive(config_dir, h, place) else None
     data = PRL.load(config_dir)
     try:
         lay = _target_layer(data, h["target"])
@@ -388,6 +348,10 @@ def undo_last(config_dir):
         else:
             _put(lay, tuple(u["path"]), u["value"])
     PRL.save(config_dir, data)
+    return _undone(config_dir, hist, h)
+
+
+def _undone(config_dir, hist, h):
     h["undone"] = True
     with open(os.path.join(config_dir, HISTORY), "w", encoding="utf-8") as fh:
         for x in hist:

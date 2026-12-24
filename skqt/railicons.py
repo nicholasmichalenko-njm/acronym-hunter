@@ -107,6 +107,14 @@ def templates(p):     # Templates: a page with its frame laid out
     p.drawRect(QRectF(8, 7, 8, 4)); _lines(p, 8, 16, (14, 17))
 
 
+def tplsets(p):       # Template Sets: sheets of the same page, one behind the other (4.333.0)
+    p.drawRoundedRect(QRectF(3, 8, 11, 13), 1.5, 1.5)
+    for d in (3.5, 7):
+        path = QPainterPath(QPointF(3 + d, 8 - d * 0.7)); path.lineTo(14 + d, 8 - d * 0.7); path.lineTo(14 + d, 21 - d * 0.7)
+        p.drawPath(path)
+    _lines(p, 5.5, 11.5, (12, 15))
+
+
 def rules(p):         # Rules: a list ticked off
     for y in (6, 12, 18):
         path = QPainterPath(QPointF(3, y)); path.lineTo(5, y + 2); path.lineTo(8, y - 2); p.drawPath(path)
@@ -160,7 +168,7 @@ def other(p):         # an entry with no drawing of its own: a plain dot, never 
 
 
 DRAW = {f.__name__: f for f in (home, library, assign, acronyms, techedit, graphicsreview, drafts, redline, deliverables, styles, prodstd,
-                                formatstd, designs, templates, rules, refs, activity, backup, settings, fold, unfold)}
+                                formatstd, designs, templates, tplsets, rules, refs, activity, backup, settings, fold, unfold)}
 
 
 def pixmap(key, color, size=SIZE):

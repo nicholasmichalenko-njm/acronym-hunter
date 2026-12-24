@@ -15,6 +15,8 @@ Rules only (No AI); nothing leaves the PC."""
 
 TAB = "Read me"
 KIND_LINE = "This workbook is"
+SET_BOOK = "{} Template Set"                     # 4.332.0 (TS-1): the workbook of a Global set besides the first
+STARTS_LINE = "It starts from"                   # an effort's or program's: the Global set its blank cells mean
 OWNER_LINE = "It belongs to"
 GLOBAL, EFFORT, PROGRAM = "Global Standards", "Effort Standards", "Program Standards"
 KINDS = (GLOBAL, EFFORT, PROGRAM)
@@ -91,7 +93,23 @@ def refused(book, expect):
     return None
 
 
-def write(wb, kind, owner, fmt, made_by):
+def starts_word(config_dir, ws):
+    """What the "It starts from" line says for an effort: the name of its Global set, "Global Standards" for the first
+    (that set's workbook), None when the effort has no set named yet."""
+    import globalsets as GSS
+    s = (__import__("effortset").info(ws.root).get("starts") or {}) if getattr(ws, "root", "") else {}
+    if not s:
+        return None
+    return GLOBAL if s.get("id") == GSS.FIRST else GSS.name_of(config_dir, s.get("id")) or str(s.get("name") or "") or None
+
+
+def starts_moved(config_dir, ws, kept):
+    """True when the workbook last written says another set than the effort's (the set has a new name, or the workbook is
+    from before 4.332.0): the macros find the set's workbook by that name. No line means the first set."""
+    return (kept.get("starts") or GLOBAL) != (starts_word(config_dir, ws) or GLOBAL)
+
+
+def write(wb, kind, owner, fmt, made_by, starts=None):
     """The Read me tab in an openpyxl workbook: made as the first tab when there is none, kept as it is when there is
     one (only its Made by and Format lines are set). The About tab is taken out."""
     from openpyxl.styles import Font
@@ -114,11 +132,17 @@ def write(wb, kind, owner, fmt, made_by):
         ws.column_dimensions["B"].width = 40
     else:
         ws = wb[name]
-    found = {}
+    found, line = {}, None
     for row in ws.iter_rows():
         n = _norm(row[0].value) if row else ""
+        line = row[0].row if n == STARTS_LINE.casefold() else line
         if n in (MADE_BY.casefold(), FORMAT_LINE.casefold()):
             found[n] = row[0].row
+    if starts:                                                  # row 3 is empty in a tab either tool made
+        if line is None:
+            line = next((r for r in range(3, ws.max_row + 2) if not str(ws.cell(r, 1).value or "").strip()), ws.max_row + 1)
+        ws.cell(line, 1).value, ws.cell(line, 2).value = STARTS_LINE, starts
+        ws.cell(line, 1).font, ws.cell(line, 2).number_format = Font(bold=True), "@"
     nxt = ws.max_row + (2 if not found else 1)
     for words, value in ((MADE_BY, made_by), (FORMAT_LINE, fmt)):
         r = found.get(words.casefold())

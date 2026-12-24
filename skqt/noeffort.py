@@ -26,8 +26,12 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
        "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file, use Submission Check "
                      "of a file... on Drafts or on a program's Documents.",   # 4.108.0; 4.158.0 (QT2)
        "stylesheet": "Style Sheet keeps an effort's own editing decisions, read by Copy Review and by Word.",   # 4.229.0 (TE1)
+       "styles": "Styles holds an effort's own Word styles. The sets efforts start from are under Template Sets.",       # 4.333.0 (TS-2)
+       "prodstd": "Formatting is what the customer requires and what an effort uses. The sets efforts start from are under Template Sets.",
+       "designs": "Quick Parts holds an effort's covers, pages and parts for Word. The sets efforts start from are under Template Sets.",
        "activity": "Effort Activity lists everything that happened in an effort, by day."}
 BUTTON = "Open or create an effort"
+FROM_MENU = ("styles", "prodstd", "designs")     # reached another way with nothing open, these show the first Global set
 ON = True        # a test of a page itself, with nothing open, turns this off
 
 
@@ -48,6 +52,6 @@ class NoEffortPage(QWidget):
         return self
 
 
-def wanted(host, entry):
+def wanted(host, entry, menu=False):
     """This entry's page is the no-effort page now: nothing is open and the entry works on an effort."""
-    return ON and host.ws is None and entry in SAY
+    return ON and host.ws is None and entry in SAY and (menu or entry not in FROM_MENU)

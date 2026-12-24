@@ -12,7 +12,7 @@ import app_gui as A
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
-A.DB_FILE = os.path.join(tmp, "acronym_database.csv")      # this test's own My database: tests running beside it share the sandbox's
+A.DB_FILE = os.path.join(tmp, "acronym_database.csv")      # this test's own The Acronym Database: tests running beside it share the sandbox's
 open(A.DB_FILE, "w", encoding="utf-8").write("Term,Category,Definition,Action\n")
 import acrdbs as DB
 DB.PATH = os.path.join(tmp, "acronym_databases.json")
@@ -55,15 +55,15 @@ team = os.path.join(tmp, "Kestrel team database.csv")
 open(team, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKZQX,Acronym,Kestrel Zone Quartz Exchange,Include\n")
 sp = w.settings_page
 sp.add_databases([team]); pump()
-check("Settings, Acronym databases: My database (this PC) and the one added, each ticked",
+check("Settings, Acronym databases: Acronym Database and the one added, each ticked",
       [(sp.dbs.item(i).text(), sp.dbs.item(i).checkState() == __import__("PySide6.QtCore", fromlist=["x"]).Qt.Checked)
-       for i in range(sp.dbs.count())] == [("My database (this PC)", True), ("Kestrel team database", True)],
+       for i in range(sp.dbs.count())] == [("Acronym Database", True), ("Kestrel team database", True)],
       [sp.dbs.item(i).text() for i in range(sp.dbs.count())])
 TL.refresh(w); pump()
 check("the line says 2 of 2 in use", line.db.text().startswith("Databases: 2 of 2 in use"), line.db.text())
 menu = TL.db_menu(w)
 acts = [(a.text(), a.isChecked()) for a in menu.actions() if a.isCheckable()]
-check("the Databases dropdown has a tick per database", acts == [("My database (this PC)", True), ("Kestrel team database", True)], acts)
+check("the Databases dropdown has a tick per database", acts == [("Acronym Database", True), ("Kestrel team database", True)], acts)
 next(a for a in menu.actions() if a.text() == "Kestrel team database").trigger(); pump()
 check("a tick taken off in the dropdown: the scan no longer reads it, the line says 1 of 2",
       "KZQX" not in A.load_database()[0] and line.db.text().startswith("Databases: 1 of 2 in use"), line.db.text())
@@ -73,7 +73,7 @@ check("the dropdown also offers Add or remove databases in Settings",
 sp.dbs.setCurrentRow(1); sp.remove_database(); pump()
 check("Remove in Settings takes it off", [e[0] for e in DB.entries()] == [DB.MINE], DB.entries())
 sp.dbs.setCurrentRow(0)
-check("My database (this PC) cannot be removed", sp.remove_database() is None and len(DB.entries()) == 1)
+check("Acronym Database cannot be removed", sp.remove_database() is None and len(DB.entries()) == 1)
 
 cl = os.path.join(tmp, "Kestrel_customer_list.csv")
 open(cl, "w", encoding="utf-8").write("Acronym,Definition\nKTS,Kestrel Test Stand\n")

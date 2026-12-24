@@ -60,7 +60,7 @@ APPLYWORD = \
    "it was read is skipped. Every change is listed under Changes made live in Word.",
    "A fixed copy as tracked changes...: pick a draft and its fixed copy from Fix a Copy; Word compares them and the "
    "fixes reach the author as tracked changes."],
-  ["The list is Global Lists > Banned phrases.", "Allow lasts until Stationkeeper closes."])
+  ["The list is Words and Terms > Banned phrases.", "Allow lasts until Stationkeeper closes."])
 
 
 CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
@@ -284,22 +284,33 @@ TASKS = ("tasks", "The effort", "Tasks",
   ["Tasks are kept in the effort record. A late task also counts on the Overview."])
 
 GLOBALSTD = \
-("globalstd", "Settings", "Global Standards",
-  "The foundation every effort starts from: formatting, styles, Quick Parts, page layout, templates and rules. One set, "
-  "with a version number that shows in the window's title.",
-  "When the team's standards change. Not for one effort's formatting: an open effort has its own standards.",
-  ["Global Standards has no page of its own (4.175.0). Every page under Standards and Formatting has a switch at its top: "
-   "Global Standards, or This effort. It names the workbook a change goes to. With an effort open it starts on This effort.",
-   "The switch stays where you put it while you move between the standards pages, and goes back to This effort when you leave them.",
-   "Add..., Bring in from a Word file... and Open in Excel sit under the switch, the same on every standards page.",
-   "On a PC that can write to the team's shared folder, a save reaches everyone the next time they open Stationkeeper. "
+("tplsets", "Settings", "Template Sets",
+  "Every Global template set, and the sets of your efforts and programs. A template set is the recipe for a Word template: its "
+  "styles, formatting and Quick Parts. It is also what the checks here and in Word go by.",
+  "When what every new effort starts from should change, or a new kind of effort needs its own.",
+  ["Global Sets starts with Efforts, Page-Limited Efforts and Programs. Open one to change it: Styles, Formatting and Quick Parts "
+   "are its three pages. New Set makes one from a copy of another; Duplicate copies the one on the card.",
+   "You pick the Global set when you start an effort. The effort then has its own set, under its own name in the menu. A change "
+   "to a Global set later never changes an effort by itself.",
+   "Effort and Program Sets lists the efforts' own. Open goes to that effort.",
+   "In a set, each formatting value, style and Quick Part says which set it comes from. Its dropdown has the other sets' values "
+   "and New Value. When the set it came from changes, Take uses the new one; until then nothing changes. More > Bring in from "
+   "Another Set adds a style or Quick Part this set does not have.",
+   "Make a Global Set from This, on an effort's card, keeps its values for later efforts. What only that customer required is "
+   "left out unless you untick the box.",
+   "Over a set's pages, a line says whether its Word template is made and up to date. Make the Template makes it from the "
+   "set's formatting, styles and Quick Parts; Make Again makes the next version. Click the file's name to open it.",
+   "New Set can also start from A Word Template...: a template you have, whose formatting, styles and Quick Parts come in.",
+   "Each set has its workbook beside Global Standards.xlsx. The line at the top of a page names the workbook a change goes to; "
+   "Open in Excel opens it.",
+   "On a PC that can write to the shared folder, a save reaches everyone the next time they open Stationkeeper. "
    "There is no button to press.",
-   "The line beside the switch (Global Standards, version 15. 8 of 9 people are on it.) opens the list of who is on which version, people behind first. Each PC "
-   "leaves its own line when it opens Stationkeeper.",
+   "The version at the right (Global version 15. 8 of 9 people are on it.) opens the list of who is on which version, "
+   "people behind first. Each PC leaves its own line when it opens Stationkeeper.",
    "When someone else has changed the standards while this PC holds a change of its own, that list says a newer version "
    "is ready and what Use it now would replace. Nothing moves until you press it."],
-  ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
-   "An effort takes a value from the Global Standards only when someone on the effort chooses it."])
+  ["Setting this PC up is Settings > Where Global comes from: Connect to a folder, or Connect from a file.",
+   "Rules and Words and Terms are the same for every set."])
 
 AUTHORS = ("authors", "Overview", "Authors",
   "The proposal manager's tab on the Overview (the at-a-glance line opens it): one row per author with what is out, what is back and what is late, late first, and a "

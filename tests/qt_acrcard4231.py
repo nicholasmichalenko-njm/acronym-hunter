@@ -141,7 +141,7 @@ check("... one Add to effort list, one More: nothing drawn over from an earlier 
       [b.text() for b in on_card(QPushButton)])
 check("no piece of an earlier card is left as a window of its own", not [x for x in app.topLevelWidgets() if x.isVisible() and x is not tp.window() and x is not w
                                                                         and x.metaObject().className() in ("QLineEdit", "QPushButton", "QLabel", "QFrame")])
-for t_ in tp.terms:                                # a term whose definition comes from this PC's database: it showed twice on the PC
+for t_ in tp.terms:                                # a term whose definition comes from the Acronym Database: it showed twice on the PC
     d_ = tp.session.results[t_]
     if not d_.get("definitions") and not d_.get("excluded"):
         d_["definitions"] = ["Kestrel Primary Term"]; d_["in_db"] = True

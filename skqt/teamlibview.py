@@ -34,8 +34,7 @@ def tick(w, ask=True):
             T.sync_scores(w.config_dir, w.ws)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        with __import__("effortset").as_global():        # 4.32.0: the workbook holds the Global Standards, effort open or not
-            res = T.tick(w.config_dir)
+        res = T.tick_all(w.config_dir)                  # 4.32.0: the Global sets' workbooks, effort open or not
         said += res.get("said") or []
         if ask and res.get("question"):
             ask_removed(w, res["question"])

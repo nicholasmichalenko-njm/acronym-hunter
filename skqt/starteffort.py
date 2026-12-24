@@ -8,7 +8,7 @@ After Create effort the effort is open on the Overview. PictureDrop is the effor
 import os
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import (QDialog, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QToolButton,
+from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QToolButton,
                                QVBoxLayout, QWidget)
 import diag
 from . import design as D
@@ -170,6 +170,10 @@ class StartEffort(QFrame):
         self.saved = SavedIn(host)
         form.addRow("Effort name", self.name)
         form.addRow("Saved in", self.saved)
+        self.starts = QComboBox(); self.starts.setObjectName("startsFrom")     # 4.332.0 (TS-1): the Global set it starts from
+        self.starts.setToolTip("The Global template set whose formatting, styles and Quick Parts this effort starts with")
+        form.addRow("Starts from", self.starts); self.form = form
+        self.fill_sets()
         self.where = D.label("", "muted"); outer.addWidget(self.where)
         brow = QHBoxLayout(); brow.addStretch(1)
         if inline:
@@ -200,12 +204,30 @@ class StartEffort(QFrame):
             self.where.setText(f"Its folder: {os.path.dirname(self.path())}")
         return why
 
+    def fill_sets(self):
+        """The Global sets for efforts first, then any other; one set asks nothing."""
+        import globalsets as GSS
+        keep = self.starts.currentData()
+        got = sorted(GSS.sets(self.host.config_dir), key=lambda s: s["for"] != "efforts")
+        self.starts.blockSignals(True); self.starts.clear()
+        for s in got:
+            self.starts.addItem(s["name"], s["id"])
+        self.starts.setCurrentIndex(max(0, self.starts.findData(keep)))
+        self.starts.blockSignals(False)
+        self.form.setRowVisible(self.starts, len(got) > 1)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.fill_sets()
+
     def reset(self):
+        self.starts.setCurrentIndex(0)
         self.name.clear(); self.saved.clear()
         self._named()
 
     def values(self):
-        return {"name": self.name.text().strip(), "path": self.path(), "first_use": "volume"}
+        return {"name": self.name.text().strip(), "path": self.path(), "first_use": "volume",
+                "starts_from": self.starts.currentData() or "efforts"}
 
     def create(self, values=None):
         v = values or self.values()
@@ -236,7 +258,7 @@ def start_effort(host, v):
     """Make the effort (folders, list, registry), open it, then put in what was given: picture, proposal manager, due
     date. Returns the name, or None."""
     name = host.settings_page.new_effort({k: v.get(k, "") for k in ("name", "path", "first_use", "customer_dir",
-                                                                     "volumes_dir", "client", "solicitation", "internal_no")})
+                                                                     "volumes_dir", "client", "solicitation", "internal_no", "starts_from")})
     if not name:
         return None
     try:
@@ -258,7 +280,7 @@ def start_effort(host, v):
             et = PRL.effort_type_of(PRL.load(host.config_dir), v["effort_type"])
             if et:
                 host.ws.set("prod_std", {"effort_type": et["id"], "type": et["default_profile"]})
-        __import__("datum").record_start(host.ws, host.config_dir)        # 4.47.1: the Production Datum it was started on
+        __import__("datum").record_start(host.ws, host.config_dir)        # 4.47.1: the Global version it was started on
         diag.activity("qt_effort_started", n=sum(1 for k in ("picture", "pm", "due", "client", "solicitation") if v.get(k)))
     except Exception:
         diag.swallowed()

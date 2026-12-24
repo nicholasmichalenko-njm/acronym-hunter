@@ -23,7 +23,8 @@ CATEGORY = {"cover": "01 Covers", "cui": "02 Marking pages", "title": "03 Title 
 
 def recipe(std):
     r = (std or {}).get(KEY) or {}
-    return {"style_sets": [x for x in (r.get("style_sets") or []) if x], "setup_set": r.get("setup_set") or "",
+    every = {"every": True} if r.get("every") else {}                # 4.335.0 (TS-4): all of a template set (settemplate)
+    return {**every, "style_sets": [x for x in (r.get("style_sets") or []) if x], "setup_set": r.get("setup_set") or "",
             "part_set": r.get("part_set") or "",
             "layout": r.get("layout") or "", "numbering": r.get("numbering") or "",      # 4.42.0: named page layout and numbering
             "starts": [dict(kind=s.get("kind", ""), part=s.get("part", ""), gallery=bool(s.get("gallery", True)))
@@ -40,7 +41,7 @@ def set_recipe(std, **kw):
 
 def used(std):
     r = recipe(std)
-    return bool(r["style_sets"] or r["setup_set"] or r["part_set"] or r["starts"] or r["layout"] or r["numbering"])
+    return bool(r.get("every") or r["style_sets"] or r["setup_set"] or r["part_set"] or r["starts"] or r["layout"] or r["numbering"])
 
 
 def _n(n, word):
@@ -57,6 +58,9 @@ def styles(lib, rec):
     """({name: item}, wins: [(name, from set, over set)]). Sets in order; the lower one wins where two hold a style."""
     import stylelib as SL
     out, src, wins = {}, {}, []
+    if rec.get("every"):                                 # every style, the newest where two have a name
+        for it in sorted(lib.shelf("style"), key=lambda i: (str(i.get("at") or ""), int(i.get("version") or 0))):
+            out[lib.base_of(it)] = it
     for sid in rec["style_sets"]:
         k = SL.get_set(lib, sid)
         if k is None:
@@ -84,10 +88,12 @@ def quick_parts(lib, config_dir, rec):
     import stylelib as SL
     k = SL.get_set(lib, rec["part_set"]) if rec["part_set"] else None
     out = []
-    for pid in (k or {}).get("items", []):
-        if not pid.startswith("q:"):
-            continue
-        it = lib.get(pid[2:])
+    ids = [pid[2:] for pid in (k or {}).get("items", []) if pid.startswith("q:")]
+    if rec.get("every"):
+        newest = {lib.base_of(i): i["id"] for i in sorted(lib.shelf("quickpart"), key=lambda i: (str(i.get("at") or ""), int(i.get("version") or 0)))}
+        ids += [i for i in newest.values() if i not in ids]
+    for iid in ids:
+        it = lib.get(iid)
         if it is None:
             continue
         v = lib.values(it) or {}
@@ -146,6 +152,10 @@ def apply(std, lib=None, config_dir=None):
         v = dict(lib.values(it) or {})
         xml = v.pop("_xml", "")
         v = {k: x for k, x in v.items() if not str(k).startswith("_")}
+        if rec.get("every") and (name in defs or name == "Normal"):    # Formatting holds; the style adds what it does not say
+            if name in defs:
+                defs[name] = dict(v, **{k: x for k, x in (defs[name] or {}).items() if x not in (None, "")})
+            continue
         defs[name] = v
         if xml:
             exact[name] = xml

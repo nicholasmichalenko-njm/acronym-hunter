@@ -234,7 +234,7 @@ class MainWindow(QMainWindow):
         self.audit_page = AuditPage(self)              # 3.17.0
         self.prodstd_page = StandardsPage(self)        # 3.6.0: every rule, three layers
         from .effortformatpage import EffortFormatPage
-        self.effortfmt_page = EffortFormatPage(self); self.globalstd_page = __import__("skqt.globalpage", fromlist=["x"]).GlobalPage(self)   # 3.36.0; 4.34.0
+        self.effortfmt_page = EffortFormatPage(self); self.tplsets_page = __import__("skqt.tplsetspage", fromlist=["x"]).SetsPage(self)   # 3.36.0; 4.333.0 (TS-2)
         from .datacallspage import DataCallsPage
         self.datacalls_page = DataCallsPage(self)      # 3.39.0: internal data calls
         from .redlinepage import CheckPage, ExceptionsPage, PreparePage      # 4.8.0: Redline
@@ -255,9 +255,9 @@ class MainWindow(QMainWindow):
         from .techeditpage import TechEditPage
         self.techedit_page = TechEditPage(self)                  # 3.54.0
         from .toolshome import ToolsHome
-        from .refspage import TeamReferencesPage
+        from .refspage import WordsPage
         self.tools_page = ToolsHome(self)                       # 3.53.0: the first screen
-        self.refs_page = TeamReferencesPage(self)
+        self.refs_page = WordsPage(self)
         from .profilespage import EffortProfilesPage
         from .templatespage import TemplatesPage
         self.profiles_page = EffortProfilesPage(self)          # 3.52.0
@@ -283,7 +283,7 @@ class MainWindow(QMainWindow):
                       "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "prove": self.assign_page, "verify": self.verify_page,
                       "crosswalk": self.assign_page, "place": self.assign_page, "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
-                      "effortfmt": self.effortfmt_page, "globalstd": self.globalstd_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
+                      "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
@@ -376,15 +376,14 @@ class MainWindow(QMainWindow):
             self.efforts_page.refresh()            # 3.34.1: a new effort shows in the list at once
         self.refresh_access() if getattr(self, "group_items", None) else None   # 4.52.0: an effort made or gone shows in the menu
 
-    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
+    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "tplsets", "setfmt", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
                  "rules", "prodstd", "audit", "fixcopy", "applyword", "exportall", "training"}
 
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
-        if key == "prodstd" and __import__("skqt.stdbar", fromlist=["x"]).opens_on_effort(self):
-            key = "effortfmt"                                    # 4.305.0 (SF-3): Formatting opens on what the customer requires
-        return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)))      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
+        SP = __import__("skqt.setplace", fromlist=["x"]); SP.leave(self); key = SP.entry(self, key)     # 4.333.0 (TS-2): the menu's pages are the effort's own
+        return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)), menu=True)      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
 
     def work_on(self, name):
         """3.53.0: the Working on box: an effort, or Unfiled (made when first used). The page you are on stays."""
@@ -448,6 +447,7 @@ class MainWindow(QMainWindow):
         try:                                       # 2.90.0: a note in the effort's app data folder: the app's files
             import effortfolders as EF
             EF.note_app_data(ws.root); __import__("effortset").enter(self.config_dir, ws.root)   # 4.32.0: the effort's own standards
+            __import__("globalsets").adopt(self.config_dir, ws, info["path"])   # 4.332.0: the Global set it starts from
             __import__("ruleset").refresh_effort(ws)                 # RU3 (4.245.0): customer limits, page-limited preset
         except Exception:
             diag.swallowed()
@@ -1010,7 +1010,8 @@ class MainWindow(QMainWindow):
         from . import navrail
         return navrail.refresh_access(self, RAIL_OF, members)
 
-    def go(self, step):
+    def go(self, step, menu=False):
+        """Open a page. menu: from the menu's own entry, which says so when it needs an effort and none is open."""
         if step == "verify" and not getattr(self, "_page_check", False):    # 4.2.0: Text check is Fix text, in Shred
             ok = self.go("assign")
             if ok is not False:
@@ -1021,9 +1022,7 @@ class MainWindow(QMainWindow):
             if ok is not False:
                 __import__("skqt.docfocus", fromlist=["x"]).set_side(self.library_page, "ours")
             return ok
-        if step == "globalstd":                      # 4.175.0 (RA1): no page of its own; Styles with the Global Standards in view
-            __import__("effortset").view_global(True)
-            return self.go("styles")
+        step = "tplsets" if step == "globalstd" else step            # 4.333.0 (TS-2): the Global sets have their page again
         if step == "schedule":                       # 4.326.0 (OS-1): Calendar, Tasks or Meetings, the one last used
             step = self.schedule_bar.last()
         if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix > Assign's M rows
@@ -1063,7 +1062,7 @@ class MainWindow(QMainWindow):
             diag.activity("qt_page_blocked")
             return False
         from . import noeffort as NE                 # 4.60.0: an effort's page with nothing open says so, with one way in
-        if NE.wanted(self, step):                    # the entry itself; a page reached another way keeps its own say
+        if NE.wanted(self, step, menu):              # the entry itself; a page reached another way keeps its own say
             pg = self.noeffort_page.show_for(step)
         else:
             pg = self.pages[step]; dp = __import__("skqt.docpicker", fromlist=["x"]); dp.leaving(self); dp.arriving(self, step)   # 4.338.0 (AD-3)
@@ -1073,7 +1072,8 @@ class MainWindow(QMainWindow):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
-        btn = self.step_btns.get(step) or self.step_btns.get(RAIL_OF.get(step, head))
+        SP = __import__("skqt.setplace", fromlist=["x"])
+        btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))
         __import__("skqt.navrail", fromlist=["x"]).light(self, step, btn)     # 4.309.0: one entry, or the effort box
         _t, sub = TITLES[step]
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
@@ -1081,10 +1081,8 @@ class MainWindow(QMainWindow):
         e = RAIL_OF.get(step, step)
         if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or SHOWN_AS.get(step) == "schedule" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
-        self.page_crumb.setText(GROUP_OF.get(step, ""))
-        if step == "effortfmt" and self.effort_name:             # 4.305.0 (SF-3): his words, "the title should be that of the effort name"
-            t = f"{self.effort_name} Formatting"
-        self.page_title.setText(t)
+        self.page_crumb.setText(SP.crumb(self, step, GROUP_OF.get(step, "")))
+        self.page_title.setText(SP.title(self, step, t))         # 4.305.0 (SF-3), 4.333.0: the effort's name, or the Global set's
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to
         self.page_sub.setVisible(False)            # 4.242.0 (LF3, his card L2): titles speak, the line is the title's tooltip
@@ -1121,7 +1119,7 @@ class MainWindow(QMainWindow):
             return []
         tabs, lit = __import__("skqt.menudef", fromlist=["x"]).tabs_of(step, lambda k: TITLES[k][0])   # 4.91.0 DETAIL; MP1: SHOWN_AS
         tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, tabs)
-        if __import__("skqt.noeffort", fromlist=["x"]).wanted(self, step):   # 4.60.0: no parts until an effort is open
+        if self.stack.currentWidget() is self.noeffort_page:   # 4.60.0: no parts until an effort is open
             tabs = []
         if tabs:                                                          # 3.57.0: set-aside tabs leave the bar
             import menufocus as MF

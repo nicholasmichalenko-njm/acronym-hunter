@@ -1,6 +1,6 @@
 """4.168.3 (ME1; Nicholas 2026-12-09 11:58 MT: "I also want to be able to modify meaning options from the app and have it
 update the database. I'm seeing some inconsistent capitalization and I want to resolve these as I go"). A meaning in
-this PC's database is corrected in place: the row keeps its type, its action and its other columns; a correction that
+the Acronym Database is corrected in place: the row keeps its type, its action and its other columns; a correction that
 makes it the same as another row of the term leaves one row; loading his own file again does not bring the old
 wording back beside it. Fictional content (Kestrel)."""
 import csv, os, sys, tempfile
@@ -22,7 +22,7 @@ def rows(term=None):
     return [(r[0], r[1], r[2], r[3]) for r in A.read_db_rows() if term is None or r[0] == term]
 
 
-mine = os.path.join(tempfile.mkdtemp(), "My database.csv")
+mine = os.path.join(tempfile.mkdtemp(), "The Acronym Database.csv")
 with open(mine, "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f); w.writerow(["Term", "Definition", "Category"])
     w.writerow(["KGS", "kestrel ground station", "Acronym"]); w.writerow(["KTV", "Kestrel Test Vehicle", "Acronym"])
@@ -37,7 +37,7 @@ check("a misspelling corrected; the term's other meaning is untouched", acrdb.ed
 check("a unit's row keeps its type and its symbol", acrdb.edit_meaning("µV", "Microvolt", "microvolt") == "changed"
       and [(r[1], r[2]) for r in A.read_db_rows() if A.fold(r[0]) == A.fold("µV")] == [("Unit", "microvolt")], rows())
 check("the same wording again: nothing to do", acrdb.edit_meaning("KGS", "Kestrel Ground Station", "Kestrel Ground Station") == "same")
-before = rows()                                   # every row, whatever this PC's database began with
+before = rows()                                   # every row, whatever the Acronym Database began with
 check("a meaning the database does not hold: nothing is written", acrdb.edit_meaning("KGS", "Kestrel Gate Shed", "x") == "missing"
       and acrdb.edit_meaning("KQZ", "a", "b") == "missing" and rows() == before and len(rows(None)) >= 5, rows())
 check("an empty correction is refused", acrdb.edit_meaning("KGS", "Kestrel Ground Station", "  ") == "missing" and rows("KGS")[0][2] == "Kestrel Ground Station")

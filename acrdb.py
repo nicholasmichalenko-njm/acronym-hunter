@@ -1,4 +1,4 @@
-"""This PC's acronym database, from the acronym pages (3.51.0).
+"""The Acronym Database, from the acronym pages (3.51.0).
 
 The provided database is the foundation; a person adds select items to it, apart from adding them to an effort's
 acronym list (usually after submission: the terms worth knowing for every effort).
@@ -135,7 +135,7 @@ def exclusion_remove(terms):
 
 
 def save_as(path):
-    """4.168.3 (his word 2026-12-09 14:09 MT, taking the offer of 11:49 MT): a copy of this PC's database where he says,
+    """4.168.3 (his word 2026-12-09 14:09 MT, taking the offer of 11:49 MT): a copy of the Acronym Database where he says,
     as the CSV the app keeps (UTF-8 with the mark Excel reads it by, so symbols and units hold). The database itself is
     only read. -> {"path", "rows"}; ValueError when path is the database itself; PermissionError when it is open."""
     import os

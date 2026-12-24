@@ -17,7 +17,7 @@ def _db_rule(term):
     except Exception:  # noqa: BLE001  a locked or missing database: say nothing about it
         return None
     if A.fold(term) in exc:
-        return (f"{term} is on Ordinary words, so no effort shows it to decide. Global Lists > Ordinary words takes it "
+        return (f"{term} is on Ordinary words, so no effort shows it to decide. Words and Terms > Ordinary words takes it "
                 f"off.")
     if term.upper() in exc_up:
         hit = next((k for k in exc if k.upper() == term.upper()), term.upper())

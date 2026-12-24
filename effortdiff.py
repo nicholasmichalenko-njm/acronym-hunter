@@ -143,11 +143,15 @@ def _label(path):
     return " > ".join(str(p).replace("_", " ") for p in path)
 
 
+def _theirs(config_dir, root):
+    """4.332.0 (TS-1): reads inside it are the Global set this effort starts from."""
+    return ES.as_set(ES.starts(config_dir, root))
+
+
 def _files(config_dir, root):
     """({file: path} in the effort's set, {file: path} in the Global Standards), the library left out."""
     mine = {m: p for m, p in ES._members(ES.set_dir(root)).items() if not m.startswith(LIB + "/")}
-    with ES.as_global():
-        glob = {m: p for m, p in ES._members(config_dir).items() if not m.startswith(LIB + "/")}
+    glob = {m: p for m, p in ES._set_members(config_dir, ES.starts(config_dir, root)).items() if not m.startswith(LIB + "/")}
     return mine, glob
 
 
@@ -158,7 +162,7 @@ def _value_rows(config_dir, root, sw):
         part = ES._part_of(m)
         if m in mine and m in glob and m.endswith(".json"):
             a = _read(m, mine[m], ES.set_dir(root))
-            with ES.as_global():
+            with _theirs(config_dir, root):
                 b = _read(m, glob[m], config_dir)
             if isinstance(a, dict) and isinstance(b, dict):
                 la, lb = _leaves(a), _leaves(b)
@@ -201,7 +205,7 @@ def _libs(config_dir, root):
     """The effort's library, and what the Global Standards' library holds: {(family, line): (item, values)}."""
     import stylehistory as SH, templatelib as TL
     lib = TL.Library(config_dir)                                 # the effort's (its set is the one in use)
-    with ES.as_global():
+    with _theirs(config_dir, root):
         g = TL.Library(config_dir)
         tops = {}
         for it in g.items:
@@ -294,7 +298,7 @@ def use_global(config_dir, root, key):
         m, raw = rest.split("|", 1)
         path = tuple(json.loads(raw))
         a = _read(m, mine[m], ES.set_dir(root))
-        with ES.as_global():
+        with _theirs(config_dir, root):
             b = _read(m, glob[m], config_dir)
         was, new = _get(a, path), _get(b, path)
         if not _set(a, path, new if new is _MISSING else copy.deepcopy(new)):

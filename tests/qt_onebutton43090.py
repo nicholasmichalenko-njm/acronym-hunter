@@ -113,7 +113,8 @@ for key, want in (("tasks", "Add a task..."), ("datacalls", "+ Data call"), ("me
     check(f"{key}: one orange button, {want}", [b.text() for b in got] == [want], [b.text() for b in got])
     check(f"{key}: it is the last one on the right", bool(got) and last_in_row(pg, got[0]), got and got[0].mapTo(pg, QPoint(0, 0)).x())
 pg = go("refs")
-check("Global Lists: every card's buttons are plain", not orange(pg), [b.text() for b in orange(pg)])
+check("Words and Terms: one orange button, Add, beside the search (4.336.0; his card 2026-12-23, One page, one table)", [b.text() for b in orange(pg)] == ["Add"],
+      [b.text() for b in orange(pg)])
 
 # ---- Copy Review: Review, then Accept
 pg = go("techedit")

@@ -3,7 +3,7 @@ stated order, each with its source and its reason; the terms one click can add; 
 its place; table and figure numbers suggested as Not a term; plurals joined to their term.
 
 Definition order (stated on screen; 4.151.0, CL1, his words 2026-12-07 10:48 MT): the effort's list, then the customer's
-list, then the customer's documents, then this PC's database. Suggest, never decide: the bulk add names its terms and its reason.
+list, then the customer's documents, then the Acronym Database. Suggest, never decide: the bulk add names its terms and its reason.
 
 suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Program" | "Customer's list" | "Customer" | "Text" | "This PC"
     a customer's-list row also has "lists" (the lists' names) and "customer": True (its color on the card)
@@ -52,11 +52,11 @@ def suggestions(d):
         w = h.get("where", "")
         same = [x for x in db if _clean(x).casefold() == _clean(h.get("definition")).casefold()]
         if same:                                         # the database's own wording, first of the database's
-            add(same[0], "This PC", "In this PC's database, and from the text" + (f", {TX.place(w)}" if w else ""), text=w)
+            add(same[0], "This PC", "In the Acronym Database, and from the text" + (f", {TX.place(w)}" if w else ""), text=w)
         else:
             add(h.get("definition", ""), TX.SOURCE, TX.why(w), w, text=w)
     for x in db:                                         # 4.151.0: beside a customer's list the scan keeps db_definitions
-        add(x, "This PC", "In this PC's database")
+        add(x, "This PC", "In the Acronym Database")
     for x in d.get("unit_meanings") or []:               # UP-A: in³ is offered cubic inch, built from the unit's own
         add(x, "Unit", "Built from the unit and its power")
     return out
@@ -116,7 +116,7 @@ def plural_base(term, results):
     return ""
 
 
-# ---- 4.120.0: the whole list against this PC's database (his words, 2026-12-05: "cross ref with a acronym database I
+# ---- 4.120.0: the whole list against the Acronym Database (his words, 2026-12-05: "cross ref with a acronym database I
 # have and suggest too"). The customer's meaning still wins: a term the customer spells out is left to one_customer.
 def _key(s):
     s = _clean(s).casefold().replace("&", " and ")
@@ -124,7 +124,7 @@ def _key(s):
 
 
 def _db_meanings(d):
-    """This PC's database meanings of a term ([] when the database does not hold it)."""
+    """The Acronym Database meanings of a term ([] when the database does not hold it)."""
     if not d.get("in_db"):
         return []
     out, seen = [], set()

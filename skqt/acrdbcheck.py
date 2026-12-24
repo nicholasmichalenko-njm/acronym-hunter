@@ -1,4 +1,4 @@
-"""The whole list checked against this PC's acronym database in one pass (4.120.0; his words, 2026-12-05: "cross ref
+"""The whole list checked against the Acronym Database in one pass (4.120.0; his words, 2026-12-05: "cross ref
 with a acronym database I have and suggest too"; claude/stationkeeper-acronyms-direction.md).
 
 On the acronym page, under the filters, beside 3.88.0's "Add N with one customer definition":
@@ -42,7 +42,7 @@ def parts(page):
         out.append(f"<a href='adddb'>Add {len(terms)} with one meaning in your database: {_names(terms)}</a>"
                    "  <span style='color:gray'>(the customer does not spell them out, nothing that disagrees)</span>")
     # QF5 (4.149.0; Nicholas 2026-12-07 07:22 MT: "not a lot of an action item"): the "N meanings differ" line is gone
-    # from Head start and the Finder; The list's Show has Meanings not in my database, with Add to my database on the row
+    # from Head start and the Finder; The list's Show has Meanings not in the Acronym Database, with Add to the Acronym Database on the row
     return out
 
 
@@ -61,7 +61,7 @@ def act(page, href):
         page.fill()
         return terms
     if href == "differ":
-        page.only, page.only_name = set(differs(page)), "Meanings not in my database"
+        page.only, page.only_name = set(differs(page)), "Meanings not in the Acronym Database"
         diag.activity("acronym_differs_shown", n=len(page.only))
         page.fill()
         return sorted(page.only)

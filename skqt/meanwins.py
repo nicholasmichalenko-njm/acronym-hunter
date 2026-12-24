@@ -3,7 +3,7 @@
 His words, 2026-12-08 (sign-off of acronyms), on a database or a customer's list added part way through: "have a way to
 decide what meanings they carry", and his "Yes" to making the choice explicit. 4.167.4 applied a late list at once and
 listed the decided terms whose meaning differs; choosing still meant opening each term. Now one window lists every
-decided term whose meaning in the effort's list is none the customer's lists or this PC's database give: the term,
+decided term whose meaning in the effort's list is none the customer's lists or the Acronym Database give: the term,
 your meaning, theirs (a choice when there are several, each named by where it is from), and Keep mine, Use theirs or Keep both (one row, both meanings, "a; b") on
 the row; Keep all mine and Use all theirs for the lot; Apply. A Keep mine is remembered with the meaning it was kept
 against, so the same difference is not asked again; a new meaning from a list is.

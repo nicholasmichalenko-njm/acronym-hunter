@@ -35,8 +35,8 @@ import pagelayouts as PGL, prodrules as PRL
 from skqt import tplbuilder as TB
 app = QApplication([]); D.apply(app)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
-check("the menu reads Styles, Formatting, Page Layout, Quick Parts, Templates (4.175.0)", [t for _k, t in dict(MW.RAIL)["Standards and Formatting"]][:5] == ["Styles", "Formatting", "Page Layout", "Quick Parts", "Templates"])
-w.rail_go("templates"); app.processEvents()
+check("the menu reads Styles, Formatting, Quick Parts (4.333.0)", [t for _k, t in dict(MW.RAIL)["Template"]] == ["Styles", "Formatting", "Quick Parts"])
+w.go("templates"); app.processEvents()
 pg = w.named_page
 check("Templates opens the gallery; 4.175.0 (RA1): Add... at the top of the page is New template", w.stack.currentWidget() is pg and pg.bar.main is None
       and w.std_bar.b_add.isVisibleTo(w) and w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5 and pg.b_arch.isHidden())
@@ -52,7 +52,7 @@ check("the builder holds no control that changes a piece: a name, tiles, and Clo
       and [x.text() for x in (b.b_close, b.b_export, b.b_save)] == ["Close", "Export", "Save"])
 check("the sample pages are there from the start, labelled Approximate", [p["key"] for p in b.strip.pages] == ["front", "body", "landscape", "appendix"]
       and b.kind.text().startswith("Approximate: drawn by Stationkeeper") and b.strip.pages[0]["m"] == [1.0] * 4)
-check("one line says the picks fit, and what the template is made from (4.47.1)", b.line.text() == "Ready to make. The five components fit each other.  Production Datum: none installed.", b.line.text())
+check("one line says the picks fit, and what the template is made from (4.47.1)", b.line.text() == "Ready to make. The five components fit each other.  Global version: none.", b.line.text())
 m = b.tile_menu("style_sets")
 check("a tile's menu lists what is saved, then Go to its page", [a.text() for a in m.actions() if a.text()] == ["RFP volume    1 style", "Page-limited    0 styles", "Go to its page"], [a.text() for a in m.actions()])
 b.toggle_style_set(ka["id"]); b.toggle_style_set(kb["id"])

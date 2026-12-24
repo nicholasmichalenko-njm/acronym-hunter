@@ -33,7 +33,7 @@ def add(reading, where=""):
 
 def from_find(session, term):
     """Not text on a find: the reading goes on the list unless the term has a known meaning (the effort's list, the
-    customer's list, this PC's database), since a real term on its own in a diagram would then be dropped too."""
+    customer's list, the Acronym Database), since a real term on its own in a diagram would then be dropped too."""
     import acrsuggest as AS
     d = (getattr(session, "results", None) or {}).get(term) or {}
     if AS.suggestions(d):

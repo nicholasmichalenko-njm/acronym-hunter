@@ -1,11 +1,11 @@
-"""This PC's acronym databases (4.252.0, AM2; claude/stationkeeper-acronyms-direction.md, C7, C8, C11).
+"""The acronym databases this PC reads (4.252.0, AM2; claude/stationkeeper-acronyms-direction.md, C7, C8, C11).
 
 His words, 2026-12-16 18:07 MT: "I want to be able to add the database, add multiple, remove one or all. And even if they
 are loaded, toggle ones on or off for processed docs to run against"; 18:08: "Adding Acronym database files should be in
 the Settings since they are global. I need to be able to add multiple global ones and have it clear about which ones the
 process is running against."
 
-My database (this PC) is the app's own file (app_gui.DB_FILE), the one Add to database writes to. Any number of other
+Acronym Database is the app's own file (app_gui.DB_FILE), the one Add to database writes to. Any number of other
 database files (CSV or Excel, the database's columns, or a two-column list) are added in Settings and read where they are,
 never written. Each is ticked on or off; the scan (app_gui.load_database) reads only the ticked ones. Kept in
 acronym_databases.json in the Stationkeeper Data folder (this PC), formats.py "acronym databases".
@@ -22,7 +22,7 @@ import diag
 
 FORMAT = 1
 MINE = "mine"
-MINE_WORDS = "My database (this PC)"
+MINE_WORDS = "Acronym Database"
 PATH = None                                   # tests point it elsewhere; else beside the database file
 
 
@@ -140,7 +140,7 @@ def _rows_of(path):
 
 
 def raw_rows():
-    """Every ticked database's rows, My database first. A file that is gone, open or unreadable is passed over."""
+    """Every ticked database's rows, the Acronym Database first. A file that is gone, open or unreadable is passed over."""
     import app_gui as A
     d = _load()
     out = []

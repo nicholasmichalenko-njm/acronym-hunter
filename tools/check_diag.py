@@ -39,7 +39,7 @@ FILES = ["skqt/notelinks.py", "skqt/acrmargin.py", "skqt/acrmove.py", "skqt/acrd
          "skqt/folderplanview.py", "ocrpdf.py", "sheetview.py", "captures.py", "skqt/captureview.py",
          "sensitivity.py", "secure.py", "buildvariant.py", "skqt/sensgate.py", "custqa.py", "custqaset.py", "qaread.py", "qaanswers.py", "sendto.py", "qachanges.py", "skqt/custqamarks.py", "skqt/custqaanswers.py", "skqt/shredanswers.py", "skqt/custqaline.py", "skqt/custqapage.py",
          "whatchanged.py", "skqt/whatview.py", "custfocus.py", "amendinst.py", "skqt/guide.py", "skqt/starteffort.py",
-         "graphics.py", "customdict.py", "skqt/dictview.py", "effortsched.py", "sincelast.py", "pagebudget.py",
+         "graphics.py", "customdict.py", "wordlists.py", "wordsheets.py", "skqt/refspage.py", "effortsched.py", "sincelast.py", "pagebudget.py",
          "mywork.py", "skqt/schedview.py", "skqt/budgetview.py", "skqt/myworkpage.py", "themes.py", "storyboard.py",
          "skqt/storyboardpage.py", "walloftruth.py", "skqt/wallpage.py", "pkgcheck.py",
          "xrefcheck.py", "draftcompare.py", "skqt/checkspage.py", "prodrules.py", "prodfix.py", "prodcopy.py",

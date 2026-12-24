@@ -115,7 +115,7 @@ def row_menu(page, at=None, run=True):
     else:
         m.addAction("Not a term").triggered.connect(lambda: page.set_status(terms, "Not a term"))
     m.addSeparator()
-    m.addAction("Add to my database").triggered.connect(lambda: add_to_db(page, terms))
+    m.addAction("Add to the Acronym Database").triggered.connect(lambda: add_to_db(page, terms))
     if s.effort is not None and any(t in s.effort.rows for t in terms):
         m.addAction("Remove from the acronym list").triggered.connect(lambda: remove_from_list(page, terms))
     if any((s.results[t].get("context") or {}).get("definition") for t in terms):
@@ -157,7 +157,7 @@ def details(page, run=True):
 # ------------------------------------------------------------------ the buttons above the list
 def top_buttons(page):
     return [D.button("Add a term...", None, lambda: add_term(page), "A term the scan did not find: to the scan's terms, the "
-                     "acronym list or this PC's database"),
+                     "acronym list or the Acronym Database"),
             D.button("Customer's lists...", None, lambda: page.client_lists(), "The customer's own acronym lists: their "
                      "meanings come first"),
             D.button("Meaning from context", None, lambda: suggest_context(page), "For each term with several meanings, read the "
@@ -195,7 +195,7 @@ def add_term(page, term=None, category="Acronym", definition="", document="", to
         f.addRow("Document (optional)", e_w)
         c_r = QCheckBox("List it with the scan's terms"); c_r.setChecked(True)
         c_l = QCheckBox("Add it to this effort's acronym list"); c_l.setChecked(s.effort is not None); c_l.setEnabled(s.effort is not None)
-        c_d = QCheckBox("Add it to this PC's database (needs a meaning)")
+        c_d = QCheckBox("Add it to the Acronym Database (needs a meaning)")
         for c in (c_r, c_l, c_d):
             f.addRow("", c)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject)
@@ -233,56 +233,13 @@ def exclusion_add(page, terms, reason=None):
     return n
 
 
-def exclusion_window(page, run=True):
-    """Ordinary words (4.233.0, OW1; the Exclusion Lists' Terminology tab from 4.188.0, EL1): view them, take words off,
-    open the workbook. Returns the dialog."""
-    import acrdb
-    import exclusionlists as XL
-    dlg = QDialog(page); dlg.setWindowTitle("Ordinary words"); dlg.resize(640, 520)
-    v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Words never shown to decide, in any effort, in any capitals. Take one off and it comes back on the "
-                        "next scan.", "muted"))
-    t = QTableWidget(0, 3); t.setHorizontalHeaderLabels(["Term", "Type", "Why"]); t.verticalHeader().setVisible(False)
-    t.setEditTriggers(QTableWidget.NoEditTriggers); t.setSelectionBehavior(QTableWidget.SelectRows)
-    t.horizontalHeader().setStretchLastSection(True)
-    v.addWidget(t, 1)
-
-    def fill():
-        rows = acrdb.exclusion_list()
-        t.setRowCount(len(rows))
-        for r, row in enumerate(rows):
-            for c, val in enumerate(row):
-                t.setItem(r, c, QTableWidgetItem(str(val)))
-    dlg.fill = fill
-
-    def take_off():
-        terms = [t.item(i.row(), 0).text() for i in t.selectionModel().selectedRows()]
-        if terms:
-            try:
-                acrdb.exclusion_remove(terms)
-            except PermissionError:
-                page.host.status(XL.LOCKED)
-            fill()
-    dlg.take_off = take_off
-    dlg.table = t
-    row = QHBoxLayout(); v.addLayout(row)
-    row.addWidget(D.button("Take off the list", None, take_off))
-    row.addWidget(D.button("Open in Excel", None, lambda: XL.open_in_excel(ordinary=True), "Ordinary Words.xlsx, beside Global Standards"))
-    row.addStretch(1)
-    row.addWidget(D.button("Close", "ghost", dlg.accept))
-    fill()
-    if run:
-        dlg.exec()
-    return dlg
-
-
 def add_to_db(page, terms):
     try:
         got = AM.add_to_database(page.session, terms)
     except PermissionError:
         page.host.status(A.DB_LOCKED_MSG)
         return None
-    page.host.toast(f"This PC's database: {got['added']} added, {got['updated']} updated, {got['same']} already there.")
+    page.host.toast(f"The Acronym Database: {got['added']} added, {got['updated']} updated, {got['same']} already there.")
     return got
 
 

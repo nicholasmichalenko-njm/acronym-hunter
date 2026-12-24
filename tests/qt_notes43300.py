@@ -120,7 +120,7 @@ check("renamed, recolored, removed", next(t for t in NT.shared(cfg) if t["id"] =
 dlg.close()
 import globalstd as GS, formats as FM
 check("the Global topics are part of the Global Standards, with a number of their own", GS.MORE["notetopics"][1] == [NT.FILE] and FM.FORMATS["note topics"][2] == NT.FORMAT)
-check("Global Lists has them", "notetopics" in w.refs_page.cards)
+check("... changed from Notes, not from Words and Terms (his card of 2026-12-23)", "notetopics" not in w.refs_page.by)
 
 # ---- the tools, on their pages
 lib = w.pages["library"]

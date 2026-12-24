@@ -1,6 +1,6 @@
 """4.168.3 offscreen (TY1; Nicholas 2026-12-09 12:55 MT: "I also need to be able to modify the type in the list view.
 Govt was listed as a unit but it is actually an abbreviation"). On List a term's type is changed on its row: Change
-type... in the row's menu, or a double-click on its Type. The row, its tag, the find and this PC's database rows for
+type... in the row's menu, or a double-click on its Type. The row, its tag, the find and the Acronym Database rows for
 the term all take the new type (his pick for a corrected meaning, 12:00 MT: "Database and this effort's list"); the
 definition and everything else stay. Fictional content (the Kestrel program)."""
 import csv, os, sys, tempfile, time
@@ -86,7 +86,7 @@ check("Abbreviation: the row is an abbreviation", n == 1 and rows()["Kgvt"]["Typ
 check("... its tag is Abb", cell("Kgvt", 0).data(TG.TAG) == "Abb", cell("Kgvt", 0).data(TG.TAG))
 check("... its definition and status are untouched", rows()["Kgvt"]["Definition"] == "Kestrel Government" and rows()["Kgvt"]["Status"] == E.IN, rows()["Kgvt"])
 check("... the find is an abbreviation too (Decide shows the same)", A.base_type(s.results["Kgvt"]["category"]) == "Abbreviation", s.results["Kgvt"]["category"])
-check("... this PC's database: every meaning of Kgvt is an abbreviation, nothing else changed",
+check("... the Acronym Database: every meaning of Kgvt is an abbreviation, nothing else changed",
       db() == [("Kgvt", "Abbreviation", "Kestrel Government", "Include"), ("Kgvt", "Abbreviation", "Kestrel Govt Team", "Include"),
                ("KGS", "Acronym", "Kestrel Ground Station", "Include"), ("Kgvt", "Unit", "", "Exclude")], db())
 check("... and it says what it did", "Kgvt is an abbreviation" in TU.LAST and "database" in TU.LAST, TU.LAST)

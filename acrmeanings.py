@@ -5,8 +5,8 @@ never added to the database on its own: "sometimes an acronym can have several m
 should show as suggestions." (claude/stationkeeper-acronyms-direction.md, His to decide 3.)
 
 others(s, term, definition) -> [{"definition", "source", "why"}]: every meaning known for the term other than the one
-    the effort's list holds, in the stated order (the customer's list, the customer's documents, this PC's database). A term the
-    scan did not see is looked up in this PC's database too. Nothing is taken, written or added to a database here.
+    the effort's list holds, in the stated order (the customer's list, the customer's documents, the Acronym Database). A term the
+    scan did not see is looked up in the Acronym Database too. Nothing is taken, written or added to a database here.
 words(source) -> where a suggestion comes from, in plain words; said(x) -> the same for one suggestion, with its place
 tip(xs) -> the lines a tooltip shows
 Rules only (No AI); nothing leaves the PC."""
@@ -15,7 +15,7 @@ import re
 import acrsuggest as AS
 
 WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Customer's list": "the customer's list",
-         "Program": "another program document", "This PC": "this PC's database", "Text": "the text",
+         "Program": "another program document", "This PC": "the Acronym Database", "Text": "the text",
          "Unit": "built from the unit and its power"}
 _DB = {"key": None, "include": {}}
 
@@ -26,7 +26,7 @@ def _norm(x):
 
 
 def _database():
-    """This PC's database, read once and again only when its file changes."""
+    """The Acronym Database, read once and again only when its file changes."""
     import app_gui as A
     key = __import__("acrdbs").stamp()                          # 4.252.0 (AM2): every ticked database, and the ticks
     if _DB["key"] != key:
@@ -58,11 +58,11 @@ def others(s, term, definition=""):
             if said:                                            # 4.168.3 (TX1): the text spells out the database's meaning
                 import acrtextdef as TX
                 said[0].update(definition=" ".join(x.split()), source="This PC", where="",
-                               why="In this PC's database, and from the text, " + TX.place(said[0].get("text")))
+                               why="In the Acronym Database, and from the text, " + TX.place(said[0].get("text")))
                 have.add(_norm(x))
             elif _usable(x) and _norm(x) not in have:
                 have.add(_norm(x))
-                out.append({"definition": " ".join(x.split()), "source": "This PC", "why": "In this PC's database",
+                out.append({"definition": " ".join(x.split()), "source": "This PC", "why": "In the Acronym Database",
                             "where": ""})
     import re
     mine = {_norm(m) for m in re.split(r"\s*;\s*", str(definition or ""))}     # 4.167.5: a row kept with both meanings

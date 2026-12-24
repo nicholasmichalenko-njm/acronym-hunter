@@ -120,6 +120,26 @@ def set_value(values, key, value):
 
 
 # ------------------------------------------------------------------ any item: a tree of values
+# 4.333.0 (page audit): what a value is called on the page, where its key alone does not say it
+KEY_WORDS = {"w": "Width (in)", "h": "Height (in)", "orient": "Orientation", "top": "Top margin (in)", "bottom": "Bottom margin (in)",
+             "left": "Left margin (in)", "right": "Right margin (in)", "cm": "Cell margins", "kp": "Keep with next", "fmt": "Number format", "fig": "Figure",
+             "std": "Standard", "valign": "Vertical alignment", "width_in": "Width (in)", "width_pct": "Width (%)", "linked": "Same as the section before",
+             "restart": "Page numbers restart", "min_size": "Smallest size (pt)", "max_size": "Largest size (pt)", "size": "Size (pt)",
+             "before": "Before", "after": "After", "rfp_ref": "Customer reference", "header2": "Second header row", "inside_v": "Lines between columns",
+             "number_at": "Number starts at (in)", "text_at": "Text starts at (in)", "tab": "Tab after the number"}
+MARGIN_KEYS = ("top", "bottom", "left", "right")       # a margin beside a paper size, an edge or a header's part anywhere else
+
+
+def key_words(k, beside=()):
+    """A key as the page says it."""
+    if isinstance(k, int):
+        return str(k + 1)
+    if k in KEY_WORDS and (k not in MARGIN_KEYS or "orient" in beside):
+        return KEY_WORDS[k]
+    t = str(k).replace("_", " ")
+    return t[:1].upper() + t[1:]
+
+
 def rows(values, path=()):
     """[(path, what, value shown, editable)] every value, nested ones under their parent (path is a tuple of keys and
     list positions)."""
@@ -132,7 +152,7 @@ def rows(values, path=()):
         return out
     for k, x in items:
         p = path + (k,)
-        what = f"{k + 1}" if isinstance(k, int) else str(k).replace("_", " ")
+        what = key_words(k, values if isinstance(values, dict) else ())
         if k in BLOBS or (isinstance(x, str) and len(x) > 300):
             size = len(json.dumps(x)) if not isinstance(x, str) else len(x)
             out.append((p, what, f"kept whole ({size:,} characters)", False))

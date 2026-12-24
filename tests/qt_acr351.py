@@ -57,9 +57,7 @@ AX.exclusion_add(page, [ex], reason="a place name")
 check("the Exclusion List: left out here at once, and on the list", s.results[ex]["excluded"] and acrdb.on_exclusion_list(ex))
 scan(lambda: page.scan_again()); s = page.session
 check("... and left out of every later scan", s.results.get(ex, {}).get("excluded"), s.results.get(ex))
-dlg = AX.exclusion_window(page, run=False)
-r = next(i for i in range(dlg.table.rowCount()) if dlg.table.item(i, 0).text() == ex)
-dlg.table.selectRow(r); dlg.take_off()
+acrdb.exclusion_remove([ex])                      # 4.336.0: taken off on Words and Terms > Ordinary Words (qt_wordsterms43360)
 check("Take off the list: it comes back on the next scan", not acrdb.on_exclusion_list(ex))
 scan(lambda: page.scan_again()); s = page.session
 check("... and it does", not s.results.get(ex, {}).get("excluded"))
@@ -115,7 +113,7 @@ page.select(pick); app.processEvents()
 menu = AX.row_menu(page, run=False)
 acts = [a.text() for a in menu.actions() if a.text()]
 check("the right-click menu holds the actions (3.76.0: no Omit or Exclusion List)", {"Add to the effort list", "Not a term",
-      "Add to my database", "Details...", "Fix a misread..."} <= set(acts) and not any("Omit" in x or "Exclusion" in x for x in acts), acts)
+      "Add to the Acronym Database", "Details...", "Fix a misread..."} <= set(acts) and not any("Omit" in x or "Exclusion" in x for x in acts), acts)
 txt = AX.details(page, run=False)
 check("Details: every value of the term, copyable", pick in txt and "Where it was found:" in txt)
 d = s.results[pick]

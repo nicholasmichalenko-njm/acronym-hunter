@@ -1,7 +1,8 @@
 """3.36.0 Effort Formatting, offscreen: a page under Effort with this effort's formatting on top of the team's
 standards. A value set here is the effort's only (the team standard is untouched) and Fix a Copy and templates use it;
-Reset takes it back; a change for one volume holds for that volume only; the RFP's rules show beside each value with
-Use it, in red when the value breaks them; Keep for the team writes the value into a team layer and Undo puts it back;
+Reset takes it back; a change for one volume holds for that volume only; the RFP's rules show beside each value, in red
+when the value breaks them; from 4.334.0 each value is a dropdown (qt_setvalues43340) and a value goes into a Global set
+from its right-click menu, with Undo;
 Every setting opens Production Standards on this effort (amber band), and the menu opens the team's standards (blue)."""
 from PySide6.QtCore import Qt
 import os, sys, tempfile
@@ -43,7 +44,7 @@ pg = w.effortfmt_page
 check("the page opens on the effort, amber band, every value the team's", pg.body.isVisible() and "Kestrel only" in pg.band.text()
       and "Nothing yet" in pg.changes.text())
 team_font = PRL.load(cfg)["company"]["variables"]["body_font"]
-check("each value shows the team's beside it", pg.rows["body_font"]["team"].text() == team_font)
+check("each value shows what is in use, and the set it comes from", pg.rows["body_font"].pick.currentText() == f"{team_font} (Efforts)" and pg.rows["body_font"].came.text() == "Efforts")
 pg.edited("body_font", "Arial"); pg.edited("body_size", 12.0); pg.edited("caption_table", "below"); pg.edited("heading_font", "Calibri")
 std = PRL.for_effort(cfg, w.ws)
 check("this effort's values are in force", std["variables"]["body_font"] == "Arial" and std["variables"]["body_size"] == 12.0
@@ -51,7 +52,7 @@ check("this effort's values are in force", std["variables"]["body_font"] == "Ari
       and next(c for c in std["captions"] if c["label"] == "Table" and c["part"] == "body")["position"] == "below")
 check("the team's standards are untouched", PRL.load(cfg)["company"]["variables"]["body_font"] == team_font)
 check("Changed for this effort lists them", "Body text: Font" in pg.changes.text() and "Captions: Table captions" in pg.changes.text()
-      and pg.rows["body_font"]["ed"].font().bold())
+      and pg.rows["body_font"].came.text() == "Set for Kestrel")
 pg.reset("caption_table")
 check("Reset takes one back to the team's", EFM.get(cfg, w.ws, "caption_table")["effort"] is None
       and next(c for c in PRL.for_effort(cfg, w.ws)["captions"] if c["label"] == "Table" and c["part"] == "body")["position"] == "above")
@@ -65,22 +66,25 @@ pg.edited("table_size", 8.0)
 check("a change for one volume holds for that volume only", PRL.for_effort(cfg, w.ws, type_id=cost)["variables"]["table_size"] == 8.0
       and PRL.for_effort(cfg, w.ws, type_id=vols[0])["variables"]["table_size"] != 8.0 if len(vols) > 1 else
       PRL.for_effort(cfg, w.ws, type_id=cost)["variables"]["table_size"] == 8.0)
-check("a volume inherits the effort's every-volume values", pg.rows["body_font"]["team"].text() == "Arial")
+check("a volume inherits the effort's every-volume values", pg.rows["body_font"].pick.currentText().startswith("Arial"))
 pg.scope.setCurrentIndex(0); pg.fill()
 from skqt.custdocs import Ctx
 reg = Ctx(w).reg
 reg.add("Format", "Font", "12-point Times New Roman"); reg.add("Format", "Margins", "1-inch margins")
 pg.refresh()
-check("the RFP's rule shows beside the value, in red where it breaks it", "12-point Times New Roman" in pg.rows["body_font"]["rfp"].text()
-      and pg.rows["body_font"].get("bad") and pg.rows["body_font"]["use"].isVisible())
+check("the RFP's rule shows beside the value, in red where it breaks it", "The customer requires Times New Roman" in pg.rows["body_font"].came.text()
+      and pg.rows["body_font"].bad)
 pg.use_rfp("body_font")
-check("Use it takes the RFP's value", EFM.get(cfg, w.ws, "body_font")["effort"] == "Times New Roman" and not pg.rows["body_font"].get("bad"))
-e = pg.keep("body_size", "team")
-check("Keep for the team writes it into the team standard and takes it off the effort",
-      e and PRL.load(cfg)["company"]["variables"]["body_size"] == 12.0 and EFM.get(cfg, w.ws, "body_size")["effort"] is None
+check("Use it takes the RFP's value", EFM.get(cfg, w.ws, "body_font")["shown"] == "Times New Roman" and not pg.rows["body_font"].bad)
+import setvalues as SV
+held = lambda: SV.held(cfg, "", SV.FMT)["fmt:body_size"]["at"]
+pg.edited("body_size", 13.0)
+e = pg.table.give("body_size", "")
+check("Put This Value in a Global Set writes it into that set, and the effort has it from there",
+      e and held() == 13.0 and pg.rows["body_size"].came.text() == "Efforts"
       and EFM.history(cfg)[-1]["field"] == "body_size")
 pg.undo_keep()
-check("Undo puts the team standard back", PRL.load(cfg)["company"]["variables"]["body_size"] != 12.0 and EFM.history(cfg)[-1].get("undone"))
+check("Undo puts the set back", held() != 13.0 and pg.rows["body_size"].came.text() == "Set for Kestrel" and EFM.history(cfg)[-1].get("undone"))
 check("library parts list where each comes from", pg.parts.rowCount() >= 10 and pg.parts.item(0, 1).text())
 pg.every_setting(); app.processEvents()
 sp = w.prodstd_page
@@ -123,6 +127,9 @@ check("Effort Formatting's footer box sets Rule 7's team line for this effort", 
 import hfbuild as HB
 check("... which every Rule 7 footer of the effort then reads", HB.team_line(std) == "Kestrel Systems proprietary")
 from skqt.fieldpicker import FieldButton
+for k in ("hf_left", "hf_center", "hf_right", "team_line", "marking"):
+    if k in pg.rows:
+        pg.rows[k].open_new()
 fbs = [b for b in pg.findChildren(FieldButton)]
 check("the header and footer boxes each have a field menu (the marking aside)", len(fbs) == 4, len(fbs))
 w.close()

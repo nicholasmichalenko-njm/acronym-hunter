@@ -32,6 +32,7 @@ MORE = {
     "sections": ("Section designs", [], ["section_designs"]),
     "outline": ("Outline layouts", ["outline_layouts.json"], []),
     "verify": ("Verify menu", ["verify_menu.json"], []),
+    "sets": ("Template Sets", ["template_sets.json"], ["template_sets"]),     # 4.332.0 (TS-1): the sets besides the first
     "values": ("Values once built in", ["datum_values.json"], []),      # 4.48.0 (decision 67): datumvalues.py
 }
 LEFT_OUT = ("access",)                          # which Preview tools are on: a PC's own choice once Global Standards is read only
@@ -60,7 +61,19 @@ def names():
     return {k: v[0] for k, v in _specs().items()}
 
 
+_SHAS = {}                                      # 4.332.0: kept files named by their content (every set holds them): read once
+
+
 def _sha_file(p):
+    kept, key = os.path.basename(os.path.dirname(p)) == "sources", None
+    if kept:
+        try:
+            st = os.stat(p)
+            key = (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return ""
+        if _SHAS.get(p, ("",))[0] == key:
+            return _SHAS[p][1]
     h = hashlib.sha256()
     try:
         with open(p, "rb") as f:
@@ -68,6 +81,8 @@ def _sha_file(p):
                 h.update(chunk)
     except OSError:
         return ""
+    if kept:
+        _SHAS[p] = (key, h.hexdigest())
     return h.hexdigest()
 
 

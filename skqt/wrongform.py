@@ -72,7 +72,7 @@ def dialog(page, term, mode=WRONG):
         ok = bool(right) and right != term
         dlg.ok.setEnabled(ok)
         dlg.why.setText(f"{WR.reason(term, right)}: {term} is flagged in our drafts and graphics" if ok else "")
-        dlg.db.setText(f"{term} becomes {right or '...'} in my database (every effort on this PC)")
+        dlg.db.setText(f"{term} becomes {right or '...'} in the Acronym Database (every effort on this PC)")
     dlg.right.textChanged.connect(lambda _t: said())
     said()
     return dlg

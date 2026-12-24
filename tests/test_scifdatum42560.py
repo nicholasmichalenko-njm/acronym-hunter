@@ -1,5 +1,5 @@
 """4.256.0 (SR2 of claude/stationkeeper-scif-ready-direction.md, open item 118; open item 206, the small batch): in
-SCIF-ready, a Production Datum (Global Standards) folder that OneDrive or another sync tool uploads gets the team
+SCIF-ready, a Global version (Global Standards) folder that OneDrive or another sync tool uploads gets the team
 folder's SCIF-ready warning when it is connected and wherever the connection is shown. A warning, never a refusal; out of
 SCIF-ready nothing is said (a synced folder is how a team shares the Datum)."""
 import os, sys, tempfile

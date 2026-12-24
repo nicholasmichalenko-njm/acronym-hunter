@@ -1,6 +1,6 @@
 """4.127.0 offscreen: every meaning we know for a term shows as a suggestion (his words, 2026-12-06 07:46 MT: "sometimes
 an acronym can have several meanings so all potential meanings should show as suggestions"). On Acronyms > The list a
-term's other meanings (the customer's, a client list's, this PC's database, also for a term the scan did not see) are in
+term's other meanings (the customer's, a client list's, the Acronym Database, also for a term the scan did not see) are in
 the Definition cell's tooltip and, for the selected term, in grey beside the list with Use this; a term with no
 definition shows them in its cell, grey. A find's card lists every one, past the first four too. Nothing is added to
 the database. Fictional content only."""
@@ -72,7 +72,7 @@ check("both terms are on The list", "KDL" in row and "KWV" in row, lp.terms)
 cell = lp.table.item(row["KDL"], 1)
 check("KDL keeps its definition in the cell; its tooltip names the other meanings with their sources",
       cell.text() == "Kestrel Data Link" and "Kestrel Downlink (the customer's documents)" in cell.toolTip()
-      and "Kestrel Deep Lander (this PC's database)" in cell.toolTip(), (cell.text(), cell.toolTip()))
+      and "Kestrel Deep Lander (the Acronym Database)" in cell.toolTip(), (cell.text(), cell.toolTip()))
 cell = lp.table.item(row["KWV"], 1)
 grey = D.color("faint").name()
 check("KWV has no definition: its cell shows every suggestion, grey and in italics",
@@ -90,7 +90,7 @@ check("Use this makes it the list's definition", lp.L.rows["KWV"].get("Definitio
 lp.select(["KWV"]); app.processEvents()
 check("... after which the three others are still suggested", lp.others_view is not None
       and lp.others_view.text().count("Use this") == 3 and "Kestrel Water Vent" not in lp.others_view.text())
-check("nothing was added to this PC's database", open(A.DB_FILE, encoding="utf-8").read() == DB_BEFORE)
+check("nothing was added to the Acronym Database", open(A.DB_FILE, encoding="utf-8").read() == DB_BEFORE)
 
 # the card: seven meanings, all of them on the card (four keyed, the rest under other possibilities)
 w.go("acronyms"); app.processEvents()
@@ -106,7 +106,7 @@ want = ["Kestrel Quad Mast", "Kestrel Quick Mount", "Kestrel Quiet Mode", "Kestr
         "Kestrel Quantum Model", "Kestrel Quarter Mile"]
 check("the card lists all seven meanings, not only the first four", ok and all(x in texts for x in want),
       [x for x in want if x not in texts])
-check("... a meaning past the first four says where it comes from", "Kestrel Quarter Mile   (this PC's database)" in texts
+check("... a meaning past the first four says where it comes from", "Kestrel Quarter Mile   (the Acronym Database)" in texts
       or "Kestrel Queue Manager   (Customer's list)" in texts)
 w.close()
 n = sum(checks)

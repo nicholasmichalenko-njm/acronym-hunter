@@ -82,12 +82,77 @@ def _member_path(folder, n, member):
     p = os.path.join(folder, vname(n), member.replace("/", os.sep))
     if os.path.isfile(p):
         return p
-    sha = ((_json(os.path.join(folder, vname(n), MANIFEST)) or {}).get("files") or {}).get(member)
+    sha = ((_json(os.path.join(folder, vname(n), MANIFEST)) or {}).get("files") or {}).get(member) or (
+        _earlier_sets(folder, n) or {}).get("files", {}).get(member)
     return os.path.join(folder, STORE, str(sha)) if isinstance(sha, str) and sha.isalnum() else p
 
 
+# ------------------------------------------------------------------ 4.332.0 (TS-1): the template sets
+SETS_PART = "sets"
+_NONE = set()                                    # (folder, version) of versions with no sets: a version is never edited
+
+
+def _of_sets(member):
+    return member == "config/template_sets.json" or member.startswith("config/template_sets/")
+
+
+def _earlier_sets(folder, n):
+    """The latest sound version before n that has the template sets: {"version", "files", "part"}, or None. An app from
+    before 4.332.0 leaves them out of a version it writes; they are read from here, so its change loses none."""
+    for k in sorted((x for x in versions(folder) if x < n and (folder, x) not in _NONE), reverse=True):
+        raw = _json(os.path.join(folder, vname(k), MANIFEST)) or {}
+        if not raw.get(SETS_PART):
+            if raw:
+                _NONE.add((folder, k))
+            continue
+        man = _sound(folder, k)
+        if man:
+            files = {m: s for m, s in man["files"].items() if _of_sets(m)}
+            return {"version": k, "files": files, "part": {"name": GS.names().get(SETS_PART, SETS_PART), "files": sorted(files)}}
+    return None
+
+
+def has_sets(man):
+    """True when a version says what the template sets are, itself or from an earlier one."""
+    return bool(man and (man.get(SETS_PART) or man.get("sets_from")))
+
+
 def read(folder, n):
-    """The manifest of version n when every file it names is there and matches; None otherwise."""
+    """The manifest of version n when every file it names is there and matches, with the template sets of the latest
+    version that has them when it was written by an older app; None otherwise."""
+    man = _sound(folder, n)
+    if man and not man.get(SETS_PART):
+        had = _earlier_sets(folder, n)
+        if had:
+            man["files"] = dict(man["files"], **had["files"])
+            man["parts"] = dict(man.get("parts") or {}, **{SETS_PART: had["part"]})
+            man["sets_from"] = had["version"]
+    return man
+
+
+def bring_sets(config_dir, folder):
+    """The template sets of the version in use put on a PC that has none (it took that version with an older app).
+    True when they were."""
+    man = current(folder)
+    if not has_sets(man):
+        return False
+    for m in man["files"]:
+        if _of_sets(m):
+            dst = TD._local_path(config_dir, m)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(_member_path(folder, man["version"], m), dst + ".tmp")
+            os.replace(dst + ".tmp", dst)
+    return True
+
+
+def _against(config_dir, man, own=False):
+    """This PC's files as they are compared with a version. A version from before the template sets says nothing about
+    them, so this PC's are left out, unless it could share them (own)."""
+    mine = _members(config_dir)
+    return mine if own or has_sets(man) else {m: x for m, x in mine.items() if not _of_sets(m)}
+
+
+def _sound(folder, n):
     man = _json(os.path.join(folder, vname(n), MANIFEST))
     if not man or man.get("format") not in (1, FORMAT) or man.get("version") != n or not isinstance(man.get("files"), dict):
         return None
@@ -150,14 +215,14 @@ def _say(v):
     return "(not set)" if v is None else str(v)
 
 
-def waiting(config_dir, folder):
+def waiting(config_dir, folder, taking=False):
     """This PC's changes against the folder's version in use, one row a change: a value of a JSON file by its name, or
     a whole file changed, added or removed. With no version in the folder yet, every file is new."""
     man = current(folder)
     names = GS.names()
     was = (man or {}).get("files") or {}
     n = (man or {}).get("version", 0)
-    mine = _members(config_dir)
+    mine = _against(config_dir, man, own=not taking and can_update(folder))
     rows = []
     for m in sorted(set(mine) | set(was)):
         part = names.get(mine[m][0], mine[m][0]) if m in mine else next(
@@ -205,6 +270,8 @@ def update(config_dir, folder, by="", note="", when=None, after=0):
         parts.setdefault(k, {"name": names.get(k, k), "files": []})["files"].append(m)
     man = {"format": FORMAT, "version": n, "by": str(by or "")[:120], "when": stamp, "note": str(note or "")[:600],
            "files": files, "parts": parts}
+    if any(_of_sets(m) for m in files):
+        man[SETS_PART] = True
     with open(os.path.join(tmp, MANIFEST), "w", encoding="utf-8") as f:
         json.dump(man, f, indent=1, ensure_ascii=False)
     os.replace(tmp, os.path.join(folder, vname(n)))
@@ -225,6 +292,7 @@ def share(config_dir, folder, by="", when=None):
     PC is told and chooses)."""
     if not can_update(folder) or ready(config_dir, folder):
         return None
+    __import__("globalsets").ensure(config_dir)                    # 4.332.0: the folder's sets, or this PC's first ones
     if versions(folder) and not waiting(config_dir, folder):
         return None
     try:
@@ -311,7 +379,7 @@ def take(config_dir, folder, n=None, when=None):
     if not man:
         raise ValueError("That version is not complete in the folder yet. This PC stays on the one it has.")
     n = man["version"]
-    mine = _members(config_dir)
+    mine = _against(config_dir, man)
     names = GS.names()
     differ = [m for m in set(mine) | set(man["files"]) if m not in man["files"] or m not in mine
               or GS._sha_file(mine[m][1]) != man["files"][m]]
@@ -361,7 +429,7 @@ def put_back(config_dir, folder, files):
     man = current(folder)
     if not man:
         return 0
-    mine = _members(config_dir)
+    mine = _against(config_dir, man)
     n = 0
     for m in sorted(set(mine) | set(man["files"])):
         if m.split("/", 1)[1] not in files:

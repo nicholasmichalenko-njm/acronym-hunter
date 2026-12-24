@@ -36,11 +36,11 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 
 TE = "techedit" in MD.PILLARS and any(k == "techedit" for k, _t in MW.RAIL[0][1])
 effort = [t for _k, t in MW.RAIL[0][1]]
-want = ["Overview", "Documents", "Shred", "Acronyms"] + (["Technical Editing"] if TE else []) + ["Graphics Review", "Drafts", "Redlining", "Submit"]   # 4.285.0 (GI-A)
+want = ["Overview", "Documents", "Shred", "Acronyms"] + (["Technical Editing"] if TE else []) + ["Rules"] + ["Graphics Review", "Drafts", "Redlining", "Submit"]   # 4.285.0 (GI-A)
 check("the Effort group: his pillars first, then Drafts, Redlining, Submit", effort == want, effort)
 check("... Matrix, Outline, Setup, Deliverables and Submission Check are no entries",
       not ({"matrix", "outline", "setups", "finalcheck"} & set(w.step_btns)) and "Submission Check" not in effort)
-check("... no Technical Editing group of its own", [g for g, _i in MW.RAIL] == ["Effort", "Standards and Formatting", "Settings"],
+check("... no Technical Editing group of its own", [g for g, _i in MW.RAIL] == ["Effort", "Template", "Global", "Settings"],
       [g for g, _i in MW.RAIL])
 lay = w.step_btns["home"].parentWidget().layout()
 pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
@@ -107,11 +107,11 @@ w.rail_go("prodstd"); app.processEvents()
 check("Formatting opens the effort's page, titled with the effort's name, lighting Formatting", w.stack.currentWidget() is w.effortfmt_page
       and w.page_title.text() == f"{w.effort_name} Formatting" and w.step_btns["prodstd"].isChecked(), w.page_title.text())
 w.go("prodstd"); app.processEvents()
-check("the full editor on the effort's side offers What the Customer Requires", not w.std_bar.b_effortfmt.isHidden() and w.std_bar.side() == "effort")
-w.std_bar.b_effortfmt.click(); app.processEvents()
+check("the full editor on the effort's side leads back to Formatting", not w.std_bar.b_back.isHidden() and w.std_bar.side() == "effort")
+w.std_bar.b_back.click(); app.processEvents()
 check("... which opens it", w.stack.currentWidget() is w.effortfmt_page)
-w.go("globalstd"); w.go("prodstd"); app.processEvents()
-check("... and not on the Global Standards side", w.std_bar.b_effortfmt.isHidden())
+w.std_bar.open_from(); app.processEvents()
+check("... and a Global set's Formatting is that editor, with no way back to need", w.std_bar.b_back.isHidden() and w.std_bar.side() == "shared")
 w.go("home"); app.processEvents()
 
 w.rail_go("deliverables"); app.processEvents()

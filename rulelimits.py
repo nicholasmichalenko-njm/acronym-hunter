@@ -22,11 +22,30 @@ GRAPHICS_KEY = "graphics_text"            # a graphics value (std["graphics"]["m
 LIMIT_OF = {"graphics_text": "table_size"}             # caption_size has its own limit (EFM.rfp)   # the customer's smallest for tables and figures
 
 
+def plain(key):
+    """True for a value of the preset that is a value of the Page-Limited set (4.332.0); the others follow what each
+    customer asks, so they stay on Rules."""
+    return PAGE_LIMITED.get(key) != CUSTOMER_MIN
+
+
+def _limited_set(config_dir):
+    """The Page-Limited set's id while there is one: the plain values are kept there."""
+    import globalsets as GSS
+    return GSS.LIMITED if GSS.get(config_dir, GSS.LIMITED) else ""
+
+
 def preset(config_dir):
-    """The page-limited preset as the Global Standards keep it (his values unless changed on Rules)."""
+    """The page-limited preset: the plain values as the Page-Limited set has them, the rest as Rules keeps them."""
     import rulebook as RB
     got = dict(PAGE_LIMITED)
     got.update({k: v for k, v in ((RB.load_extra(config_dir).get("presets") or {}).get("page_limited") or {}).items() if k in got})
+    sid = _limited_set(config_dir)
+    if sid:
+        import effortset as ES
+        import prodrules as PRL
+        with ES.as_set(sid):
+            v = PRL.load(config_dir)["company"].get("variables") or {}
+        got.update({k: v[k] for k in got if plain(k) and v.get(k) not in (None, "")})
     return got
 
 
@@ -54,6 +73,15 @@ def set_preset(config_dir, key, v):
         val = _typed(key, s)
         if val is None:
             return None
+    sid = _limited_set(config_dir) if plain(key) else ""
+    if sid:                                                # 4.332.0: a value of the Page-Limited set, one home
+        import effortset as ES
+        import prodrules as PRL
+        with ES.as_set(sid):
+            data = PRL.load(config_dir)
+            data["company"].setdefault("variables", {})[key] = val
+            PRL.save(config_dir, data)
+        return val
     if val == PAGE_LIMITED[key]:
         pl.pop(key, None)
     else:
@@ -63,6 +91,11 @@ def set_preset(config_dir, key, v):
     return preset(config_dir)[key]
 
 
+def _starts(ws):
+    import effortset as ES
+    return ES.info(ws.root).get("starts") or {} if getattr(ws, "root", "") else {}
+
+
 def preset_layer(config_dir, ws):
     """The layer the page-limited preset adds for an effort marked page-limited (kept by sync_effort): the effort's own
     values still win over it. Empty for any other effort."""
@@ -70,8 +103,13 @@ def preset_layer(config_dir, ws):
     d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
     if not d.get("page_limited"):
         return {}
+    starts = _starts(ws)
+    if starts and not starts.get("kept") and starts.get("id") != "limited":
+        return {}                                          # 4.332.0: an effort started from a set has that set's values
     v, g = {}, {}
     for key, val in preset(config_dir).items():
+        if starts and not starts.get("kept") and plain(key):
+            continue                                       # written into the set it started from
         if val == CUSTOMER_MIN:
             lim = (d.get("limits") or {}).get(LIMIT_OF.get(key, key))
             if not lim:

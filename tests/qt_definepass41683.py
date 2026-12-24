@@ -95,7 +95,7 @@ picks = lambda v: [b for b in v.findChildren(QPushButton) if b.text() != "Edit"]
 labs = [b.text() for b in picks(pan)]
 check("KTV's meanings are above the preview (4.281.0: no numbers), then Type a new meaning and No meaning yet",
       labs[:2] == ["Kestrel Test Vehicle", "Kestrel Television"] and labs[-2:] == ["Type a new meaning...", "No meaning yet"], labs)
-check("... each says where it comes from", all("database" in x.toolTip() for x in picks(pan)[:2]))
+check("... each says where it comes from", all("Acronym Database" in x.toolTip() for x in picks(pan)[:2]))
 DU.take(lp, 2); app.processEvents()
 check("2 writes the second meaning", rows()["KTV"]["Definition"] == "Kestrel Television", rows()["KTV"])
 check("... KTV leaves the pass and the next term with none is selected", "KTV" not in lp.terms and len(lp.selected()) == 1, (lp.terms, lp.selected()))

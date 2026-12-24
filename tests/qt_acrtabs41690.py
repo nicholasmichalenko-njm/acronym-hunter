@@ -161,7 +161,7 @@ check("Add a file beside Customer's lists keeps the list with the effort", len(w
 db = os.path.join(tmp, "my_database.csv")
 open(db, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKXV,Acronym,Kestrel Crossing Vehicle,Include\nKXW,Acronym,Kestrel Crossing Wing,Include\n")
 info = TL.add_database(w, db); pump()
-check("Add a file beside My database runs the loader Global Lists runs, into the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
+check("Add a file beside the Acronym Database runs the loader Words and Terms runs, into the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
       and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()}, (info, line.db.text()))
 
 # ---- NT5, NT5a: List
