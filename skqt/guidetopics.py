@@ -750,7 +750,7 @@ TOPICS = [
    "What Check reports: each section that has checks (Captions, Table of contents, Headers and footers, Page sizes and "
    "margins) lists them at the bottom. Check reads them; nothing is changed.",
    "Quick Parts: Add from a template or document... lists the Quick Parts every template from this standard carries, "
-   "all in Word's Quick Parts gallery under your numbered categories. Their fonts and sizes follow this standard's styles "
+   "each in the Word menu it has on the Quick Parts page. Their fonts and sizes follow this standard's styles "
    "(3.48.0): typed fonts and sizes inside them come off when a template is made, symbol fonts aside. Tick Keep its own "
    "fonts for a Quick Part that must stay exactly as built.",
    "Fields (called Fill-ins before 3.25.0): field codes for a value typed once that shows everywhere: a cover style read "

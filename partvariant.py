@@ -11,8 +11,6 @@ version (the one it came from stays; sets are asked before they move):
 Each version is kept as its own small Word file (the part's source, changed only in that part). The part's kind on
 Parts (a table, a callout, a header or footer, a Quick Part) is read from its gallery, its category and its content.
 Rules only (No AI); nothing leaves the PC."""
-import base64
-import copy
 import os
 import posixpath
 import re
@@ -20,6 +18,8 @@ import tempfile
 import zipfile
 
 from lxml import etree
+
+import partedit as PE
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -290,6 +290,10 @@ def keep_version(lib, item, path, label="", name=None):
     if name:
         v["entry"] = name
     new, st = lib.save_version(item["id"], v, label=label)
+    if st != "same":                                   # QP-3: its first words are the changed ones
+        import prodquickparts as QP
+        new["summary"] = next((e["text"] for e in QP.read(path) if e["name"] == (v.get("entry") or lib.base_of(item))), "")[:120]
+        lib.save()
     return new, st
 
 
@@ -309,64 +313,21 @@ def make_variant(lib, item, opts, label="", styles_xml=None):
 
 # ------------------------------------------------------------------ in Word
 def export(lib, item, folder):
-    """The part on its own in a small Word file to open in Word (its pictures, the styles it uses). Returns its path."""
-    path, name = source_of(lib, item)
-    got = load(path, name)
+    """The part on its own in a small Word file to open in Word, with everything it uses (partedit). Returns its path."""
+    got = load(*source_of(lib, item))
     if got is None:
         return None
-    names, data, g, _root, dp = got
-    b = copy.deepcopy(body(dp))
-    inner = "".join(etree.tostring(c, encoding="unicode") for c in b)
-    grels = posixpath.join(posixpath.dirname(g), "_rels", posixpath.basename(g) + ".rels")
-    rels = data.get(grels, b"").decode("utf-8")
-    keep = [(rid, t, typ) for typ, rid, t in re.findall(r'<Relationship[^>]*Type="([^"]+)"[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"', rels)]
-    keep += [(rid, t, typ) for rid, typ, t in re.findall(r'<Relationship[^>]*Id="([^"]+)"[^>]*Type="([^"]+)"[^>]*Target="([^"]+)"', rels)]
-    files, rel_xml = {}, []
-    for rid, t, typ in keep:
-        if not typ.endswith("/image") or f'"{rid}"' not in inner:
-            continue
-        part = posixpath.normpath(posixpath.join(posixpath.dirname(g), t))
-        if part in data:
-            files["word/media/" + posixpath.basename(part)] = data[part]
-            rel_xml.append(f'<Relationship Id="{rid}" Type="{typ}" Target="media/{posixpath.basename(part)}"/>')
-    styles = data.get(posixpath.join(posixpath.dirname(g), "styles.xml")) or data.get("word/styles.xml") or \
-        f'<w:styles xmlns:w="{W}"/>'.encode()
-    os.makedirs(folder, exist_ok=True)
-    out = os.path.join(folder, re.sub(r'[<>:"/\\|?*]', "_", name)[:60] + ".docx")
-    exts = sorted({p.rsplit(".", 1)[-1].lower() for p in files})
-    ctypes = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "emf": "image/x-emf", "wmf": "image/x-wmf"}
-    ct = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-          '<Default Extension="xml" ContentType="application/xml"/>'
-          + "".join(f'<Default Extension="{x}" ContentType="{ctypes.get(x, "image/" + x)}"/>' for x in exts)
-          + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>')
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", ct)
-        z.writestr("_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                   f'<Relationship Id="rId1" Type="{R}/officeDocument" Target="word/document.xml"/></Relationships>')
-        z.writestr("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                   f'<Relationship Id="rIdSt" Type="{R}/styles" Target="styles.xml"/>' + "".join(rel_xml) + "</Relationships>")
-        z.writestr("word/document.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W}" xmlns:r="{R}" '
-                   'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
-                   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-                   'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-                   f"<w:body>{inner}<w:sectPr/></w:body></w:document>")
-        z.writestr("word/styles.xml", styles)
-        for n, b_ in files.items():
-            z.writestr(n, b_)
-    return out
+    return PE.out(got, os.path.join(folder, re.sub(r'[<>:"/\\|?*]', "_", lib.base_of(item))[:60] + ".docx"))
 
 
 def bring_back(lib, item, path, label=""):
-    """The part saved in Word, kept as a new version (a new small Word file holding it as a Quick Part)."""
-    import qpmake as QM
-    import templatesets as TS
-    v = lib.values(item) or {}
-    inner, media = TS.page_body(path)
-    if not inner.strip():
-        return None, "empty"
-    src = QM.make_source(tempfile.mkdtemp(prefix="sk_part_"), [{"name": v.get("entry") or lib.base_of(item),
-                                                                "category": v.get("category") or "", "gallery": v.get("gallery") or "docParts",
-                                                                "xml": inner, "media": media}], "part")
-    return keep_version(lib, item, src, label)
+    """The part saved in Word, kept as a new version with everything Word saved with it. (item, "same") when nothing was
+    changed in Word; (None, "missing" or "empty") when the file cannot be read or holds nothing."""
+    got = load(*source_of(lib, item))
+    if got is None:
+        return None, "missing"
+    work = tempfile.mkdtemp(prefix="sk_part_")
+    if PE.same(path, export(lib, item, work)):
+        return item, "same"
+    src, why = PE.back(got, path, work, lib.base_of(item))
+    return keep_version(lib, item, src, label) if src else (None, why)

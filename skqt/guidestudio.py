@@ -145,6 +145,8 @@ DESIGNS = \
    "On the right, What fills it: type the fill-in each styled paragraph takes, or leave it blank to keep the words as written.",
    "To change a page: right-click, Open in Word, save your changes as a new file, then Bring back as a new version... The "
    "version you started from stays; Name this version... says what each one is for.",
+   "A Quick Part's row has Rename, Edit in Word and Word menu. Edit in Word opens the part on its own; save it and close it there, "
+   "then press Save Back on the row: every set that uses the part has the change. Word menu says where authors find it in Word.",
    "Drag rows onto a part set on the left. A set holds one version of each part."],
   ["Setups already made keep the copy of the page they used.",
    "A table's sample row repeats once per entry when Setup fills it (an Acronyms table: term, meaning).",

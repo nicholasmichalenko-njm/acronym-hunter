@@ -3,7 +3,8 @@ place covers, marking (CUI) pages, title pages, front matter (contents, acronyms
 are brought in, kept and grouped. Each kind is a tab with its count. One row per part: its picture, its name with its
 versions as tabs, where it came from, and the part sets it is in (colored chips). The part sets are on the left; drag
 rows onto a set to add them (a set holds one version of each part). The selected part shows on the right: the page,
-what fills it, the text other pages read and the check. Act on the row: Open in Word, Bring back as a new version...,
+what fills it, the text other pages read and the check. Act on the row: a page's Open in Word and Bring back as
+a new version..., a Quick Part's Rename, Word menu, Edit in Word and Save Back (partrow, QP-3),
 Name this version..., Add to set, Remove. Rules: partlib, sectiondesigns. Nothing leaves the PC."""
 import os
 
@@ -16,7 +17,7 @@ import partlib as PT
 import sectiondesigns as SDZ
 import stylelib as SL
 import templatelib as TL
-from . import design as D, partuses, partversions, setvaluesview as SVV
+from . import design as D, partpaint, partrow, partuses, partversions, setvaluesview as SVV
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
@@ -24,6 +25,7 @@ from counted import s as _pl
 from saydate import day as say_day
 
 THUMB = (84, 108)
+WIDE = (176, 108)                  # a Quick Part is wider than it is tall
 ONE = {"covers": "cover", "marking": "marking page", "titles": "title page", "front": "front matter page", "back": "back cover",
        "quick": "Quick Part", "tables": "table", "callouts": "callout", "hf": "header or footer"}
 
@@ -76,7 +78,7 @@ class PartsPage(QWidget):
         self.strip = SVV.ItemStrip(self, "part", lambda: self.change_item()); mid.addWidget(self.strip)     # 4.334.0 (TS-3)
         self.rows = Rows(self)
         self.rows.currentItemChanged.connect(lambda cur, _p: self.show_part(cur.data(Qt.UserRole) if cur is not None else None))
-        self.rows.itemDoubleClicked.connect(lambda _it: self.open_word(self.cur))
+        self.rows.itemDoubleClicked.connect(lambda _it: self.edit_word(self.cur))
         mid.addWidget(self.rows, 1)
         self.empty = D.EmptyState("No parts yet", "Bring in a Word file that holds your covers, CUI page, title page or front "
                                   "matter, or a template with your Quick Parts: each page is kept whole, exactly as built in Word, "
@@ -210,7 +212,7 @@ class PartsPage(QWidget):
             it = self.lib.get(pid[2:])
             if it:
                 v = self.lib.values(it) or {}
-                return {"name": self.lib.base_of(it), "what": f"Quick Part · {self.lib.menu_of(it)[0] or 'no category'}",
+                return {"name": self.lib.base_of(it), "what": "Quick Part",
                         "from": it.get("source", ""), "at": say_day(it.get("at") or ""), "version": int(it.get("version") or 1),
                         "label": it.get("label", ""), "it": it, "values": v}
         return None
@@ -242,6 +244,7 @@ class PartsPage(QWidget):
                 cv.addWidget(D.label(t, "muted"))
         if r["shown"].startswith("q:") and inf.get("it"):   # 4.37.0: the styles it uses; one this PC's styles lack, in red
             cv.addWidget(partuses.line(self.lib, inf["it"], self.sid))
+            cv.addWidget(partrow.strip(self, r["shown"][2:]))     # QP-3: Rename, Word menu, Edit in Word, Save Back
         chips = QWidget(); cf = FlowLayout(chips, 4)
         for k in PT.sets_of(self.lib, r["shown"]):
             ch = QLabel(k["name"]); ch.setObjectName("setChip")
@@ -276,8 +279,13 @@ class PartsPage(QWidget):
             except Exception:  # noqa: BLE001
                 lines = []
             lab.setText("\n".join(t[:22] for t in lines))
-        elif inf.get("it"):
-            lab.setText((inf["it"].get("summary") or inf["name"])[:90])
+        elif inf.get("it"):                                # QP-3: the part itself, Word's drawing or ours
+            lab.setFixedSize(*WIDE)
+            pm, _by = partpaint.of_item(self.lib, inf["it"], WIDE[0] - 10, WIDE[1] - 10, self.devicePixelRatioF())
+            if pm is not None:
+                lab.setPixmap(pm)
+            else:
+                lab.setText((inf["it"].get("summary") or inf["name"])[:90])
         return lab
 
     def show_version(self, family, pid):
@@ -306,11 +314,13 @@ class PartsPage(QWidget):
         self.title.setText(f"{inf['name']}" + (f" v{inf['version']}" if len(self.versions(pid)) > 1 else "")
                            + (f": {inf['label']}" if inf.get("label") else "") + f"  ·  {inf['what']}")
         if not page:
-            v = inf["values"]
-            self.thumb.setText(inf["it"].get("summary") or "")
-            import prodquickparts as QP
-            self.thumb_note.setText(f"In Word's {QP.gallery_name(v.get('gallery') or '')} gallery. Right-click: Change it... (the style "
-                                    "first, Make a variant, or in Word); Details for its category and the pages it fills.")
+            pm, by = partpaint.of_item(self.lib, inf["it"], self.thumb.width() - 18, self.thumb.height() - 18, self.devicePixelRatioF())
+            if pm is not None:
+                self.thumb.setPixmap(pm)
+            else:
+                self.thumb.setText(inf["it"].get("summary") or "")
+            self.thumb_note.setText("Drawn by Word." if by == "word" else
+                                    "Drawn from the part's own file. Right-click the part: Draw with Word shows the exact page.")
             said = partuses.said(self.lib, inf["it"])
             self.problems.setText(said); self.problems.setVisible(bool(said))
             self._guard = False
@@ -387,9 +397,10 @@ class PartsPage(QWidget):
             m.addAction("Bring back as a new version...").triggered.connect(lambda: self.new_version(one))
         if one and one.startswith("q:"):                     # 3.98.0: change a Quick Part, three ways
             m.addAction("Change it...").triggered.connect(lambda: self.change(one))
-            m.addAction("Open in Word").triggered.connect(lambda: self.change(one, run=False).open_word())
-            m.addAction("Bring back as a new version...").triggered.connect(lambda: self.change(one, run=False).bring_back())
-            m.addAction("Details: category, gallery, pages it fills...").triggered.connect(lambda: self.quick_details(one))
+            if partrow.editing(self, one[2:]):               # QP-3: Edit in Word and Save Back are on the row
+                m.addAction("Let go of the copy in Word").triggered.connect(lambda: partrow.drop(self, one))
+            m.addAction("Draw with Word").triggered.connect(lambda: partrow.draw(self, [one[2:]]))
+            m.addAction("Details: pages it fills, its own fonts...").triggered.connect(lambda: self.quick_details(one))
             m.addAction("Versions...").triggered.connect(lambda: partversions.versions(self, one[2:]))
             m.addAction("Create another version...").triggered.connect(lambda: partversions.another(self, one[2:]))
         if one:
@@ -409,6 +420,10 @@ class PartsPage(QWidget):
         return m
 
     # ------------------------------------------------------------ acting on a part
+    def edit_word(self, pid):
+        """A page opens in Word; so does a Quick Part, on its own (QP-3)."""
+        return partrow.edit(self, pid) if (pid or "").startswith("q:") else self.open_word(pid)
+
     def open_word(self, pid):
         if not (pid or "").startswith("d:"):
             return None
