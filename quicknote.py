@@ -1,68 +1,60 @@
-"""Capture from anywhere (3.63.0): a quick note from any page (Ctrl+Shift+N, or Note in the top bar), sent at once to
-the effort's notes or a deliverable's discussion, or left in Notes to sort and sent later. Kept in the effort record
-("inbox"); a sent note leaves the inbox. Rules only; nothing leaves the PC."""
-import datetime
-
-
-def _now():
-    return datetime.datetime.now().isoformat(timespec="minutes")
+"""Add a Note, from any page (3.63.0; 4.330.0: one list of notes, notebook.py, and the note always stays): what a note is
+sent to, by its words. A note with no place in mind waits under To Sort on Overview's Notes tab ("sort" on the note).
+Rules only; nothing leaves the PC."""
+import notebook as NB
+import notesend as NS
 
 
 def inbox(rec):
-    return rec.data.setdefault("inbox", [])
+    """The notes that wait, oldest first."""
+    return NB.waiting(rec)[::-1]
 
 
-def add(rec, text, who=None, tags=""):
-    import effortrec as ER
-    text = (text or "").strip()
-    if not text:
-        return None
-    n = {"id": ER._id(), "text": text, "at": _now(), "by": ER._who(who), "tags": " ".join((tags or "").split())}
-    inbox(rec).append(n)
-    rec.save()
-    return n["id"]
+def add(rec, text, who=None, name="", topics=(), config_dir=None):
+    return NB.add(rec, text, name=name, topics=topics, who=who, config_dir=config_dir)
 
 
 def targets(rec, sections=()):
-    """[(key, label)]: the effort, an open question, each deliverable, and (3.83.0) each section of the structure."""
+    """[(key, label)]: kept as a note, and each place a note can go (4.331.0: notesend.py)."""
     import deliverables as DL
-    out = [("effort", "The effort's notes"), ("question", "An open question for the team")]
+    out = [("effort", "Keep as a Note"), ("truth", "Wall of Truth"), ("checklist", "Submission Checklist"), ("custqa", "Customer Q&A"),
+           ("task", "Tasks"), ("question", "An Open Question for Us")]
     out += [(f"deliverable:{d['id']}", f"Deliverable: {d['name']}") for d in DL.items(rec)]
     out += [(f"section:{s}", f"Section: {s}") for s in sections if s]
     return out
 
 
-def send(rec, text, target, who=None):
-    """Put a note where it belongs now. Returns what it became, or None."""
-    text = (text or "").strip()
-    if not text:
+def send_from_inbox(rec, nid, target, who=None, part=""):
+    """A note, or the part of it given, goes where it belongs; it stays, and no longer waits. Returns its id, or None."""
+    if NB.get(rec, nid) is None:
         return None
-    if target in ("effort", "question"):
-        return rec.add_note(text, question=target == "question", who=who)
-    if target.startswith("section:"):              # 3.83.0: a note pointed at a section of the structure
-        label = target.split(":", 1)[1]
-        return rec.add_note(text, on="section", on_id=label, label=label, who=who) if label else None
-    if target.startswith("deliverable:"):
-        import delivmore as DM
-        return DM.post(rec, target.split(":", 1)[1], text, who=who)
-    return None
+    if target == "effort":
+        NB.file(rec, nid)
+        return nid
+    return nid if NS.send(rec, nid, target, part, who=who) else None
 
 
-def send_from_inbox(rec, nid, target, who=None):
-    n = next((x for x in inbox(rec) if x["id"] == nid), None)
-    if n is None:
+def send(rec, text, target, who=None, name="", topics=(), config_dir=None):
+    """A new note put where it belongs now. Returns its id, or None."""
+    nid = add(rec, text, who, name, topics, config_dir)
+    if nid and not send_from_inbox(rec, nid, target, who=who):
+        NB.delete(rec, nid)
         return None
-    got = send(rec, n["text"], target, who=who)
-    if got:
-        inbox(rec).remove(n)
-        rec.save()
-    return got
+    return nid
+
+
+def placed(rec, n):
+    """[(kind, words)]: where a note went, each place once."""
+    out = [(e["place"].get("kind"), NS.words(rec, e)) for e in NS.of_note(rec, n["id"])]
+    if n.get("on") in ("section", "deliverable"):          # pointed there before 4.331.0
+        out.append((n["on"], n.get("label") or ""))
+    if n.get("question"):
+        out.append(("question", "Open Question" if not n.get("resolved") else "Question, Answered"))
+    return list(dict.fromkeys(out))
+
+
+PLACES = NS.PLACES
 
 
 def remove(rec, nid):
-    n = next((x for x in inbox(rec) if x["id"] == nid), None)
-    if n is None:
-        return False
-    inbox(rec).remove(n)
-    rec.save()
-    return True
+    return NB.delete(rec, nid)

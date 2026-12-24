@@ -19,7 +19,7 @@ import assignlinks as AL
 import diag
 import effortfolders as EF
 import matrixdesign as MD
-from . import design as D
+from . import design as D, notelinks as NL
 
 PREVIEW_ROWS = 400
 BY_REQ = MD.LAYOUTS[1][0]                                             # 4.115.0: the layout of one row per piece
@@ -112,6 +112,7 @@ class MatrixPage(QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed)   # 4.116.0: the Lead cells only
+        self.table.doubleClicked.connect(lambda i: NL.opened(self, i))      # 4.331.0: a note's line opens the note
         self._shown, self._lead_col = [], -1
         from .leadcell import LeadCell
         self.lead_cell = LeadCell(self.table, host, self._lead_label, self.set_lead)
@@ -404,6 +405,7 @@ class MatrixPage(QWidget):
                 for c in cells:
                     c.setForeground(QColor(t["faint"]))
             self.model.appendRow(cells)
+        NL.matrix(self)
         hh = self.table.horizontalHeader()
         fm = hh.fontMetrics()
         for i, h in enumerate(heads):

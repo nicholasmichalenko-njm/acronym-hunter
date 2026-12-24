@@ -48,7 +48,7 @@ check("the foot of the menu: Effort Activity, Effort Backup, Settings", foot == 
 
 w.rail_go("home"); app.processEvents()
 check("Overview opens the one page, with Customer, Customer Q&A, Schedule and Authors beside it (4.326.0)", w.stack.currentWidget() is w.overview_page
-      and [w.page_tabs.tabText(i).replace("&&", "&") for i in range(w.page_tabs.count())] == ["Where Things Stand", "Customer", "Customer Q&A", "Schedule", "Authors"],   # 4.170.0 (DH1): Customer Q&A is the Overview's   # 4.75.0; 4.117.0: Authors (M3)
+      and [w.page_tabs.tabText(i).replace("&&", "&") for i in range(w.page_tabs.count())] == ["Where Things Stand", "Customer", "Customer Q&A", "Schedule", "Authors", "Notes"],   # 4.170.0 (DH1): Customer Q&A is the Overview's   # 4.75.0; 4.117.0: Authors (M3)
       [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 ov = w.overview_page
 check("Overview has the link Effort settings", ov.stand.settings_link.text() == "Effort settings" and ov.stand.settings_link.isVisibleTo(w))

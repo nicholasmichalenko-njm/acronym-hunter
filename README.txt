@@ -101,7 +101,7 @@ APPEARANCE AND PEOPLE (4.27.3)
   - The customer's pages and Word previews stay white in both, as before.
 
 THE TOP BAR AND QUICK TOOLS (4.27.2)
-  - Quick note. The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar; since
+  - Add a Note (it was Quick note). The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar; since
     4.103.0 Note this takes its place (see NOTE THIS).
   - Undo left the top bar. Ctrl+Z undoes the last change on the page, as before. After a change the foot of the
     window says what Undo would put back; click it to undo. History, beside it, lists what the page can still undo,
@@ -279,7 +279,7 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Note this takes the place of Issues and ideas. Reports written there are in the list as notes; their files were
     left where they were.
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
-  - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
+  - Add a Note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
 SHRED: ONE MENU ON THE RIGHT (4.112.0)
 - Shred is one page. Its tabs are gone: every way to mark the customer's document is in one menu on the right, beside
@@ -5868,6 +5868,29 @@ PROGRAM DOCUMENTS KEEP THEIR LABEL AND THEIR ACRONYM WORK (4.329.1)
   - Acronym work kept from before comes back when you open the document on Acronyms: its decisions, its finds and its
     list. It is copied, so the earlier copy stays on the PC too. A decision you made since stays as you made it.
   - Reading a Word document on Acronyms no longer holds the window. It says which file and picture it is reading.
+
+NOTES ACROSS THE APP (4.330.0)
+  - Add a Note is at the top right of every page (Ctrl+Shift+N). Type the note and press Save. A name, topics and a place
+    to send it are optional. It opens over the page and leaves the page as it was.
+  - Overview > Notes lists every note of the effort, To Sort on top. Click one to read or change it. Filter by topic,
+    person, date or place, or group by one of them. Find looks in the words.
+  - Topics... names and colors the topics. The Global ones start every effort (also under Global Lists); an effort can add
+    its own. Taking a topic away never takes it off a note that has it.
+  - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
+  - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from
+    a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
+
+SENDING A NOTE (4.331.0)
+  - Send To, in Add a Note and beside each note on Overview > Notes, sends a note to one place or several: the Wall of
+    Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question for us, or a deliverable's
+    discussion. Highlight words in the note first to send only those. You are offered the places your role opens.
+  - The Wall of Truth opens its own form with the words filled in. The fact is on the wall once you save it.
+  - A note sent to a section is seen by its author: in Outline, Setup and the Matrix, the setup document and the author's
+    packet. What is not sent to a section never is. A line on the Submission Checklist says it came from a note, not the
+    solicitation, and changes no rule read from the customer's documents.
+  - Each place says who added it and from which note. Under the note, Take Back takes it out of there, unless somebody has
+    changed it since. Changed Since Sent means the note has other words now; Send Again sends them.
+  - Deleting a sent note asks first. What was sent stays, with the note's name as its source.
 
 ADD DOCUMENTS, FOR EFFORTS AND FOR PROGRAMS (4.337.0)
   - Add Documents... shows every file on its own row with its Type and its Folder. With two or more files, Set All Files To

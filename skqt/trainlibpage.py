@@ -1,4 +1,4 @@
-"""Tools > Training library (TL1, 4.272.0; reader training direction, "Training library in Stationkeeper", his card
+"""The Training Library, opened from Settings (TL1, 4.272.0; reader training direction, "Training library in Stationkeeper", his card
 answers of 2026-12-21 09:00 to 09:11 MT). One job: see and tidy the picture lines that will teach the reader, from every
 effort on this PC and from none. The top line: lines in the library, lines waiting to be taught, the lines the reader
 in use was taught from and its last score. The list: the line's picture, what was read, the right text, where it came

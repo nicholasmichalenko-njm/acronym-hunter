@@ -5,7 +5,7 @@ from .navrail import FORMATTING
 
 # 4.60.0 (Nicholas 2026-11-23, Layout 1; DECISIONS.md): the same menu with or without an effort open; no numbers
 # 4.158.0 (QT2, claude/stationkeeper-acronyms-direction.md; his card of 2026-12-07, "Retire it, after programs get
-# Acronyms"): Quick tools left the menu; the zones are four. Its loose-file tools are in the top bar's Tools menu
+# Acronyms"): Quick tools left the menu; the zones are four. Its loose-file tools are Documents' and the start page's (4.330.0)
 # MP1 (claude/stationkeeper-effort-menu-direction.md section 6; his cards of 2026-12-18 20:07 to 20:11 MT): his pillars
 # first, each one entry whose pages are tabs, then a line, then Drafts, Redlining and Submit. Technical Editing (TE1,
 # 4.229.0, a section of three pages) is one entry whose three pages are tabs (MP-Q1, "One entry, its pages as tabs")
@@ -21,7 +21,7 @@ SWITCHER = [("efforts", "Efforts and Programs"), ("mywork", "My Work")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
 # 4.326.0 (OS-1; his card 2026-12-23 12:13 MT, "A. Fewer tabs, customer up front"): no tab named for the page; Calendar, Tasks
 # and Meetings are the views of one tab, Schedule (skqt/schedule.py); Notes comes last, after Authors, with its own page
-TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), ("custqa", "Customer Q&A"), ("schedule", "Schedule"), ("authors", "Authors"), ("datacalls", "Data calls")],   # 4.170.0 (DH1): Documents has no tabs; 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
+TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), ("custqa", "Customer Q&A"), ("schedule", "Schedule"), ("authors", "Authors"), ("datacalls", "Data calls"), ("notes", "Notes")],   # 4.170.0 (DH1): Documents has no tabs; 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
         # 4.0.0: Changes (was Review's Compare) and Text check (was Review's Verify) are the documents' own
         # 4.0.0: Shred, a stepper (navrail.Stepper); List, Sort, Our structure, L to M and Coverage are ways to see it (no tab
         # repeats its step's name: claude/stationkeeper-steps-decisions-2026-11-10.md, 16)

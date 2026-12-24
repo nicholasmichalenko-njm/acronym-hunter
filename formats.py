@@ -42,6 +42,7 @@ FORMATS = {
     "scan readings": ("ocrpdf.save_readings -> <page copy>.readings.json beside the copy", "format", 1),   # 3.84.0
     "section designs": ("sectiondesigns -> section_designs/index.json in the config folder", "format", 1),   # 3.87.0
     "piece types": ("shredtypes.save -> piece_types.json in the config folder", "format", 1),   # 4.1.0
+    "note topics": ("notetopics -> note_topics.json in the config folder", "format", 1),   # 4.330.0 (NT-1): the Global topics a note can have
     "Company Standards workbook": ("standardsbook.write -> Company Standards.xlsx in the team library, and an effort's "
                                    "Effort Standards.xlsx; the Read me sheet", "Format", 5),   # 4.7.0; 2 in 4.10.0: an effort's
     # workbook has a Volume column (a Format 1 workbook has none: every row is every volume) and the team's has the Theme
@@ -72,7 +73,7 @@ FORMATS = {
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 1),   # 4.32.0: the effort's own set
     "datum values": ("datumvalues.keep -> datum_values.json in the config folder", "format", 1),   # 4.48.0: the values the code carried, kept in the Production Datum
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC
-    "effort record workbook": ("effortbookfile.write -> <effort>_Effort_Record.xlsx beside the effort's list; the Read me tab", "Format", 2),   # 4.177.0 (ER1): the Effort and Calendar tabs; 2 in 4.320.0 (QA-1): the Customer Q&A tab's Status takes Not Sending (a format 1 workbook reads as it is and is written again as 2)
+    "effort record workbook": ("effortbookfile.write -> <effort>_Effort_Record.xlsx beside the effort's list; the Read me tab", "Format", 3),   # 3 in 4.330.0 (NT-1): the Notes tab has Name, Topics and Sent To (a format 2 workbook has none of them and reads as it is); 4.177.0 (ER1): the Effort and Calendar tabs; 2 in 4.320.0 (QA-1): the Customer Q&A tab's Status takes Not Sending (a format 1 workbook reads as it is and is written again as 2)
     "effort record base": ("effortbook._keep_base -> effort_record_base.json in the effort's working folder", "format", 1),   # 4.177.0 (ER1): the effort as the app and the workbook last agreed
     "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 4),   # 4 in 4.323.0 (GV-1): each version has an id (an older file's are made from who uploaded it and when, grjoin.upgrade), a thread's answers on later versions (Fixed or Not Fixed), a comment's version when it was written on a later one, a color somebody picked, how wide a picture is printed; 4.285.0 (GI-A): inside Stationkeeper the same files sit in the effort's working folder, graphics_review\\ (no new number: the same format); 3 (Scribble): a freehand mark, its geometry its points x1, y1, x2, y2, ...; 2 GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
     "review settings": ("grstore.Store._save_settings -> settings.json in Graphics Review's folder (this PC)", "format", 2),   # GR1: my name, the efforts, the one open, the roles

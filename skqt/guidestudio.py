@@ -215,7 +215,7 @@ REDLINE = ("redline", "The effort", "Redlining",
    "You already have the Word file: select the PDF and press Put its comments into my Word file.... The comments go "
    "into a dated copy of your file; your file is not changed.",
    "Right-click a row to prepare it as slides or as a document, or without the comments, and to find the file. "
-   "Quick tools > Make a Word file from a PDF does all of this for a file in one step, with no effort needed.",
+   "Documents, under the list: Make a Word File from a PDF... does all of this for a file in one step, with no effort needed.",
    "Check: Check the copy lists every word added, dropped or changed against the PDF. Check the returned redline... lists "
    "the edits made with Track Changes off. Double-click a finding to see it on the page.",
    "Exceptions: Read the redline's changes... then Export to Excel or Word."],
@@ -244,6 +244,19 @@ CUSTOMER = ("custinfo", "Overview", "Customer",
    "+ Contact adds a person. Click a person's name to change them.",
    "The line at the end says how many are not filled in. Click it for the list, with where each is usually found."],
   ["Customer, Solicitation number and Proposal due are the same values as on Effort Settings."])
+
+NOTES = ("notes", "Overview", "Notes",
+  "Every note of the effort: what you heard, decided or want to remember. Each has a name, who wrote it, when, and topics "
+  "with their colors.",
+  "You heard something in a call, or want to find what somebody wrote down.",
+  ["Add a Note, at the top right of every page (Ctrl+Shift+N), opens over the page. Type and press Save; the rest is optional.",
+   "A note not sent anywhere waits under To Sort, on top. Send To gives it a place; Keep as a Note ends the waiting.",
+   "Send To sends all of it, or the words you highlight, to the Wall of Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question or a deliverable. "
+   "The author sees what is sent to a section, with who added it and from which note.",
+   "Take Back undoes a send. Changed Since Sent means the note has other words now; Send Again sends them.",
+   "Click a note to change its name, words or topics. Filter and Group by show them by topic, person, date or place.",
+   "Topics... adds, renames, colors or takes away a topic. The Global ones start every effort; an effort can add its own."],
+  ["Notes from a meeting stay on Schedule, under Meetings."])
 
 CALENDAR = ("calendar", "The effort", "Calendar",
   "Every dated thing in the effort on one page: the month with each such day marked, the list of the day you pick, "
@@ -341,7 +354,7 @@ READABILITY = ("readability", "Technical Editing", "Readability",
   ["The draft itself is never changed."])
 
 TRAINING = ("training", "Tools", "Training library",
-  "Tools > Training library. Every picture line that will teach the reader, from every effort on this PC whose "
+  "Settings > Training library. Every picture line that will teach the reader, from every effort on this PC whose "
   "sensitivity is set and at most CUI, and from files not in an effort. For Production and the proposal manager.",
   "When you have time to make the reader better, or before you send what this PC taught to the person who trains it.",
   ["Pick a row to Fix the text or Remove it. Taught yet says Sent, In the trainer or Not yet.",

@@ -266,9 +266,9 @@ def notes(rec):
     return out
 
 
-_LINE = re.compile(r"^(?:Customer's answer(?:, now in [^\n]+?)?|New direction, not in an amendment yet) \([^\n]+\): ")
+_LINE = re.compile(r"^(?:Customer's answer(?:, now in [^\n]+?)?|New direction, not in an amendment yet) \([^\n]+\): |^From [^\n]+, added by [^\n]+: ")   # 4.331.0: a note's
 
 
 def own_words(text):
-    """A matrix cell's words without the lines notes() put under them: a row brought back from Excel is matched by the requirement."""
+    """A matrix cell's words without the lines notes() and notesend.lines() put under them: a row brought back from Excel is matched by the requirement."""
     return "\n".join(x for x in str(text or "").split("\n") if not _LINE.match(x))

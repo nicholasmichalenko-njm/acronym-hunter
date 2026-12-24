@@ -616,7 +616,7 @@
     "why": "a storyboard review (the color team's review)"
    },
    {
-    "s": "Pick the draft (any Word file on Documender, or Ad",
+    "s": "Pick the draft (any Word file on Documents; the last",
     "why": "Technical Edit's Review button (copy review, a verb)"
    }
   ],
@@ -650,14 +650,6 @@
    {
     "s": "sentence",
     "why": "data: the finder's action kind compared in go()"
-   }
-  ]
- },
- "skqt/homebar.py": {
-  "sorted": [
-   {
-    "s": "A line caught now, sorted later",
-    "why": "a quick note filed later, not a piece"
    }
   ]
  },

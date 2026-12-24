@@ -152,7 +152,8 @@ def signature(rec, M, name, roles, packs=None):
         for lab in labs:
             pk = (packs or {}).get(lab) or KO.section_pack(rec, M, lab)
             secs[lab] = {"role": role, "words": _h("\n".join(f"{r['ref']}|{r['text']}" for r in pk["reqs"])),
-                         "pages": str(pk["pages"] or ""), "due": section_due(M, lab)}
+                         "pages": str(pk["pages"] or ""), "due": section_due(M, lab),
+                         "notes": _h("\n".join(f"{n['line']}|{n['text']}" for n in pk["notes"])) if pk["notes"] else ""}      # 4.331.0 (NT-2)
     return {"due": due, "sections": secs, "calls": [DC.code_of(c) for c in owed(rec, M, name, roles)["calls"]]}
 
 
@@ -173,6 +174,8 @@ def changes(prev, cur):
             out.append(f"{lab}: you are now its {s['role'].lower()}.")
         if o.get("words") != s["words"]:
             out.append(f"{lab}: the customer's words placed in it changed.")
+        if (o.get("notes") or "") != (s.get("notes") or ""):
+            out.append(f"{lab}: the notes for it changed.")
         if (o.get("pages") or "") != s["pages"]:
             out.append(f"{lab}: the page budget is now {s['pages']}." if s["pages"] else f"{lab}: the page budget was taken off.")
         if (o.get("due") or "") != s["due"]:
@@ -375,7 +378,7 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
         d.page_break()
         d.heading(PARTS[2], 1)
         d.para("For each of your sections: the customer's words and where each is, how it is scored, the objectives, hot "
-               "buttons and key points captured for it, its win themes, open topics and the customer's answers.", color=GRAY)
+               "buttons and key points captured for it, its win themes, open topics, the customer's answers and the notes sent to it.", color=GRAY)
         for lab, role in secs:
             KO._section(d, packs[lab], role)
         fx = KO.facts(rec)

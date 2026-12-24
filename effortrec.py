@@ -324,6 +324,7 @@ class Record:
         self.data = {**extra, "v": 1, "due": d.get("due", ""), "zone": d.get("zone", ""), "opportunity": d.get("opportunity", ""),
                      "stages": d.get("stages") or [], "stage": d.get("stage", ""), "timeline": d.get("timeline", []),
                      "notes": d.get("notes", []), "tasks": d.get("tasks", [])}
+        __import__("notebook").carry(self.data)               # 4.330.0: Notes to Sort is part of the one list
         if not self.data["stages"]:
             self.data["stages"] = [self._new_stage(n) for n in DEFAULT_STAGES]
             for k, st in enumerate(self.data["stages"], 1):   # 2.93.0: the same ids at every reading until it is first saved

@@ -97,10 +97,11 @@ def fill_foot(page, shown):
         k = len(T.entries(page.host.ws)) if page.host.ws is not None else 0
     except Exception:  # noqa: BLE001
         diag.swallowed(); k = 0
+    from . import loosetools as LT
     whose = "Program" if __import__("typemarks").side(lib) == "program" else "Effort"      # 4.337.0 (AD-1, call i)
     gap = "&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;"
     page.foot.setText(count + gap + f"<a href='folder'>Open the {whose}'s Folder</a>" + gap
-                      + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>")
+                      + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>" + LT.links(page.host, gap))     # 4.330.0: the top bar's Tools menu once
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
@@ -116,6 +117,9 @@ def foot_go(page, href, run=True):
         from . import doctree as DT
         DT.pick(page, DT.TRASH)
         return page.trash_panel
+    if href in ("redline", "fulltext"):              # 4.330.0
+        from . import loosetools as LT
+        return LT.run(page.host, href)
     if run:
         page.host.open_effort_folder()
     return "folder"
