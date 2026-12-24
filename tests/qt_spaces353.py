@@ -78,11 +78,11 @@ check("Found in pictures: only the terms read from a picture", pics == {"KGS", "
 page.f_pics.setChecked(False)
 tw.close()
 
-# ---- the spaces, Home (Quick tools) and Global Lists
+# ---- the spaces, Home (Quick tools) and Words and Terms
 from skqt import mainwin as MW
 from skqt import toolshome as TH
 heads = [g for g, _i in MW.RAIL]
-check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Template", "Every Effort and Program", "Settings"], heads)
+check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Template", "Global", "Settings"], heads)
 check("each page in one space only", len([k for _g, it in MW.RAIL for k, _t in it]) == len({k for _g, it in MW.RAIL for k, _t in it}))
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 check("the tools button at the foot of the menu is gone (4.158.0), and so is the top bar's (4.330.0)", not hasattr(w, "tools_btn"))
@@ -121,8 +121,8 @@ got = home.files_in([docx], use="library", home=("new_effort", "Kestrel", tmp))
 check("4.51.0 Add to Documents: where is asked in the same step (a new effort here)", got == "library" and w.effort_name == "Kestrel" and added == [[docx]])
 w.go("refs"); app.processEvents()
 refs = w.refs_page
-check("Global Lists: one space with every shared list", w.stack.currentWidget() is refs
-      and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth", "notetopics"} and refs.dict_card is not None)
+check("Words and Terms: one space with every shared list", w.stack.currentWidget() is refs
+      and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth"} and refs.dict_card is not None)
 check("... each says how many it holds", refs.cards["banned"].count.text().endswith(("phrase", "phrases")), refs.cards["banned"].count.text())
 dlg = refs.open_banned(run=False)
 dlg.add_row({"Phrase": "best-in-orbit", "Level": "Avoid", "Use instead": "say what is better", "Why": "unproven claim"})

@@ -77,7 +77,7 @@ check("... the bar names the Global Standards workbook", "Global Standards.xlsx"
 w.go("formatstd"); app.processEvents()
 check("the set stays in view on its Page Layout, part of Formatting", ES.viewing_global() and bar.step == "formatstd" and bar.tabs["prodstd"].isChecked() and vis(bar.b_back))
 w.go("refs"); app.processEvents()
-check("Global Lists is one for everyone: no set's tabs and no effort there", vis(bar) and not vis(bar.b_from) and not vis(bar.b_all) and bar.side() == "shared")
+check("Words and Terms is one for everyone: no set's tabs and no effort there", vis(bar) and not vis(bar.b_from) and not vis(bar.b_all) and bar.side() == "shared")
 w.go("rules"); app.processEvents()
 if bar.side() == "shared":
     bar.b_rules.click(); app.processEvents()

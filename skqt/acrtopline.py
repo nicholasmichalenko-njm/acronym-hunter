@@ -6,7 +6,7 @@ same thing and adding that in the acronym process is connected to the effort, no
 the card (T2, 10:24 MT): "A line across the top, always shown".
 
 Customer's lists: N (this effort), with Add a file, saved with the effort (the same lists window the page had a button
-for). My database: N terms (this PC), with Add a file, which runs the loader Global Lists runs and fills the same
+for). My database: N terms (this PC), with Add a file, which runs the loader Words and Terms runs and fills the same
 file. Each says in brackets where it applies. A program has no customer, so it shows only My database.
 4.252.0 (AM2; his C7, C8, C11, C36 of 2026-12-16): Customer's lists: N of M in use (this effort) and Databases: N of M in
 use (this PC), each a dropdown with a tick per list or database; the scan reads only the ticked ones. No Add a file here:
@@ -136,11 +136,11 @@ def add_customer(main, paths=None):
 
 
 def add_database(main, path=None):
-    """Add a file beside My database: the loader Global Lists runs, into the same file."""
+    """Add a file beside My database: the loader Words and Terms runs, into the same file."""
     info = main.settings_page.load_master(path)
     refresh(main)
     if info:
-        main.toast(f"My database: {info['added']} new, {info['removed']} removed. Global Lists shows it too.")
+        main.toast(f"My database: {info['added']} new, {info['removed']} removed. Words and Terms shows it too.")
     return info
 
 

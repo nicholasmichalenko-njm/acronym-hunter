@@ -1,4 +1,4 @@
-"""The bar at the top of every page of a template set, of Rules and of Global Lists (4.175.0, RA1 of
+"""The bar at the top of every page of a template set, of Rules and of Words and Terms (4.175.0, RA1 of
 claude/stationkeeper-the-record-and-the-app-direction.md, 5b to 5e; 4.333.0, TS-2 of
 claude/stationkeeper-template-sets-direction.md: the switch Global Standards | This effort is gone, because the menu's
 pages are the effort's own and a Global set is opened from Template Sets).
@@ -9,6 +9,7 @@ pages are the effort's own and a Global set is opened from Template Sets).
   Rules                 the effort's, and one link to the rules for every effort and program.
   the buttons           Add..., Bring in from a Word file..., Open in Excel: each shown where the page does it
                         (the page's std_actions()).
+  the template line     the set's Word template: made or not, still what the set says or not, Make (settplview)
   the notices           how many cells of the workbook the app could not use (it opens the list: tab, row, column, what
                         was typed, what is allowed) and how many columns of the person's own the workbook holds.
 
@@ -82,6 +83,7 @@ class StdBar(QFrame):
         self.own = D.label("", "muted", wrap=False)
         self.own.setToolTip("Columns you added to the workbook. They are kept as you wrote them and are never sent to Word.")
         row.addWidget(self.own); row.addStretch(1)
+        self.tpl = __import__("skqt.settplview", fromlist=["x"]).TemplateLine(host); v.addWidget(self.tpl)     # 4.335.0 (TS-4)
         self.actions = {}
         self.setVisible(False)
 
@@ -166,7 +168,7 @@ class StdBar(QFrame):
         page = self.host.pages.get(step) if step in PAGES else None
         if page is None or self.host.stack.currentWidget() is not page or (getattr(page, "std_hidden", None) and page.std_hidden()):
             self.step, self.page, self.actions = "", None, {}
-            self.setVisible(False)
+            self.tpl.show_for(""); self.setVisible(False)
             return False
         self.step, self.page = step, page
         try:
@@ -174,7 +176,7 @@ class StdBar(QFrame):
         except Exception:  # noqa: BLE001
             diag.swallowed(); self.actions = {}
         self.fill()
-        self.setVisible(True)
+        self.setVisible(True); self.tpl.show_for(step)
         return True
 
     def fill(self):
@@ -222,7 +224,7 @@ class StdBar(QFrame):
         return SP.open_set(self.host, s.get("id", ""), SP.PART_OF.get(self.step, "prodstd"))
 
     def pick(self, side):
-        """Rules, Global Lists and the tests: the effort's own ("effort"), or the Global set it starts from ("shared")
+        """Rules, Words and Terms and the tests: the effort's own ("effort"), or the Global set it starts from ("shared")
         on the same page. Returns the side now in view."""
         was = self.side()
         if side == "effort" and SP.effort_open(self.host) and self.step not in SHARED_ONLY:

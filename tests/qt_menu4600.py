@@ -28,7 +28,7 @@ def check(name, ok, info=""):
 
 
 MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Rules", "Graphics Review", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
-        "Styles", "Formatting", "Quick Parts", "Template Sets", "Global Lists", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
+        "Styles", "Formatting", "Quick Parts", "Template Sets", "Words and Terms", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); CD = os.path.join(ED, "Customer documents"); os.makedirs(CD)
@@ -56,7 +56,7 @@ check("the menu, in order", menu() == MENU, menu())
 check("nothing is hidden with no effort open", w.ws is None and hidden() == [], hidden())
 check("no entry carries a number", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("no heading says the effort's path", not any("PATH" in (h.text() if h is not None else "") for h in w.group_heads.values()))
-check("the two headings (4.333.0): Template, and what every effort and program shares", [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "EVERY EFFORT AND PROGRAM"])
+check("the two headings (4.333.0): Template, and what every effort and program shares", [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "GLOBAL"])
 check("no Team, Calendar or Tasks entry", not {"team", "calendar", "tasks"} & set(w.step_btns))
 
 w.go("assign"); app.processEvents()

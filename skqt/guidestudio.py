@@ -60,7 +60,7 @@ APPLYWORD = \
    "it was read is skipped. Every change is listed under Changes made live in Word.",
    "A fixed copy as tracked changes...: pick a draft and its fixed copy from Fix a Copy; Word compares them and the "
    "fixes reach the author as tracked changes."],
-  ["The list is Global Lists > Banned phrases.", "Allow lasts until Stationkeeper closes."])
+  ["The list is Words and Terms > Banned phrases.", "Allow lasts until Stationkeeper closes."])
 
 
 CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
@@ -298,6 +298,9 @@ GLOBALSTD = \
    "Another Set adds a style or Quick Part this set does not have.",
    "Make a Global Set from This, on an effort's card, keeps its values for later efforts. What only that customer required is "
    "left out unless you untick the box.",
+   "Over a set's pages, a line says whether its Word template is made and up to date. Make the Template makes it from the "
+   "set's formatting, styles and Quick Parts; Make Again makes the next version. Click the file's name to open it.",
+   "New Set can also start from A Word Template...: a template you have, whose formatting, styles and Quick Parts come in.",
    "Each set has its workbook beside Global Standards.xlsx. The line at the top of a page names the workbook a change goes to; "
    "Open in Excel opens it.",
    "On a PC that can write to the shared folder, a save reaches everyone the next time they open Stationkeeper. "
@@ -307,7 +310,7 @@ GLOBALSTD = \
    "When someone else has changed the standards while this PC holds a change of its own, that list says a newer version "
    "is ready and what Use it now would replace. Nothing moves until you press it."],
   ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
-   "Rules and Global Lists are the same for every set."])
+   "Rules and Words and Terms are the same for every set."])
 
 AUTHORS = ("authors", "Overview", "Authors",
   "The proposal manager's tab on the Overview (the at-a-glance line opens it): one row per author with what is out, what is back and what is late, late first, and a "

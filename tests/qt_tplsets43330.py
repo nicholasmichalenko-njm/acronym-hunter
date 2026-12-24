@@ -38,7 +38,7 @@ rail = dict(MW.RAIL)
 first = [t for _k, t in rail["Effort"]]
 check("Rules is its own entry, under Technical Editing", first[first.index("Technical Editing") + 1] == "Rules", first)
 check("the effort's own set is three entries", [t for _k, t in rail[MW.FORMATTING]] == ["Styles", "Formatting", "Quick Parts"], rail)
-check("Template Sets and Global Lists are for every effort and program", [t for _k, t in rail["Every Effort and Program"]] == ["Template Sets", "Global Lists"])
+check("Template Sets and Words and Terms are for every effort and program", [t for _k, t in rail["Global"]] == ["Template Sets", "Words and Terms"])
 check("Page Layout and Templates are no entries", not {"formatstd", "templates"} & set(w.step_btns))
 head = w.group_heads[MW.FORMATTING]
 check("with nothing open the group is Template", head.text() == "TEMPLATE", head.text())
@@ -115,7 +115,7 @@ check("Starts from opens that Global set on the same page", ES.viewing_global() 
 w.rail_go("tplsets"); pump()
 sp.b_new.click(); pump()
 check("New Set asks a name, what it is for and where its values start", vis(sp.form) and not vis(sp.b_new) and [sp.f_for.itemText(i) for i in range(sp.f_for.count())] == ["Efforts", "Programs"]
-      and sp.f_from.count() == 3)
+      and sp.f_from.count() == 4)     # the three sets, and A Word Template... (4.335.0)
 check("... no name: it says so and makes nothing", sp.create() is None and vis(sp.f_why) and sp.f_why.text() == "Give the set a name." and len(GSS.sets(cfg)) == 3)
 sp.f_name.setText("programs")
 check("... a name in use is refused", sp.create() is None and "already a set named Programs" in sp.f_why.text(), sp.f_why.text())

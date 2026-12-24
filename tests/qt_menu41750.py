@@ -2,7 +2,7 @@
 2026-12-10 16:07 MT: Documents "underneath Overview and separate", no "the customers ask" and "our response" text, no
 Global Standards item "if managing those is doable from the styles quickparts, page layout, etc."; his card answer of
 16:45 MT, "Its own menu entry, Formatting"). The Effort group has no labels: Overview, Documents, a thin line, then the
-tools. 4.333.0 (TS-2): Template reads Styles, Formatting, Quick Parts; Template Sets and Global Lists are for every effort.
+tools. 4.333.0 (TS-2): Template reads Styles, Formatting, Quick Parts; Template Sets and Words and Terms are for every effort.
 Global Standards is no entry: its old key opens Styles with the Global Standards in view. Fictional (Kestrel)."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,17 +50,17 @@ check("... Overview and Documents are above it, next to each other", pos[w.step_
 check("... it shows with nothing open", not line.isHidden())
 
 std = list(dict(MW.RAIL)["Template"])   # 4.229.0: Technical Editing comes before it
-check("the Template group in the direction's order; Template Sets beside Global Lists (4.333.0)",
+check("the Template group in the direction's order; Template Sets beside Words and Terms (4.333.0)",
       std == [("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts")]
-      and dict(MW.RAIL)["Every Effort and Program"] == [("tplsets", "Template Sets"), ("refs", "Global Lists")], std)
+      and dict(MW.RAIL)["Global"] == [("tplsets", "Template Sets"), ("refs", "Words and Terms")], std)
 check("Global Standards is no entry in the menu", "globalstd" not in w.step_btns
       and all(t != "Global Standards" for _g, items in MW.RAIL for _k, t in items))
 check("Settings is as it was", [t for _k, t in MW.RAIL[-1][1]] == ["Effort Activity", "Effort Backup", "Settings"])
 check("the group headings (4.333.0)",
-      [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "EVERY EFFORT AND PROGRAM"])
+      [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "GLOBAL"])
 
 w.go("prodstd"); app.processEvents()
-check("with nothing open Formatting opens on the first Global set, under Template Sets (4.333.0)", w.page_title.text() == "Efforts" and w.step_btns["tplsets"].isChecked()
+check("with nothing open Formatting opens on the first Global set, under Template Sets (4.333.0)", w.page_title.text() == "Efforts Formatting Settings" and w.step_btns["tplsets"].isChecked()
       and w.page_crumb.text() == "Template Sets", (w.page_title.text(), w.page_crumb.text()))
 check("... with nothing open it opens (no effort is needed)", w.stack.currentWidget() is w.prodstd_page)
 

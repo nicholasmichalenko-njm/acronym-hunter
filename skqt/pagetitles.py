@@ -18,7 +18,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "stylesheet": ("Style Sheet", "The effort's own editing decisions, read by Copy Review and by Stationkeeper Macros in Word: terms, words, rules, Keep together, Proper nouns"),
           "readability": ("Readability", "How hard each section of a draft is to read: grade level, words a sentence and the share in the passive"),
           "tools": ("Quick tools", "Drop any file and pick what to do with it, your pinned tools, recent files and your efforts"),
-          "refs": ("Global Lists", "The Global lists, read by every space: dictionaries, banned phrases, the acronym database, the Exclusion Lists, fixes for misread text"),
+          "refs": ("Words and Terms", "The Global lists, read by every space: dictionaries, banned phrases, the acronym database, the Exclusion Lists, fixes for misread text"),
           "profiles": ("Effort Profiles", "Each effort type's profiles, built by picking from the libraries, with the RFP's size limits checked as you pick"),
           "templates": ("Templates", "Every template you have built, and what each is made of. An effort picks one for each volume in Setup"),
           "tplprofiles": ("Templates from profiles", "Every Word template the profiles make: ready, needs review or blocked, and why; make one or all"),

@@ -2,13 +2,18 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.335.0": ["A Word template is made from a set. Over Styles, Formatting and Quick Parts, one line says whether the template is not made yet, is up to "
+                "date, or was made before the set changed. Make the Template makes it, and Make Again makes the next version. Earlier versions are kept.",
+                "New Set can start from a Word template you already have. Its formatting, styles and Quick Parts come in, and the file is only read.",
+                "The menu heading over what every effort shares is Global (your pick of 2026-12-23), over Template Sets and Words and Terms.",
+                "Words and Terms was called Global Lists. The lists on it are the same. Topics for notes are changed from Notes, with Topics..."],
     "4.334.0": ["Each value of a template set is a dropdown (your words of 2026-12-22: \"values can be assigned by a dropdown that populated the names of "
                 "other sets and the option to create a new value\"). It shows what the other sets use and says which set the value comes from.",
                 "When a set changes, the sets and efforts that took a value from it keep what they have. The row says what it is now, with Take beside it.",
                 "Styles and Quick Parts work the same way. Select one to see where it comes from. More > Bring in from Another Set adds one this set lacks.",
                 "Make a Global Set from This, on an effort's card on Template Sets, keeps an effort's values for later work. What only that "
                 "customer required is left out unless you say otherwise."],
-    "4.333.0": ["The menu's formatting group has the open effort's name, such as Kestrel Template, with Styles, Formatting and Quick Parts. They show only "
+    "4.333.0": ["The menu's formatting group is named for the open effort, with Styles, Formatting and Quick Parts. They show only "
                 "that effort's values (your words of 2026-12-22: \"the title should be that of the effort name\").",
                 "The Global sets have one page of their own, Template Sets, near the foot of the menu. Open one to change it, duplicate it or start a new one.",
                 "Page Layout is part of Formatting. Rules is under Technical Editing."],

@@ -14,9 +14,9 @@ RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "
                     ("graphicsreview", "Graphics Review"),   # 4.285.0 (GI-A, call c)
                     ("drafts", "Drafts"), ("redline", "Redlining"), ("deliverables", "Submit")]),   # MP1: the line is above Drafts (navrail.LINE_BEFORE)
         # 4.333.0 (TS-2, claude/stationkeeper-template-sets-direction.md): the open effort's own set under its name (setplace.heading);
-        # Page Layout is part of Formatting, Templates of the set; the Global sets are Template Sets, beside Global Lists
+        # Page Layout is part of Formatting, Templates of the set; the Global sets are Template Sets, beside Words and Terms
         (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts")]),
-        (EVERY, [("tplsets", "Template Sets"), ("refs", "Global Lists")]),
+        (EVERY, [("tplsets", "Template Sets"), ("refs", "Words and Terms")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
 STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps of 4.0.0, after Overview (MP1: not all entries now)
 SWITCHER = [("efforts", "Efforts and Programs"), ("mywork", "My Work")]

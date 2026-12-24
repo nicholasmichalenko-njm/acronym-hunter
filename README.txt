@@ -5868,7 +5868,7 @@ NOTES ACROSS THE APP (4.330.0)
     to send it are optional. It opens over the page and leaves the page as it was.
   - Overview > Notes lists every note of the effort, To Sort on top. Click one to read or change it. Filter by topic,
     person, date or place, or group by one of them. Find looks in the words.
-  - Topics... names and colors the topics. The Global ones start every effort (also under Global Lists); an effort can add
+  - Topics... names and colors the topics. The Global ones start every effort ; an effort can add
     its own. Taking a topic away never takes it off a note that has it.
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
   - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from

@@ -84,7 +84,7 @@ class WallPage(QWidget):
 
     def refresh(self):
         r = self.rec()
-        self.body.setEnabled(r is not None)           # the Global side works with no effort open (Global Lists opens it)
+        self.body.setEnabled(r is not None)           # the Global side works with no effort open (Words and Terms opens it)
         __import__("skqt.teamsheetview", fromlist=["x"]).show(self)
         try:                                             # 4.260.0 (WT4): this PC's old Global facts move to the workbook once
             TSH.move_pc_facts(self.host.config_dir)

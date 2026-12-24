@@ -39,8 +39,8 @@ check("the Effort group in the direction's order (MP1)", effort == ["home", "lib
 # line below it (tests/qt_menu41750.py holds the new menu). What is left here: the order, and Check a Draft's home
 check("4.175.0: no halves and no labels; a thin line (MP1: above Drafts)", not hasattr(NR, "HALVES") and not hasattr(w, "half_heads")
       and w.menu_line is not None and not w.menu_line.isHidden())
-check("the group headings are Template and Every Effort and Program (4.333.0)",
-      [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "EVERY EFFORT AND PROGRAM"])
+check("the group headings are Template and Global (4.333.0)",
+      [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "GLOBAL"])
 
 standards = list(MW.STANDARDS)   # 4.229.0: Technical Editing is RAIL[1]
 check("Check a Draft is no entry of the Template group", "audit" not in standards and "audit" not in w.step_btns, standards)

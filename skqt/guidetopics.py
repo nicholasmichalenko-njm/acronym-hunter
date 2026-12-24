@@ -9,8 +9,8 @@ TOPICS = [
   ["The menu on the left is the same with or without an effort open. The effort's pages come first, in the usual order of the "
    "work and with no numbers: Overview, Documents, Shred, Acronyms, Technical Editing, Rules and Graphics Review, then "
    "Drafts, Redlining and Submit. Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
-   "Under the open effort's name are its own Styles, Formatting and Quick Parts: the recipe for its Word templates. Every Effort "
-   "and Program holds the Template Sets that efforts start from, and Global Lists. Settings is last. Check a Draft is a button on "
+   "Under the open effort's name are its own Styles, Formatting and Quick Parts: the recipe for its Word templates. Global "
+   "holds the Template Sets that efforts start from, and Words and Terms. Settings is last. Check a Draft is a button on "
    "Drafts. A page's parts are tabs under its title: Schedule, a tab of Overview, holds Calendar, Tasks and Meetings.",
    "Working on, at the top of the menu, starts an effort or a program, switches to another, and opens Efforts and Programs and My Work.",
    "Your role decides which of the team's tools show.",
@@ -401,7 +401,7 @@ TOPICS = [
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
    "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
-   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Global Lists.",
+   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Words and Terms.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
    "The Decision Card: the definition, then two lines. Candidate is the term: fix it there if it was read wrong, and the list gets what you type. Definition: pick one, type one, or leave it empty. "
@@ -494,7 +494,7 @@ TOPICS = [
    "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
    "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",
-   "Spelling uses an English word list and the Global custom dictionaries (Global Lists); banned phrases come from Global "
+   "Spelling uses an English word list and the Global custom dictionaries (Words and Terms); banned phrases come from Global "
    "Lists; acronyms are read from the acronym list, and fixes to them stay in Acronyms.",
    "Drop a Word file on Quick tools and pick Copy Review to use it with no effort open."]),
  ("reviews", "Drafts", "Color Reviews",
@@ -653,7 +653,7 @@ TOPICS = [
    "version synced to this PC. Fix it when the writers are done.",
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
- ("refs", "Team", "Global Lists",
+ ("refs", "Team", "Words and Terms",
   "Every Global list, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
   "text, the Global Wall of Truth and the custom dictionaries for Word.",
   "When a list needs a change that every effort and tool should use from then on.",

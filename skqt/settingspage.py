@@ -75,7 +75,7 @@ class SettingsPage(QWidget):
         from .doctypesview import DocTypesCard           # 2.94.0: customer document types and their initials
         self.doctypes_card = DocTypesCard(host)
         v.addWidget(self.doctypes_card)
-        # 3.77.0: the custom dictionaries and the master database live in Global Lists (one home per function)
+        # 3.77.0: the custom dictionaries and the master database live in Words and Terms (one home per function)
         from .brandcard import BrandingCard              # 2.88.0: the company logos at the top of the menu
         self.branding_card = BrandingCard(host)
         v.addWidget(self.branding_card)
@@ -116,7 +116,7 @@ class SettingsPage(QWidget):
         self.db = D.Card("Acronym database", "The company's acronyms, abbreviations, units and symbols, shared by every effort on this PC.",
                          actions=[D.button("Load a new version...", None, lambda: self.load_master())])
         self.db_text = self.db.add(D.label("", "muted"))
-        self.db.hide()                                   # 3.77.0: shown in Global Lists; load_master stays here
+        self.db.hide()                                   # 3.77.0: shown in Words and Terms; load_master stays here
         __import__("skqt.settingsdbs", fromlist=["x"]).install(self, v)   # 4.252.0 (AM2, C8): several databases, ticked
         self.ri_card = D.Card("Shred: decisions and captures", "Every decision (L, M, SOW, Interest, Support, Customer's, "   # 3.29.0
                               "Ignore) and every capture in Shred: its name, key, color, whether it shows and where; which "
@@ -646,7 +646,7 @@ class SettingsPage(QWidget):
         return d
 
     def units(self, run=True):
-        """3.31.0: Units of measurement (4.153.0: opened from Global Lists' acronym database card; kept in the database)."""
+        """3.31.0: Units of measurement (4.153.0: opened from Words and Terms' acronym database card; kept in the database)."""
         from .unitsview import UnitsDialog
         d = UnitsDialog(self, self.host)
         if run:

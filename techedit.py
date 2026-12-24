@@ -225,7 +225,7 @@ def rules():
         ("file_left", "Leftovers", "Tracked changes, comments or hidden text still in the file", FIX, "3 comments"),
         ("acr_case", "Acronyms", "An acronym written another way than the acronym list", CHECK, "DOD for DoD"),
         ("acr_twice", "Acronyms", "An acronym spelled out more than once", CHECK, "(SOW) twice"),
-        ("banned", "Banned phrases", "The Global banned phrases (Global Lists)", FIX, "utilize"),
+        ("banned", "Banned phrases", "The Global banned phrases (Words and Terms)", FIX, "utilize"),
         # 4.253.0 (XR1 to XR3): cross-references, read by xrefreview.py; Word fixes them (Apply Cross-reference Fixes)
         ("xref_broken", "Cross-references", "A cross-reference whose target is gone", FIX, "Error! Reference source not found."),
         ("xref_error", "Cross-references", "A cross-reference that shows an error", FIX, "Error! Bookmark not defined."),

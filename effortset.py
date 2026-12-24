@@ -50,8 +50,11 @@ def set_dir(root):
 
 
 def dir_of(config_dir, sid=""):
-    """A Global set's folder: the config folder for the first, a folder of its own for another."""
-    return config_dir if sid in ("", None, FIRST) else os.path.join(config_dir, SETS, sid)
+    """A Global set's folder: the config folder for the first, a folder of its own for another. A folder that is already
+    that set's is itself (4.335.0: a standard names its set's folder, templatesets.config_of)."""
+    if sid in ("", None, FIRST) or os.path.normpath(config_dir).endswith(os.path.join(SETS, sid)):
+        return config_dir
+    return os.path.join(config_dir, SETS, sid)
 
 
 _VIEW = {"glob": False, "set": ""}                         # 4.34.0 (ST9): the Global Standards page and the editors it opens

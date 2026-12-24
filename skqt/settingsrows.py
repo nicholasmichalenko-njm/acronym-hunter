@@ -160,7 +160,7 @@ class SourceRows:
                                    "Setup's Templates for the volumes: each volume takes a template, or the effort's own formatting")
         row, self.template = _line("", self.change_tpl)
         form.addRow("Template", row)
-        self.open_db = D.button("Open", "ghost", lambda: self.host.go("refs"), "Global Lists: the acronym database")
+        self.open_db = D.button("Open", "ghost", lambda: self.host.go("refs"), "Words and Terms: the acronym database")
         w = QWidget(); v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 0, 0); v.setSpacing(2)
         row2, self.acr = _line(DB_LINE, self.open_db)

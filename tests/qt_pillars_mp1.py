@@ -40,7 +40,7 @@ want = ["Overview", "Documents", "Shred", "Acronyms"] + (["Technical Editing"] i
 check("the Effort group: his pillars first, then Drafts, Redlining, Submit", effort == want, effort)
 check("... Matrix, Outline, Setup, Deliverables and Submission Check are no entries",
       not ({"matrix", "outline", "setups", "finalcheck"} & set(w.step_btns)) and "Submission Check" not in effort)
-check("... no Technical Editing group of its own", [g for g, _i in MW.RAIL] == ["Effort", "Template", "Every Effort and Program", "Settings"],
+check("... no Technical Editing group of its own", [g for g, _i in MW.RAIL] == ["Effort", "Template", "Global", "Settings"],
       [g for g, _i in MW.RAIL])
 lay = w.step_btns["home"].parentWidget().layout()
 pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}

@@ -4,6 +4,7 @@ set is the recipe for a Word template, and what the app and the macros check a d
 
 Rules only (No AI); nothing leaves the PC."""
 import html
+import os
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QScrollArea,
@@ -19,6 +20,7 @@ from . import design as D, setplace as SP
 from .adaptive import FlowLayout
 
 CARD_W = 330
+WORD = "word"                                              # Start with: a Word template of yours (4.335.0)
 
 
 def used_words(names):
@@ -74,6 +76,7 @@ class SetsPage(QWidget):
         self.f_from = QComboBox(); self.f_from.setAccessibleName("Start with the values from")
         for i, (t, w) in enumerate((("Name", self.f_name), ("For", self.f_for), ("Start with the values from", self.f_from))):
             w.setFixedWidth(320); g.addWidget(D.label(t, "label", wrap=False), i, 0); g.addWidget(w, i, 1, Qt.AlignLeft)
+        self.f_from.activated.connect(lambda _i: self.pick_word() if self.f_from.currentData() == WORD else None)
         self.f_from_label = g.itemAtPosition(2, 0).widget()
         g.setColumnStretch(1, 1)
         self.f_leave = QCheckBox("Leave out what only this customer required"); self.form.add(self.f_leave)
@@ -94,11 +97,42 @@ class SetsPage(QWidget):
         self.f_from.clear()
         for s in GSS.sets(self.host.config_dir):
             self.f_from.addItem(s["name"], s["id"])
+        if not effort:
+            self.f_from.addItem("A Word Template...", WORD)
+        self.word, self._from = "", max(0, self.f_from.findData(src))
         self.f_from.setCurrentIndex(max(0, self.f_from.findData(src)))
         self.f_for.setCurrentIndex(max(0, self.f_for.findData(for_)))
         self.f_name.setText(name); self.f_why.setVisible(False)
         self.form.setVisible(True); self.b_new.setVisible(False)
         self.f_name.setFocus(); self.f_name.selectAll()
+
+    def pick_word(self, path=None):
+        """The Word template a new set starts from; it is only read. Returns its path, "" when none was picked."""
+        if path is None:
+            from PySide6.QtWidgets import QFileDialog
+            path, _f = QFileDialog.getOpenFileName(self, "Start from a Word Template", "", "Word templates and documents (*.dotx *.docx *.dotm *.docm)")
+        i = self.f_from.findData(WORD)
+        if path:
+            self.word = path
+            self.f_from.setItemText(i, os.path.basename(path)); self.f_from.setCurrentIndex(i)
+            if not self.f_name.text().strip():
+                self.f_name.setText(os.path.splitext(os.path.basename(path))[0][:GSS.NAME_MOST])
+        elif not self.word:
+            self.f_from.setCurrentIndex(self._from)
+        return self.word
+
+    def _new(self):
+        """(the set the form asks for, what to say about it)"""
+        cfg, name, for_ = self.host.config_dir, self.f_name.text(), self.f_for.currentData()
+        said = "A value you change here changes only this set."
+        if self.source:
+            return self.from_effort(self.source), said
+        if self.f_from.currentData() != WORD:
+            return GSS.new(cfg, name, for_, self.f_from.currentData()), said
+        import settemplate as ST
+        s, n = ST.from_word(cfg, name, for_, self.word)
+        many = lambda k, w: f"{k} {w}{'s' if k != 1 else ''}"
+        return s, f"Its formatting, {many(n['styles'], 'style')} and {many(n['parts'], 'Quick Part')} came from {os.path.basename(self.word)}."
 
     def close_form(self):
         self.form.setVisible(False); self.b_new.setVisible(True)
@@ -106,8 +140,7 @@ class SetsPage(QWidget):
     def create(self):
         """Makes the set and opens it. Returns it, or None with the reason under the form."""
         try:
-            s = self.from_effort(self.source) if self.source else \
-                GSS.new(self.host.config_dir, self.f_name.text(), self.f_for.currentData(), self.f_from.currentData())
+            s, said = self._new()
         except ValueError as e:
             self.f_why.setText(str(e)); self.f_why.setVisible(True); self.f_name.setFocus()
             return None
@@ -115,7 +148,7 @@ class SetsPage(QWidget):
         self.close_form()
         self.share()
         SP.open_set(self.host, s["id"])
-        self.host.status(f"{s['name']} is made. A value you change here changes only this set.")
+        self.host.status(f"{s['name']} is made. {said}")
         return s
 
     def _ws(self, name):

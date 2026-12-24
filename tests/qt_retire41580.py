@@ -39,8 +39,8 @@ def pump():
         app.processEvents(); time.sleep(0.01)
 
 
-check("Quick tools is not in the menu or the switcher; the zones are four", "tools" not in w.step_btns
-      and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", MW.FORMATTING, "Settings"]
+check("Quick tools is not in the menu or the switcher; the zones are four (4.333.0: Global has its own)", "tools" not in w.step_btns
+      and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", MW.FORMATTING, "Global", "Settings"]
       and set(MW.STEP_KEYS) >= {"home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"})
 check("... nor in Ctrl+K", not HC.page_now(w, "tools"))
 check("the loose-file tools are on their own pages; the top bar has no Tools menu (4.330.0)", not hasattr(w, "tools_btn")

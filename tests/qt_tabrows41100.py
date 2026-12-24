@@ -203,6 +203,7 @@ check("... its set's own row is written with the Set (4.130.0)", [x["set"] for x
 check("who made a change is the Windows user name, as the macros stamp it",
       SR._who() == (os.environ.get("USERNAME") or __import__("getpass").getuser()))
 import effortset as ES
+ES.view_global(False)                          # 4.333.0: with nothing open the page was on the first Global set
 ES._ACTIVE.update(dir=os.path.join(tmp, "effort"), config=os.path.abspath(w.config_dir))
 check("while an effort's own set is in use, nothing is joined", SR.apply(w.config_dir, lib) == {"effort": True})
 ES._ACTIVE.clear()

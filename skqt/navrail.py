@@ -15,7 +15,7 @@ from . import design as D
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
 TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1); MP1: one Effort entry by this name, its three pages tabs
 FORMATTING = "Template"      # 4.333.0 (TS-2): the open effort's own set; its heading is the effort's name (setplace.heading)
-EVERY = "Every Effort and Program"            # 4.333.0: the Global sets and the Global Lists
+EVERY = "Global"                               # 4.335.0 (his card of 2026-12-23): over Template Sets and Words and Terms
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
 # words parts the two from the tools below. MP1 (claude/stationkeeper-effort-menu-direction.md section 6, call b): the line
