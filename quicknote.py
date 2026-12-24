@@ -1,7 +1,7 @@
-"""Add a Note, from any page (3.63.0; 4.330.0: one list of notes, notebook.py, and the note always stays): what a note is
+"""Add a Note, from any page (3.63.0; 4.330.0: one list of notes, noteslist.py, and the note always stays): what a note is
 sent to, by its words. A note with no place in mind waits under To Sort on Overview's Notes tab ("sort" on the note).
 Rules only; nothing leaves the PC."""
-import notebook as NB
+import noteslist as NB
 import notesend as NS
 
 

@@ -5863,6 +5863,14 @@ A NEW DRAFT ON WHERE THINGS STAND (4.329.0)
     The new draft's own percentage starts at 0% and climbs as you run the tools on it.
   - By Document, the draft's own row says the same over its three jobs together.
 
+PROGRAM DOCUMENTS KEEP THEIR LABEL AND THEIR ACRONYM WORK (4.329.1)
+  - A program's documents stay on Documents as you labeled them. The folder check no longer takes them for the app's own
+    files. A document it had turned into a Customer document has no type again; give it one on its row.
+  - A file you put into Program Documents yourself comes in with no type.
+  - Acronym work kept from before comes back when you open the document on Acronyms: its decisions, its finds and its
+    list. It is copied, so the earlier copy stays on the PC too. A decision you made since stays as you made it.
+  - Reading a Word document on Acronyms no longer holds the window. It says which file and picture it is reading.
+
 NOTES ACROSS THE APP (4.330.0)
   - Add a Note is at the top right of every page (Ctrl+Shift+N). Type the note and press Save. A name, topics and a place
     to send it are optional. It opens over the page and leaves the page as it was.

@@ -79,7 +79,7 @@ def tab_hint(orig):
             if text:
                 f = _heavy(self.font())
                 t = TC.tc(text) if TC.widget_wants(self) else text
-                s.setWidth(s.width() + max(0, _width(f, t) - _width(f, text)) + EDGE // 2)
+                s.setWidth(s.width() + max(0, _width(f, t) - _width(self.font(), text)) + EDGE // 2)   # Qt measured the plain weight
         except RuntimeError:
             pass
         return s

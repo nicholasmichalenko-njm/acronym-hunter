@@ -37,6 +37,7 @@ from counted import s as _pl
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
         "few": "Below the first-use number", "differs": "Spelled out differently",       # FT-A (FT1, FT3)
         "unlisted": "Not in the list"}
+INLINE = 60 * 1024                                     # 4.329.1: a larger draft is read for first use off the window's thread
 WRITE_KINDS = ("once", "few")                         # FT-A: written out at each place, below the number
 # 4.250.0 (AM5, his card 2026-12-20 09:24 MT "Accept / Deny, Undo, Missing group"; C41, C43): the findings grouped by
 # kind, Missing first use first (a term used but never spelled out in the volume), under the states To decide,
@@ -150,11 +151,16 @@ class DraftsCheck(QWidget):
         s = self.page.session
         from .acrlayout import list_entries, first_use_terms
         read = stamp(path)                                     # 4.311.0 (WP-C): the pages must be of the text read here
-        try:
-            self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
-                                  first_use_terms(s) if s else None,                    # 4.150.0 (FU0): acronyms only
-                                  FS.get(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]),   # 4.194.0 (FU2)
-                                  need=FS.need(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]))   # FT-A
+        vol = self.volume or os.path.splitext(os.path.basename(path))[0]
+        args = (path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
+                first_use_terms(s) if s else None,                                      # 4.150.0 (FU0): acronyms only
+                FS.get(self._ws(), vol))                                                # 4.194.0 (FU2)
+        need = FS.need(self._ws(), vol)                                                 # FT-A
+        from . import offthread as OT                          # 4.329.1: never on the window's thread, as Select a file
+        try:                                                   # (a small one is read at once, with no cover)
+            big = os.path.getsize(path) > INLINE
+            self.report = OT.run(self.host, "Reading for first use", os.path.basename(path),
+                                 lambda: F.check(*args, need=need)) if big else F.check(*args, need=need)
         except Exception:                                      # noqa: BLE001  not a Word file it can read
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
