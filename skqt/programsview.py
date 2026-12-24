@@ -4,22 +4,14 @@ A program (programs.py) opens on its Overview, which shows the program's name, a
 documents it holds, Add documents and (4.52.0) the doors a program has as a row: Acronyms and Check a document; nothing
 of an effort's. The menu leaves out the effort's steps, the Calendar and Tasks (programs.OUT); the Working on box lists
 the efforts, then the programs after a line. On All Efforts, the Programs view shows one card per program, + New program
-(a name only), and one row for each effort of the type Program deliverables, which offers the move and waits: nothing
-moves until the person says so. Every function that would ask takes the answer (tests). Rules only (No AI); nothing
+(a name only). 4.338.0: nothing switches an effort to a program or back; Move To carries documents across. Every function that would ask takes the answer (tests). Rules only (No AI); nothing
 leaves the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QInputDialog, QMenu, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QInputDialog, QMenu, QVBoxLayout, QWidget
 
 import diag
 import programs as PG
 from . import design as D
-
-OFFER = "This effort's type is Program deliverables. Efforts and Programs > Programs offers to make it a program."
-
-
-def _who(w):
-    return getattr(w, "my_name", None) or None
-
 
 def is_open(w):
     """A program is open in window w."""
@@ -27,16 +19,8 @@ def is_open(w):
 
 
 def on_open(w, name):
-    """The page a home opens on: the Overview for a program, Shred for an effort (as before). An effort of the type
-    Program deliverables still offered the move says so once, in a toast."""
-    if PG.is_program(w.efforts, name):
-        return "overview"
-    try:
-        if name in PG.candidates(w.efforts):
-            w.toast(OFFER)
-    except Exception:  # noqa: BLE001  the effort opens whatever happens to the toast
-        diag.swallowed()
-    return "assign"
+    """The page a home opens on: the Overview for a program, Shred for an effort (as before)."""
+    return "overview" if PG.is_program(w.efforts, name) else "assign"
 
 
 def hidden_head(w, head):
@@ -117,17 +101,11 @@ class ProgramCard(QFrame):
             v.addWidget(D.Pill("Its folder is not on this PC", "crit"))
         else:
             v.addWidget(D.label(PG.count_text(s["documents"]), "muted"))
-        self.more = None
-        if s["was_effort"]:                                  # the right-click's action, also in sight
-            self.more = D.button("More", "ghost", lambda: self.menu().exec(self.more.mapToGlobal(self.more.rect().bottomLeft())))
-            row = QHBoxLayout(); row.addStretch(1); row.addWidget(self.more); v.addLayout(row)
 
     def menu(self):
         m = QMenu(self)
         host, name = self.page.host, self.s["name"]
         m.addAction("Open", lambda: open_program(host, name))
-        if self.s["was_effort"]:
-            m.addAction("Make it an effort again...", lambda: make_effort(host, name))
         return m
 
     def contextMenuEvent(self, e):
@@ -152,30 +130,6 @@ def fill_view(page, current=""):
         page.flow.addWidget(c)
         shown.append(n)
     return shown
-
-
-def offer_rows(page, lay, on=True):
-    """One row per effort of the type Program deliverables still offered the move, into lay (cleared first). Returns
-    the names offered."""
-    while lay.count():
-        it = lay.takeAt(0)
-        if it.widget() is not None:
-            it.widget().setParent(None)
-    if not on:
-        return []
-    host = page.host
-    names = PG.candidates(host.efforts)
-    page.offer_btns = {}
-    for n in names:
-        f = QFrame(); f.setObjectName("offerRow")
-        h = QHBoxLayout(f); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])
-        h.addWidget(D.label(f"{n} is an effort of the type Program deliverables.", None), 1)
-        mk = D.button("Make it a program...", None, lambda _c=False, x=n: make_program(host, x))
-        kp = D.button("Keep it as an effort", "ghost", lambda _c=False, x=n: keep(host, x))
-        h.addWidget(mk); h.addWidget(kp)
-        page.offer_btns[n] = (mk, kp)
-        lay.addWidget(f)
-    return names
 
 
 def _refresh(host):
@@ -217,52 +171,4 @@ def open_program(host, name):
         return False
     host.effort_box.setCurrentText(name)
     host.go("overview")
-    return True
-
-
-def _close_if_open(host, name):
-    if host.ws is not None and host.effort_name == name:
-        host.save_now()
-        host.close_effort()
-
-
-def make_program(host, name, answer=None):
-    """Make it a program..., after a Yes. answer (tests): True or False instead of asking."""
-    if answer is None:
-        answer = QMessageBox.question(host, "Make it a program?", f"{name} moves from Efforts to Programs. Its files stay where they "
-                                      "are and nothing in it is removed. A program shows no steps, calendar or tasks. You can make "
-                                      "it an effort again from its card.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
-    if not answer:
-        return False
-    _close_if_open(host, name)
-    if not PG.make_program(host.efforts, name, _who(host)):
-        return False
-    diag.activity("program_made_from_effort")
-    _refresh(host)
-    host.toast(f"{name} is a program now.")
-    return True
-
-
-def keep(host, name):
-    """Keep it as an effort: the answer is kept and the row leaves; the card's menu still offers the move."""
-    ok = PG.keep_as_effort(host.efforts, name)
-    diag.activity("program_offer_kept")
-    _refresh(host)
-    return ok
-
-
-def make_effort(host, name, answer=None):
-    """Make it an effort again..., after a Yes. answer (tests): True or False instead of asking."""
-    if answer is None:
-        answer = QMessageBox.question(host, "Make it an effort again?", f"{name} moves from Programs to Efforts. Its files stay where "
-                                      "they are and nothing in it is removed. It shows the effort's steps again.",
-                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
-    if not answer:
-        return False
-    _close_if_open(host, name)
-    if not PG.make_effort(host.efforts, name, _who(host)):
-        return False
-    diag.activity("program_made_effort")
-    _refresh(host)
-    host.toast(f"{name} is an effort again.")
     return True

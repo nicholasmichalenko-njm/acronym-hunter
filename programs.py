@@ -6,12 +6,10 @@ A program is kept the way an effort is (an effort list workbook, its app data fo
 holding <name>_Program_List.xlsx and a Program Documents folder; no proposal folder tree is made in it. Nothing about an
 effort's saved files changes.
 
-The effort type Program deliverables is no longer offered when an effort is started. An effort of that type is offered
-a move into Programs and is never moved by itself: the person makes it a program, or keeps it as an effort (the answer
-is kept). A program that was an effort can be made an effort again. Moving between the two changes only the registry's
-marks and writes one line to the home's record; no file moves. Standard library plus the effort modules.
+The effort type Program deliverables is no longer offered when an effort is started. 4.338.0 (Nicholas's pick 2026-12-23):
+nothing switches an effort to a program or back, since each has its own folders; Move To carries documents across. An
+entry marked before then keeps its mark. Standard library plus the effort modules.
 """
-import json
 import os
 import re
 
@@ -22,7 +20,6 @@ TYPE = "program"                     # the effort type id that no longer starts 
 OUT = ("assign", "matrix", "setups", "authors", "drafts", "finalcheck", "calendar", "tasks")
 DOCS = "Program Documents"
 LIST_TAIL = "_Program_List.xlsx"
-KEPT = "kept"
 _BAD = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 
 
@@ -103,81 +100,12 @@ def create(registry, data_dir, name):
     return name
 
 
-def _settings(registry, name):
-    import workspace as W
-    path = _info(registry, name).get("path") or ""
-    if not path:
-        return {}
-    try:
-        with open(os.path.join(W.data_dir_for(path), "settings.json"), encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def effort_type_of(registry, name):
-    """The effort type id kept in that home's settings ('' when there is none or it cannot be read). No folder is made."""
-    st = (_settings(registry, name).get("prod_std") or {})
-    return (st.get("effort_type") or "") if isinstance(st, dict) else ""
-
-
-def all_candidates(registry):
-    """The efforts of the type Program deliverables, whatever was answered."""
-    return [n for n in effort_names(registry) if effort_type_of(registry, n) == TYPE]
-
-
-def candidates(registry):
-    """The efforts of the type Program deliverables still offered the move (not kept as efforts)."""
-    return [n for n in all_candidates(registry) if _info(registry, n).get("program_offer") != KEPT]
-
-
-def keep_as_effort(registry, name):
-    if not registry.get(name):
-        return False
-    registry.put(name, program_offer=KEPT)
-    return True
-
-
-def _log(registry, name, text, who=None):
-    import effortrec as R
-    import workspace as W
-    path = _info(registry, name).get("path") or ""
-    data = W.data_dir_for(path) if path else ""
-    if data and os.path.isdir(data):
-        R.Record(data).log("effort", text, who=who, save=True)
-
-
-def _movable(registry, name):
-    import unfiled as UF
-    return bool(registry.get(name)) and not UF.is_unfiled(registry, name) and name != UF.NAME
-
-
-def make_program(registry, name, who=None):
-    """The effort becomes a program: the registry's marks and one line in its record. Nothing on disk moves and its
-    effort type is left as it is. False for Unfiled or a name the registry does not know."""
-    if not _movable(registry, name):
-        return False
-    registry.put(name, program=True, was_effort=True)
-    _log(registry, name, "Became a program (moved from Efforts to Programs; no file moved)", who)
-    return True
-
-
-def make_effort(registry, name, who=None):
-    """The program becomes an effort again: the registry's mark and one line in its record."""
-    if not _movable(registry, name):
-        return False
-    registry.put(name, program=False, program_offer=KEPT)     # the person just chose: it is not offered again by itself
-    _log(registry, name, "Became an effort again (moved from Programs to Efforts; no file moved)", who)
-    return True
-
-
 def summary(registry, name):
-    """{name, documents, missing, was_effort} read from the program's files (no folder is made)."""
+    """{name, documents, missing} read from the program's files (no folder is made)."""
     import workspace as W
     info = _info(registry, name)
     path = info.get("path") or ""
-    out = {"name": name, "documents": 0, "missing": not (path and os.path.isfile(path)), "was_effort": bool(info.get("was_effort"))}
+    out = {"name": name, "documents": 0, "missing": not (path and os.path.isfile(path))}
     if out["missing"]:
         return out
     docs = os.path.join(W.data_dir_for(path), "documents")

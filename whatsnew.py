@@ -4,6 +4,7 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 WHATS_NEW = {
     "4.338.0": ["A document's right-click is short, the same few lines each time. What only some documents have is in Details... (source, short name, kind, date, draft of, tags).",
                 "Move To... takes a document, or several, to another effort or a program, with its versions and its acronym work; or to a folder here, or the Acronym Finder.",
+                "Efforts and programs keep their own folders. Make it a program... and Make it an effort again... are gone: start the one you need and move documents to it.",
                 "Add New Version... also replaces the file of the version you have.",
                 "Every tool has the same Select a Document list, read from Documents. The document you were just working on is ready to pick in the next tool; nothing runs by itself.",
                 "Graphics Review takes pictures from Documents, and the pictures inside a Word or PowerPoint document.",

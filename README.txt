@@ -5958,6 +5958,8 @@ A SHORT RIGHT-CLICK, MOVE TO, AND DETAILS (4.338.0)
   - Efforts and programs keep their own folders. Every effort has the numbered folders; every program has Program
     Documents, and subfolders in it only where you make them. Move To... offers a program's subfolders when it has some, and
     never makes a folder of one side on the other.
+  - An effort can no longer be switched to a program, or a program to an effort: start the one you need and move the
+    documents to it. One switched before stays where it is.
   - Between an effort and a program the window asks the type, since their lists differ. A type both have is kept. No Type
     is fine.
   - A document's versions, finds, decisions and readings go with it. It leaves through the Trash here, so Put Back returns
