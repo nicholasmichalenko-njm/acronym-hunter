@@ -115,6 +115,16 @@ check("Leftovers names it", [i for i in LO.check(m)["items"] if "Update Field Co
 r = SS.strip(m); st = zipfile.ZipFile(r["out"]).read("word/settings.xml").decode("utf-8")
 check("Strip setup takes it out, and leaves other variables", "SK References" not in st and 'w:name="Mine"' in st and RM.kept(r["out"]) == {}, st)
 check("the volume itself is as it was", RM.kept(m) != {})
+check("it says how many it took out", r.get("references", 0) >= 1 and SS.strip(r["out"], os.path.join(tmp, "again.docx")).get("references") == 0, r)
+bad = os.path.join(tmp, "damaged_settings.docx")             # settings Word would refuse: the rest of the file is still checked
+with zipfile.ZipFile(m) as zi, zipfile.ZipFile(bad, "w") as zo:
+    for n in zi.namelist():
+        zo.writestr(n, b"<w:settings" if n == "word/settings.xml" else zi.read(n))
+try:
+    ok = RM.kept(bad) == {} and isinstance(LO.check(bad), (list, dict))
+except Exception as e:
+    ok = repr(e)
+check("a damaged settings part has no memory and does not stop Leftovers", ok is True, ok)
 st = zipfile.ZipFile(SS.strip(variables(draft(os.path.join(tmp, "s.docx")), SK_References=ONE))["out"]).read("word/settings.xml").decode("utf-8")
 check("no empty list left", "docVars" not in st)
 print(f"{sum(checks)} of {len(checks)}"); sys.exit(0 if all(checks) else 1)
