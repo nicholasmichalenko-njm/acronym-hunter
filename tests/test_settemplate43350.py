@@ -95,6 +95,35 @@ check("the Word file is only read, and no other set changed", open(word, "rb").r
       and SV.held(cfg, "", SV.FMT)["fmt:body_font"]["at"] != "Verdana")
 t = ST.make(SV.of_set(cfg, s["id"]), out, ST.plan(SV.of_set(cfg, s["id"])))[0]
 check("the set makes a template of its own", "Georgia" in style(t, "Kestrel Callout"))
+# his rule of 2026-12-23, "We can't use the word table styles": a table's design is a Quick Part, so a file's Word table styles stay out
+import zipfile
+tabled = os.path.join(tmp, "Tabled.docx")
+NSW = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+TST = f'<w:style {NSW} w:type="table" w:customStyle="1" w:styleId="HarborGrid"><w:name w:val="Harbor Grid"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="8" w:color="123456"/></w:tblBorders></w:tblPr></w:style>'
+CELL = "<w:tc><w:p><w:r><w:t>Item</w:t></w:r></w:p></w:tc>"
+TBL = f'<w:tbl {NSW}><w:tblPr><w:tblStyle w:val="HarborGrid"/></w:tblPr><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>' + f"<w:tr>{CELL}{CELL}</w:tr>" * 3 + "</w:tbl>"
+with zipfile.ZipFile(word) as zi, zipfile.ZipFile(tabled, "w") as zo:
+    for n_ in zi.namelist():
+        b = zi.read(n_)
+        if n_ == "word/styles.xml":
+            b = b.replace(b"</w:styles>", TST.encode() + b"</w:styles>")
+        if n_ == "word/document.xml":
+            i = b.rfind(b"<w:sectPr"); b = b[:i] + TBL.encode() + b[i:]
+        if n_ == "[Content_Types].xml":
+            b = b.replace(b"template.main+xml", b"document.main+xml")
+        zo.writestr(n_, b)
+import prodlearn as PL
+with ES.as_global():
+    seen = PL.learn(tabled, PRL.engine_ready(PRL.load(cfg)["company"]))
+check("(the file does hold a Word table style)", "Harbor Grid" in str((seen.areas.get("table_styles") or {}).get("layer")), seen.error or sorted(seen.areas))
+s2, _n = ST.from_word(cfg, "Tabled", "efforts", tabled)
+with ES.as_set(s2["id"]):
+    co2 = PRL.load(cfg)["company"]
+    names2 = {i.get("name") for i in __import__("templatelib").Library(cfg).items}
+check("a file's Word table styles are not brought into a set", not co2.get("table_styles") and not any(t.get("word_style") for t in (co2.get("table_types") or {}).values())
+      and "Harbor Grid" not in names2, (co2.get("table_styles"), [t.get("word_style") for t in (co2.get("table_types") or {}).values()]))
+t2 = ST.make(SV.of_set(cfg, s2["id"]), out, ST.plan(SV.of_set(cfg, s2["id"])))[0]
+check("... nor written by the template made from it", b"Harbor Grid" not in zipfile.ZipFile(t2).read("word/styles.xml"))
 count = len(GSS.sets(cfg))
 bad = os.path.join(tmp, "Broken.dotx"); open(bad, "w").write("not a Word file")
 for nm, path, word_ in (("Broken", bad, "could not be read"), ("Harbor", word, "Harbor"), ("Text", os.path.join(tmp, "x.txt"), "Pick a Word"), ("Gone", os.path.join(tmp, "Gone.dotx"), "Pick a Word")):
