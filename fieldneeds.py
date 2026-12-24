@@ -35,8 +35,7 @@ NEEDS = (
     _need("page", "The page number", "Page number", "{ PAGE }", "It follows the page numbering of the section it is in."),
     _need("page_of_volume", "Page 3 of 12 for this volume", "Page number", "Page { PAGE } of { NUMPAGES }", "The total counts every page in the file."),
     _need("page_of_section", "Page 3 of 4 for this section", "Page number", "Page { PAGE } of { SECTIONPAGES }", "The total counts the pages of the Word section it is in."),
-    _need("page_chapter", "Page number by chapter", "Page number", "{ STYLEREF <level> \\s }-{ PAGE }", "The heading level needs a number in the document.",
-          [_ask("level", "Which heading starts a chapter?", "level", "Heading 1", LEVELS)]),
+    # No page number by chapter: contents entries take the number from the section's own setting (Include chapter number), not from a field.
     _need("heading", "The heading this page is in", "Header or footer", "{ STYLEREF <style> }", "In a header or footer it shows the first one on the page, or the last one before it.",
           [_ask("style", "Which heading or style?", "style", "Heading 1", LEVELS)]),
     _need("heading_number", "The number and heading this page is in", "Header or footer", "{ STYLEREF <style> \\n } { STYLEREF <style> }",

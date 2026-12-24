@@ -28,6 +28,8 @@ check("the four he was shown are on it", {"Page 3 of 12 for this volume", "The h
 check("no name or question holds a field code", not any(re.search(r"\\|STYLEREF|SEQ|PAGE\b|TOC|DOCPROPERTY", r["name"] + " ".join(a["words"] for a in r["asks"])) for r in FN.NEEDS))
 check("each one's sample is worked out, with the answers it starts with", all(FN.sample(FN.text(r["id"])) and "Error" not in FN.sample(FN.text(r["id"]))
       for r in FN.NEEDS), [(r["id"], FN.sample(FN.text(r["id"]))) for r in FN.NEEDS])
+check("no page number by chapter: a table of contents takes the number from the section's own setting, so it would show 39 for 4-39",
+      not [r["id"] for r in FN.NEEDS if "STYLEREF" in r["text"] and "{ PAGE }" in r["text"]])
 check("each asks at most two things", all(len(r["asks"]) <= 2 for r in FN.NEEDS))
 check("no cross-reference is on the list: it is another tool", not [r for r in FN.NEEDS if r["where"] == "Cross-reference" or not r["text"]] and all(r["text"] and r["sample"] for r in FN.for_word({})))
 
