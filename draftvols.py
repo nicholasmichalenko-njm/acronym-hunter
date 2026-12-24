@@ -353,11 +353,12 @@ def places(path, volume, terms):
     except Exception:  # noqa: BLE001  the volume's name alone, as before
         __import__("diag").swallowed()
         return {}
+    rx = {t: F._term_rx(t) for t in terms}                # 4.329.1: once a term; once a paragraph held the window for minutes
     for lbl, text in chunks:
         lbl = str(lbl)
         inner = lbl[len(base):].strip()[1:-1] if lbl.startswith(base + " (") and lbl.endswith(")") else lbl
         for t in terms:
-            if t in text and F._term_rx(t).search(text):
+            if t in text and rx[t].search(text):
                 out.setdefault(t, []).append(f"{FROM}: {volume}{SEP}{inner}")
     return out
 
@@ -373,15 +374,26 @@ def _this_volume(loc, volume):
     return loc == f"{FROM}: {volume}" or loc.startswith(f"{FROM}: {volume}{SEP}")
 
 
-def send_unlisted(s, volume, report, path=None):
+def _sent(report):
+    """The rows of a reading whose terms are not in the list: the text's, then the figures'."""
+    figs = ((report or {}).get("figures") or {}).get("unlisted") or []
+    return [f for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]
+            if f["kind"] == "unlisted"]
+
+
+def places_sent(path, volume, report):
+    """4.329.1: places() of every term a reading sends to Decide, for the thread that reads the draft (no window needed)."""
+    return places(path, volume, [t for t in (" ".join(str(f["term"]).split()) for f in _sent(report)) if not plain_word(t)])
+
+
+def send_unlisted(s, volume, report, path=None, where=None):
     """Each term the draft uses that is not in the list goes back to Acros & Abs, marked From our drafts: <volume>.
     A term already among the scan's is marked, not added again. Returns how many were added. 4.187.7: with the draft's
-    path, each term is kept at its places in the draft and counts its uses there (it was the volume's name and 0)."""
+    path, each term is kept at its places in the draft and counts its uses there (it was the volume's name and 0).
+    where: those places, when the reading already found them (places_sent)."""
     import acrmore as AM
     added, skipped = 0, __import__("exclusionlists").leaves_out(s)   # 4.189.0 (EL2): both lists, every tab
-    figs = ((report or {}).get("figures") or {}).get("unlisted") or []
-    rows = [f for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]
-            if f["kind"] == "unlisted"]
+    rows = _sent(report)
     now = {" ".join(str(f["term"]).split()) for f in rows}
     for t, d in list(s.results.items()):                  # WF3 (4.167.2): a term gone from this draft leaves To decide
         if volume in (d.get("from_drafts") or []) and t not in now and not d.get("effort"):
@@ -393,7 +405,7 @@ def send_unlisted(s, volume, report, path=None):
                         x["count"] = sum(x["draft_uses"].values())
                     (x.get("from_figures") or {}).pop(volume, None)
     sent = [" ".join(str(f["term"]).split()) for f in rows]
-    where = places(path, volume, [t for t in sent if t not in skipped and not plain_word(t)])
+    where = places(path, volume, [t for t in sent if t not in skipped and not plain_word(t)]) if where is None else where
     uses = (report or {}).get("unlisted_use") or {}
     for f in rows:
         t = " ".join(str(f["term"]).split())

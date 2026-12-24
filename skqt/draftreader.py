@@ -43,12 +43,14 @@ class _Read(QThread):
     def __init__(self, job, entries, reads, acronyms):
         super().__init__()
         self.job, self.entries, self.reads, self.acronyms = job, entries, reads, acronyms
-        self.stop_asked, self.res = False, None
+        self.stop_asked, self.res, self.places = False, None, None
 
     def run(self):
         try:
             self.res = DR.read_one(self.job, self.entries, self.reads, self.acronyms,
                                    lambda: self.stop_asked or self.isInterruptionRequested())
+            if self.res and self.res[0] is not None:       # 4.329.1: its terms' places too, not on the window's thread
+                self.places = __import__("draftvols").places_sent(self.job["file"], self.job["volume"], self.res[0])
         except BaseException as ex:  # noqa: BLE001  said on the line, by the window's thread
             self.res = ex
 
@@ -207,14 +209,14 @@ class Reader(QObject):
                 QTimer.singleShot(0, self.look)
             return
         try:
-            self._keep(ws, job, res)
+            self._keep(ws, job, res, w.places)
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self._failed(job, type(e).__name__)
         show_line(host)
         QTimer.singleShot(0, self.look)                   # the next one, and anything filed meanwhile
 
-    def _keep(self, ws, job, res):
+    def _keep(self, ws, job, res, places=None):
         import app_gui as A
         host = self.host
         if isinstance(res, A.ScanCancelled):                     # Stop was pressed on another read while this one ran
@@ -231,6 +233,8 @@ class Reader(QObject):
         row = {"volume": now["volume"], "folder": "", "file": job["file"], "saved": "", "doc": job["doc"], "report": rep, "said": ""}
         row.update({k: v for k, v in next((d for d in __import__("draftvols").drafts(ws, self._m()) if d.get("doc") == job["doc"]), {}).items()})
         row["report"] = rep
+        if row["volume"] == job["volume"]:
+            row["places"] = places
         fp.took([row], firsts={now["volume"]: (first, job["first"])} if first is not None and job.get("first") else None)
         if DR.read_of(ws, job["doc"]).get("version") != job["version"]:   # nothing could be kept: not tried in a circle
             return self._failed(job, "the effort's list could not be opened")
