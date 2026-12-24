@@ -5870,3 +5870,17 @@ PROGRAM DOCUMENTS KEEP THEIR LABEL AND THEIR ACRONYM WORK (4.329.1)
   - Acronym work kept from before comes back when you open the document on Acronyms: its decisions, its finds and its
     list. It is copied, so the earlier copy stays on the PC too. A decision you made since stays as you made it.
   - Reading a Word document on Acronyms no longer holds the window. It says which file and picture it is reading.
+
+ADD DOCUMENTS, FOR EFFORTS AND FOR PROGRAMS (4.337.0)
+  - Add Documents... shows every file on its own row with its Type and its Folder. With two or more files, Set All Files To
+    at the top fills in every row's Type or Folder; a row can still be changed. This replaces the top line of 4.173.0.
+  - An effort's types: Customer Doc, Deliverable Draft, Redline, Form to Fill In, File to Submit, Reference. A program's: ECN
+    Report, Engineering Report, Test Document, Specification, Briefing, Reference.
+  - Type a name in the Type list, or pick New Type... on a document's Type, for a type of your own. It is offered in every
+    effort, or in every program, on this PC. Edit My Types... renames it everywhere or takes it off the list; a document
+    keeps a type you remove until you change it. Effort outline and Effort template are types of your own now.
+  - Details asks only what the type needs. A Customer Doc: its stage (Draft, Final, or Amendment with its number) and whether
+    it is a version of a document you have. A Deliverable Draft: the volume it is a draft of. A Redline, a Form to Fill
+    In or a File to Submit: its deliverable.
+  - A program's files go to Program Documents. No folder is asked.
+  - The Used By column is gone. No type is fine, and nothing is said about it.

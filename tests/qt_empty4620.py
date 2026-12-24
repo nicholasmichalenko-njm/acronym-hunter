@@ -39,7 +39,7 @@ def seen(page, T=QPushButton):
 # Documents, empty
 w.go("library"); app.processEvents()
 lp = w.library_page
-check("Documents with no document: one button on the page", seen(lp) == ["Add documents..."], seen(lp))
+check("Documents with no document: one button on the page", seen(lp) == ["Add Documents..."], seen(lp))
 check("... no bar, no Find, no chips, no panel on the right", not lp.bar.isVisibleTo(w) and not lp.search.isVisibleTo(w)
       and not any(b.isVisibleTo(w) for b in lp.side_btns.values()) and not lp.side_area.isVisibleTo(w))
 check("... the effort's folder is said under the button, not across the top", lp.empty_folder.isVisibleTo(w) and "Effort folder" in lp.empty_folder.text()
@@ -79,7 +79,7 @@ lp.refresh(); app.processEvents()
 check("with a document, the bar, Find and the chips are back", len(lp.lib.all) == 1 and lp.bar.isVisibleTo(w) and lp.search.isVisibleTo(w)
       and lp.table.isVisibleTo(w) and not lp.empty.isVisibleTo(w), len(lp.lib.all))
 check("... the effort's folder is a link under the list (4.170.0, DH1: no sentence over it)", not lp.folder_lbl.isVisibleTo(w)
-      and not lp.empty_folder.isVisibleTo(w) and lp.foot.isVisibleTo(w) and lp.foot.height() > 0 and "Open the effort's folder" in lp.foot.text())
+      and not lp.empty_folder.isVisibleTo(w) and lp.foot.isVisibleTo(w) and lp.foot.height() > 0 and "Open the Effort's Folder" in lp.foot.text())
 lp.table.selectRow(0); app.processEvents()
 check("the panel on the right stays closed when a document is picked", not lp.side_area.isVisibleTo(w))
 m = __import__("skqt.docstatus", fromlist=["x"]).row_menu(lp, run=False)

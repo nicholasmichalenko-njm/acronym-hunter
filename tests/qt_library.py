@@ -147,7 +147,7 @@ check("a missing original is reported", "1 original not here" in pg.p_miss.text(
 # Read RFP sees only customer documents, the matrix ones ticked
 w.read_page.refresh(); app.processEvents()             # 4.1.0: no Extract tab; the list behind Shred's extract
 rows = {r.text(0): (r.isChecked(), r.text(3)) for r in w.read_page.boxes}
-check("Read RFP: only customer documents, the ones that build the matrix ticked", rows == {"Section L Instructions": (True, "Customer document"),
+check("Read RFP: only customer documents, the ones that build the matrix ticked", rows == {"Section L Instructions": (True, "Customer Doc"),
                                                                                        "Attachment J-1 ICD": (False, "Reference")}, rows)
 w.go("docs"); app.processEvents()
 check("Customer versions, Requirements and Compare see only customer documents",

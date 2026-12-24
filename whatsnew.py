@@ -2,6 +2,14 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.337.0": ["Add Documents shows each file's own Type and Folder (your pick of 2026-12-23: \"Each file shows its own\"). With two or more files, Set All Files To fills in "
+                "every row. The line at the top that every row followed is gone.",
+                "Documents of a program go to Program Documents. No folder is asked, and a program has its own types: ECN Report, Engineering Report, Test Document, "
+                "Specification, Briefing and Reference.",
+                "An effort has six types: Customer Doc, Deliverable Draft, Redline, Form to Fill In, File to Submit and Reference. Type a name in the Type list to make your own, for "
+                "efforts or for programs. Edit My Types... renames and removes them. Effort outline and Effort template are now types of your own.",
+                "A Customer Doc has its stage beside it: Draft, Final or Amendment with its number. Each can be a version of the same document, ready to compare.",
+                "The Used By column is gone, and nothing says that no tool will read a file."],
     "4.329.1": ["Fixed: a program's documents stay as you labeled them. The app's folder check took them for its own files, dropped them, and added them back as "
                 "Customer documents with Shred on them. The ones it changed have no type again.",
                 "Fixed: the acronym work on those documents comes back when you open the document on Acronyms. It was still saved. A decision you made since stays.",

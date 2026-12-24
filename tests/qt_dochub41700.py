@@ -117,9 +117,9 @@ w.go("library"); app.processEvents()
 vis = [b for b in pg.bar.commands if b.isVisibleTo(w)]
 vis.sort(key=lambda b: b.mapTo(pg, b.rect().topLeft()).x())
 check("the bar holds New folder and Move to..., and ends with Add documents... on the right (4.309.0)", [b.text() for b in vis]
-      == ["New folder", "Move to...", "Add documents..."] and all(seen(b) for b in vis), [b.text() for b in vis])
+      == ["New folder", "Move to...", "Add Documents..."] and all(seen(b) for b in vis), [b.text() for b in vis])
 check("... Add documents... is the main button", pg.bar.main is vis[-1] and vis[-1].property("kind") == "primary"
-      and vis[-1].text() == "Add documents...")
+      and vis[-1].text() == "Add Documents...")
 check("there is no More, and nothing left in one", not pg.bar.b_more.isVisibleTo(w) and not pg.bar.more_menu.actions()
       and not pg.bar.b_export.isVisibleTo(w), [a.text() for a in pg.bar.more_menu.actions()])
 ys = {x.mapTo(pg, x.rect().center()).y() // 12 for x in vis + [pg.show_f, pg.search]}
@@ -129,7 +129,7 @@ check("Show and Find are on the same row as the buttons, and can be seen", seen(
       and vis[-1].mapTo(pg, vis[-1].rect().topLeft()).x() > pg.search.mapTo(pg, pg.search.rect().topLeft()).x(), ys)
 check("... Show is named for a screen reader", pg.show_f.accessibleName() == "Show" and seen(pg.show_lbl) and pg.show_lbl.text() == "Show")
 check("the All, Customer and Internal buttons are gone (they are in Show)", not getattr(pg, "side_btns", {})
-      and [pg.show_f.itemText(i) for i in (0, pg.show_f.count() - 2, pg.show_f.count() - 1)] == ["Every type", "From the customer", "Internal"],   # 4.172.0 (DH3): after the types
+      and [pg.show_f.itemText(i) for i in (0, pg.show_f.count() - 2, pg.show_f.count() - 1)] == ["Every Type", "From the customer", "Internal"],   # 4.172.0 (DH3): after the types
       [pg.show_f.itemText(i) for i in range(pg.show_f.count())])
 check("no sentence above the list", not pg.folder_lbl.isVisibleTo(w))
 
@@ -146,7 +146,7 @@ check("... and Everything shows them all again", t.rowCount() == n_all and pg.do
 
 # ------------------------------------------------------------------ the line under the list
 check("under the list: the count, the effort's folder and the Trash, on one line that can be seen", seen(pg.foot)
-      and "4 documents" in pg.foot.text() and "Open the effort's folder" in pg.foot.text() and "Trash" in pg.foot.text()
+      and "4 documents" in pg.foot.text() and "Open the Effort's Folder" in pg.foot.text() and "Trash" in pg.foot.text()
       and pg.foot.mapTo(pg, pg.foot.rect().topLeft()).y() > t.mapTo(pg, t.rect().bottomLeft()).y() - 2, pg.foot.text())
 check("... its links can be reached with the keyboard", bool(pg.foot.textInteractionFlags() & Qt.LinksAccessibleByKeyboard))
 dlg = DH.foot_go(pg, "trash", run=False)

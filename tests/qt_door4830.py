@@ -67,7 +67,7 @@ check("the window is Add documents, with Purpose first (251)", dlg.windowTitle()
       and COLS[:4] == ["File", "Purpose", "Deliverable", "Version"], (dlg.windowTitle(), COLS))
 check("no paragraph above the table (251)", not [x for x in dlg.findChildren(type(dlg.count)) if len(x.text()) > 80], [x.text() for x in dlg.findChildren(type(dlg.count))])
 check("Purpose offers decision 216's five words that a page reads", [dlg.rows[r_price]["role"].itemText(k) for k in range(dlg.rows[r_price]["role"].count())]
-      == ["Customer document", "Reference", "Form to fill in", "File to submit", "To redline"])
+      == ["Customer Doc", "Reference", "Form to Fill In", "File to Submit", "Redline"])
 what = dlg.rows[r_same]["what"]
 check("the same file is said by the app and cannot be changed", what.count() == 1 and what.currentText().startswith("Same file, already added: Section L")
       and not what.isEnabled() and dlg.kind(r_same) == "skip", what.currentText())
@@ -143,8 +143,8 @@ lib = DV.Library(ws.p("documents")).load(); rec = RR.Record(ws.root)
 d_other = DL.add(rec, "Past Performance Volume", kind="Attachment")
 DN.attach(rec, lib, d_other, dsec["id"])
 check("attaching a document to a File We Submit gives it File to submit", "submit" in DV.Library(ws.p("documents")).load().returns_of(lib.doc(dsec["id"])))
-check("the older saved marks read in the new words", DV.RETURN_NAMES["redline"] == "To redline" and DV.RETURN_NAMES["fill"] == "Form to fill in"
-      and DV.ROLE_NAMES["matrix"] == "Customer document")
+check("the older saved marks read in the new words", DV.RETURN_NAMES["redline"] == "Redline" and DV.RETURN_NAMES["fill"] == "Form to Fill In"
+      and DV.ROLE_NAMES["matrix"] == "Customer Doc")
 check("Amendment 0002 names match their document", DV.stem("Heron RFP Amendment 0002.pdf") == DV.stem("Heron_RFP.pdf"))
 w.close()
 print(f"QT DOOR 4830 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

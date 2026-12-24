@@ -81,11 +81,11 @@ DT.docs_again(ap, force=True)
 box = ap.showing_box
 texts = [box.itemText(i) for i in range(box.count())]
 check("Acronyms: its own list starts empty; Customer documents are suggested in the Document list, then Add from Documents...",
-      not TL.on(w.ws, "acronyms") and "Section L (suggested: Customer document)" in texts and texts[-1] == AL.ADD_WORDS
+      not TL.on(w.ws, "acronyms") and "Section L (suggested: Customer Doc)" in texts and texts[-1] == AL.ADD_WORDS
       and not any(t.startswith("Notes") for t in texts), texts)
 check("... and nothing is scanned", ap.worker is None and not (ap.session.last_scan or {}).get("paths"))
 check("Scan again with nothing on the list reads nothing", DT.read_again(ap) is None and ap.worker is None)
-box.setCurrentIndex(box.findText("Section M (suggested: Customer document)")); app.processEvents()
+box.setCurrentIndex(box.findText("Section M (suggested: Customer Doc)")); app.processEvents()
 check("a suggested document picked goes on Acronyms' list and is scanned", TL.has(w.ws, "acronyms", dM["id"])
       and wait(lambda: ap.worker is None and ap.session.results and "SSA" in set(ap.session.results.keys())),
       list(ap.session.results)[:8] if ap.session.results else None)

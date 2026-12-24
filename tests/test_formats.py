@@ -212,7 +212,7 @@ import docxw, onpurpose as ONP                                                  
 _od = docxw.Doc(); _od.para("The KPO leads."); _op = os.path.join(_rcfg, "k.docx"); _od.save(_op)
 _os = ONP.write_shared(os.path.join(_rcfg, "Kestrel_Effort_List.xlsx"), None, "Volume I", _op)
 check("choices made on purpose", json.load(open(_os, encoding="utf-8"))["format"] == F.number("choices made on purpose") == ONP.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 60, len(F.FORMATS))   # 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+check("every kind is checked here", len(F.FORMATS) == 61, len(F.FORMATS))   # 4.337.0: own document types; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

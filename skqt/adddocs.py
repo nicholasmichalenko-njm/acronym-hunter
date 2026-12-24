@@ -475,7 +475,7 @@ class AddDialog(QDialog):
             self._fill_what(r)
         w["typ"].setEnabled(kind == "new")
         w["fol"].setEnabled(kind in ("new", "version") and w["here"] is None)
-        w["fol"].setToolTip("This file is already in the effort's folder and stays where it is. Move To... moves it later."
+        w["fol"].setToolTip(f"This file is already in the {T.side(self.lib)}'s folder and stays where it is. Move To... moves it later."
                             if w["here"] is not None else "The folder the file goes to")
         k = self.type_of(r)
         new = kind == "new"

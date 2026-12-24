@@ -164,7 +164,7 @@ def folder_of(page, d):
 
 def top_folder(page, d):
     f = folder_of(page, d)
-    return f.split("/")[0] if f else "(the effort's folder)"
+    return f.split("/")[0] if f else "(the top folder)"
 
 
 def fill_types(page):
@@ -181,9 +181,15 @@ def fill_types(page):
     page.type_f.blockSignals(False)
 
 
+def what_of(page):
+    """"program" or "effort": whose documents the page shows."""
+    import typemarks as TM
+    return TM.side(page.lib) if page.lib is not None else "effort"
+
+
 def effort_line(page):
     """The line over the list: where the effort's (or the program's) folder is."""
-    what = "Program" if page.lib is not None and __import__("typemarks").side(page.lib) == "program" else "Effort"
+    what = what_of(page).capitalize()
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
@@ -272,7 +278,7 @@ def fill_row(page, r, d, st, terms, item):
         it.setForeground(D.color("warn")); it.setToolTip("The original file is not here. Its text and record are.")
     page.table.setItem(r, 0, it)
     typ = d.get("type") if d.get("category", "customer") == "customer" and d.get("type") else kind_of(vs[-1].get("file", "") if vs else "")
-    page.table.setItem(r, 1, item(typ or "", None, "In " + (folder_of(page, d) or "the effort's folder")))
+    page.table.setItem(r, 1, item(typ or "", None, "In " + (folder_of(page, d) or f"the {what_of(page)}'s folder")))
     side = side_of(d)
     page.table.setItem(r, 2, item(SIDE_NAMES[side]))
     gv = vs[-1] if vs else {}

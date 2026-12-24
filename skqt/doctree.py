@@ -483,9 +483,10 @@ class MadePanel(QWidget):
                 it = QTableWidgetItem(val)
                 it.setToolTip(e["path"] if c < 3 else "\n".join(os.path.basename(p) for p in e["earlier"]))
                 self.table.setItem(r, c, it)
-        self.say.setText("What Stationkeeper wrote for this effort: setups, exports, redline copies and the effort's "
-                         "workbooks. Double-click one to open it." if self.rows else "Nothing made yet. Exports, setups, "
-                         "redline copies and the effort's workbooks show here.")
+        self.say.setText(("What Stationkeeper wrote for this program: exports and workbooks. " if lib is not None and DTY.T.side(lib) == "program" else
+                          "What Stationkeeper wrote for this effort: setups, exports, redline copies and the effort's workbooks. ")
+                         + "Double-click one to open it." if self.rows else
+                         "Nothing made yet. Exports and workbooks show here.")
         return len(self.rows)
 
     def open(self, r):

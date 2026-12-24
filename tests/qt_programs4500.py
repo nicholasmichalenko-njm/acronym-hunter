@@ -68,7 +68,7 @@ check("it opens on its Overview, with the program panel and no page tabs", w.sta
       and not w.page_tabs_box.isVisibleTo(w) and w.overview_page.program.count.text() == "No program documents yet"
       and w.overview_page.program.name.text() == "Kestrel Fleet")
 op = w.overview_page.program
-check("the panel: Add documents, and the doors a program has (4.52.0)", op.add_btn.text() == "Add documents" and list(op.doors.btns) == ["acronyms", "check"])
+check("the panel: Add documents, and the doors a program has (4.52.0)", op.add_btn.text() == "Add Documents" and list(op.doors.btns) == ["acronyms", "check"])
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("the menu leaves out the steps, the Calendar and Tasks", not (vis & set(PG.OUT)), vis & set(PG.OUT))
 check("and shows Overview, Documents, Formatting, Settings (4.158.0: Quick tools retired)", {"home", "library", "templates", "settings"} <= vis

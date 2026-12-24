@@ -190,13 +190,13 @@ lb.save()
 w.go("styles"); app.processEvents()
 files = SI.effort_files(pg)
 check("the Word files in the effort's Documents, by purpose; a PDF is not offered", len(files) == 1 and files[0][1] == "Osprey template"
-      and files[0][0] == "Customer document" and files[0][2].lower().endswith(".docx"), files)
+      and files[0][0] == "Customer Doc" and files[0][2].lower().endswith(".docx"), files)
 asked.clear()
 dlg = pg.bring_in(run=False, pick=files[0][2]); app.processEvents()
 src = pg.source_dialog
 texts = [src.list.item(i).text().strip() for i in range(src.list.count())]
 check("the window lists them under their purpose and reads the one picked, with no file window", asked == [] and dlg is not None
-      and texts[0] == "Customer document" and texts[1].startswith("Osprey template") and os.path.basename(dlg.path) == os.path.basename(files[0][2]), texts)
+      and texts[0] == "Customer Doc" and texts[1].startswith("Osprey template") and os.path.basename(dlg.path) == os.path.basename(files[0][2]), texts)
 check("its buttons: Another file..., Cancel, Read its styles", [b.text() for b in src.findChildren(QPushButton)] == ["Another file...", "Cancel", "Read its styles"])
 dlg.reject()
 check("Another file... goes to the file window", pg.bring_in(run=False, pick="") is None and pg.source_dialog.path == "")

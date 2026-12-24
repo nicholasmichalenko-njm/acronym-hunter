@@ -81,64 +81,34 @@ def row(dlg, path):
     return [os.path.basename(e["path"]) for e in dlg.plan].index(os.path.basename(path))
 
 
-# ------------------------------------------------------------------ the window
+# ------------------------------------------------------------------ the window (4.337.0: its own checks are in qt_addcard43370)
 dlg, plan = window([P_RFP, P_VOL, P_FORM, P_NOTE, P_HERE], put_in=CUST + "/Amendment 0001")
 dlg.show(); app.processEvents()
-heads = [dlg.table.horizontalHeaderItem(c).text() for c in range(dlg.table.columnCount())]
-check("the window is Add documents; its columns are File, This is, Type, Folder and what a file is asked",
-      dlg.windowTitle() == "Add documents" and heads[:4] == ["File", "This is", "Type", "Folder"] and "Purpose" not in heads and "Source" not in heads, heads)
-check("the top line: Put in is the folder asked for, in words", dlg.put.currentData() == CUST + "/Amendment 0001"
-      and dlg.put.currentText() == (CUST + " / Amendment 0001") and dlg.put.accessibleName() == "Put in", dlg.put.currentText())
-check("... and the folder filled in the type: Customer document", dlg.type.currentData() == "customer"
-      and [dlg.type.itemText(i) for i in range(dlg.type.count())] == ["No type"] + [n for _k, n in T.TYPES])   # 4.234.0 (N3): No type first
-check("Part of and Arrived as show on the top line while a file is a Customer document", dlg.strip.isVisibleTo(dlg))
 rR, rV, rF, rN, rH = (row(dlg, p) for p in (P_RFP, P_VOL, P_FORM, P_NOTE, P_HERE))
 W = dlg.rows
-check("each row says New document", all(W[r]["what"].currentText() == "New document" for r in (rR, rV, rF, rN, rH)))
-check("a row's Type and Folder are words from the top line, not choosers", W[rR]["typ"].words.isVisibleTo(dlg) and not W[rR]["typ"].box.isVisibleTo(dlg)
-      and W[rR]["typ"].words.text() == "Customer document" and W[rR]["fol"].words.text() == CUST + " / Amendment 0001"
-      and not W[rR]["fol"].box.isVisibleTo(dlg), (W[rR]["typ"].words.text(), W[rR]["fol"].words.text()))
-check("a new Customer document is asked its Initial and Kind on the row", W[rR]["ini"].isVisibleTo(dlg) and W[rR]["ty"].isVisibleTo(dlg)
-      and W[rR]["ini"].accessibleName() == "Initial" and W[rR]["ty"].accessibleName() == "Kind" and W[rR]["ini"].text().strip() != "")
-check("a file already in the effort's folder stays where it is and takes that folder's type", W[rH]["fol"].words.text() == "To redline"
-      and W[rH]["fol"].fixed and dlg.place_of(rH) == "To redline" and dlg.type_of(rH) == "redline" and "stays" in W[rH]["fol"].words.toolTip())
-check("... To redline asks which deliverable, with New deliverable last", W[rH]["deliv"].isVisibleTo(dlg)
-      and W[rH]["deliv"].itemText(W[rH]["deliv"].count() - 1) == "New deliverable" and not W[rH]["ini"].isVisibleTo(dlg))
-
-# a row that differs
-W[rV]["typ"].words.click(); app.processEvents()
-check("a click on a row's Type makes it a chooser for that file alone", W[rV]["typ"].box.isVisibleTo(dlg) and not W[rV]["typ"].words.isVisibleTo(dlg)
-      and W[rV]["typ"].box.itemText(0) == "Same as the top line" and not W[rR]["typ"].box.isVisibleTo(dlg))
+check("a row's folder is the one asked for, in words, and its type is that folder's", W[rR]["fol"].currentText() == CUST + " / Amendment 0001"
+      and W[rR]["typ"].currentText() == "Customer Doc")
+check("a file already in the effort's folder stays where it is and takes that folder's type", W[rH]["fol"].currentText() == "To redline"
+      and not W[rH]["fol"].isEnabled() and dlg.place_of(rH) == "To redline" and dlg.type_of(rH) == "redline" and "stays" in W[rH]["fol"].toolTip())
+check("... a Redline asks which deliverable, with New Deliverable last", W[rH]["deliv"].isVisibleTo(dlg)
+      and W[rH]["deliv"].itemText(W[rH]["deliv"].count() - 1) == "New Deliverable" and not W[rH]["stage"].isVisibleTo(dlg))
 W[rV]["typ"].pick("draft"); W[rV]["fol"].pick("Drafts"); app.processEvents()
-check("a Draft is asked Draft of: the whole response, a volume, or New volume...", W[rV]["vol"].isVisibleTo(dlg) and not W[rV]["ini"].isVisibleTo(dlg)
-      and [W[rV]["vol"].itemText(i) for i in range(W[rV]["vol"].count())] == ["Draft of: the whole response", "Draft of: Volume I Technical",
-                                                                                "Draft of: Volume II Cost", "New volume..."])
 W[rV]["vol"].setCurrentIndex(W[rV]["vol"].count() - 1)
 got = dlg._vol_picked(rV, "Volume III Past Performance")
-check("... New volume... takes a name, and every row can pick it from then on", got == "Volume III Past Performance"
-      and W[rV]["vol"].currentData() == got and W[rF]["vol"].findData(got) > 0 and W[rV]["vol"].itemText(W[rV]["vol"].count() - 1) == "New volume...")
-W[rF]["typ"].pick("fill"); W[rF]["fol"].pick("Forms and files to submit"); app.processEvents()
-check("Form to fill in asks which deliverable, the app's suggestion first", W[rF]["deliv"].isVisibleTo(dlg)
+check("New Volume... takes a name, and every row can pick it from then on", got == "Volume III Past Performance"
+      and W[rV]["vol"].currentData() == got and W[rF]["vol"].findData(got) > 0 and W[rV]["vol"].itemText(W[rV]["vol"].count() - 1) == "New Volume...")
+W[rF]["typ"].pick("fill"); app.processEvents()
+check("a type picked takes the row to that type's folder; the app's suggested deliverable is first", dlg.type_of(rF) == "fill"
       and W[rF]["deliv"].currentData() == d_form and "(suggested)" in W[rF]["deliv"].currentText(), W[rF]["deliv"].currentText())
+W[rF]["fol"].pick("Forms and files to submit")
 W[rN]["typ"].pick("draft"); app.processEvents()
 probs = dlg.problems()
 check("a Draft must be a Word file: said on the row and before adding", W[rN]["says"].isVisibleTo(dlg) and "Word file" in W[rN]["says"].text()
       and any("Heron notes.pdf" in p and "Word file" in p for p in probs), probs)
 W[rN]["typ"].pick("reference"); W[rN]["fol"].pick("Reference"); app.processEvents()
-W[rN]["typ"].box.setCurrentIndex(0); W[rN]["typ"]._picked(); app.processEvents()
-back = W[rN]["typ"].words.isVisibleTo(dlg) and dlg.type_of(rN) == "customer"
-W[rN]["typ"].pick("reference")
-check("Same as the top line turns a row's chooser back into words", back and dlg.type_of(rN) == "reference")
-check("the button says how many are added", dlg.ok.text() == "Add 5 documents" and dlg.ok.isEnabled(), dlg.ok.text())
 check("whose a document is comes from its type and folder", dlg.category(rR) == "customer" and dlg.category(rV) == "ours"
       and dlg.category(rF) == "ours" and dlg.category(rN) == "ours" and dlg.category(rH) == "ours",
       [dlg.category(r) for r in (rR, rV, rF, rN, rH)])
-dlg.put.setCurrentIndex(dlg.put.findData("Reference")); app.processEvents()
-check("changing Put in: the folder fills in the type, and the rows that follow read the new words", dlg.type.currentData() == "reference"
-      and W[rR]["typ"].words.text() == "Reference" and W[rR]["fol"].words.text() == "Reference" and not W[rR]["ini"].isVisibleTo(dlg)
-      and dlg.type_of(rV) == "draft" and dlg.place_of(rV) == "Drafts")
-check("... with no Customer document left, Part of and Arrived as are not shown", not dlg.strip.isVisibleTo(dlg))
-dlg.put.setCurrentIndex(dlg.put.findData(CUST + "/Amendment 0001")); app.processEvents()
 dlg.close()
 
 # ------------------------------------------------------------------ the add, through the page
@@ -147,13 +117,13 @@ seen = {}
 
 def answer(d):
     r = {os.path.basename(e["path"]): k for k, e in enumerate(d.plan)}
-    seen["put"], seen["type"] = d.put.currentData(), d.type.currentData()
-    d.put.setCurrentIndex(d.put.findData(CUST + "/Amendment 0001"))
+    seen["put"], seen["type"] = d.first, d.first_type
+    d.rows[r["Heron RFP.pdf"]]["fol"].pick(CUST + "/Amendment 0001")
     d.rows[r["Heron Vol 1 Technical.docx"]]["typ"].pick("draft"); d.rows[r["Heron Vol 1 Technical.docx"]]["fol"].pick("Drafts")
     v = d.rows[r["Heron Vol 1 Technical.docx"]]["vol"]; v.setCurrentIndex(v.count() - 1)
     d._vol_picked(r["Heron Vol 1 Technical.docx"], "Volume I Technical")
     d.rows[r["Heron Pricing Form.pdf"]]["typ"].pick("fill"); d.rows[r["Heron Pricing Form.pdf"]]["fol"].pick("Forms and files to submit")
-    d.rows[r["Heron notes.pdf"]]["typ"].pick("outline"); d.rows[r["Heron notes.pdf"]]["fol"].pick("Reference")
+    d.rows[r["Heron notes.pdf"]]["typ"].type_in("Outline Notes"); d.rows[r["Heron notes.pdf"]]["fol"].pick("Reference")
     seen["problems"] = d.problems()
     QDialog.accept(d)
     return QDialog.Accepted
@@ -163,7 +133,7 @@ AD.AddDialog.exec = lambda self: answer(self)
 DT.pick(pg, "p:Reference") if DT.find(pg, "p:Reference") else None
 app.processEvents()
 pg.add([P_RFP, P_VOL, P_FORM, P_NOTE, P_HERE])
-check("Add documents opened with Put in at the folder that is open, its type filled in", wait(lambda: "put" in seen) and seen["put"] == "Reference"
+check("Add Documents opened with every file set to the folder that is open, its type filled in", wait(lambda: "put" in seen) and seen["put"] == "Reference"
       and seen["type"] == "reference", seen)
 check("the files were added", wait(lambda: not pg.running() and pg.lib is not None and len(pg.lib.all) == 5), (seen.get("problems"), pg.lib and len(pg.lib.all)))
 
@@ -186,7 +156,7 @@ check("each file is in the folder picked for it, on disk", where("Heron RFP") ==
       and where("Heron notes") == "Reference" and where("Heron teaming") == "To redline",
       [(d["name"], F.place_of(pg.lib, d)) for d in pg.lib.all])
 check("... with the type picked for it", T.of(pg.lib, doc("Heron RFP")) == ["customer"] and T.of(pg.lib, doc("Heron Vol 1")) == ["draft"]
-      and T.of(pg.lib, doc("Heron Pricing")) == ["fill"] and T.of(pg.lib, doc("Heron notes")) == ["outline"]
+      and T.of(pg.lib, doc("Heron Pricing")) == ["fill"] and T.of(pg.lib, doc("Heron notes")) == ["own:Outline Notes"]
       and T.of(pg.lib, doc("Heron teaming")) == ["redline"], [(d["name"], T.of(pg.lib, d)) for d in pg.lib.all])
 check("... no copy is left where the app used to put it", not any(os.path.isfile(os.path.join(dp, f)) for dp, _dn, fn in os.walk(os.path.join(root, "Library")) for f in fn),
       [os.path.join(dp, f) for dp, _dn, fn in os.walk(os.path.join(root, "Library")) for f in fn])
@@ -213,25 +183,19 @@ for e in plan:                                     # the app's own match, made c
 dlg = AD.AddDialog(pg, plan, pg.lib, pg.effort_rec(), "Reference", ())
 dlg.show(); app.processEvents()
 r0, r1, r2 = (row(dlg, p) for p in (P_RFP, P_RFP2, P_VOL2))
-check("a file already here says so and cannot be added twice", dlg.rows[r0]["what"].currentText().startswith("Already here: Heron RFP")
-      and not dlg.rows[r0]["what"].isEnabled() and dlg.ok.text() == "Add 2 documents", (dlg.rows[r0]["what"].currentText(), dlg.ok.text()))
-check("a new version keeps its document's type (words, no chooser) and starts beside its document: its Folder is a chooser there, since Put in differs",
-      dlg.rows[r1]["what"].currentText().startswith("New version of Heron RFP") and dlg.rows[r1]["typ"].words.text() == "Customer document"
-      and dlg.rows[r1]["typ"].fixed and dlg.place_of(r1) == CUST + "/Amendment 0001" and dlg.rows[r1]["fol"].box.isVisibleTo(dlg)
-      and dlg.rows[r2]["typ"].words.text() == "Draft" and dlg.place_of(r2) == "Drafts" and not dlg.rows[r2]["vol"].isVisibleTo(dlg),
-      (dlg.rows[r1]["typ"].words.text(), dlg.place_of(r1), dlg.place_of(r2)))
-dlg.put.setCurrentIndex(dlg.put.findData("Drafts")); app.processEvents()
+check("a file already here says so and cannot be added twice", dlg.rows[r0]["what"].currentText().startswith("Already Here: Heron RFP")
+      and not dlg.rows[r0]["what"].isEnabled() and dlg.ok.text() == "Add 2 Documents", (dlg.rows[r0]["what"].currentText(), dlg.ok.text()))
+check("a version keeps its document's type and starts beside its document", dlg.rows[r1]["what"].currentText().startswith("Version of Heron RFP")
+      and dlg.rows[r1]["typ"].currentText() == "Customer Doc" and not dlg.rows[r1]["typ"].isEnabled() and dlg.place_of(r1) == CUST + "/Amendment 0001"
+      and dlg.rows[r1]["fol"].isEnabled() and dlg.rows[r2]["typ"].currentText() == "Deliverable Draft" and dlg.place_of(r2) == "Drafts"
+      and not dlg.rows[r2]["vol"].isVisibleTo(dlg), (dlg.rows[r1]["typ"].currentText(), dlg.place_of(r1), dlg.place_of(r2)))
 dlg.rows[r2]["what"].setCurrentIndex(0); app.processEvents()
-as_new = dlg.rows[r2]["fol"].words.isVisibleTo(dlg) and dlg.place_of(r2) == "Drafts" and dlg.type_of(r2) == "draft"
+as_new = dlg.place_of(r2) == "Reference" and dlg.type_of(r2) == "reference" and dlg.rows[r2]["typ"].isEnabled()
 dlg.rows[r2]["what"].setCurrentIndex(1); app.processEvents()
-check("... where its document's folder is Put in, the Folder is words again; as a New document the row follows the top line", as_new
-      and dlg.rows[r2]["fol"].words.isVisibleTo(dlg) and dlg.rows[r2]["fol"].words.text() == "Drafts" and dlg.place_of(r2) == "Drafts")
-dlg.put.setCurrentIndex(dlg.put.findData("Reference")); app.processEvents()
-check("... a new version of a customer document offers Compare with, ticked; its initial is kept", dlg.rows[r1]["cmp"].isVisibleTo(dlg) and dlg.rows[r1]["cmp"].isChecked()
-      and dlg.rows[r1]["cmp"].text().startswith("Compare with") and "kept" in dlg.rows[r1]["says"].text() and not dlg.rows[r1]["ini"].isVisibleTo(dlg))
-check("... and Part of and Arrived as show for it", dlg.strip.isVisibleTo(dlg))
+check("... as a new document the row has its own type and folder; a version again, its document's", as_new and dlg.place_of(r2) == "Drafts")
+check("... a customer document's version is ready to compare with the one before", dlg.compare_with(r1) is not None and dlg.compare_with(r2) is None)
 dlg.take_out(r1); app.processEvents()
-check("Remove takes a file out: the row goes and the button counts one fewer", dlg.table.isRowHidden(r1) and dlg.ok.text() == "Add 1 document"
+check("Remove takes a file out: the row goes and the button counts one fewer", dlg.table.isRowHidden(r1) and dlg.ok.text() == "Add 1 Document"
       and dlg.result_plan()[r1]["choice"] == "skip")
 dlg.close()
 AD.AddDialog.exec = lambda self: (QDialog.accept(self), QDialog.Accepted)[1]
@@ -258,7 +222,7 @@ check("... its file is beside its document, and the document is still where it w
 # ------------------------------------------------------------------ files dropped on a folder
 P_DROP = pdf(os.path.join(IN, "Relay handbook.pdf"), ["Handbook", "Thermal cycling of relay hardware."])
 seen.clear()
-AD.AddDialog.exec = lambda self: (seen.update(put=self.put.currentData(), type=self.type.currentData()), QDialog.accept(self), QDialog.Accepted)[2]
+AD.AddDialog.exec = lambda self: (seen.update(put=self.first, type=self.first_type), QDialog.accept(self), QDialog.Accepted)[2]
 DT.pick(pg, DT.ALL); app.processEvents()
 it = DT.find(pg, "p:Reference")
 md = QMimeData(); md.setUrls([QUrl.fromLocalFile(P_DROP)])
@@ -273,7 +237,7 @@ check("... and the file goes there", wait(lambda: not pg.running() and doc("Rela
 src = open(os.path.join(os.path.dirname(HERE), "skqt", "doctree.py"), encoding="utf-8").read()
 check("the tree takes files from outside (it took only rows of the list before)", "hasUrls()" in src and "files_on(page, it" in src)
 check("with All folders open and nothing asked, Put in starts where most of the files belong", AD.open_place(pg) is None
-      and window([pdf(os.path.join(IN, "Heron Section M.pdf"), ["M.1 EVALUATION", "The Government will evaluate the technical volume."])])[0].put.currentData() in (CUST, "", "Library/Our Documents"))
+      and window([pdf(os.path.join(IN, "Heron Section M.pdf"), ["M.1 EVALUATION", "The Government will evaluate the technical volume."])])[0].first in (CUST, "", "Library/Our Documents"))
 src = open(os.path.join(os.path.dirname(HERE), "skqt", "adddocs.py"), encoding="utf-8").read()
 check("rules only: no network in the window's code", not any(x in src for x in ("import socket", "urllib", "requests", "http.client")))
 w.close()

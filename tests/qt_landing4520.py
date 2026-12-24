@@ -169,7 +169,7 @@ w.go("overview"); pump()
 pp = ov.program
 check("a program's Overview shows the row with the doors a program has, and none other", pp.isVisibleTo(w)
       and list(pp.doors.btns) == list(DR.for_home("program")) and pp.doors.isVisibleTo(w)
-      and pp.add_btn.text() == "Add documents" and not hasattr(pp, "acr_btn"))
+      and pp.add_btn.text() == "Add Documents" and not hasattr(pp, "acr_btn"))
 f = HC.Finder(w)
 pages = {a[1] for k, _t, _s, a in f.entries if k == "Page"}
 out = {k for k in pages if MW.RAIL_OF.get(k, MW.HEAD_OF.get(k, k)) in PG.OUT}

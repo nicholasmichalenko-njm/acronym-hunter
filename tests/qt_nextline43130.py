@@ -72,12 +72,11 @@ def window(paths, put_in=None):
 
 
 
-from skqt import nextline as NL
 
 
 def add(paths, kind):
     plan = DI.plan(pg.lib, list(paths), DI.read)
-    d = AD.AddDialog(pg, plan, pg.lib, pg.effort_rec(), "", ("Volume I Technical",)); d.type.setCurrentIndex(d.type.findData(kind))
+    d = AD.AddDialog(pg, plan, pg.lib, pg.effort_rec(), "", ("Volume I Technical",)); d.all_typ.pick(kind)
     out = d.result_plan(); d.deleteLater()
     pg._plan, pg.focus = out, True
     made = DI.apply(pg.lib, out, "")
@@ -89,11 +88,7 @@ def add(paths, kind):
 w.go("library"); app.processEvents()
 check("nothing added: no line", getattr(w, "next_line", None) is None or not w.next_line.isVisibleTo(w))
 made = add([P2], "")
-check("a file added with no type: one line says so, with the types on its button", w.next_line.isVisibleTo(w) and w.next_line.button.text() == "Pick the type"
-      and "no tool reads it" in w.next_line.say.text(), w.next_line.say.text())
-m = NL.pick_type(w, [made[0][0]["id"]], run=False)
-next(a for a in m.actions() if a.text() == "Reference").trigger(); app.processEvents(); NL.show(w)
-check("... a type picked: the line goes", T.of(pg.lib, pg.lib.doc(made[0][0]["id"])) == ["reference"] and not w.next_line.isVisibleTo(w), T.of(pg.lib, pg.lib.doc(made[0][0]["id"])))
+check("a file added with no type: nothing is said about it (4.337.0)", getattr(w, "next_line", None) is None or not w.next_line.isVisibleTo(w))
 add([P1], "customer")
 check("a customer document added: Shred is next", w.next_line.isVisibleTo(w) and w.next_line.got[2] == ("page", "assign"), w.next_line.got)
 w.next_line.button.click(); app.processEvents()
