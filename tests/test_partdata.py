@@ -111,7 +111,8 @@ check("the table Quick Part is a design under the same number", len(des) == 1 an
 check("... its styles are the template's own names", [c["style"] for c in des[0]["rows"][0]["cells"]] == ["Caption"] and des[0]["rows"][2]["cells"][0]["style"] == "Table Text", des[0]["rows"])
 tab = next(c for c in x["captions"] if c["label"] == "Table" and c["part"] == "body")
 check("the caption rules, with the fields Word gets", tab["number_field"].startswith("SEQ Table") and tab["after"] == ".\t" and tab["chapter_field"].startswith("STYLEREF 1"), tab)
-check("the page number rules", {"part": "body", "format": "decimal", "chapter_level": 1, "separator": "hyphen", "restart": "each", "start_at": 1} in x["page_numbers"], x["page_numbers"])
+check("the page number rules, and where each part starts", {"part": "body", "starts": "style", "styles": ["Heading 1"], "chapter_style": "Heading 1", "format": "decimal", "chapter_level": 1, "separator": "hyphen", "restart": "each", "start_at": 1}
+      in x["page_numbers"] and x["page_numbers"][0]["starts"] == "first" and x["page_numbers"][0]["format"] == "", x["page_numbers"])
 check("no template made yet: no document counts as on one", x["templates"] == [])
 check("nothing changed, nothing published", ED.publish(cfg, ws, LIST, "Kestrel", "4.343.0") is None)
 TR.note_on_effort(ws, "Kestrel Volume I", {"v": 1, "file": "x.dotx", "at": ""})

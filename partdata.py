@@ -7,7 +7,7 @@ menus and styles are the ones Word has.
   quick_parts     name, was (its names before), category, gallery, kind, part and look (partmark), words (the first ones)
   table_designs   the table Quick Parts as designs (tabledesign)
   captions        how Formatting numbers captions: label, name of the count, chapter level, separators, style, place
-  page_numbers    how Formatting numbers the pages of each part of a volume
+  page_numbers    how Formatting numbers the pages of each part of a volume, and which style starts the part
 Only what the effort's own files hold; nothing leaves the PC."""
 import os
 import re
@@ -103,13 +103,16 @@ def captions(std):
 
 
 def page_numbers(std):
+    """Every part of a volume in order, with how to tell where it starts; format "" is a part with no page numbers."""
     out = []
     for p in ((std.get("pagination") or {}).get("parts")) or []:
-        n = p.get("numbers") or {}
+        n, st = p.get("numbers") or {}, p.get("starts") or {}
+        row = {"part": p.get("key") or "", "starts": "first" if st.get("first_section") else "last" if st.get("last_section") else "style",
+               "styles": st.get("styles") or ([st["style"]] if st.get("style") else []), "chapter_style": p.get("chapter_style") or "", "format": ""}
         if n:
-            out.append({"part": p.get("key") or "", "format": n.get("fmt") or "decimal", "chapter_level": int(n.get("chapter_level") or 0),
-                        "separator": n.get("separator") or "hyphen",
-                        "restart": n.get("restart") or "", "start_at": int(n.get("start_at") or 1)})
+            row.update({"format": n.get("fmt") or "decimal", "chapter_level": int(n.get("chapter_level") or 0),
+                        "separator": n.get("separator") or "hyphen", "restart": n.get("restart") or "", "start_at": int(n.get("start_at") or 1)})
+        out.append(row)
     return out
 
 
