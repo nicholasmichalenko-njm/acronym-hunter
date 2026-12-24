@@ -775,28 +775,6 @@ WHATS_NEW = {
     "4.33.1": ["A style's form names its numbering: a heading level's style says Heading numbering and its level, a list "
                "level's style says which list. Change the numbering... opens that scheme in the standards, where every "
                "level of it is set; your saved schemes stay in the library."],
-    "4.33.0": ["Global Standards: Install a file... on Settings > Global Standards takes a version on a PC with no linked "
-               "folder. Each update writes the version's file (Global Standards version N.skgs) beside its folder. The "
-               "file is checked whole before anything on the PC changes.",
-               "After a version is taken, the card says what it changed on this PC. What changed... lists each change "
-               "with who updated and when; Mark as seen closes it.",
-               "A PC with no linked folder and no version says it runs on the built-in starter, with the two ways in."],
-    "4.32.0": ["An effort's standards are its own set. The first time an effort opens it is given the Global Standards as "
-               "they are on this PC; from then on a change on a standards page while the effort is open changes that "
-               "effort only. The line under the page's title says which set a change goes to.",
-               "Effort Formatting has an Effort Standards card: where the set came from, what the effort changed, and "
-               "when the Global Standards have changed since. See the changes... lists each value; Take for this effort takes "
-               "them, and nothing is taken until you say so.",
-               "A change made in an effort reaches the Global Standards only by name: See the changes... > Send to the Global "
-               "Standards. With no effort open, the standards pages change the Global Standards as before."],
-    "4.31.0": ["Global Standards, step 2: Settings > Global Standards has Link a folder... (a SharePoint library synced to this PC, "
-               "or any folder). A PC takes a newer version when the app opens, or at once with Use it now. What the PC itself "
-               "had changed is kept in a dated backup and named once.",
-               "Someone who can write to that folder sees Update Global Standards...: the changes waiting on the PC, each "
-               "with the version's value and this PC's, Put back to drop one, a note, and Update to version N... It needs no "
-               "effort open.",
-               "One name: Company Standards (Default) is Global Standards on every page. The workbook is Global "
-               "Standards.xlsx; the one you have is renamed once."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
