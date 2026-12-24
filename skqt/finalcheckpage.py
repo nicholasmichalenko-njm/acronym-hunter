@@ -7,7 +7,8 @@ response elements, the package folder), then each volume in its sections, on its
 (a line that waits for the PDF says Needs the PDF, not a fail). A section with nothing to fix is closed and says so, "as
 of the last check"; a line names where it is fixed and a double-click opens it. The older Submission Check and Final
 Checks pages are no longer tabs: they are where a line opens. The last check is kept in the effort with each file's saved
-time, so the page says when it ran and which volume changed since. With no volume, one sentence and one button. Reads only.
+time, so the page says when it ran and which volume changed since. With no volume, one sentence and one button. Your files are only
+read; Accept on a section the draft renamed or moved (4.353.0, skqt/sectionrows.py) changes our outline, with Undo.
 4.108.0: in quick work (the Submission Check on one file, from Quick tools; skqt/quickcheck) the report shows only what the
 file alone can tell: no deliverables, no whole effort, no outline, template, compliance or acronyms, and a line under it
 says those come once the work is moved to an effort."""
@@ -277,7 +278,7 @@ class FinalCheckPage(QWidget):
             ctx["cui"] = h.ws is not None and RG.is_cui(h.ws) and RG.cui_rule(h.config_dir, h.ws).get("on", True) is not False
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        ctx["outline_kept"] = SR.kept(self)                          # 4.355.0 (HT-3)
+        ctx["outline_kept"] = SR.kept(self)                          # 4.353.0 (HT-3)
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
         try:
             ctx["templates"] = self.templates()
@@ -451,7 +452,7 @@ class FinalCheckPage(QWidget):
                 if key:
                     it.setToolTip(3, "Double-click to open it")
                 s_it.addChild(it)
-                if x.get("sections"):                                # 4.355.0 (HT-3): Accept or Keep Ours on each
+                if x.get("sections"):                                # 4.353.0 (HT-3): Accept or Keep Ours on each
                     SR.add(self, it, x)
             top.setExpanded(True)
             for name, s_it in secs.items():

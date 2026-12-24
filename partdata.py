@@ -9,7 +9,7 @@ menus and styles are the ones Word has.
   captions        how Formatting numbers captions: label, name of the count, chapter level, separators, style, place
   page_numbers    how Formatting numbers the pages of each part of a volume, and which style starts the part
   references      what the last filed drafts' cross-references point to (refmemory, 4.347.0)
-  sections        our outline's headings by ID, so a section's lost tag goes back (sectiontags, 4.356.0)
+  sections        our outline's headings by ID, so a section's lost tag goes back (sectiontags, 4.353.0)
   fields          fields by what they do: the one list the app and Word share (fieldneeds, 4.347.0)
 Only what the effort's own files hold; nothing leaves the PC."""
 import os

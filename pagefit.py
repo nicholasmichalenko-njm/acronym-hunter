@@ -105,7 +105,7 @@ def budgets(ws):
 
 
 def sections(ws):
-    """[{"id", "words", "number", "volume"}] our outline's headings, for Update Field Codes in Word (4.356.0, HT-4). What
+    """[{"id", "words", "number", "volume"}] our outline's headings, for Update Field Codes in Word (4.353.0, HT-4). What
     Stationkeeper builds (the contents, the lists, dividers) is not among them: Word's tools make those again."""
     return [dict(x) for x in _of_matrix(ws)[1]]
 

@@ -76,6 +76,7 @@ out = w.setup_page.make_on_templates(opts=ST.options(M), go=True)
 check("one template and its setup", out and len(out) == 1 and os.path.isfile(out[0]["setup"]), out)
 z = zipfile.ZipFile(out[0]["setup"])
 doc = z.read("word/document.xml").decode("utf-8")
+doc = re.sub(r'<w:bookmarkStart [^>]*w:name="_SKH[0-9a-f]{8}"/>', "", doc)   # 4.353.0: each heading has its hidden tag (test_sectiontags4353)
 sty = z.read("word/styles.xml").decode("utf-8")
 check("the template's fixed TOC block gives way to the structure's front matter: one TOC heading per element",
       doc.count(">Table of Contents<") == 1 and ">List of Figures<" in doc and ">List of Tables<" in doc, doc.count(">Table of Contents<"))

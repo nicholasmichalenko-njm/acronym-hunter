@@ -1,4 +1,4 @@
-"""4.355.0, HT-3 (open item 274), offscreen: Submission Check lists a tagged section the draft renamed, with Accept and Keep Ours on
+"""4.353.0, HT-3 (open item 274), offscreen: Submission Check lists a tagged section the draft renamed, with Accept and Keep Ours on
 its row; Accept puts the name in our outline with one click and Undo puts it back; Keep Ours is kept with the effort.
 SK_SHOT_DIR saves the offscreen pictures. Fictional content (Kestrel)."""
 import os, sys, tempfile, time, zipfile

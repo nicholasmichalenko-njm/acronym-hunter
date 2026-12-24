@@ -6058,3 +6058,14 @@ CROSS-REFERENCES IN WORD (4.349.0, with Stationkeeper Macros 1.68.0)
     a list. The joining word of a range can be changed for that range.
   - The word a range starts with is Rules > Cross-reference ranges: through, to, an en dash or your own.
   - Update Field Codes shows its list in a window. Choose Now opens Cross-references on the ones it could not place.
+
+SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.0)
+  - Make the Setup puts a hidden tag on each heading that says which section of our outline it is. Submission Check finds a
+    section by its tag first, then by its number and words as before.
+  - A heading reworded or moved in the draft is listed under Outline, ours beside the draft's. Accept renames or moves it in
+    our outline; Undo puts it back. Keep Ours leaves it on the list as a heading to fix in the draft. Your files are not
+    changed by either.
+  - Update Field Codes in Word puts a lost tag back when one heading alone has the section's words, and lists it. It also
+    tags documents made before this version, where a heading matches our outline exactly.
+  - Strip setup takes the tags and the template's name out of the copy you send. Leftovers lists the ones in a file that was
+    not stripped. Word's own bookmarks stay, so the contents and cross-references still work.

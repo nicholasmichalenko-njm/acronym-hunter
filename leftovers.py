@@ -118,7 +118,7 @@ def check(path):
         items.append({"kind": PROPS, "where": "Kept in the file", "text": line})
     if refmemory.kept(path):                               # 4.347.0 (RF-3)
         items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Update Field Codes in Word"})
-    if sectiontags.kept(path):                             # 4.354.0 (HT-2)
+    if sectiontags.kept(path):                             # 4.353.0 (HT-2)
         items.append({"kind": PROPS, "where": "Kept in the file", "text": "The words of the headings, kept with their hidden tags"})
     head = "(before the first heading)"
     for p in body.iter(W + "p"):

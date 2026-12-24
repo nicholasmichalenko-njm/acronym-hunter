@@ -881,7 +881,7 @@ def _doc_for(M, name, entries, P, inh, stamp, context=None, rules=None, styles=N
             d.body.append(EB.appendix_heading(lab, o.get("level", 1) - app_base + 1))   # 3.30.1: appendices' own styles
         else:
             d.heading(lab, lvl)
-        d.body[-1] = sectiontags.put(d.body[-1], o.get("oid"))   # 4.354.0 (HT-2): which section it is, whatever it comes to say
+        d.body[-1] = sectiontags.put(d.body[-1], o.get("oid"))   # 4.353.0 (HT-2): which section it is, whatever it comes to say
         for x in o.get("lib") or []:                             # 3.30.0: library items placed before the requirements
             if x.get("where") != "after":
                 d.body.append(EB.lib_xml(x))

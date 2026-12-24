@@ -8,7 +8,7 @@ so the TOC's bookmarks and the page layout stay whole. The volume read is never 
 strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n, "tags": n}
 3.86.0: the references and notes for authors Make the setup put on the headings as Word comments (by Stationkeeper)
 come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory)
-and, from 4.354.0, of the headings (sectiontags).
+and, from 4.353.0, of the headings (sectiontags).
 4.353.0 (HT-1): and Stationkeeper's hidden tags with the template's name (sktags); Word's own bookmarks stay."""
 import os, re, zipfile
 

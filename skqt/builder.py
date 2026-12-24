@@ -545,10 +545,11 @@ class BuilderPage(QWidget):
                                  + "  ·  ".join(f"{SP.PART_NAME.get(k, k)} {v}" for k, v in by.items()) + stale)
 
     def _sig(self):
-        """What the exact preview depends on: the structure and the page budget."""
+        """What the exact preview depends on: the structure and the page budget. A heading's own ID, which making the preview can
+        give it (4.353.0), is not a change."""
         import hashlib, json
         try:
-            return hashlib.sha1(json.dumps([self.M.outline, SD.setup_of(self.M).get("budget"), SD.setup_of(self.M).get("prepaginate")],
+            return hashlib.sha1(json.dumps([[{k: v for k, v in o.items() if k != "oid"} for o in self.M.outline], SD.setup_of(self.M).get("budget"), SD.setup_of(self.M).get("prepaginate")],
                                            sort_keys=True, default=str).encode("utf-8")).hexdigest()
         except Exception:  # noqa: BLE001
             diag.swallowed()

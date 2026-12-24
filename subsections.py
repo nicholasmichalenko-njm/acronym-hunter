@@ -180,7 +180,7 @@ def _headings(path):
     for p in paras:
         t = " ".join((p["text"] or "").split())
         s = (p["style"] or "")
-        if t and p["tag"]:                                       # 4.354.0 (HT-2): ours, whatever its style came to be
+        if t and p["tag"]:                                       # 4.353.0 (HT-2): ours, whatever its style came to be
             m = re.match(r"(?:appendix )?heading\s+(\d)", s, re.I)
             out.append((p["outline"] + 1 if p["outline"] is not None else int(m.group(1)) if m else 1, t, p["tag"]))
             continue
@@ -230,7 +230,7 @@ def outline_lines(volume, ctx):
         return [_line(S, CHECK, HUMAN, f"The Word file's headings could not be read ({type(e).__name__}).")]
     deep = max(w[0] for w in want)
     used, at = set(), {}
-    named = {}                                                      # 4.354.0 (HT-2): by its hidden tag first; one from another effort says nothing
+    named = {}                                                      # 4.353.0 (HT-2): by its hidden tag first; one from another effort says nothing
     for j, (_hl, _ht, tag) in enumerate(have):
         named.setdefault(tag, j)
     for i, (_l, _lab, _num, _title, oid) in enumerate(want):
@@ -264,7 +264,7 @@ def outline_lines(volume, ctx):
     seq = sorted(at.items(), key=lambda x: x[1])                      # in the file's order: the outline places they hold
     keep = _rising([i for i, _j in seq])
     away = [i for i, _j in seq if i not in keep]
-    import sectionaccept as SA                                       # 4.355.0 (HT-3): Accept or Keep Ours, for a tagged one
+    import sectionaccept as SA                                       # 4.353.0 (HT-3): Accept or Keep Ours, for a tagged one
     rows = SA.rows(want, have, at, tagged, away, [i for i, _ht in renamed], ctx.get("outline_kept") or {}, _NUM)
     ours = {r["oid"]: r for r in rows if r["kept"]}
     fix = [r["ours"] + (f" reads “{r['draft']}”" if r["what"] != SA.MOVED else "") + (" is out of order" if r["what"] == SA.MOVED else

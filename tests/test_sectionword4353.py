@@ -1,4 +1,4 @@
-"""4.356.0, HT-4 (open item 274): our outline goes to Word with the effort data, so Update Field Codes can put a section's lost tag
+"""4.353.0, HT-4 (open item 274): our outline goes to Word with the effort data, so Update Field Codes can put a section's lost tag
 back: each heading's ID, words, number and volume, from the matrix workbook as saved. Fictional content."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))

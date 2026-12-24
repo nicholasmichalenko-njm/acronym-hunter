@@ -62,7 +62,7 @@ def paragraphs(path):
     app = z.read("docProps/app.xml").decode("utf-8", "replace") if "docProps/app.xml" in z.namelist() else ""
     m = re.search(r"<Pages>(\d+)</Pages>", app)
     import sectiontags
-    tags = sectiontags.on(root)                          # 4.354.0 (HT-2)
+    tags = sectiontags.on(root)                          # 4.353.0 (HT-2)
     out = []
     for p in root.iter(W_ + "p"):
         st = p.find(f"{W_}pPr/{W_}pStyle")

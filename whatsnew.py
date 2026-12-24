@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.353.0": ["Submission Check still knows a section after its heading is reworded or moved in the draft. Make the Setup puts a hidden tag on each heading, and nobody sees it.",
+                "A heading the draft changed is listed with ours beside it. Accept takes the draft's words or place into our outline, with Undo. Keep Ours leaves it as a heading to fix in the draft.",
+                "Strip setup takes Stationkeeper's hidden tags out of the copy you send, and Leftovers lists any still in a file.",
+                "In Word (Macros 1.69.0), Update Field Codes puts a lost tag back and tags the headings of older documents. Metadata Clean Copy takes the tags out."],
     "4.349.0": ["Page Numbers is a new page, a button beside Page Layout in Formatting. For each part of the volume you pick how its pages count, the section number in front "
                 "(4-39 or I-4), the mark between and where it starts again. Sample pages and the contents lines show it as you change it.",
                 "Check a Draft on that page lists what each section should read, what it reads and why. Fix Page Numbers in a Copy puts it right and leaves the draft alone.",

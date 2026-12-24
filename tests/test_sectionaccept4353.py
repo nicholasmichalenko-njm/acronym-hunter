@@ -1,4 +1,4 @@
-"""4.355.0, HT-3 (open item 274): a tagged section renamed or moved in the draft is listed with our heading and the draft's; Accept
+"""4.353.0, HT-3 (open item 274): a tagged section renamed or moved in the draft is listed with our heading and the draft's; Accept
 puts the draft's name or place in our outline, Keep Ours leaves it as a heading to fix in the draft. Fictional content."""
 import copy, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -1,4 +1,4 @@
-"""4.354.0, HT-2 (open item 274): Make the Setup tags every heading with a hidden bookmark that holds the outline heading's own
+"""4.353.0, HT-2 (open item 274): Make the Setup tags every heading with a hidden bookmark that holds the outline heading's own
 ID, and remembers its words; Submission Check finds a section by its tag first, then by its words as before. Fictional files."""
 import os, re, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
