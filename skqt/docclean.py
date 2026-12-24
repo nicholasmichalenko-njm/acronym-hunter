@@ -47,10 +47,3 @@ def toggle_details(page, on=None):
     page.details_open = (not getattr(page, "details_open", False)) if on is None else bool(on)
     page.side_area.setVisible(page.details_open and page.lib is not None and bool(page.lib.all))
     return page.details_open
-
-
-def menu_item(page, m):
-    """Details, on a document's right-click: ticked while the panel is open."""
-    a = m.addAction("Details", lambda: toggle_details(page))
-    a.setCheckable(True); a.setChecked(bool(getattr(page, "details_open", False)))
-    return a

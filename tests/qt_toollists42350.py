@@ -1,6 +1,6 @@
 """4.235.0 offscreen (step NR2 of the Documents hub, "Nothing runs by itself"; his card N1 of 2026-12-18 19:32 MT, "In each
 tool, suggested by type"; calls c, d and g): Acronyms, Shred and Redlining each keep their own list of documents. A
-document's type only suggests it there; nothing reads it until it is picked in the tool. Add from Documents... puts any
+document's type only suggests it there; nothing reads it until it is picked in the tool. Select a Document... puts any
 document on a list; a document can be on several lists or on none. An effort from before keeps what its tools already
 read on their lists. Fictional (Osprey)."""
 import os, sys, tempfile, time
@@ -56,7 +56,7 @@ w.open_effort("Osprey"); app.processEvents()
 w.go("assign"); app.processEvents()
 pg = w.assign_page
 items = [pg.files.itemText(i) for i in range(pg.files.count())]
-check("Shred: nothing on its list yet; the Customer documents are suggested, then Add from Documents...",
+check("Shred: nothing on its list yet; the Customer documents are suggested, then Select a Document...",
       not SP.pending(w) and "Section L" + SP.SUGG in items and "Section M" + SP.SUGG in items and items[-1] == SP.ADD
       and not any(i.startswith("Notes") for i in items), items)
 check("... and nothing is extracted", not w.read_page.running() and w.review is None)
@@ -80,7 +80,7 @@ w.go("acronyms"); app.processEvents()
 DT.docs_again(ap, force=True)
 box = ap.showing_box
 texts = [box.itemText(i) for i in range(box.count())]
-check("Acronyms: its own list starts empty; Customer documents are suggested in the Document list, then Add from Documents...",
+check("Acronyms: its own list starts empty; Customer documents are suggested in the Document list, then Select a Document...",
       not TL.on(w.ws, "acronyms") and "Section L (suggested: Customer Doc)" in texts and texts[-1] == AL.ADD_WORDS
       and not any(t.startswith("Notes") for t in texts), texts)
 check("... and nothing is scanned", ap.worker is None and not (ap.session.last_scan or {}).get("paths"))

@@ -4,11 +4,7 @@ part-226-redlining-with-no-document-marked.md): Choose a document... lists the e
 prepared from today (a PDF, a picture or, from 4.228.0, a Word file: redlineprep.kind) that are not marked yet. Picking one marks it Redlined
 Deliverable, gives it its tile on Deliverables (as the right-click does) and lists it in Redlining. A file not yet in
 Documents is added there first (decision 183): Add a file goes to Documents. Rules only; nothing leaves the PC."""
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QVBoxLayout
-
 import diag
-from . import design as D
 
 
 def listed(host):
@@ -51,34 +47,6 @@ def mark(host, doc_id):
     return True
 
 
-class ChooseDialog(QDialog):
-    def __init__(self, parent, rows):
-        super().__init__(parent)
-        self.setWindowTitle("Choose a document"); self.setMinimumWidth(480)
-        v = QVBoxLayout(self)
-        v.addWidget(D.label("The effort's PDFs, pictures and Word files. The one you pick is marked Redline.", "muted"))
-        self.list = QListWidget(); v.addWidget(self.list)
-        for did, name, fname in rows:
-            it = QListWidgetItem(f"{name}   ({fname})"); it.setData(Qt.UserRole, did); self.list.addItem(it)
-        if rows:
-            self.list.setCurrentRow(0)
-        self.list.itemDoubleClicked.connect(lambda _i: self.accept())
-        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.add = bb.addButton("Add a file...", QDialogButtonBox.ActionRole)
-        self.added = False
-        self.add.clicked.connect(self._add)
-        bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
-        v.addWidget(bb)
-
-    def _add(self):
-        self.added = True
-        self.reject()
-
-    def picked(self):
-        it = self.list.currentItem()
-        return it.data(Qt.UserRole) if it is not None else None
-
-
 def choose(page, pick=None):
     """The button. pick (tests): a doc id, or "add" for Add a file, with no window. Returns the doc id marked, or None."""
     host = page.host
@@ -91,9 +59,12 @@ def choose(page, pick=None):
             host.status("No PDF, picture or Word file is in Documents yet. Add the file there first.")
             host.go("library")
             return None
-        dlg = ChooseDialog(page, rows)
-        ok = dlg.exec() == QDialog.Accepted
-        pick = "add" if dlg.added else (dlg.picked() if ok else None)
+        import docchoice as DC
+        from . import docpicker as DP                     # 4.338.0 (AD-3): the list every tool has
+        may = {r[0] for r in rows}
+        got = DP.choose(page, "redline", rows=[r for r in DC.rows(host.ws, "redline") if r.id in may], many=False, go="Select",
+                        line="PDFs, pictures and Word files. The one you pick is marked Redline.")
+        pick = got[0].id if got else None
     if pick == "add":
         host.go("library")
         return None

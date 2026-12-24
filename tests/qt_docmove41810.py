@@ -139,7 +139,7 @@ DM.restore(pg, eid); pump()
 check("... Put back returns the reading to its place", [c.get("version") for c in AK.history(w.ws, TV)] == vids, AK.history(w.ws, TV))
 
 # ------------------------------------------------------------------ Move to another effort...: where it is offered
-from skqt import docmoveeffort as DME
+from skqt import movedoc as MD
 from skqt import docstatus as DS, doctree as DT
 import docmove as MV
 pg.refresh(); pump()
@@ -148,33 +148,33 @@ pump()
 check("the document is selected", pg.selected_ids() == [SOW], pg.selected_ids())
 m = DS.row_menu(pg, run=False)
 texts = [a.text() for a in m.actions()]
-check("right-click a document: Move to another effort..., after Move to...", DME.TITLE == "Move to another effort..."
-      and DME.TITLE in texts and texts.index(DME.TITLE) == texts.index("Move to...") + 1, texts)
-dlg = DT.PlaceDialog(pg, "Move to...", "Move 1 document to", DT.choices(pg), "", other=True)
-check("the row's Move to... window ends with Another effort...", dlg.place.itemText(dlg.place.count() - 1) == "Another effort...",
-      [dlg.place.itemText(i) for i in range(dlg.place.count())])
+check("right-click a document: one Move To... line, for every place (4.338.0; was Move to... and Move to another effort...)",
+      [x for x in texts if "ove" in x and "To" in x] == ["Move To..."], texts)
 check("the bar holds no new button", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg) and b.text()]
-      == ["New folder", "Move to..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add Documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
+      == ["New Folder", "Move To..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add Documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
 check("the efforts offered are the others on this PC", MV.targets(w.efforts, "Kestrel") == ["Osprey"], MV.targets(w.efforts, "Kestrel"))
 
 h = MV.holds(s, w.ws, pg.lib, pg.lib.doc(SOW))
 check("what goes with the customer's document: 1 version, 4 finds, 2 of them decided, 1 term only it put on the list",
       (h["versions"], h["finds"], h["decided"], h["listed"]) == (1, 4, 2, ["KLIST"]), h)
-dlg = DME.Dialog(pg, pg.lib.doc(SOW))
+dlg = MD.MoveTo(pg, [pg.lib.doc(SOW)])
 shown = [dlg.to.itemText(i) for i in range(dlg.to.count())]
-check("the window offers the other efforts, then New effort...", shown == ["Osprey", "New effort..."], shown)
+check("the window offers this effort, the others, then New Effort..., New Program... and the Acronym Finder (4.338.0)",
+      shown == ["Kestrel (this effort)", "Osprey", "New Effort...", "New Program...", "Acronym Finder"], shown)
+dlg.to.setCurrentIndex(1)
 check("... says what goes, in words", "Kestrel SOW" in dlg.what.text() and "4 finds" in dlg.what.text()
       and "Osprey" in dlg.what.text(), dlg.what.text())
 check("... and offers the term only this document put on the list, ticked", not dlg.terms.isHidden()
       and dlg.terms.isChecked() and "KLIST" in dlg.terms.text() and "1 term" in dlg.terms.text(), dlg.terms.text())
 check("... its button says Move", dlg.go.text() == "Move")
-dlg2 = DME.Dialog(pg, pg.lib.doc(PWS))
+dlg2 = MD.MoveTo(pg, [pg.lib.doc(PWS)])
+dlg2.to.setCurrentIndex(1)
 check("another document offers its own listed term",
       MV.holds(s, w.ws, pg.lib, pg.lib.doc(PWS))["listed"] == ["KOURS"] and not dlg2.terms.isHidden())
 find("KOURS2", ["Kestrel_PWS.docx (p. 1)", "Kestrel_SOW.docx (p. 9)"])
 s.results["KOURS"]["locations"].append("Kestrel_SOW.docx (p. 9)")
 check("... a listed term found in two documents is offered by neither", MV.holds(s, w.ws, pg.lib, pg.lib.doc(PWS))["listed"] == []
-      and DME.Dialog(pg, pg.lib.doc(PWS)).terms.isHidden())
+      and not MD.MoveTo(pg, [pg.lib.doc(PWS)]).listed)
 s.results["KOURS"]["locations"].remove("Kestrel_SOW.docx (p. 9)"); del s.results["KOURS2"]
 
 # ------------------------------------------------------------------ the target open in another window: nothing moves
@@ -182,15 +182,15 @@ odata = W.data_dir_for(paths["Osprey"])
 other = W.Workspace(odata, "Osprey")
 check("(another window holds Osprey)", other.acquire_lock())
 lk = W.read_json(other.p("lock.json"), {}); lk["pid"] = os.getppid(); W.write_json(other.p("lock.json"), lk)
-out = DME.run(pg, pg.lib.doc(SOW), answer={"into": "Osprey", "terms": True}); pump()
-check("Osprey open in another window: nothing moves, and the reason is said", out is None and pg.lib.doc(SOW) is not None
+out = MD.run(pg, [SOW], answer={"into": "Osprey", "terms": True}, open_it=False); pump()
+check("Osprey open in another window: nothing moves, and the reason is said", not out and pg.lib.doc(SOW) is not None
       and "KSOW" in s.results and "another window" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 os.remove(other.p("lock.json"))
 
 # ------------------------------------------------------------------ the customer's document moves
 trash0 = len(T.entries(w.ws))
-out = DME.run(pg, pg.lib.doc(SOW), answer={"into": "Osprey", "terms": True}); pump()
-check("Move: done, and Kestrel stays open", out == "Osprey" and w.effort_name == "Kestrel", (out, w.effort_name))
+out = MD.run(pg, [SOW], answer={"into": "Osprey", "terms": True}, open_it=False); pump()
+check("Move: done, and Kestrel stays open", out == 1 and w.effort_name == "Kestrel", (out, w.effort_name))
 said = w.statusBar().currentMessage()
 pg = w.library_page; s = w.acronym_page.session
 check("... the document has left Kestrel's Documents", pg.lib.doc(SOW) is None and pg.lib.doc(PWS) is not None)
@@ -223,9 +223,9 @@ check("... the term it alone put on the list is on Osprey's list with its meanin
 check("... Kestrel's other listed term did not go", "KOURS" not in OL.rows)
 
 # ------------------------------------------------------------------ a draft moves with its readings
-out = DME.run(pg, pg.lib.doc(TVID), answer={"into": "Osprey", "terms": True}); pump()
+out = MD.run(pg, [TVID], answer={"into": "Osprey", "terms": True}, open_it=False); pump()
 pg = w.library_page; s = w.acronym_page.session
-check("Move a draft: it leaves Kestrel with its find and its readings", out == "Osprey" and pg.lib.doc(TVID) is None
+check("Move a draft: it leaves Kestrel with its find and its readings", out == 1 and pg.lib.doc(TVID) is None
       and "KDRAFT" not in s.results and AK.history(w.ws, TV) == [], (out, AK.history(w.ws, TV)))
 olib = DOCV.Library(os.path.join(odata, "documents")).load()
 ot = next((d for d in olib.all if d["name"] == TV), None)
@@ -259,8 +259,8 @@ check("Osprey's Documents lists both", {"Kestrel SOW", TV} <= {d["name"] for d i
 pg = w.library_page
 new_dir = os.path.join(tmp, "Merlin home"); os.makedirs(new_dir)
 osow = next(d for d in pg.lib.all if d["name"] == "Kestrel SOW")
-out = DME.run(pg, osow, answer={"name": "Merlin", "folder": new_dir, "terms": False}); pump(20)
-check("New effort...: the effort is made and the document moved into it", out == "Merlin" and "Merlin" in w.efforts.names(), (out, w.efforts.names()))
+out = MD.run(pg, [osow["id"]], answer={"name": "Merlin", "folder": new_dir, "terms": False}); pump(20)
+check("New effort...: the effort is made and the document moved into it", out == 1 and "Merlin" in w.efforts.names(), (out, w.efforts.names()))
 check("... and the effort the move began in is open again, on Documents", w.effort_name == "Osprey" and w.ws is not None
       and all(d["name"] != "Kestrel SOW" for d in w.library_page.lib.all), w.effort_name)
 mpath = (w.efforts.get("Merlin") or {}).get("path", "")

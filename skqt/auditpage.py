@@ -14,7 +14,7 @@ import effortfolders as EF
 import formatlines as FL
 import newestdraft as ND
 import prodfix as PF
-from . import design as D
+from . import design as D, docpicker
 from counted import s as _pl
 
 EXTS = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm")
@@ -33,12 +33,12 @@ class AuditPage(QWidget):
                      "applies to it. Read only: nothing is changed and no copy is made. Fix a Copy makes a dated copy with "
                      "fixes.", key=True,
                      actions=[D.button("Add the Volumes folder", None, lambda: self.add_volumes(), "Every Word, Excel and PowerPoint file in the effort's Volumes folder"),
-                              D.button("Add files...", None, lambda: self.add_files()),
+                              D.button("Select a Document...", None, lambda: self.add_files(), "Any document on Documents"),
                               D.button("Take out", "ghost", lambda: self.remove())])
         self.files = QListWidget(); self.files.setSelectionMode(QAbstractItemView.ExtendedSelection); self.files.setMaximumHeight(110)
         top.add(self.files)
         row = QHBoxLayout()
-        self.status = D.label("Add files, then Audit.", "muted"); row.addWidget(self.status, 1)
+        self.status = D.label("Select documents, then Audit.", "muted"); row.addWidget(self.status, 1)
         self.export_btn = D.button("Export findings...", None, lambda: self.export(), "Every finding of every file, in one workbook")
         self.run_btn = D.button("Audit", "primary", lambda: self.run(), "Check every listed file against its standards")
         row.addWidget(self.export_btn); row.addWidget(self.run_btn)
@@ -87,17 +87,31 @@ class AuditPage(QWidget):
     def refresh(self):
         if self.host.ws is not None and not self.running():
             self.newer_drafts()
+            self.take_carried()
         self.empty_state()
+
+    def take_carried(self):
+        """4.338.0 (AD-3, call k): the document he was just working on, listed and picked; nothing is checked."""
+        did = docpicker.fresh(self)
+        if not did:
+            return
+        p = next((r.path for r in docpicker.rows_for(self.host, "audit") if r.id == did), "")
+        self.files.clearSelection(); self.wanted = p
+        if p:
+            self.add_paths([p])
+            i = next((i for i, x in enumerate(self.paths()) if os.path.normcase(x) == os.path.normcase(p)), -1)
+            self.files.setCurrentRow(i)
 
     def newer_drafts(self):
         """4.313.0 (G13): a listed draft gives way to its next draft, and a volume's first draft joins the list. What was
         added or removed by hand is left as it is."""
         ws = self.host.ws
         if getattr(self, "_new_for", None) is not ws:
+            if getattr(self, "_new_for", None) is not None and self._new_for.root != ws.root:   # 4.338.0 (AD-3, call k): the effort
+                self.files.clear(); self.results = {}; self.wanted = ""; self.fill()            # before keeps its own files
             self._new_for, self._new_seen, self._vols = ws, {}, set()
             if self.files.count():                           # files picked before this effort was opened: only they are checked
-                d = EF.folder(self.host.effort_path, "volumes", make=False)
-                self._vols = {os.path.join(d, f) for f in os.listdir(d)} if os.path.isdir(d) else set()
+                self._vols = set(self.drafts())
         lib, n = ND.DV._library(ws), 0
         for i in range(self.files.count()):
             it = self.files.item(i)
@@ -118,7 +132,7 @@ class AuditPage(QWidget):
         from .emptyview import blank                       # 4.309.0: no files, the sentence and its button; the lists after an audit
         none = not self.files.count() and not self.results
         blank(self, self.layout(), none, ("No files to check yet", "Each file is checked against its volume's rules. Nothing is changed.",
-                                          "Add files...", lambda: self.add_files(),
+                                          "Select a Document...", lambda: self.add_files(),
                                           ("Add the Volumes folder", lambda: self.add_volumes(), "Every file in the effort's Volumes folder")),
               (self.top_card, self.split))
         self.split.setVisible(bool(self.results))
@@ -139,20 +153,28 @@ class AuditPage(QWidget):
     def add_volumes(self, quiet=False):
         if not self.host.effort_path:
             if not quiet:
-                self.status.setText("Open an effort first, or Add files...")
+                self.status.setText("Open an effort first, or Select a Document...")
             return 0
         d = EF.folder(self.host.effort_path, "volumes", make=False)   # 4.52.0: looking makes no folder (a program has none)
-        paths = [os.path.join(d, f) for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
         if quiet:                                            # 4.313.0 (G13): once each, and never a draft's earlier version
-            old = ND.older(self.host.ws, paths) if len(paths) > 1 else set()
-            paths, fresh = [p for p in paths if p not in old], getattr(self, "_vols", set())
-            paths = [p for p in paths if p not in fresh]; fresh.update(paths)
+            fresh = getattr(self, "_vols", set())
+            paths = [p for p in self.drafts() if p not in fresh]; fresh.update(paths)
+        else:
+            paths = [os.path.join(d, f) for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
         n = self.add_paths(paths)
         if not quiet:
             self.status.setText(f"{n} file{_pl(n)} added from the Volumes folder." if n else "No new Word, Excel or PowerPoint files in the Volumes folder.")
         return n
 
+    def drafts(self):
+        """4.338.0 (AD-3): the documents Check a Draft starts with, whatever folder they are in (a program's, all of them)."""
+        return [r.path for r in docpicker.rows_for(self.host, "audit") if r.suggested]
+
     def add_files(self, paths=None):
+        if paths is None and self.host.ws is not None:
+            have = {os.path.normcase(p) for p in self.paths()}
+            rows = [r for r in docpicker.rows_for(self.host, "audit") if os.path.normcase(r.path) not in have]
+            return self.add_paths([r.path for r in docpicker.choose(self, "audit", rows=rows)])
         if paths is None:
             paths, _ = QFileDialog.getOpenFileNames(self, "Files to audit", "", "Word, Excel and PowerPoint (*.docx *.docm *.xlsx *.xlsm *.pptx *.pptm)")
         return self.add_paths(paths or [])

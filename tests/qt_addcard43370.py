@@ -10,6 +10,7 @@ os.environ.update(QT_QPA_PLATFORM="offscreen", AH_TEST="1", SK_SANDBOX_TEMP="tem
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
+import hangguard
 import deliverables as DL, docfolders as F, docintake as DI, docxw, effortfolders as EF, effortrec as RR, owntypes as OT, pdfmini, programs as PG, typemarks as T
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
@@ -218,4 +219,4 @@ shows = [pg.type_f.itemText(i) for i in range(pg.type_f.count())]
 check("... and an effort's again in an effort", "Customer Doc" in shows and "ECN Report" not in shows and "Open the Effort's Folder" in pg.foot.text(), shows)
 w.close()
 print(f"\n{sum(checks)}/{len(checks)} checks passed")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)

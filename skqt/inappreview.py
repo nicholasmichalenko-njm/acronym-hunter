@@ -89,6 +89,7 @@ class GraphicsReviewPage(QWidget):
         w = ReviewWindow(store, h.version, edition="app", me=key[2], designer=key[3])
         w.setWindowFlags(Qt.Widget)
         __import__("skqt.inappcheck", fromlist=["x"]).install(w, h)   # 4.287.0 (GI-C): Check acronyms, read only
+        __import__("skqt.picsfromdocs", fromlist=["x"]).install(w, h)   # 4.338.0 (AD-3): pictures from Documents
         self.v.addWidget(w)
         w.show()
         self.win, self.key = w, key

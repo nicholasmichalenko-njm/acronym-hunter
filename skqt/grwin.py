@@ -527,7 +527,11 @@ class ReviewWindow(Packs, QMainWindow):
             got["w"], got["h"] = img.width(), img.height()
         return got
 
+    picker = None                              # 4.338.0 (AD-3): in Stationkeeper, Documents' list first (skqt/picsfromdocs)
+
     def upload(self, paths=None):
+        if paths is None and self.picker is not None and self.picker():
+            return
         paths = paths if paths is not None else self._choose(True)
         added = None
         for path in paths:

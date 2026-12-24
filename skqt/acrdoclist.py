@@ -18,7 +18,7 @@ import toollists as TL
 
 TOOL = "acronyms"
 ADD, SCAN = "+add", "+scan:"
-ADD_WORDS = "Add from Documents..."
+ADD_WORDS = "Select a Document..."
 
 
 def _lib(page):

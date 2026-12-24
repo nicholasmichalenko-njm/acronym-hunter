@@ -36,8 +36,8 @@ def install(page):
     bar = page.bar
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
-    page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
-    page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
+    page.b_newfolder = bar.add("New Folder", lambda: new_folder(page), "A folder inside the folder that is open")
+    page.b_move = bar.add("Move To...", lambda: move_to(page), "Move the selected documents to another folder, effort or program, or to the Acronym Finder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),
                            "The selected program documents against the standards. Changes nothing.")
     page.b_submit = bar.add(OF.SUBMIT, lambda: OF.submission_check(page.host, OF.selected_docs(page, (".docx",)) or None),
@@ -323,15 +323,6 @@ class _Keys(QObject):
             toggle(page, d["id"], False)
             return True
         return False
-
-
-# ---------------------------------------------------------------------------------------------- the right-click
-def menu_items(page, m, d):
-    """On a document's right-click: Compare with the one before, and Show or Hide older versions."""
-    if d is None or len(d.get("versions") or []) < 2:
-        return
-    m.addAction("Compare with the one before", lambda: compare(page, d=d))
-    m.addAction("Hide older versions" if is_open(page, d) else "Show older versions", lambda: toggle(page, d["id"]))
 
 
 def version_menu(page, r, at=None, run=True):

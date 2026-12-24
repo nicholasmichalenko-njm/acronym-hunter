@@ -237,27 +237,6 @@ MARKS = (("shred", "Customer Doc"), ("reference", "Reference"), ("fill", "Form t
          ("redline", "Redline"))
 
 
-def menu(page, m, d):
-    """The Type and Source parts of a document's right-click menu."""
-    lib = page.lib
-    if getattr(page, "focus", False):                 # 4.172.0 (DH3): Type (skqt/typetags.py)
-        um = __import__("skqt.typetags", fromlist=["x"]).menu(page, m, d)
-    else:
-        um = m.addMenu("Purpose")
-        for k, n in MARKS:
-            a = um.addAction(n, lambda k=k: toggle(page, k)); a.setCheckable(True); a.setChecked(has(lib, d, k))
-            if k == "reference":
-                um.addSeparator()
-    if lib.returns_of(d):
-        m.addAction("Open its deliverable", lambda: open_tile(page, d))
-    sm = m.addMenu("Source")
-    cust = d.get("category", "customer") in ("customer", "bidders", "qa")
-    for key, n in (("customer", "Customer"), ("ours", "Internal")):
-        a = sm.addAction(n, lambda key=key: set_source(page, key)); a.setCheckable(True)
-        a.setChecked(cust == (key == "customer"))
-    return um, sm
-
-
 def set_source(page, side, ids=None):
     """Customer or Internal for the selected documents. Nothing moves on disk: only whose the document is."""
     lib = page.lib

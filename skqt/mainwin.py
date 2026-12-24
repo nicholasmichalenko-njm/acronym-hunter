@@ -1069,7 +1069,7 @@ class MainWindow(QMainWindow):
         if NE.wanted(self, step):                    # the entry itself; a page reached another way keeps its own say
             pg = self.noeffort_page.show_for(step)
         else:
-            pg = self.pages[step]
+            pg = self.pages[step]; dp = __import__("skqt.docpicker", fromlist=["x"]); dp.leaving(self); dp.arriving(self, step)   # 4.338.0 (AD-3)
             __import__("skqt.stdbar", fromlist=["x"]).entering(self, step)   # 4.175.0: the side in view, before the page reads
             __import__("skqt.macrotake", fromlist=["x"]).run(self)          # 4.269.0 (MC1): the macros' captures come in
             if hasattr(pg, "refresh"):

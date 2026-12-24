@@ -1352,6 +1352,9 @@ class HomePage(QWidget):
                 p = d.get("file", "")
                 if p.lower().endswith(".docx") and os.path.isfile(p) and p not in [x[1] for x in out]:
                     out.append((d["name"], p))
+            import docchoice as DC                               # 4.338.0 (AD-3): Documents' drafts, whatever folder they are in
+            have = {os.path.normcase(x[1]) for x in out}
+            out += [(r.name, r.path) for r in DC.rows(h.ws, "techedit", vdir) if r.id and r.suggested and os.path.normcase(r.path) not in have]
         except Exception:
             diag.swallowed()
         return out

@@ -71,10 +71,9 @@ ap.host.status = lambda *a, **k: said.append(a[0] if a else "")
 SL.choose(ap, run=False)
 ap.host.status = real
 check("it does not say the effort has no documents", not any("No documents" in s for s in said), said)
-check("... and opens the window with a box for each", len(getattr(ap, "_select_boxes", []) or []) == 2,
-      [cb.text() for cb, _g in getattr(ap, "_select_boxes", []) or []])
-from PySide6.QtWidgets import QLabel
-heads = [x.text() for x in ap._select_dialog.findChildren(QLabel)]
+check("... and opens the window with a box for each", len(ap._select_dialog.shown()) == 2,
+      ap._select_dialog.shown())
+heads = ap._select_dialog.heads
 check("... under the heading Other documents in this effort", SL.OTHER_HEAD in heads, heads)
 ap._select_dialog.close()
 

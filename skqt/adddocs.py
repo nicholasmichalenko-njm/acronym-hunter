@@ -326,7 +326,7 @@ class AddDialog(QDialog):
                     b.addItem(T.name(k), k)
         if k and w["here"] is None and not w["fol"].by_hand and T.gives(self.lib, w["fol"].value() or "") != k:
             want = self.place_for(k)
-            if want is not None:
+            if want is not None and not (w["fol"].value() or "").startswith(want + "/"):   # 4.338.0: a folder in it stays
                 w["fol"].set_to(want)
         self.show_row(r)
 

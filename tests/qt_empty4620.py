@@ -55,7 +55,7 @@ check("Deliverables with none: the sentence and + Deliverable..., nothing else",
       and not dp.view.isVisibleTo(w) and not dp.detail.isVisibleTo(w), seen(dp))
 w.go("redline"); app.processEvents()
 rp = w.redline_page
-check("Redlining with nothing marked: one line, one button, no tab bar for one tab", seen(rp) == ["Choose a document..."] and w._tab_keys == []
+check("Redlining with nothing marked: one line, one button, no tab bar for one tab", seen(rp) == ["Select a Document..."] and w._tab_keys == []
       and not w.page_tabs_box.isVisibleTo(w), (seen(rp), w._tab_keys))
 w.go("matrix"); app.processEvents()
 mp = w.matrix_page
@@ -84,13 +84,8 @@ lp.table.selectRow(0); app.processEvents()
 check("the panel on the right stays closed when a document is picked", not lp.side_area.isVisibleTo(w))
 m = __import__("skqt.docstatus", fromlist=["x"]).row_menu(lp, run=False)
 acts = {a.text(): a for a in m.actions()}
-check("the right-click has Details, not ticked", "Details" in acts and acts["Details"].isCheckable() and not acts["Details"].isChecked(), list(acts))
-acts["Details"].trigger(); app.processEvents()
-check("Details opens the panel, on the document picked", lp.side_area.isVisibleTo(w) and lp.details_open and "Statement of Work" in lp.d_name.text(), lp.d_name.text())
-lp.fill(); app.processEvents()
-check("... and it stays open while the list is filled again", lp.side_area.isVisibleTo(w))
-DC.toggle_details(lp); app.processEvents()
-check("Details again closes it", not lp.side_area.isVisibleTo(w))
+check("the right-click has Details..., a window of its own (4.338.0; it opened a panel on the right before)", "Details..." in acts
+      and not acts["Details..."].isCheckable(), list(acts))
 w.close()
 print(f"QT EMPTY 4620 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

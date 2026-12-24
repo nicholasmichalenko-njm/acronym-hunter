@@ -305,23 +305,3 @@ def fill(page, docs, item):
     from . import docgroups as DG
     DG.fill(page, docs, item)
     return True
-
-
-# ------------------------------------------------------------------ the right-click menu
-def more_items(page, m, d):
-    """4.6.0: what left the panel, at the end of the row's menu."""
-    if not getattr(page, "focus", False) or d is None:
-        return
-    m.addSeparator()
-    if d.get("category", "customer") == "customer":
-        m.addAction("Initial and kind...", lambda: page.identity())     # 4.172.0 (DH3): Type is the document's type now
-        __import__("skqt.docgroups", fromlist=["x"]).menu(page, m, d)
-    m.addAction("More about this document...", lambda: page.doc_menu(page.table.viewport().mapToGlobal(
-        page.table.visualRect(page.table.currentIndex()).bottomLeft())))
-    try:
-        import ctxdocs as CX
-        nt = len(CX.Store(page.host.ws.root).load().of_doc(d["id"]))
-    except Exception:  # noqa: BLE001
-        nt = 0
-    if nt:
-        m.addAction(f"See where its text went ({nt})...", lambda: page.show_taken())

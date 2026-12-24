@@ -357,7 +357,8 @@ GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
   "Graphic designer, Production, the proposal manager and Admin are the designer side: they resolve threads and upload "
   "new versions. Authors and reviewers mark up and decide; authors outside Stationkeeper use the Graphics Review zip.",
   "When a graphic needs review rounds before it goes in the draft.",
-  ["Upload pictures with the plus beside FILES, or drop them on the page.",
+  ["Press the plus beside FILES to pick pictures from Documents, or the pictures inside a document. Add a File From This PC... uploads others; "
+   "dropping them on the page works too.",
    "Pick a tool above the picture and draw; every mark has a thread in Comments.",
    "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
    "On a new version, press Fixed or Not Fixed on each comment from the version before, and use the row above the picture "

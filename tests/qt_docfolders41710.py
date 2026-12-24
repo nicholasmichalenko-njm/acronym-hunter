@@ -195,11 +195,11 @@ check("the effort opens with every moved file where it was put", all(os.path.isf
 # ------------------------------------------------------------------ a folder: rename, move, delete
 m = DT.folder_menu(pg, node("p:Teaming"), run=False)
 check("right-click a folder: New folder inside..., Rename..., Move to..., Delete, Files here are... (4.172.0), Color... (DF1), Show in File Explorer",
-      [a.text() for a in m.actions()] == ["New folder inside...", "Rename...", "Move to...", "Delete", "Files Here Are...", "Color...", "Show in File Explorer"]
+      [a.text() for a in m.actions()] == ["New Folder Inside...", "Rename...", "Move To...", "Delete", "Files Here Are...", "Color...", "Show in File Explorer"]
       and all(a.isEnabled() for a in m.actions()), [a.text() for a in m.actions()])
 m = DT.folder_menu(pg, node("p:02_customer documents"), run=False)
 off = [a.text() for a in m.actions() if not a.isEnabled()]
-check("the customer's folder cannot be renamed, moved or deleted here", off == ["Rename...", "Move to...", "Delete"], off)
+check("the customer's folder cannot be renamed, moved or deleted here", off == ["Rename...", "Move To...", "Delete"], off)
 check("All folders, Made by the app and Trash have no folder menu", DT.folder_menu(pg, node(DT.ALL), run=False) is None
       and DT.folder_menu(pg, node(DT.TRASH), run=False) is None)
 tree.setCurrentItem(node("p:Teaming")); app.processEvents()

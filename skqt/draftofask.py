@@ -11,7 +11,6 @@ import draftof as DO
 from . import design as D
 from counted import s as _pl
 
-ITEM = "Draft of..."
 NEW = "*new"
 AS_VERSION = "Make it a new version of that draft"
 
@@ -142,12 +141,3 @@ def change(page, d, answer=None, taken=None, run=True):
     _done(page, f"{d.get('name')} is now the draft of {DO.words(value)}."
           + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))
     return now
-
-
-def menu_item(page, m, d):
-    """Draft of..., on a draft's right-click."""
-    if d is None or not d.get("draft"):
-        return None
-    a = m.addAction(ITEM, lambda: change(page, d))
-    a.setToolTip(f"Now: {DO.words(d.get('volume'))}. Change the volume this draft is of")
-    return a

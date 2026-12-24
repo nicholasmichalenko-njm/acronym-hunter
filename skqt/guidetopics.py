@@ -485,7 +485,7 @@ TOPICS = [
   "claims without proof and leftovers from reused text. Every finding is a suggestion you accept or skip.",
   "Before a color review on a complete draft (Full copy review), after authors merge (Consistency and mechanics), and in "
   "the last hour before the PDFs (Last look).",
-  ["Pick the draft (the effort's Volumes folder, or Add files... for any Word file) and the level, then press Review.",
+  ["Pick the draft (any Word file on Documents; the last line of the list adds one from this PC) and the level, then press Review.",
    "Filter by group, Fix or Check, and status. Select a finding: its sentence, the words marked, the suggestion and why.",
    "Accept puts the fix in the edited copy. Skip here leaves this place alone on every later review and draft. Skip in this effort "
    "turns the rule off for the effort. Add to the style sheet makes a term the effort's own, or a word known.",
@@ -615,7 +615,7 @@ TOPICS = [
   "fonts, tables, captions, the TOC, cross-references, pages, headers and footers, lists, terms, sheets, slides and "
   "graphics. Read only: nothing is changed and no copy is made, so it is safe on a file others have open on SharePoint.",
   "Before each color review and before production, on every volume; and any time someone asks whether a file meets the standard.",
-  ["Add the Volumes folder (or Add files...). Each file uses its volume in Formatting, as Fix a Copy would.",
+  ["Press Select a Document... to add drafts from Documents. Each file uses its volume in Formatting, as Fix a Copy would.",
    "Press Audit. The results show what each area found, per file.",
    "Click a file to see its findings; pick an area to narrow them.",
    "Export findings... makes a workbook of every finding, for the editors."],

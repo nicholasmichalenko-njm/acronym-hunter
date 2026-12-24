@@ -89,12 +89,13 @@ t.selectRow(0)
 check("a group's line selects nothing", pg.selected_ids() == [], pg.selected_ids())
 
 pg.select(dF["id"])
-m = QMenu(); pm = DG.menu(pg, m, lib.doc(dF["id"]))
-check("right-click a customer document: Package lists As issued and the amendment, the current one ticked",
-      pm is not None and [(a.text(), a.isChecked()) for a in pm.actions()] == [("As issued", True), ("Amendment 1", False)],
-      [(a.text(), a.isChecked()) for a in pm.actions()] if pm else None)
+from skqt.docdetails import Details
+box = Details(pg, lib.doc(dF["id"])).arrived
+check("a customer document's Details... (4.338.0): Arrived As lists As issued and the amendment, the current one ticked",
+      box is not None and [(box.itemText(i), i == box.currentIndex()) for i in range(box.count())] == [("As issued", True), ("Amendment 1", False)],
+      box and [box.itemText(i) for i in range(box.count())])
 check("... not offered on the amendment itself or on an Internal document",
-      DG.menu(pg, QMenu(), lib.doc(dA["id"])) is None and DG.menu(pg, QMenu(), lib.doc(dN["id"])) is None)
+      Details(pg, lib.doc(dA["id"])).arrived is None and Details(pg, lib.doc(dN["id"])).arrived is None)
 n = DG.set_package(pg, dA["id"])
 rows = col0()
 iA = next(r for r in range(t.rowCount()) if t.item(r, 0).text().startswith("Amendment 1   "))

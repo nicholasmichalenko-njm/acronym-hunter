@@ -79,13 +79,11 @@ check("Exceptions: each tracked change a row with the customer's number", rows a
 xl = ep.export("xlsx")
 check("... exported to Excel in the Redlines folder", xl and os.path.isfile(xl) and " - exceptions - " in xl, xl)
 w.go("library"); lp = w.library_page; lp.refresh(); lp.select(dL["id"]); app.processEvents()
-m = DS.row_menu(lp, run=False)
-act = next((a for a in m.actions() if a.text() == "Prepare for redline"), None)
 rows_now = {r[0]: r for r in lp.status_now} if hasattr(lp, "status_now") else {}
 check("Documents: the panel says when it was prepared", rows_now.get("For redline", ("", ""))[1].startswith("Prepared 20"), rows_now.get("For redline"))
-act.trigger() if act else None; app.processEvents()
-check("... and the row's menu opens Redline > Prepare on the document", act is not None and w.stack.currentWidget() is pp
-      and pp.table.currentRow() == 0)
+ok = DS.prepare_redline(lp, lp.lib.doc(dL["id"])); app.processEvents()
+check("... and Prepare for Redline opens Redline > Prepare on the document (from its tile; off the menu in 4.338.0)", ok
+      and w.stack.currentWidget() is pp and pp.table.currentRow() == 0)
 w.close()
 print(f"QT REDLINE 480 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

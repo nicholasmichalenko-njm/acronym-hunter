@@ -313,9 +313,8 @@ SHRED: ONE MENU ON THE RIGHT (4.112.0)
 ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
 - Acronyms is a menu item again, after Drafts. Head start: the customer's documents, page by page, with the whole
   list. Our drafts: each volume's draft against the list. Drafts opens on Status.
-- On Documents, right-click a document (or select it and use More) and choose Make it a deliverable... Say what
-  has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
-  the same as ticking that Type: the file stays in Documents and the deliverable on the Deliverables page points at it.
+- On Documents, right-click a document, choose Type, and pick Form to Fill In, File to Submit or Redline to make it a
+  deliverable (4.338.0): the file stays in Documents and the deliverable on the Deliverables page points at it.
 
 THE CARD FOR A FIND TO DECIDE (4.168.0)
 - The term, with Fix the reading (F) beside it, then a line saying where the find is.
@@ -1160,9 +1159,8 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
 A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
-  - Documents: right-click a document and pick Move to another effort..., or press Move to... on the row and pick
-    Another effort... at the end of the list. Pick an effort on this PC, or New effort... (its name and where it is
-    saved). The window says what goes: the versions, the finds, how many are decided, a draft's readings.
+  - Documents: right-click a document and pick Move To..., or press Move To... on the row (4.338.0: one window for
+    every place). Pick an effort or a program on this PC, or New Effort... (its name and where it is saved). The window says what goes: the versions, the finds, how many are decided, a draft's readings.
   - What goes: the document and every version with its file, its acronym finds with their places, what was decided
     about those terms (in the list, Not a term, a form, a plural, Later), a draft's readings on Changes and which
     draft was read. The acronym scan is not run again. A term the other effort has already decided keeps its
@@ -1177,7 +1175,7 @@ A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
   - The Acronyms tab row in an effort says In: and the effort's name, nothing else.
 
 TAKE OUT TO THE ACRONYM FINDER (4.190.0)
-  - On Documents, right-click a document: Take out to the Acronym Finder... makes it a job of its own in the Acronym
+  - On Documents, right-click a document, pick Move To... and then Acronym Finder: this makes it a job of its own in the Acronym
     Finder, named by the document, with its files, its finds, what was decided about them and its listed terms.
   - The terms only it put on the effort's list leave that list when ticked. A draft's readings stay in the Trash.
   - The document leaves the effort through the Trash, so Put back returns it. The Finder opens on the job.
@@ -1275,7 +1273,7 @@ A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
     the draft's figures names the figure.
   - A term from our draft counts its uses in the draft. Changes counts nothing for a first draft.
-  - An empty Decide page offers Select a file... (the effort's documents, to tick and read) and Add a file....
+  - An empty Decide page offers Select a Document... (the effort's documents, to tick and read) and Add a file....
   - After each decision the next find is in the middle of the picture, at the zoom you set. Tick Keep my zoom and
     place and the picture stays where you put it.
   - The page fits the window: no scroll bar on the right, and the foot of the picture is no longer below the window.
@@ -1713,7 +1711,7 @@ CROSS-REFERENCES: CHANGES SINCE THE LAST DRAFT (4.254.0)
     Click a group's heading to fold or open it. Fixed since and OK start folded.
   - A reference is matched by its sentence and what it points to, not by where it sits. A reworded sentence counts as
     new. One you skipped on Draft 2 stays Skipped. One accepted on Draft 2 that is still a problem says so.
-  - A draft with no earlier version, or one picked with Add files that is not on Documents, shows the list as before.
+  - A draft with no earlier version, or one that is not on Documents, shows the list as before.
     Other kinds are not grouped.
 TECHNICAL EDITING: CROSS-REFERENCES IN COPY REVIEW (4.253.0)
   - Copy Review checks every cross-reference in the draft. Pick the kind Cross-references to see them all, fine ones
@@ -1823,12 +1821,12 @@ EACH TOOL KEEPS ITS OWN LIST OF DOCUMENTS (4.235.0)
   - Shred, Acronyms and Redlining each work on the documents added there. A document can be on any number of them.
   - A document's type only suggests it (Customer document on Shred and Acronyms, Draft on Acronyms, To redline on
     Redlining). Nothing is read until you pick it in the tool.
-  - Add from Documents... in Shred's document list and in Acronyms' Document list adds any document; Redlining's
+  - Select a Document... (4.338.0; it was Add from Documents...) in Shred's document list and in Acronyms' Document list adds any document; Redlining's
     suggested rows have Add. Scan again on Acronyms reads every document on its list.
   - An effort from before keeps what its tools already read on their lists.
 NOTHING RUNS BY ITSELF (4.234.0)
   - Adding a document starts no tool. Shred extracts a document when you pick it on its list; Acronyms scans the
-    documents you pick with Select a file.
+    documents you pick with Select a Document....
   - A new version of a document already in the shred is listed on Shred as new, and read when you pick it.
   - A draft filed on Documents is offered under the Acronyms tabs ("Draft 4 of Technical Volume is new.") and read
     only when you press Check it.
@@ -1903,7 +1901,7 @@ ACRONYMS: PART OF A WORD (4.218.0)
     the reading splits the word. Found on its own, it is still a find. Undo takes it back.
   - The rule is listed in Finding rules, with Take off.
 ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
-  - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's
+  - Acronyms > Select a Document... (Select a file... before 4.338.0) lists every document in the effort's Documents that can be read: the customer's
     documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
   - An other document ticked is read with the files read before, as a customer's document is.
 
@@ -2312,12 +2310,12 @@ SHRED: COMPLIANCE LANGUAGE ON ANY WORDS (4.18.0)
     and ours use the same words. Word's style names stay Heading 1 to 9.
 
 DOCUMENTS: REPLACE A FILE, DELETE INTO THE TRASH; HEADINGS WITH LEVELS (4.17.0)
-  - A document's right-click (and its More): Replace the file... puts the picked file in place of the document's
+  - A document's right-click, Add New Version..., Replace the file (4.338.0: a choice in that window) puts the picked file in place of the document's
     file, under the same name. It stays the same document and the same version (no Amendment 1), and the shred reads
     it again: pieces whose sentence stayed keep every decision, a changed sentence keeps its piece and decisions with
     the new words (marked Changed when the file was replaced), new sentences arrive as new pieces, and pieces whose
     sentence is gone go to the Trash. The old file goes to the Trash too.
-  - A file edited where it sits in Customer documents: the right-click says Read it again, and adding it again offers
+  - A file edited where it sits in Customer documents: Add New Version... offers Read its file again, and adding it again offers
     "The same document, edited: replace the file" (chosen for you), not a new version.
   - Delete... (a document) and Delete this version... (a version's right-click) ask first, naming the versions, files
     and shred pieces that go with it, with Cancel the default. Everything moves to the effort's Trash; Undo (Ctrl+Z on
@@ -3359,8 +3357,8 @@ SHRED AND COMPARE (3.55.0)
     find its requirements.
 
 TECHNICAL EDIT (3.54.0)
-  - A space of its own for copy review: the editor's pass on the words of a Word draft, by rules. Pick the draft (the
-    effort's Volumes folder, or Add files...), the level (Full copy review, Consistency and mechanics, Last look) and
+  - A space of its own for copy review: the editor's pass on the words of a Word draft, by rules. Pick the draft (any
+    Word file on Documents), the level (Full copy review, Consistency and mechanics, Last look) and
     press Review.
   - Starter rules: mechanics (doubled words, spaces, open quotes, en dashes for ranges, spelling against an English word
     list and your dictionaries), consistency (one term written two ways, Government, units), Chicago style (numbers one
@@ -5884,3 +5882,28 @@ ADD DOCUMENTS, FOR EFFORTS AND FOR PROGRAMS (4.337.0)
     In or a File to Submit: its deliverable.
   - A program's files go to Program Documents. No folder is asked.
   - The Used By column is gone. No type is fine, and nothing is said about it.
+
+SELECT A DOCUMENT IN EVERY TOOL (4.338.0)
+  - Shred, Acronyms, Redlining, Copy Review, Readability, Check a Draft, Fix a Copy and Graphics Review pick from the same
+    list, read from Documents: every document the tool can read, in any folder, those its type suggests first. Each line
+    has the folder and the version. No type is needed.
+  - Add a File From This PC... is in the same list. The file goes to Documents first, then the tool opens with it ready.
+  - The document you were just working on is ready to pick in the next tool you open. It is only picked; nothing runs. A
+    tool that cannot read it opens with nothing picked. Opening another effort or program forgets it.
+  - After you open another effort or program, no tool lists a file of the one before. A program's documents are listed.
+  - Graphics Review's plus lists the pictures on Documents, and the Word and PowerPoint files that can hold some; you pick
+    which of a document's pictures come in. Drawings in Windows metafile form are left out.
+
+A SHORT RIGHT-CLICK, MOVE TO, AND DETAILS (4.338.0)
+  - A document's right-click is the same few lines each time: Open, Show in Folder, Type, Rename..., Move To..., Add New
+    Version..., Compare with Last Version (when it has two), Details... and Delete... . A program's document has no Details.
+  - Move To... takes one document or several to a folder of this effort, another effort, a program, a new effort or
+    program, or the Acronym Finder. An effort asks the folder; a program keeps its files in Program Documents.
+  - Between an effort and a program the window asks the type, since their lists differ. A type both have is kept. No Type
+    is fine.
+  - A document's versions, finds, decisions and readings go with it. It leaves through the Trash here, so Put Back returns
+    it. A program that already has a document of that name gets it as Name (2).
+  - Add New Version... asks what the new file is: the next version, or the same version with its file replaced. A file
+    edited where it sits can be read again there.
+  - Details..., for an effort's documents, holds Source, Short Name, Kind, Arrived As, Date, Draft Of and Tags, and only
+    those the document has. Open Its Deliverable, Apply Its Instructions... and Back in Force are there too.

@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.338.0": ["A document's right-click is short, the same few lines each time. What only some documents have is in Details... (source, short name, kind, date, draft of, tags).",
+                "Move To... takes a document, or several, to another effort or a program, with its versions and its acronym work; or to a folder here, or the Acronym Finder.",
+                "Add New Version... also replaces the file of the version you have.",
+                "Every tool has the same Select a Document list, read from Documents. The document you were just working on is ready to pick in the next tool; nothing runs by itself.",
+                "Graphics Review takes pictures from Documents, and the pictures inside a Word or PowerPoint document.",
+                "Fixed: after you opened another effort or a program, Copy Review, Readability, Check a Draft and Fix a Copy still listed the drafts of the one before."],
     "4.337.0": ["Add Documents shows each file's own Type and Folder (your pick of 2026-12-23: \"Each file shows its own\"). With two or more files, Set All Files To fills in "
                 "every row. The line at the top that every row followed is gone.",
                 "Documents of a program go to Program Documents. No folder is asked, and a program has its own types: ECN Report, Engineering Report, Test Document, "

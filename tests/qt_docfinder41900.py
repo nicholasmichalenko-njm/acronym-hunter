@@ -87,7 +87,7 @@ pg = w.library_page
 pg.refresh(); pump()
 
 # ------------------------------------------------------------------ where it is offered
-from skqt import docfinderout as DFO, docmoveeffort as DME, docstatus as DS
+from skqt import docfinderout as DFO, docstatus as DS, movedoc as MD
 from PySide6.QtWidgets import QAbstractButton
 import docfinder as DF
 from skqt import acrtool as AT
@@ -95,16 +95,17 @@ check("the job's list file name is the Finder's own", DF.LIST_NAME == AT.LIST_NA
 pg.select(SOW); pump()
 m = DS.row_menu(pg, run=False)
 texts = [a.text() for a in m.actions()]
-check("right-click a document: Take out to the Acronym Finder..., right after Move to another effort...",
-      DFO.TITLE == "Take out to the Acronym Finder..." and DFO.TITLE in texts and texts.index(DFO.TITLE) == texts.index(DME.TITLE) + 1, texts)
+check("the Acronym Finder is a place in the Move To... window (4.338.0; a right-click of its own before)",
+      "Move To..." in texts and not any("Finder" in x for x in texts), texts)
 check("the bar holds no new button", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg) and b.text()]
-      == ["New folder", "Move to..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add Documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
-dlg = DFO.Dialog(pg, pg.lib.doc(SOW))
+      == ["New Folder", "Move To..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add Documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
+dlg = MD.MoveTo(pg, [pg.lib.doc(SOW)])
+dlg.to.setCurrentIndex(dlg.to.findData(MD.FINDER))
 check("the window says what goes, in words", "Kestrel SOW" in dlg.what.text() and "2 versions" in dlg.what.text()
-      and "4 finds" in dlg.what.text() and "Kestrel" in dlg.what.text() and "Put back" in dlg.what.text(), dlg.what.text())
+      and "4 finds" in dlg.what.text() and "Kestrel" in dlg.what.text() and "Acronym Finder" in dlg.what.text(), dlg.what.text())
 check("... offers the term only it put on the list, ticked", not dlg.terms.isHidden() and dlg.terms.isChecked()
       and "KLIST" in dlg.terms.text(), dlg.terms.text())
-check("... its button says Take out", dlg.go.text() == "Take out")
+check("... its button says Move", dlg.go.text() == "Move")
 
 # ------------------------------------------------------------------ a document whose files are gone: nothing happens
 root = os.path.join(cfg, AT.FOLDER)

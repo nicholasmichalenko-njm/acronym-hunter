@@ -117,7 +117,7 @@ w.go("library"); app.processEvents()
 vis = [b for b in pg.bar.commands if b.isVisibleTo(w)]
 vis.sort(key=lambda b: b.mapTo(pg, b.rect().topLeft()).x())
 check("the bar holds New folder and Move to..., and ends with Add documents... on the right (4.309.0)", [b.text() for b in vis]
-      == ["New folder", "Move to...", "Add Documents..."] and all(seen(b) for b in vis), [b.text() for b in vis])
+      == ["New Folder", "Move To...", "Add Documents..."] and all(seen(b) for b in vis), [b.text() for b in vis])
 check("... Add documents... is the main button", pg.bar.main is vis[-1] and vis[-1].property("kind") == "primary"
       and vis[-1].text() == "Add Documents...")
 check("there is no More, and nothing left in one", not pg.bar.b_more.isVisibleTo(w) and not pg.bar.more_menu.actions()
@@ -228,13 +228,11 @@ check("Enter opens the selected document's file", os.path.basename(pg.opened or 
 pg.select(dL["id"])
 m = DS.row_menu(pg, run=False)
 words = [a.text() for a in m.actions() if a.text()]
-check("right-click a document: Open, Rename..., Move to..., Compare with the one before, Replace the file..., Delete...",
-      all(x in words for x in ("Open", "Rename...", "Move to...", "Compare with the one before", "Replace the file...",
-                               "Hide older versions", "Delete...")) and words[0] == "Open", words)
+check("right-click a document: the short list (4.338.0)", words == ["Open", "Show in Folder", "Type", "Rename...", "Move To...",
+      "Add New Version...", "Compare with Last Version", "Details...", "Delete..."], words)
 pg.select(dS["id"])
 words = [a.text() for a in DS.row_menu(pg, run=False).actions() if a.text()]
-check("... with one version there is nothing to compare or show", "Compare with the one before" not in words
-      and not any("older versions" in x for x in words), words)
+check("... with one version there is nothing to compare", "Compare with Last Version" not in words and len(words) == 8, words)
 m = DH.version_menu(pg, row_of(dL["id"]) + 2, run=False)
 check("right-click an older version: Open, Compare with, Delete this version...", [a.text() for a in m.actions() if a.text()]
       == ["Open", "Compare with Amd1", "Delete this version..."], [a.text() for a in m.actions()])

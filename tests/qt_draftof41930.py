@@ -160,7 +160,10 @@ for r in range(pg.table.rowCount()):
 pump()
 m = DS.row_menu(pg, None, False)
 acts = [a.text() for a in m.actions()]
-check("a draft's right-click has Draft of...", DOA.ITEM in acts, acts)
+from skqt.docdetails import Details
+_dt = Details(pg, lib.doc(cost["id"]))
+check("a draft's Draft Of is in Details... (4.338.0)", "Details..." in acts and "Draft Of" in _dt.shown(), (acts, _dt.shown()))
+_dt.deleteLater()
 OLD = "Volume I Technical"
 AK.add(w.ws, OLD, {"at": "2026-12-10T10:00:00", "file": "Kestrel Cost draft.docx", "terms": {"KCD": {}}}, doc=cost["id"], version=cost["versions"][0]["id"])
 FL.add(w.ws, "KCD", f"{DVL.FROM}: {OLD} | section '1', para 1", "Other", "", volume=OLD)

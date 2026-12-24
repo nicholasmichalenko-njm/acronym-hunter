@@ -79,8 +79,9 @@ if "redline" not in lp.lib.returns_of(lp.lib.doc(dC["id"])):
 rec = RR.Record(ws.root)
 t = DR.tile_of(rec, dC["id"])
 lp.select(dC["id"]); app.processEvents()
-acts = [a.text() for a in DS.row_menu(lp, run=False).actions() if a.text()]
-check("the document's right-click opens its deliverable", "Open its deliverable" in acts and UF.open_tile(lp, lp.lib.doc(dC["id"])) == t["id"]
+from skqt.docdetails import Details
+_dt = Details(lp, lp.lib.doc(dC["id"])); acts = list(_dt.doors); _dt.deleteLater()
+check("the document's Details opens its deliverable (4.338.0; a right-click before)", "Open Its Deliverable" in acts and UF.open_tile(lp, lp.lib.doc(dC["id"])) == t["id"]
       and w.stack.currentWidget() is w.deliverables_page and w.deliverables_page.picked == t["id"], acts)
 dp = w.deliverables_page; dp.refresh(); c = dp.pick(t["id"]); app.processEvents()
 from PySide6.QtWidgets import QPushButton

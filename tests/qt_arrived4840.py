@@ -1,7 +1,7 @@
 """4.84.0 offscreen (step I2; Nicholas 2026-11-27 13:29 "go"): Add documents says, once for every file from the customer,
 what the files are Part of (the package) and what they Arrived as (a dated release that numbers itself); a row can say
 otherwise or Not said; the release is kept on each version and is its label; Documents groups by release with its date,
-and right-click > Arrived as (was Package) lists the releases; files whose release was said are not asked again; the
+and Details... > Arrived As (4.338.0; a right-click before) lists the releases; files whose release was said are not asked again; the
 solicitation number is left out when names are matched; a package the team names is kept; the strip is not shown for
 our own files or in a program. An effort from before 4.84.0 reads as it did (qt_packages4254). Fictional (Heron)."""
 import os, shutil, sys, tempfile, time
@@ -166,10 +166,11 @@ check("the next amendment would be 0003", DP.next_number(lib, "Solicitation", "A
 
 # ---- Documents: right-click > Arrived as
 lp.lib = lib; lp.refresh(); app.processEvents()
-m = QMenu(); pm = DG.menu(lp, m, lib.doc(dW["id"]))
-acts = [(a.text(), a.isChecked()) for a in pm.actions()] if pm else None
-check("right-click > Arrived as (was Package) lists As issued and each release, the current one ticked",
-      pm is not None and pm.title() == "Arrived as" and acts == [("As issued", True), ("Solicitation: Final RFP", False), ("Solicitation: Amendment 0002", False)], acts)
+from skqt.docdetails import Details
+dt = Details(lp, lib.doc(dW["id"])); box = dt.arrived
+acts = [(box.itemText(i), i == box.currentIndex()) for i in range(box.count())] if box else None
+check("Details... > Arrived As (4.338.0; a right-click before) lists As issued and each release, the current one ticked",
+      "Arrived As" in dt.shown() and acts == [("As issued", True), ("Solicitation: Final RFP", False), ("Solicitation: Amendment 0002", False)], acts)
 n = DG.set_package(lp, DP.release_key("Solicitation", "Amendment 0002"), [dW["id"]])
 lib2 = DV.Library(ws.p("documents")).load()
 check("pick a release: it is kept on the document's first version", n == 1 and DP.first_release(lib2.doc(dW["id"]))[:2] == ("Solicitation", "Amendment 0002"))
