@@ -9,6 +9,7 @@ take() is called by macrocapture for each capture not taken yet. A replaced part
 every part set that had it gets the new version; the one before stays in its history. A new part goes where the effort's
 template finds it: the part set in use, or the effort's own list. Nothing leaves the PC."""
 import os
+import shutil
 import tempfile
 
 PARTS = "Quick Parts from Word"
@@ -56,6 +57,14 @@ def _use(config_dir, ws, lib, item, company):
 
 def take(config_dir, data_dir, ws, company, a, label=""):
     """One capture. Returns the part's name; "" when there is nothing to take; None when its file is not here yet."""
+    work = tempfile.mkdtemp(prefix="sk_part_")
+    try:
+        return _take(config_dir, data_dir, ws, company, a, label, work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _take(config_dir, data_dir, ws, company, a, label, work):
     import hashlib
     import partedit as PE
     import parthistory as PH
@@ -70,7 +79,7 @@ def take(config_dir, data_dir, ws, company, a, label=""):
     path = os.path.join(data_dir, PARTS, fn)
     if not os.path.isfile(path):
         return None
-    lib, work = TL.Library(config_dir), tempfile.mkdtemp(prefix="sk_part_")
+    lib = TL.Library(config_dir)
     old = _find(lib, a)
     if old is not None:
         got = PV.load(*PV.source_of(lib, old))
