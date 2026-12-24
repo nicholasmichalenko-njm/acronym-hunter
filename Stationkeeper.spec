@@ -110,7 +110,7 @@ def make_analysis(script, qt=True):
     # ONNX/YAML resources do not survive freezing -> FileNotFoundError at startup.
     # Excluding it turns that import into a clean ImportError that PyMuPDF swallows.
     excludes=['pymupdf', 'fitz', 'pymupdf.layout', 'pymupdf4llm', 'matplotlib', 'scipy', 'pandas',
-              'IPython', 'jupyter', 'notebook', 'pytest',
+              'IPython', 'jupyter', 'pytest',
               'onnxruntime.quantization', 'onnxruntime.transformers', 'onnxruntime.tools',
               ] + (['PySide6.QtNetwork'] if qt else ['PySide6', 'shiboken6']) + _edition_excludes   # Qt only in Stationkeeper (Qt), 2.59.0
              + ['tkinter', '_tkinter', 'customtkinter', 'darkdetect', 'PIL.ImageTk', 'PIL._tkinter_finder']   # 3.14.0: no classic window
