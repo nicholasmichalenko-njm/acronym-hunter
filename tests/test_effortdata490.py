@@ -41,7 +41,7 @@ check("the manifest: contract, effort with its stable id, revision, writer, fixe
       and man["revision"] == 1 and man["writer"]["app_version"] == "4.9.0" and man["freshness"] == {"warn_after_hours": 24, "stale_after_hours": 72})
 check("rules.json carries the manifest's revision", rules["manifest_revision"] == man["revision"] == 1)
 keys = {p["key"]: p for p in man["parts"]}
-check("parts: rules, template and dictionary", set(keys) == {"rules", "template", "dictionary"}, list(keys))
+check("parts: rules, template, designs and dictionary", set(keys) == {"rules", "template", "designs", "dictionary"}, list(keys))
 exact = all(os.path.getsize(os.path.join(base, *p["path"].split("/"))) == p["bytes"]
             and hashlib.sha256(open(os.path.join(base, *p["path"].split("/")), "rb").read()).hexdigest() == p["sha256"] for p in man["parts"])
 check("every part's byte count and fingerprint are exact", exact)

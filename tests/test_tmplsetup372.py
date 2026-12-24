@@ -72,6 +72,11 @@ TS.set_choice(M, "*", team, TF.default_picks(info), effort_path)
 kept = os.path.join(ED, "Templates", "Kestrel Team Template.dotx")
 check("the template is kept with the effort, in its Templates folder", os.path.isfile(kept) and TS.choice(M)["*"]["file"] == "Templates/Kestrel Team Template.dotx")
 out = TS.make(M, os.path.join(tmp, "exports"), cfg, effort_name="Kestrel", effort_path=effort_path)
+import templatelink as TK
+check("QP-2: each setup is attached to the template file picked and holds its name",
+      out and all(TK.linked(x["setup"]) == os.path.abspath(x["template"]) and TK.name_in(x["setup"]) == TK.name_of(x["template"]) for x in out),
+      [(TK.linked(x["setup"]), x["template"]) for x in out])
+check("QP-2: its template is beside each setup too, where Word looks on another PC", all(os.path.isfile(os.path.join(os.path.dirname(x["setup"]), os.path.basename(x["template"]))) for x in out))
 check("one setup per volume, made on the kept template", len(out) == 1 and os.path.isfile(out[0]["setup"]) and out[0]["template"] == kept, out)
 doc, names, _z = body_of(out[0]["setup"])
 rows = out[0]["check"]

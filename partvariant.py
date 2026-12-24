@@ -4,15 +4,13 @@ version (the one it came from stays; sets are asked before they move):
     1. The style first. A part follows the styles it names; changing a style in Styles changes every part that uses it,
        with no new version. Typed formatting (a size or font typed into the part) stops the style from deciding:
        Let the styles decide takes it out, as a new version.
-    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, its table style, and its
+    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, and its
        paragraph styles swapped for others. Saved as a new version under its own name.
     3. Anything else in Word: Open in Word opens the part on its own; Bring back as a new version reads the saved file.
 
 Each version is kept as its own small Word file (the part's source, changed only in that part). The part's kind on
 Parts (a table, a callout, a header or footer, a Quick Part) is read from its gallery, its category and its content.
 Rules only (No AI); nothing leaves the PC."""
-import base64
-import copy
 import os
 import posixpath
 import re
@@ -20,6 +18,8 @@ import tempfile
 import zipfile
 
 from lxml import etree
+
+import partedit as PE
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -190,14 +190,12 @@ def strip_typed(dp):
 
 def apply_variant(dp, opts, ids=None):
     """Change the part's tables and styles. opts: {"padding": {side: in}, "width": in, "columns": [in], "row_height": in,
-    "table_style": style id, "swap": {old style id: new style id}}. ids: {style name: id} to read names."""
+    "swap": {old style id: new style id}}. ids: {style name: id} to read names."""
     ids = ids or {}
     sid = lambda x: ids.get(x, x)
     b = body(dp)
     for tbl in b.iter(q("tbl")):
         pr = _child(tbl, "tblPr", first=True)
-        if opts.get("table_style"):
-            _child(pr, "tblStyle", first=True).set(q("val"), sid(opts["table_style"]))
         if opts.get("width"):
             w = _child(pr, "tblW"); w.set(q("w"), str(int(round(float(opts["width"]) * TWIP)))); w.set(q("type"), "dxa")
         pad = {k: v for k, v in (opts.get("padding") or {}).items() if v not in (None, "")}
@@ -231,7 +229,7 @@ def apply_variant(dp, opts, ids=None):
 
 
 def _bring_styles(data, g, want_ids, extra_xml):
-    """Styles a swap or a table style names that the source lacks, added to its glossary styles."""
+    """Styles a swap names that the source lacks, added to its glossary styles."""
     part = posixpath.join(posixpath.dirname(g), "styles.xml")
     if part not in data or not extra_xml:
         return 0
@@ -255,10 +253,14 @@ def _bring_styles(data, g, want_ids, extra_xml):
 
 def _write(names, data, out):
     tmp = out + ".part"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for n in names:
-            z.writestr(n, data[n])
-    os.replace(tmp, out)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for n in names:
+                z.writestr(n, data[n])
+        os.replace(tmp, out)
+    finally:
+        if os.path.exists(tmp):                    # stopped part-way: no half file left
+            os.remove(tmp)
     return out
 
 
@@ -292,6 +294,10 @@ def keep_version(lib, item, path, label="", name=None):
     if name:
         v["entry"] = name
     new, st = lib.save_version(item["id"], v, label=label)
+    if st != "same":                                   # QP-3: its first words are the changed ones
+        import prodquickparts as QP
+        new["summary"] = next((e["text"] for e in QP.read(path) if e["name"] == (v.get("entry") or lib.base_of(item))), "")[:120]
+        lib.save()
     return new, st
 
 
@@ -311,64 +317,21 @@ def make_variant(lib, item, opts, label="", styles_xml=None):
 
 # ------------------------------------------------------------------ in Word
 def export(lib, item, folder):
-    """The part on its own in a small Word file to open in Word (its pictures, the styles it uses). Returns its path."""
-    path, name = source_of(lib, item)
-    got = load(path, name)
+    """The part on its own in a small Word file to open in Word, with everything it uses (partedit). Returns its path."""
+    got = load(*source_of(lib, item))
     if got is None:
         return None
-    names, data, g, _root, dp = got
-    b = copy.deepcopy(body(dp))
-    inner = "".join(etree.tostring(c, encoding="unicode") for c in b)
-    grels = posixpath.join(posixpath.dirname(g), "_rels", posixpath.basename(g) + ".rels")
-    rels = data.get(grels, b"").decode("utf-8")
-    keep = [(rid, t, typ) for typ, rid, t in re.findall(r'<Relationship[^>]*Type="([^"]+)"[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"', rels)]
-    keep += [(rid, t, typ) for rid, typ, t in re.findall(r'<Relationship[^>]*Id="([^"]+)"[^>]*Type="([^"]+)"[^>]*Target="([^"]+)"', rels)]
-    files, rel_xml = {}, []
-    for rid, t, typ in keep:
-        if not typ.endswith("/image") or f'"{rid}"' not in inner:
-            continue
-        part = posixpath.normpath(posixpath.join(posixpath.dirname(g), t))
-        if part in data:
-            files["word/media/" + posixpath.basename(part)] = data[part]
-            rel_xml.append(f'<Relationship Id="{rid}" Type="{typ}" Target="media/{posixpath.basename(part)}"/>')
-    styles = data.get(posixpath.join(posixpath.dirname(g), "styles.xml")) or data.get("word/styles.xml") or \
-        f'<w:styles xmlns:w="{W}"/>'.encode()
-    os.makedirs(folder, exist_ok=True)
-    out = os.path.join(folder, re.sub(r'[<>:"/\\|?*]', "_", name)[:60] + ".docx")
-    exts = sorted({p.rsplit(".", 1)[-1].lower() for p in files})
-    ctypes = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "emf": "image/x-emf", "wmf": "image/x-wmf"}
-    ct = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-          '<Default Extension="xml" ContentType="application/xml"/>'
-          + "".join(f'<Default Extension="{x}" ContentType="{ctypes.get(x, "image/" + x)}"/>' for x in exts)
-          + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>')
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", ct)
-        z.writestr("_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                   f'<Relationship Id="rId1" Type="{R}/officeDocument" Target="word/document.xml"/></Relationships>')
-        z.writestr("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                   f'<Relationship Id="rIdSt" Type="{R}/styles" Target="styles.xml"/>' + "".join(rel_xml) + "</Relationships>")
-        z.writestr("word/document.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W}" xmlns:r="{R}" '
-                   'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
-                   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-                   'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-                   f"<w:body>{inner}<w:sectPr/></w:body></w:document>")
-        z.writestr("word/styles.xml", styles)
-        for n, b_ in files.items():
-            z.writestr(n, b_)
-    return out
+    return PE.out(got, os.path.join(folder, re.sub(r'[<>:"/\\|?*]', "_", lib.base_of(item))[:60] + ".docx"))
 
 
 def bring_back(lib, item, path, label=""):
-    """The part saved in Word, kept as a new version (a new small Word file holding it as a Quick Part)."""
-    import qpmake as QM
-    import templatesets as TS
-    v = lib.values(item) or {}
-    inner, media = TS.page_body(path)
-    if not inner.strip():
-        return None, "empty"
-    src = QM.make_source(tempfile.mkdtemp(prefix="sk_part_"), [{"name": v.get("entry") or lib.base_of(item),
-                                                                "category": v.get("category") or "", "gallery": v.get("gallery") or "docParts",
-                                                                "xml": inner, "media": media}], "part")
-    return keep_version(lib, item, src, label)
+    """The part saved in Word, kept as a new version with everything Word saved with it. (item, "same") when nothing was
+    changed in Word; (None, "missing" or "empty") when the file cannot be read or holds nothing."""
+    got = load(*source_of(lib, item))
+    if got is None:
+        return None, "missing"
+    work = tempfile.mkdtemp(prefix="sk_part_")
+    if PE.same(path, export(lib, item, work)):
+        return item, "same"
+    src, why = PE.back(got, path, work, lib.base_of(item))
+    return keep_version(lib, item, src, label) if src else (None, why)

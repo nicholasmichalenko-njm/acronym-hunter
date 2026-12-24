@@ -30,7 +30,7 @@ AREAS = OrderedDict([("styles", "Styles (every style's full definition)"), ("var
                      ("tables", "Table looks by row role and table type"), ("pages", "Page setups"),
                      ("headers", "Headers and footers"), ("heading_numbering", "Heading numbering"),
                      ("list_numbering", "List numbering (bullets and numbers by level)"),
-                     ("table_styles", "Word table styles (whole)"), ("page_parts", "Cover and back cover pages"),
+                     ("page_parts", "Cover and back cover pages"),
                      ("toc", "Table of contents")])
 LINE_NAMES = {1.0: "single", 1.15: "1.15", 1.5: "1.5", 2.0: "double"}
 ALWAYS = ("Normal", "Heading 1", "Heading 2", "Heading 3", "Heading 4", "Heading 5", "Heading 6", "Heading 7", "Heading 8",
@@ -229,9 +229,6 @@ def learn_tables(pkg, std, styles=None):
         if ttype not in types:
             tp = tbl.find("w:tblPr", NS)
             t = {}
-            ts = tp.find("w:tblStyle", NS) if tp is not None else None
-            if ts is not None and names.get(ts.get(q("val"))) and names.get(ts.get(q("val"))).lower() not in ("normal table", "table normal"):
-                t["word_style"] = names[ts.get(q("val"))]          # 3.10.0
             tw = tp.find("w:tblW", NS) if tp is not None else None
             if tw is not None and tw.get(q("type")) == "pct":
                 t["width_pct"] = round(int(tw.get(q("w"), "5000")) / 50); t["width_unit"] = "pct"
@@ -447,13 +444,6 @@ def learn(path, std, data=None, parts_dir=None):
     if ln:
         out.add("list_numbering", {"list_numbering": ln}, [f"{l['name']}: " + ", ".join(f"{v['style']} {v['text']!r}" for v in l["levels"])
                                                            for l in ln["lists"]])
-    try:
-        from prodengine.pe import tablestyles as TSt
-        tst = TSt.capture(pkg)
-    except Exception:  # noqa: BLE001
-        tst = {}
-    if tst:
-        out.add("table_styles", {"table_styles": tst}, [f"{len(tst)} table style{_pl(len(tst))}: " + ", ".join(sorted(tst))])
     if parts_dir:
         import prodparts as PP
         got, said = {}, []

@@ -1,6 +1,6 @@
 """3.98.0 Change a part (partvariant): a Quick Part's kind on Parts (a table, a callout, a header or footer); the styles
 it names and typed formatting that stops them deciding; Let the styles decide; Make a variant (cell padding, widths, row
-height, table style, a paragraph style swapped), each a new version that leaves the first as it was; Open in Word on its
+height, a paragraph style swapped), each a new version that leaves the first as it was; Open in Word on its
 own and Bring back as a new version. Fictional files (the Kestrel set)."""
 import os, shutil, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))

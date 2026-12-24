@@ -308,7 +308,8 @@ def dashboard(rec):
 
 
 def file_template(path, folder=None):
-    """The template a setup document was made from, when its file can be found: the SK Template property names it; the
+    """The template a setup document was made from, when its file can be found: the one it is attached to (QP-2), when
+    that is the one its SK Template property names; else the property names it, and the
     file is looked for in the Templates folder beside the document (or folder)."""
     try:
         z = zipfile.ZipFile(path)
@@ -318,7 +319,11 @@ def file_template(path, folder=None):
     m = re.search(r'name="SK Template"[^>]*>\s*<vt:lpwstr>([^<]+)</vt:lpwstr>', cp)
     if not m:
         return ""
-    want = m.group(1).strip().lower()
+    import templatelink as TK
+    at = TK.linked(path)
+    if not folder and at and os.path.isfile(at) and TK.name_of(at) == TK.name_in(path):
+        return at
+    want = re.sub(r"\.dot[xm]$", "", m.group(1).strip().lower())        # a setup made before 4.343.0 holds the file's whole name
     for d in [folder] if folder else [os.path.join(os.path.dirname(path), "Templates"), os.path.dirname(path)]:
         if d and os.path.isdir(d):
             for dp, _ds, fs in os.walk(d):

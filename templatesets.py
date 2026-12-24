@@ -98,8 +98,11 @@ def quick_parts(lib, config_dir, rec):
             continue
         v = lib.values(it) or {}
         src = v.get("source") or ""
-        out.append({"name": v.get("entry") or lib.base_of(it), "category": v.get("category") or "",
-                    "gallery": v.get("gallery") or "", "source": lib.source_path(src) if src else "", "id": it["id"]})
+        cat, gal = lib.menu_of(it)                       # QP-1: name, category and menu are the row's; entry and
+        out.append({"name": lib.base_of(it), "category": cat, "gallery": gal,       # entry_category find it in its file
+                    "entry": v.get("entry") or lib.base_of(it), "entry_category": v.get("category") or "",
+                    "source": lib.source_path(src) if src else "", "id": it["id"],
+                    "part": it.get("family") or it["id"], "was": list(it.get("was") or [])})
     return out
 
 

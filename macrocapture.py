@@ -12,6 +12,7 @@ folder (never a file of the app's, so the app may be open):
                                                      "number_at", "text_at"}], "document", "at"}]}
     styles_word.json     Capture Styles             {"format": 1, "added": [{"name", "set", "row": {Styles tab column:
                                                      cell}, "document", "at"}]}
+    parts_word.json      Save as a Quick Part       see partcapture.py (4.344.0)
 take_in() puts what is new onto the effort's own set (Effort Standards: Words to avoid and fix, Heading numbering,
 Styles), in use at once, each entry marked "Added from Macro, <document>, <date>". The window calls it when a page opens
 and when it comes back to the front. Each capture is taken once: the workspace ("macro_capture_taken") remembers each
@@ -21,7 +22,8 @@ import hashlib, json, os
 
 import diag
 
-FILES = {"phrases": "phrases_word.json", "headings": "headings_word.json", "styles": "styles_word.json"}
+FILES = {"phrases": "phrases_word.json", "headings": "headings_word.json", "styles": "styles_word.json",
+         "parts": "parts_word.json"}
 TAKEN = "macro_capture_taken"
 KEEP = 2000                     # captures remembered per file; far more than one effort makes
 SAYS = "Added from Macro"
@@ -149,17 +151,23 @@ def take_in(config_dir, data_dir, ws):
         return []
     import prodrules as PRL
     data = PRL.load(config_dir)                     # the open effort's set (effortset.base)
-    added = []
+    added, wait = [], []
     for kind, caps in new.items():
         for a in sorted(caps, key=lambda x: str(x.get("at") or "")):
-            got = ADD[kind](data["company"], a)
+            if kind == "parts":
+                import partcapture as PC
+                got = PC.take(config_dir, data_dir, ws, data["company"], a, label(a))
+                if got is None:                         # its Word file is still on its way (a shared folder)
+                    wait.append(mark(a))
+            else:
+                got = ADD[kind](data["company"], a)
             for n in (got if isinstance(got, list) else [got] if got else []):
                 added.append((kind, n))
     if added:
         PRL.save(config_dir, data)
     taken = dict(ws.get(TAKEN) or {})
     for kind, caps in new.items():
-        taken[kind] = (list(taken.get(kind) or []) + [mark(a) for a in caps])[-KEEP:]
+        taken[kind] = (list(taken.get(kind) or []) + [mark(a) for a in caps if mark(a) not in wait])[-KEEP:]
     ws.set(TAKEN, taken)
     diag.activity("macro_capture_taken", n=len(added))
     return added

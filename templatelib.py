@@ -3,7 +3,7 @@ kept as format data on this PC.
 
 Collect reads a .dotx, .dotm (as XML only; macros never run) or .docx once, never writing it, and lists what it carries
 as items on shelves: styles (each with its whole definition, hidden text included), page setups, headers and footers,
-heading numbering, list numbering, Word table styles, table looks by row role, the TOC, covers, back covers, Quick
+heading numbering, list numbering, table looks by row role, the TOC, covers, back covers, Quick
 Parts and fonts. The person confirms, renames or skips each item and tags the lot (use case, proposal type, program
 type, customer); what they keep is saved at once, so a collection can stop and resume.
 
@@ -16,6 +16,7 @@ Kept in <config>\\template_library (index.json, items\\<id>.json and sources\\ f
 in the program folder or the code, and carried by the Our data file. Nothing leaves the PC."""
 import contextlib, copy, datetime, getpass, hashlib, json, os, re, shutil, uuid
 from counted import s as _pl
+from libparts import PartNames
 
 FOLDER = "template_library"
 SHELVES = (("style", "Styles"), ("page_setup", "Page setups"), ("hf", "Headers and footers"), ("heading_numbering", "Heading numbering"),
@@ -62,7 +63,7 @@ def _stamp(p):
         return None
 
 
-class Library:
+class Library(PartNames):
     def __init__(self, config_dir):
         self.config_dir = config_dir
         self._at = folder(config_dir)
@@ -278,6 +279,8 @@ class Library:
         if same:                                        # 3.49.0: a style, page setup or header is the same only under its own name
             return "same", same
         fam = [i for i in self.items if i["kind"] == kind and named(i)]
+        if not fam and kind == "quickpart":             # QP-1: one renamed here, met again under the name its file has
+            fam = [i for i in self.items if i["kind"] == kind and (name or "").casefold() in [w.casefold() for w in i.get("was") or []]]
         var = max(fam, key=lambda i: int(i.get("version") or 0)) if fam else None      # 3.33.0: the family's newest version
         return ("variant", var) if var else ("new", None)
 
@@ -315,6 +318,9 @@ class Library:
                 "tags": copy.deepcopy(tags or {}), "source": os.path.basename(source or ""), "summary": (summary or "")[:300],
                 "variant_of": "", "at": _now(), "by": who or getpass.getuser(),
                 "family": family or iid, "version": ver, "label": " ".join(str(label or "").split())[:80], "note": str(note or "")[:400]}
+        kin = next((i for i in self.items if family and i.get("family") == family and i.get("menu")), None)
+        if kin is not None:
+            item["menu"] = dict(kin["menu"])            # QP-1: a new version stays in the menu its family is in
         self._write_values(item["id"], values)
         self.items.append(item)
         self.save()
@@ -358,7 +364,12 @@ class Library:
         i = self.get(iid)
         if i is None or not " ".join(str(name).split()):
             return False
-        i["name"] = " ".join(str(name).split())[:80]
+        new = " ".join(str(name).split())[:80]
+        if i["kind"] == "quickpart":                    # QP-1: the whole family takes the name, the one Word shows
+            if not self.rename_family(i, new):
+                return False
+        else:
+            i["name"] = new
         self.save()
         return True
 
@@ -568,9 +579,6 @@ def collect(path, std, lib, installed_fonts=None):
     if lnn:
         cards.append(Card("list_numbering", f"List numbering ({len(lnn.get('lists', []))})",
                           [item("list_numbering", l["name"], l, ", ".join(f"{v['style']} {v['text']}" for v in l["levels"][:3])) for l in lnn.get("lists", [])]))
-    ts = (layer.get("table_styles") or {}).get("table_styles") or {}
-    if ts:
-        cards.append(Card("table_styles", f"Word table styles ({len(ts)})", [item("table_style", k, v, "Word table style, whole") for k, v in ts.items()]))
     rt = (layer.get("tables") or {}).get("row_types") or {}
     if rt:
         cards.append(Card("tables", "Table looks by row role", [item("table_look", "Table looks", layer["tables"],
@@ -679,6 +687,8 @@ def use_in_standard(lib, iid, work, category=""):
     v = lib.values(it) if it else None
     if v is None:
         return ""
+    if it["kind"] == "quickpart":                       # QP-1: its name and place in Word are the item's
+        v = dict(v, _name=lib.base_of(it), _menu=lib.menu_of(it))
     return use_values(lib.config_dir, it["kind"], it.get("base_name") or it["name"], v, work, category,
                       file_path=lib.source_path)
 
@@ -721,9 +731,8 @@ def use_values(config_dir, k, name, v, work, category="", file_path=None, src=""
         ln = work.setdefault("list_numbering", {"on": False, "lists": []})
         ln["lists"] = [l for l in ln.get("lists", []) if l.get("name") != v.get("name")] + [v]
         return f"list {v.get('name')}"
-    if k == "table_style":
-        work.setdefault("table_styles", {})[name] = v
-        return f"table style {name}"
+    if k == "table_style":                              # QP-1, his rule 2026-12-23: "We can't use the word table styles"
+        return ""
     if k == "table_look":                       # 3.32.1: each role's look goes over what the standard has, not in its place
         import prodrules as PRL
         for top, val in v.items():
@@ -774,9 +783,10 @@ def use_values(config_dir, k, name, v, work, category="", file_path=None, src=""
             v["source"] = QP.keep_source(config_dir, src)
         if not os.path.isfile(os.path.join(pdir, v["source"])):
             shutil.copyfile(file_path(v["source"]), os.path.join(pdir, v["source"]))
-        qp = work.setdefault("quick_parts", {"one_gallery": True, "entries": []})
-        e = {"name": v["entry"], "category": category or v.get("category", ""), "gallery": v.get("gallery", ""),
-             "description": v.get("description", ""), "source": v["source"]}
-        qp["entries"] = [x for x in qp.get("entries", []) if not (x.get("name") == e["name"] and x.get("source") == e["source"])] + [e]
+        qp = work.setdefault("quick_parts", {"one_gallery": False, "entries": []})
+        cat, gal = v.pop("_menu", None) or (v.get("category", ""), v.get("gallery", ""))
+        e = {"name": v.pop("_name", "") or v["entry"], "entry": v["entry"], "entry_category": v.get("category", ""), "category": category or cat,
+             "gallery": gal, "description": v.get("description", ""), "source": v["source"]}
+        qp["entries"] = [x for x in qp.get("entries", []) if not ((x.get("entry") or x.get("name")) == e["entry"] and x.get("source") == e["source"])] + [e]
         return f"Quick Part {v['entry']}"
     return ""

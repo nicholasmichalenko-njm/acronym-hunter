@@ -771,13 +771,17 @@ def make_template(config_dir, ws, folder, name, word=None):
     import prodrules as PRL
     import prodtemplate as PT
     import templatereg as TR
+    import effortset as ES
+    import settemplate as SET
     refresh_effort(ws)
-    std = PRL.for_effort(config_dir, ws)
+    with ES.own(ws):
+        std = SET._whole(PRL.for_effort(config_dir, ws), config_dir)       # 4.344.0: with the set's styles and Quick Parts
     name = TR.clean_name(name or std.get("name") or "Template") or "Template"
     ver = TR.next_version(config_dir, name)
     std["_template_name"], std["_template_version"], std["_standard"] = name, ver, std.get("name", "")
     std["name"] = f"{name} v{ver}"
-    job = PT.make(std, folder, "", word=word, parts_dir=std.get("_parts_dir"))
+    with ES.own(ws):
+        job = PT.make(std, folder, "", word=word, parts_dir=std["_parts_dir"])
     try:
         TR.record(config_dir, name, ver, job.copy, std["_standard"], getattr(job, "validation", None),
                   (ws.name if ws is not None and hasattr(ws, "name") else ""))

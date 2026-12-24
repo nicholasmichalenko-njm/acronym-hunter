@@ -8,6 +8,7 @@ The app publishes a read-only snapshot of the effort's rules into the effort fol
         rules\\rules.json              manifest_revision = the manifest's revision
         rules\\effort-data.schema.json the JSON Schema rules.json follows (shipped with the app)
         templates\\effort.dotx         the effort's template: styles, table looks, Quick Parts; no macros
+        designs\\designs.json          the Quick Parts, the table designs and the numbering rules (4.343.0; partdata.py)
         dictionaries\\effort.dic       the team's custom dictionaries and the effort's acronyms, UTF-16 LE with a BOM
         README.txt
 
@@ -209,12 +210,37 @@ def dictionary_words(config_dir, effort_path, ws=None):
     return CD.sort_words(sorted(w for w in words if w))
 
 
-def template_inputs(std):
+def whole(config_dir, std):
+    """4.343.0 (QP-4): the standard with every style and Quick Part the effort's templates get, as Make Template has it."""
+    if "_whole" in std:
+        return std
+    try:
+        import settemplate as SET
+        return dict(SET._whole(std, config_dir), _whole=True)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return std
+
+
+def _held(config_dir, std):
+    """The library's styles and Quick Parts a template made from the standard holds, with their names and menus now."""
+    import templatelib as TL
+    import templatesets as TSET
+    if not config_dir or not TSET.used(std):
+        return []
+    lib = TL.Library(config_dir)
+    return sorted((i["kind"], i["id"], str(i.get("hash") or "")) for i in lib.items if i["kind"] in ("style", "quickpart")) + lib.placed()
+
+
+def template_inputs(std, config_dir=None):
     """What the effort's template is built from: its styles, table looks and types, Quick Parts and page parts (with
     their files' fingerprints)."""
     keys = ("style_defs", "styles", "table_styles", "row_types", "table_types", "quick_parts", "page_parts", "heading_numbering",
             "list_numbering", "captions", "page_setups", "pagination", "theme", "variables")
     blob = {k: std.get(k) for k in keys}
+    held = _held(config_dir, std)
+    if held:
+        blob["held"], blob["sets"] = held, std.get("sets")
     pdir = std.get("_parts_dir") or ""
     files = sorted({str(e.get("file") or "") for e in (std.get("quick_parts") or {}).get("entries") or []} |
                    {str(v) for v in (std.get("page_parts") or {}).values()})
@@ -241,6 +267,17 @@ def build_template(std, out_path):
         return ""
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _designs_hash(ws, std):
+    import partdata
+    return hashlib.sha256(json.dumps([1, partdata.template_names(ws), partdata.captions(std), partdata.page_numbers(std)],
+                                     sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _entries(config_dir, std):
+    import templatesets as TSET
+    return ((TSET.apply(std, config_dir=config_dir) if TSET.used(std) else std).get("quick_parts") or {}).get("entries") or []
 
 
 # ------------------------------------------------------------------ writing
@@ -303,6 +340,14 @@ def read_manifest(effort_path):
 def publish(config_dir, ws, effort_path, effort_name, app_version="", force=False, std=None, info=None, state_out=None):
     """Publish what changed. Returns {"revision", "written": [part keys]} or None when nothing changed. With state_out (a
     dict), the publisher's state goes there instead of into the workspace: a background run hands it to the window."""
+    import effortset as ES
+    if os.path.isdir(ES.set_dir(ws.root)):                     # 4.343.0: the effort's own set, whatever the window has in view
+        with ES.as_effort(ws.root):
+            return _publish(config_dir, ws, effort_path, effort_name, app_version, force, std, info, state_out)
+    return _publish(config_dir, ws, effort_path, effort_name, app_version, force, std, info, state_out)
+
+
+def _publish(config_dir, ws, effort_path, effort_name, app_version, force, std, info, state_out):
     import customdict as CD
     import prodrules as PRL
     std = std if std is not None else PRL.for_effort(config_dir, ws)
@@ -314,13 +359,15 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
     rhash = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
     words = dictionary_words(config_dir, effort_path, ws)
     dhash = hashlib.sha256("\n".join(words).encode()).hexdigest()
-    thash = template_inputs(std)
+    std_all = whole(config_dir, std)
+    thash = template_inputs(std_all, config_dir)
     parts_state = dict(st.get("parts") or {})
     info = dict(info or {})
     if "cui" not in info:
         info["cui"] = cui_of(ws)
     cui = bool(info["cui"])
-    changed = {"manifest": have and cui != bool(st.get("cui", True)),
+    xhash = _designs_hash(ws, std)
+    changed = {"designs": xhash != (parts_state.get("designs") or {}).get("hash"), "manifest": have and cui != bool(st.get("cui", True)),
                "rules": rhash != (parts_state.get("rules") or {}).get("hash"),
                "dictionary": bool(words) and dhash != (parts_state.get("dictionary") or {}).get("hash"),
                "template": thash != (parts_state.get("template") or {}).get("hash")}
@@ -331,7 +378,7 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
     if changed["template"] or force or not os.path.isfile(os.path.join(base, "templates", "effort.dotx")):
         tmp_out = os.path.join(base, "templates", "effort.dotx.building")
         os.makedirs(os.path.dirname(tmp_out), exist_ok=True)
-        if build_template(std, tmp_out):
+        if build_template(std_all, tmp_out):
             with open(tmp_out, "rb") as f:
                 data = f.read()
             os.remove(tmp_out)
@@ -346,6 +393,16 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
                     os.remove(os.path.join(base, "templates", "effort.dotx.tmp"))
                 except OSError:
                     pass
+    if "template" in written or (changed["designs"] and "template" not in pending):    # the designs go with the template they are read from
+        tdot = os.path.join(base, "templates", "effort.dotx")
+        try:
+            import partdata
+            data = json.dumps(partdata.build(tdot, std, ws, _entries(config_dir, std_all)), indent=1, ensure_ascii=False).encode("utf-8")
+            _write(os.path.join(base, "designs", "designs.json"), data)
+            parts_state["designs"] = {"hash": xhash, "part_revision": rev}
+            written.append("designs")
+        except Exception:  # noqa: BLE001  the macros go on with the designs they have
+            diag.swallowed()
     if words and (changed["dictionary"] or force or not os.path.isfile(os.path.join(base, "dictionaries", "effort.dic"))):
         p = os.path.join(base, "dictionaries", "effort.dic")
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -369,7 +426,8 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
     if not os.path.isfile(os.path.join(base, "README.txt")):
         _write(os.path.join(base, "README.txt"), README.encode("utf-8"))
     parts.append(_part("rules", "rules/rules.json", "json", rdata, rev))
-    for key, rel, fmt in (("template", "templates/effort.dotx", "dotx"), ("dictionary", "dictionaries/effort.dic", "dic-utf16")):
+    for key, rel, fmt in (("template", "templates/effort.dotx", "dotx"), ("designs", "designs/designs.json", "json"),
+                          ("dictionary", "dictionaries/effort.dic", "dic-utf16")):
         p = os.path.join(base, *rel.split("/"))
         if key in parts_state and os.path.isfile(p):
             parts.append(_part(key, rel, fmt, _read(p), int(parts_state[key].get("part_revision") or rev)))
@@ -390,6 +448,15 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
     return {"revision": rev, "written": written, "pending": pending}
 
 
+def _library_index(w):
+    import effortset as ES
+    import templatelib as TL
+    if os.path.isdir(ES.set_dir(w.ws.root)):
+        with ES.as_effort(w.ws.root):
+            return os.path.join(TL.folder(w.config_dir), "index.json")
+    return os.path.join(TL.folder(w.config_dir), "index.json")
+
+
 def _inputs_stamp(w):
     """The times and sizes of every file the snapshot is made from, and the effort's own formatting."""
     import app_gui as A
@@ -399,6 +466,7 @@ def _inputs_stamp(w):
              os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json"),
              os.path.join(w.ws.root, "record.json"),                   # 4.249.0 (M-TF): the Wall of Truth's right forms
              os.path.join(w.ws.p("documents"), "register.json"), RB._path(w.config_dir),   # 4.301.0 (PL-1): rules typed on Shred, the page-limited values
+             _library_index(w),                                        # 4.343.0 (QP-4): a Quick Part changed, renamed or moved
              w.ws.get("compliance_path") or os.path.join(w.ws.root, "no matrix")]
     out = []
     for p in paths:
@@ -407,7 +475,8 @@ def _inputs_stamp(w):
             out.append((p, s_.st_size, s_.st_mtime_ns))
         except OSError:
             out.append((p, None, None))
-    out.append(json.dumps([w.ws.get("prod_std") or {}, w.ws.get("final_exclude") or {}], sort_keys=True, default=str))
+    out.append(json.dumps([w.ws.get("prod_std") or {}, w.ws.get("final_exclude") or {}, w.ws.get("templates_used") or [],
+                           w.ws.get("volume_templates") or {}, w.ws.get("set_template") or {}], sort_keys=True, default=str))
     return tuple(out)
 
 
