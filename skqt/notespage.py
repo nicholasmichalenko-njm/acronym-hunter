@@ -241,9 +241,9 @@ class NotesPage(QWidget):
         self.sent_says.setText(words); self.sent_says.setVisible(bool(words))
 
     def again(self, e):
-        """Send Again: the note's words now, in place of what was sent. A part is the words highlighted now."""
+        """Send Again: the note's words now, in place of what was sent: all of them, or for a part the words highlighted now."""
         self.keep_changes()
-        part = self.picked()
+        part = "" if e.get("whole") else self.picked()
         if not e.get("whole") and not part:
             self._say("Highlight the words to send, then press Send Again.")
             return None

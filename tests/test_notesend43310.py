@@ -144,5 +144,11 @@ NS.send(rec, g, "section:" + labs[1], who="R. Diaz")
 check("... and so has Everything for this section", dict(KO.panel_groups(pack))["Notes for this section"] == [says])
 os.makedirs(os.path.join(eff, "setup")); paths = SD.export(M, os.path.join(eff, "setup"), bins=SD.review_bins(eff)); body = "\n".join(p.text for f in paths for p in Document(f).paragraphs)
 check("the setup document has the line in each section, and nothing that was not sent", body.count(says) == 3 and "Ours only" not in body and "Pointed here before" not in body, body)
+asked = NB.add(rec, "Who holds the gate key?", name="Gate key", question=True); sid = NS.send(rec, asked, "question", who="R. Diaz")
+check("a note that was a question before it was sent is one after it is taken back", NS.take_back(rec, sid) == "gone" and NB.get(rec, asked)["question"])
+import deliverables as DL
+did = DL.add(rec, "Volume IV", "Volume"); sid = NS.send(rec, asked, "deliverable:" + did, who="R. Diaz"); real = DL.get; DL.get = lambda *a: None
+check("sent again to a deliverable that is gone: nothing is taken back", sid and NS.again(rec, sid, who="R. Diaz") is None and ST.get(rec, sid) is not None)
+DL.get = real
 print(f"{'PASS' if not bad else 'FAIL'}: {ok}/{ok + bad}")
 sys.exit(1 if bad else 0)

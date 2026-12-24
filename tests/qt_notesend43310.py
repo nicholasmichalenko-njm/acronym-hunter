@@ -107,7 +107,7 @@ check("what no longer matches says Changed Since Sent and offers Send Again", fl
       and p.sent_rows[0].changed.text() == "Changed Since Sent" and p.sent_rows[0].again.isVisibleTo(p), rows())
 shot("notes_sent")
 row = lambda kind: next(r for r in p.sent_rows if r.entry["place"]["kind"] == kind)
-row("section").again.click(); pump()
+highlight("cleared staff"); row("section").again.click(); pump()          # it was sent whole: the highlight does not count
 check("Send Again: that section has the new words", sorted(x["text"][:18] for xs in NS.by_section(rec()).values() for x in xs) == ["Badges take ten da", "Badges take twelve"])
 row("checklist").again.click(); pump()
 check("a part asks for the new words to be highlighted first", [x["text"] for x in NS.checklist(rec())] == ["Badges take ten days."] and "Highlight" in p.sent_says.text() and p.sent_says.isVisibleTo(p))

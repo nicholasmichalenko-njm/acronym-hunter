@@ -74,8 +74,9 @@ def _make(rec, n, kind, to, text, whole, who):
         return tid, {k: t.get(k) for k in ("title", "notes", "status", "owner", "due")}, NAMES[TASK]
     if kind == QUESTION:
         if whole:                                          # the note is the question, as it always was
+            was = bool(n.get("question"))
             rec.update_note(n["id"], question=True, who=who)
-            return n["id"], {}, NAMES[QUESTION]
+            return n["id"], {"was": was}, NAMES[QUESTION]
         nid = NB.add(rec, text, name=NB.name_of(n), topics=(), who=who, sort=False, question=True)
         return nid, {"text": NB.get(rec, nid)["text"], "resolved": NB.get(rec, nid).get("resolved")}, NAMES[QUESTION]
     if kind == DELIV:
@@ -130,7 +131,7 @@ def _unmake(rec, e, who):
     if kind == ST.TRUTH:                                   # sendto takes the fact off
         return True
     if kind == QUESTION and made == e["from"].get("id"):
-        now["question"] = False
+        now["question"] = bool((e.get("as") or {}).get("was"))      # one that was a question already still is
         return True
     if kind == ASK:
         import custqa as CQ
@@ -220,6 +221,8 @@ def again(rec, sid, part="", who=None):
     p = e["place"]
     if p.get("kind") == ST.SECTION and not p.get("id"):
         return None                                        # that section is gone
+    if p.get("kind") == DELIV and not __import__("deliverables").get(rec, p.get("id")):
+        return None                                        # and so is that deliverable
     take_back(rec, sid, who=who)
     return send(rec, e["from"]["id"], p["kind"] + (":" + p["id"] if p.get("id") else ""), part, who=who)
 

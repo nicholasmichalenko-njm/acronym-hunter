@@ -30,16 +30,33 @@ def _rows(xs):
     return out
 
 
-def _load(config_dir):
+def _read(config_dir):
+    """The rows in the file; None when it is there and can't be read; the six when there is no file yet."""
+    config_dir = config_dir or HERE
+    if not config_dir:
+        return _six()
     try:
-        config_dir = config_dir or HERE
         with open(os.path.join(config_dir, FILE), encoding="utf-8") as f:
             d = json.load(f)
-        if config_dir and isinstance(d, dict) and isinstance(d.get("topics"), list):
-            return _rows(d["topics"])
+        return _rows(d["topics"]) if isinstance(d, dict) and isinstance(d.get("topics"), list) else None
+    except FileNotFoundError:
+        return _six()
     except (OSError, ValueError):
-        pass
+        return None
+
+
+def _six():
     return [{"id": i, "name": n, "color": c} for i, n, c in START]
+
+
+def _load(config_dir):
+    rows = _read(config_dir)
+    return _six() if rows is None else rows
+
+
+def writable(config_dir):
+    """False while the Global topics can't be read: a change then would write over the ones in the file."""
+    return _read(config_dir) is not None
 
 
 def _save(config_dir, rows):
@@ -109,7 +126,7 @@ def named(rec, words, config_dir=None):
 # ------------------------------------------------------------------ changing a set (rows -> rows, or None when it cannot be)
 def _add(rows, name, color):
     name = _clean(name)
-    if not name:
+    if not name or rows is None:
         return None, None
     t = next((x for x in rows if x["name"].casefold() == name.casefold()), None)
     if t is not None and not t.get("gone"):
@@ -118,12 +135,12 @@ def _add(rows, name, color):
         t = {"id": uuid.uuid4().hex[:8]}
         rows.append(t)
     t.pop("gone", None)
-    t.update(name=name, color=color or COLORS[len(rows) % len(COLORS)])
+    t.update(name=name, color=color or t.get("color") or COLORS[len(rows) % len(COLORS)])
     return rows, t["id"]
 
 
 def _change(rows, tid, name=None, color=None):
-    t = next((x for x in rows if x["id"] == tid), None)
+    t = next((x for x in rows or [] if x["id"] == tid), None)
     if t is None or name is not None and (not _clean(name) or any(x is not t and not x.get("gone") and x["name"].casefold() == _clean(name).casefold()
                                                                    for x in rows)):
         return None
@@ -135,7 +152,7 @@ def _change(rows, tid, name=None, color=None):
 
 
 def _gone(rows, tid):
-    t = next((x for x in rows if x["id"] == tid), None)
+    t = next((x for x in rows or [] if x["id"] == tid), None)
     if t is None:
         return None
     t["gone"] = True
@@ -143,21 +160,21 @@ def _gone(rows, tid):
 
 
 def add_shared(config_dir, name, color=""):
-    rows, tid = _add(_load(config_dir), name, color)
+    rows, tid = _add(_read(config_dir), name, color)
     if rows:
         _save(config_dir, rows)
     return tid
 
 
 def change_shared(config_dir, tid, name=None, color=None):
-    rows = _change(_load(config_dir), tid, name, color)
+    rows = _change(_read(config_dir), tid, name, color)
     if rows:
         _save(config_dir, rows)
     return bool(rows)
 
 
 def remove_shared(config_dir, tid):
-    rows = _gone(_load(config_dir), tid)
+    rows = _gone(_read(config_dir), tid)
     if rows:
         _save(config_dir, rows)
     return bool(rows)
@@ -178,7 +195,9 @@ def add_own(rec, name, color="", config_dir=None):
     return tid if _keep(rec, rows) else None
 
 
-def change_own(rec, tid, name=None, color=None):
+def change_own(rec, tid, name=None, color=None, config_dir=None):
+    if name is not None and any(t["name"].casefold() == _clean(name).casefold() for t in shared(config_dir)):
+        return False
     return _keep(rec, _change(_rows(rec.data.get(OWN)), tid, name, color))
 
 
