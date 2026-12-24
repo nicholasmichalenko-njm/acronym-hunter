@@ -8,7 +8,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import effortrec as R
-import notebook as NB
+import noteslist as NB
 import notetopics as NT
 import quicknote as QN
 
@@ -111,6 +111,18 @@ check("a row typed in Excel is a note with its name and topics; a new topic is t
 check("Sent To is the app's: what is typed there is not read", not NB.get(rec, "xl1").get("question") and tab.items(rec, ctx)[-1]["filled"] == [""])
 tab.change(rec, dict(tab.items(rec, ctx)[-1], topics="", name=""), ["topics", "name"], "A. Lee", ctx)
 check("emptied there, they are empty here", not m["topics"] and not m["name"])
+r2 = os.path.join(tmp, "cfg2"); keep = NT.add_shared(r2, "Range Safety", "#112233")
+mine = NT.add_own(rec, "Badging", "", r2)
+check("an effort's own topic can't take a Global topic's name", not NT.change_own(rec, mine, name="range safety", config_dir=r2)
+      and NT.change_own(rec, mine, name="Gate Passes", config_dir=r2), (mine, NT.own(rec), NT.shared(r2)))
+NT.remove_shared(r2, keep); NT.add_shared(r2, "Range Safety")
+check("a topic taken away and added again has its color back", NT.find(rec, r2, "Range Safety")["color"] == "#112233")
+for what in ("{ not json", "[]"):
+    with open(os.path.join(r2, NT.FILE), "w", encoding="utf-8") as f:
+        f.write(what)
+    check(f"a Global topics file that can't be read is never written over ({what})", NT.add_shared(r2, "New One") is None and not NT.change_shared(r2, "risk", name="Risks")
+          and not NT.remove_shared(r2, "risk") and open(os.path.join(r2, NT.FILE), encoding="utf-8").read() == what and not NT.writable(r2))
+check("... the six are still offered, and with no file yet the first change makes one", len(NT.shared(r2)) == 6 and NT.writable(os.path.join(tmp, "cfg3")) and NT.add_shared(os.path.join(tmp, "cfg3"), "First"))
 import effortbookfile as BF, formats as FM
 check("the workbook's format has a new number", BF.FORMAT == 3 == FM.FORMATS["effort record workbook"][2])
 print(f"{'PASS' if not bad else 'FAIL'}: {ok}/{ok + bad}")
