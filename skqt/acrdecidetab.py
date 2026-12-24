@@ -263,7 +263,7 @@ def read_again(page):
         if PDP.on(page):
             page.host.status(PDP.NONE_YET)
             return None
-        page.host.status("No document is on Acronyms' list yet. Pick one in the Document list, or Select a file... adds them from Documents.")
+        page.host.status("No document is on Acronyms' list yet. Pick one in the Document list, or Select a Document... lists what is on Documents.")
         return None
     if (s.last_scan or {}).get("paths") or (s.last_scan or {}).get("folder"):
         w = page.scan_again()
@@ -321,7 +321,7 @@ def install(page):
     from . import acrselect as SL                          # 4.187.7 (his words, 2026-12-14 10:55 MT): select a file
     page.empty = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read: the customer's, our "
                               "drafts or any other. Every acronym, abbreviation, unit and symbol found comes here to "
-                              "decide. Files are added on Documents.", "Select a file...", lambda: SL.choose(page))
+                              "decide. Files are added on Documents.", "Select a Document...", lambda: SL.choose(page))
     page.layout().addWidget(page.empty)
     return bar
 

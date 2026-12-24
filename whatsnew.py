@@ -11,6 +11,38 @@ WHATS_NEW = {
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
                 "on your lists are not reopened.",
                 "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses."],
+    "4.342.0": ["Submission Check and Check the Drafts now read a number such as Table 2-7 as one table. They used to read it as Tables 2 to 7, and "
+                "said tables were missing or never mentioned when they were fine.",
+                "Tables 2-1 to 2-6 counts as a mention of all six, and so does a list such as Tables 2-1, 2-2, and 2-3. Figures and exhibits "
+                "read the same way.",
+                "Copy Review no longer asks for an en dash in the number of a table, figure, exhibit, section, appendix or attachment (Table 2-1). Pages "
+                "3-5, 2027-2029 and 10-20 kg still get one.",
+                "Words and Terms: Undo after Load a Database also puts back which database was loaded. A list whose workbook can't be read just now is "
+                "left as it is, so nothing is added twice.",
+                "Notes: adding a topic that is already on the list no longer brings back a removed topic of the same name beside it."],
+    "4.341.0": ["Copy Review and Word now work as one technical edit. After Review, and after each answer, the effort's data tells Word which findings no "
+                "macro can fix. Word's new Technical Edit window (Stationkeeper Macros 1.59.0) lists them under By Hand.",
+                "What was fixed in that window shows in Complete means and on the Overview, such as \"Done in Word, Dec 23, by Avery Finch: 41 fixed, 2 "
+                "left.\" It never marks a line complete. Copy Review does that when it reads the next draft.",
+                "Quotation marks is a new rule on Rules: Smart or Straight. Copy Review finds the marks that do not match it.",
+                "Feet and inches has its own rule (your pick of 2026-12-23, \"Set it on Rules\"): straight marks, such as 6'2\", or words, such as 6 ft 2 in. "
+                "It starts on straight marks, and each effort can change it.",
+                "Rules now names the right Word tool on every row, and the 1990s is no longer read as a number touching its unit."],
+    "4.338.0": ["A document's right-click is short, the same few lines each time. What only some documents have is in Details... (source, short name, kind, date, draft of, tags).",
+                "Move To... takes a document, or several, to another effort or a program, with its versions and its acronym work; or to a folder here, or the Acronym Finder.",
+                "Efforts and programs keep their own folders. Make it a program... and Make it an effort again... are gone: start the one you need and move documents to it.",
+                "Add New Version... also replaces the file of the version you have.",
+                "Every tool has the same Select a Document list, read from Documents. The document you were just working on is ready to pick in the next tool; nothing runs by itself.",
+                "Graphics Review takes pictures from Documents, and the pictures inside a Word or PowerPoint document.",
+                "Fixed: after you opened another effort or a program, Copy Review, Readability, Check a Draft and Fix a Copy still listed the drafts of the one before."],
+    "4.337.0": ["Add Documents shows each file's own Type and Folder (your pick of 2026-12-23: \"Each file shows its own\"). With two or more files, Set All Files To fills in "
+                "every row. The line at the top that every row followed is gone.",
+                "Documents of a program go to Program Documents. No folder is asked, and a program has its own types: ECN Report, Engineering Report, Test Document, "
+                "Specification, Briefing and Reference.",
+                "An effort has six types: Customer Doc, Deliverable Draft, Redline, Form to Fill In, File to Submit and Reference. Type a name in the Type list to make your own, for "
+                "efforts or for programs. Edit My Types... renames and removes them. Effort outline and Effort template are now types of your own.",
+                "A Customer Doc has its stage beside it: Draft, Final or Amendment with its number. Each can be a version of the same document, ready to compare.",
+                "The Used By column is gone, and nothing says that no tool will read a file."],
     "4.336.0": ["Words and Terms is one page and one table (your pick of 2026-12-23). The lists are at the left, with how many each holds: Banned Phrases, "
                 "Wall of Truth, Custom Dictionaries, Acronym Database, Exclusion Lists, Ordinary Words and Misread Text Fixes. Pick one and change it at the right.",
                 "Every list has the same buttons: Search, Add, Remove, Undo, Open in Excel and More. Click a cell to change it, and it is saved at once. Undo "

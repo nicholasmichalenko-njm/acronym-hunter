@@ -168,13 +168,11 @@ check("... and Save keeps them", card.save() and next(t for t in FP.current()["t
 # ------------------------------------------------------------------ Add documents: Put in for a type
 from skqt import adddocs as AD
 dlg = AD.AddDialog(pg, [], pg.lib, None, None, (), kind="draft")
-check("Add documents for a Draft starts in the folder that gives Draft", dlg.put.currentData() == "01_Proposal/Pink Team", dlg.put.currentData())
-dlg.put.setCurrentIndex(dlg.put.findData("05_Program Management")); app.processEvents()
-dlg.type.setCurrentIndex(dlg.type.findData("redline")); app.processEvents()
-check("... picking a Type moves Put in to the folder that gives it", dlg.put.currentData() == "09_Contracts", dlg.put.currentData())
+check("Add documents for a Draft starts in the folder that gives Draft", dlg.first == "01_Proposal/Pink Team" and dlg.first_type == "draft", dlg.first)
+check("... a Redline goes to the folder that gives it (4.337.0: the row moves there, qt_addcard43370)", dlg.place_for("redline") == "09_Contracts", dlg.place_for("redline"))
 FP.save(cfg, FP.default()); pg.lib.extra["folder_types"].pop("01_Proposal/Pink Team", None); pg.lib.save()
 dlg2 = AD.AddDialog(pg, [], pg.lib, None, None, (), kind="draft")
-check("... with no folder that gives Draft, a Draft starts in 01_Proposal", dlg2.put.currentData() == "01_Proposal", dlg2.put.currentData())
+check("... with no folder that gives Draft, a Draft starts in 01_Proposal", dlg2.first == "01_Proposal", dlg2.first)
 dlg.deleteLater(); dlg2.deleteLater()
 
 # ------------------------------------------------------------------ File as the next draft asks the folder

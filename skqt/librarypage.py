@@ -999,7 +999,7 @@ class LibraryPage(QWidget):
         if made:
             self.show_added([d["id"] for d, _v in made])
             plan = getattr(self, "_plan", None) or []
-            if (getattr(self, "_ask_pkg", False) and not DP.release_of_add(plan)) or getattr(self, "package_answer", None):   # 4.29.1
+            if (getattr(self, "_ask_pkg", False) and not focus and not DP.release_of_add(plan)) or getattr(self, "package_answer", None):   # 4.29.1
                 __import__("skqt.docgroups", fromlist=["x"]).ask_package(self, made, getattr(self, "package_answer", None))
             from .intakesummary import after_add                     # 4.85.0
             self.last_summary = after_add(self, plan, made, sums)

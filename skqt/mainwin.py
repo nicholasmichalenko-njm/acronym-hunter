@@ -76,6 +76,8 @@ class MainWindow(QMainWindow):
             _PR.apply(config_dir)
             import doctypes as _DT                 # 2.94.0: the team's document types and initials
             _DT.apply(config_dir)
+            import owntypes as _OT                 # 4.337.0 (AD-1): the person's own document types
+            _OT.apply(config_dir)
             import folderplan as _FP               # 2.95.0: the team's folders and file names
             _FP.apply(config_dir)
             import roleaccess as _RA               # 4.283.0 (PR-A): the team's roles, from the Global Standards folder
@@ -1063,7 +1065,7 @@ class MainWindow(QMainWindow):
         if NE.wanted(self, step, menu):              # the entry itself; a page reached another way keeps its own say
             pg = self.noeffort_page.show_for(step)
         else:
-            pg = self.pages[step]
+            pg = self.pages[step]; dp = __import__("skqt.docpicker", fromlist=["x"]); dp.leaving(self); dp.arriving(self, step)   # 4.338.0 (AD-3)
             __import__("skqt.stdbar", fromlist=["x"]).entering(self, step)   # 4.175.0: the side in view, before the page reads
             __import__("skqt.macrotake", fromlist=["x"]).run(self)          # 4.269.0 (MC1): the macros' captures come in
             if hasattr(pg, "refresh"):

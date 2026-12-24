@@ -88,7 +88,7 @@ if cp is not None:
           cp.check_copy(out) is None and "returned redline" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 
 rows = RC.candidates(w)
-check("Choose a document... offers an unmarked Word file", dW2 in [r[0] for r in rows], rows)
+check("Select a Document... offers an unmarked Word file", dW2 in [r[0] for r in rows], rows)
 
 w.go("library"); app.processEvents()
 lp = w.library_page; lp.refresh(); app.processEvents()

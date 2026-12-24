@@ -12,7 +12,7 @@ import diag
 import docversions as DV
 from counted import s as _pl
 
-FILTERS = (("shred", "Customer document"), ("returned", "Returned to the customer"))
+FILTERS = (("shred", "Customer Doc"), ("returned", "Returned to the customer"))
 
 
 def has(lib, d, key):
@@ -233,29 +233,8 @@ def open_tile(page, d):
     return t["id"]
 
 
-MARKS = (("shred", "Customer document"), ("reference", "Reference"), ("fill", "Form to fill in"), ("submit", "File to submit"),
-         ("redline", "To redline"))
-
-
-def menu(page, m, d):
-    """The Type and Source parts of a document's right-click menu."""
-    lib = page.lib
-    if getattr(page, "focus", False):                 # 4.172.0 (DH3): Type, the eight types (skqt/typetags.py)
-        um = __import__("skqt.typetags", fromlist=["x"]).menu(page, m, d)
-    else:
-        um = m.addMenu("Purpose")
-        for k, n in MARKS:
-            a = um.addAction(n, lambda k=k: toggle(page, k)); a.setCheckable(True); a.setChecked(has(lib, d, k))
-            if k == "reference":
-                um.addSeparator()
-    if lib.returns_of(d):
-        m.addAction("Open its deliverable", lambda: open_tile(page, d))
-    sm = m.addMenu("Source")
-    cust = d.get("category", "customer") in ("customer", "bidders", "qa")
-    for key, n in (("customer", "Customer"), ("ours", "Internal")):
-        a = sm.addAction(n, lambda key=key: set_source(page, key)); a.setCheckable(True)
-        a.setChecked(cust == (key == "customer"))
-    return um, sm
+MARKS = (("shred", "Customer Doc"), ("reference", "Reference"), ("fill", "Form to Fill In"), ("submit", "File to Submit"),
+         ("redline", "Redline"))
 
 
 def set_source(page, side, ids=None):

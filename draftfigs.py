@@ -306,3 +306,32 @@ def add_to(report, path, listed, reads=None, say=None):
     got["unlisted"] = [u for u in got["unlisted"] if u["term"] not in text_unlisted]
     import acrfix as F
     return F.settle_once(report)                    # UO-A: a use in a figure counts toward used once
+
+
+def pictures(path):
+    """4.338.0 (AD-3, call l): [{"label", "data", "ext"}], the pictures inside a Word or PowerPoint file, in order and each
+    once, for Graphics Review to pick from. Nothing is read by OCR. A drawing with no picture bytes (a chart, SmartArt, a
+    Windows metafile) is left out."""
+    import app_gui as A
+    out, seen = [], set()
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+        if "word/document.xml" in names:
+            parts = [("word/document.xml", "")]
+        else:
+            got = [(int(m.group(1)), n) for n in names for m in [re.fullmatch(r"ppt/slides/slide(\d+)\.xml", n)] if m]
+            parts = [(n, f"Slide {i}, ") for i, n in sorted(got)]
+        for part, head in parts:
+            body, rels, k = A._xml(z, part), A.zip_rels(z, part), 0
+            for blip in body.iter(A._q("a", "blip")):
+                rid = blip.get(A._q("r", "embed"))
+                if A._in_fallback(blip) or rid not in rels or rels[rid][2]:
+                    continue
+                k += 1
+                target = rels[rid][1]
+                ext = posixpath.splitext(target)[1].lower()
+                if target in seen or target not in names or ext not in A.IMAGE_EXTS or z.getinfo(target).file_size > A.MAX_EMBEDDED_IMAGE_BYTES:
+                    continue
+                seen.add(target)
+                out.append({"label": f"{head}Picture {k}" if head else _name(blip, A, k, "Picture"), "data": z.read(target), "ext": ext})
+    return out

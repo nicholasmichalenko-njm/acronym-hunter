@@ -37,7 +37,7 @@ ASKED = []
 
 def _accept(dlg):                                   # the Add documents window: accepted as it is set, said what it offered
     ASKED.append([(os.path.basename(dlg.plan[r]["path"]), dlg.type_of(r), dlg.place_of(r)) for r in range(len(dlg.rows))])
-    PLACES[:] = [dlg.put.itemText(i) for i in range(dlg.put.count())]
+    PLACES[:] = [dlg.all_fol.itemText(i) for i in range(dlg.all_fol.count())]
     return QDialog.Accepted
 
 
@@ -195,7 +195,7 @@ wait(lambda: not w.library_page.running()); pump(20)
 AD.AddDialog.exec = _plain
 L = lib()
 d = L.doc(DID)
-check("the Add documents window says it comes back, not a new version of a look-alike", SAID and SAID[0].startswith("Comes back: Kestrel Tech")
+check("the Add documents window says it comes back, not a new version of a look-alike", SAID and SAID[0].startswith("Comes Back: Kestrel Tech")
       and ASKED[-1][0][2] == "Drafts", (SAID, ASKED[-1:]))
 check("put back by Add documents from another folder: the same draft, in Drafts, one file there", d is not None and d.get("draft")
       and F.place_of(L, d) == "Drafts" and sorted(os.listdir(os.path.join(root, "Drafts"))) == ["Kestrel Tech Draft.docx"],

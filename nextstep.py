@@ -1,7 +1,7 @@
 """4.313.0 (UF-2, G12 of claude/stationkeeper-user-flows.md): the one line with the next step, once a job here has nothing left:
 after the last piece in Shred, after the last find on Decide, after files are added. It says what is done, what comes next
 and which page or document that is. Nothing opens by itself. Each returns (text, button, where) or None; where is
-("page", key), ("file", label) or ("type", [document ids]). Rules only (No AI); no Qt; nothing leaves the PC."""
+("page", key) or ("file", label). Rules only (No AI); no Qt; nothing leaves the PC."""
 
 LISTS, FIRST = ("page", "acrlist"), ("page", "draftacr")
 AFTER_DECIDE = {"meaning": ("give every term on the list its meaning", "Open Lists", LISTS), "firstuse": ("answer first use", "Open First Use", FIRST),
@@ -45,10 +45,7 @@ def after_add(types, new):
     ids = list(types)
     if not ids:
         return None
-    said, bare = f"{_n(len(ids), 'document')} added. ", [i for i in ids if not types[i]]
-    if bare:
-        who = "It has" if len(ids) == 1 else "None has" if len(bare) == len(ids) else f"{len(bare)} {'has' if len(bare) == 1 else 'have'}"
-        return said + f"{who} {'no' if who != 'None has' else 'a'} type, so no tool reads {'it' if len(bare) == 1 else 'them'} yet.", "Pick the type", ("type", bare)
+    said = f"{_n(len(ids), 'document')} added. "             # 4.337.0 (AD-1): a document with no type is not remarked on
     if any("customer" in types[i] for i in ids if i in new):
         return said + "Next: mark the customer's words in Shred.", "Open Shred", ("page", "assign")
     if any("customer" in types[i] for i in ids):

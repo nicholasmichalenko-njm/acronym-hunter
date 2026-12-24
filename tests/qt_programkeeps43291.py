@@ -32,8 +32,7 @@ def check(name, ok, info=""):
 
 
 def _accept(dlg):
-    dlg.put.setCurrentIndex(dlg.put.findText("Program Documents"))
-    dlg.type.setCurrentIndex(dlg.type.findData("reference"))
+    dlg.rows[0]["typ"].pick("own:Reference")
     return QDialog.Accepted
 
 
@@ -93,7 +92,7 @@ PV.new_program(w, "Osprey"); pump()
 w.go("library")
 w.library_page.add([word(os.path.join(tmp, "src", "Osprey Manual.docx"), "The KRT team runs the KSAT link. The KRT is on call.")]); idle()
 first = rows()
-check("a document added to a program is on its Documents, with the type he gave it", len(first) == 1 and first[0][2] == ["reference"]
+check("a document added to a program is on its Documents, with the type he gave it", len(first) == 1 and first[0][2] == ["own:Reference"]
       and first[0][3] == "Program Documents", first)
 
 # ---- a document read: never on the window's thread

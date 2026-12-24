@@ -2,9 +2,8 @@
 + New program with a name makes the program and opens it on its Overview (the program panel, no page tabs); the menu
 leaves out the effort's steps, the Calendar and Tasks and reads THE PROGRAM; an effort opened afterwards brings its steps
 and words back; the Working on box lists efforts, a line, then programs; the start form no longer offers Program
-deliverables while Effort types... still lists it; an effort of that type is offered the move, can be kept as an effort
-(its card's menu still offers it), made a program with its documents and files where they were, and made an effort
-again; Tasks across efforts and My Work leave programs out. Fictional (Kestrel, Heron, Osprey)."""
+deliverables while Effort types... still lists it; 4.338.0: nothing switches an effort to a program or back, and one
+switched before still opens; Tasks across efforts and My Work leave programs out. Fictional (Kestrel, Heron, Osprey)."""
 import datetime, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -68,7 +67,7 @@ check("it opens on its Overview, with the program panel and no page tabs", w.sta
       and not w.page_tabs_box.isVisibleTo(w) and w.overview_page.program.count.text() == "No program documents yet"
       and w.overview_page.program.name.text() == "Kestrel Fleet")
 op = w.overview_page.program
-check("the panel: Add documents, and the doors a program has (4.52.0)", op.add_btn.text() == "Add documents" and list(op.doors.btns) == ["acronyms", "check"])
+check("the panel: Add documents, and the doors a program has (4.52.0)", op.add_btn.text() == "Add Documents" and list(op.doors.btns) == ["acronyms", "check"])
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("the menu leaves out the steps, the Calendar and Tasks", not (vis & set(PG.OUT)), vis & set(PG.OUT))
 check("and shows Overview, Documents, Formatting, Settings (4.158.0: Quick tools retired)", {"home", "library", "prodstd", "tplsets", "settings"} <= vis
@@ -83,7 +82,7 @@ op.add_btn.click(); pump()
 check("Add documents opens Documents", w.stack.currentWidget() is w.library_page)
 w.go("efforts"); pump()
 check("its card in the Programs view", list(hp.cards) == ["Kestrel Fleet"] and hp.count.text() == "1 program"
-      and hp.show_prog.text() == "Programs (1)" and hp.cards["Kestrel Fleet"].more is None)
+      and hp.show_prog.text() == "Programs (1)")
 hp.open("Heron"); pump()
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("an effort opened afterwards brings the steps and the effort's words back", {"assign", "acronyms", "techedit", "deliverables"} <= vis
@@ -105,10 +104,12 @@ check("Effort Settings does not offer Program deliverables; Effort types... stil
 # an effort of the old type
 w.close_effort()
 hp.add_effort({"name": "Osprey", "path": os.path.join(base, "Osprey", "Osprey_Effort_List.xlsx"), "effort_type": "program"}); pump()
-check("an effort started with the type Program deliverables is a candidate", w.effort_name == "Osprey" and PG.candidates(w.efforts) == ["Osprey"])
+# 4.338.0 (his card pick 2026-12-23 22:08 MT, "Take both out of the menus"): an effort stays an effort and a program a
+# program, so each always has its own folders; Move To carries documents across
 toasts.clear()
 w.open_effort("Heron"); w.open_effort("Osprey"); pump()
-check("opening it says once where the offer is", toasts.count(PV.OFFER) == 1, toasts)
+check("an effort of the old type opens as an effort, and nothing offers to switch it", w.effort_name == "Osprey" and not PV.is_open(w)
+      and not any("make it a program" in t.lower() for t in toasts), toasts)
 r = RR.Record(w.ws.root); r.add_task("Send the Osprey plan", owner="A. Lee", due="2020-01-01")
 lib = DV.Library(w.ws.p("documents")).load()
 doc = os.path.join(os.path.dirname(w.effort_path), "Plan.txt"); open(doc, "w").write("Osprey plan")
@@ -116,48 +117,33 @@ lib.add(doc, [{"x": "Osprey plan"}]); lib.save()
 w.save_now()
 check("before the move, the work across efforts has Osprey's task", [x["effort"] for x in MW.collect(w.efforts, "A. Lee")] == ["Osprey"])
 w.go("efforts"); hp.view("prog"); pump()
-check("its row in the Programs view", list(hp.offer_btns) == ["Osprey"] and hp.offer_box.isVisibleTo(w)
-      and [b.text() for b in hp.offer_btns["Osprey"]] == ["Make it a program...", "Keep it as an effort"])
-PV.keep(w, "Osprey"); pump()
-check("Keep it as an effort: the row leaves", hp.offer_btns == {} and not hp.offer_box.isVisibleTo(w) and PG.candidates(w.efforts) == [])
+from PySide6.QtWidgets import QAbstractButton
+SWITCH = ("make it a program", "make it an effort", "keep it as an effort")
+
+
+def switches(texts):
+    return [t for t in texts if t.lower().startswith(SWITCH)]
+
+
+check("the Programs view has no row that switches an effort", "Osprey" not in hp.cards
+      and switches(b.text() for b in hp.findChildren(QAbstractButton) if b.isVisibleTo(w)) == [])
+check("a program's card has Open alone", [a.text() for a in hp.cards["Kestrel Fleet"].menu().actions()] == ["Open"])
 hp.view("live"); pump()
-check("the card's menu still offers it", "Make it a program..." in [a.text() for a in hp.card_menu("Osprey").actions()]
-      and "Make it a program..." not in [a.text() for a in hp.card_menu("Heron").actions()])
-
-
-def listing(p):
-    out = []
-    for d, _s, fs in os.walk(os.path.dirname(p)):
-        out += [os.path.relpath(os.path.join(d, f), os.path.dirname(p)) for f in fs if f not in ("lock.json", "qt_view.json")]
-    return sorted(out)
-
-
-opath = w.efforts.get("Osprey")["path"]
-w.close_effort()
-before = listing(opath)
-check("Make it a program... with No changes nothing", not PV.make_program(w, "Osprey", answer=False) and not PG.is_program(w.efforts, "Osprey"))
-w.open_effort("Osprey"); pump()
-check("Make it a program... with Yes", PV.make_program(w, "Osprey", answer=True) and PG.is_program(w.efforts, "Osprey")
-      and w.ws is None and "Osprey is a program now." in toasts)
-check("its documents count is intact and no file moved", PG.summary(w.efforts, "Osprey")["documents"] == 1
-      and w.efforts.get("Osprey")["path"] == opath and set(before) <= set(listing(opath)), (before, listing(opath)))
-check("it left Efforts for Programs", "Osprey" not in hp.cards and hp.show_prog.text() == "Programs (2)")
+check("an effort's card does not switch it either", switches(a.text() for n in ("Osprey", "Heron") for a in hp.card_menu(n).actions()) == [])
 w.mywork_page.who.clear(); w.mywork_page.who.addItem("A. Lee")
+# an effort switched before 4.338.0 keeps its place under Programs, and opens
+opath = w.efforts.get("Osprey")["path"]
+w.close_effort(); w.efforts.put("Osprey", program=True, was_effort=True); w.fill_efforts(); hp.refresh(); pump()
+check("one switched before is still under Programs", "Osprey" not in hp.cards and hp.show_prog.text() == "Programs (2)")
 check("My Work leaves programs out", w.mywork_page.load(wait=True) == [])
 tp = w.tasks_page
 tp.who.clear(); tp.who.addItem("A. Lee"); tp.view = "mine"; tp.fill()
 check("Tasks' Mine, across efforts leaves programs out", not any(x and isinstance(x, dict) and x.get("effort") == "Osprey" for x in tp.rows), tp.rows)
 hp.view("prog"); pump()
-card = hp.cards.get("Osprey")
-check("its card: Program, its count, and More with Make it an effort again...", card is not None and card.more is not None
-      and [a.text() for a in card.menu().actions()] == ["Open", "Make it an effort again..."])
+check("... with no way to switch it on its card", [a.text() for a in hp.cards["Osprey"].menu().actions()] == ["Open"])
 PV.open_program(w, "Osprey"); pump()
-check("it opens as a program, on its Overview", PV.is_open(w) and w.stack.currentWidget() is w.overview_page
-      and w.overview_page.program.count.text() == "1 program document")
-check("Make it an effort again...", PV.make_effort(w, "Osprey", answer=True) and not PG.is_program(w.efforts, "Osprey")
-      and "Osprey" in PG.effort_names(w.efforts) and set(before) <= set(listing(opath)))
-hp.view("live"); pump()
-check("back in Efforts", "Osprey" in hp.cards)
+check("... and it opens as a program, on its Overview, its document kept", PV.is_open(w) and w.stack.currentWidget() is w.overview_page
+      and w.overview_page.program.count.text() == "1 program document" and w.effort_path == opath)
 n = sum(checks)
 print(f"QT PROGRAMS 4.50.0 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

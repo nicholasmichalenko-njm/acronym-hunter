@@ -6,7 +6,7 @@ file was written beside the PDF and nothing was kept. Now the tool works in a ho
 - otherwise (nothing open, a program, other quick work): kept under the file's own name as quick work (quickhomes),
   with "Kept in: <name>" across the page and Move to an effort... beside it.
 There the file joins Documents (a file Documents already has is used, with no second copy and its purpose as it was), is
-marked Redline to return the way Redlining's own Choose a document... marks one (so Deliverables has its Redline We
+marked Redline to return the way Redlining's own Select a Document... marks one (so Deliverables has its Redline We
 Return), its Word file is made in the Redlines folder by Redlining's Prepare, and Redlining opens on it. Nothing is
 asked and no table is shown: the file is read once for Documents, under a cover. Moving the work carries the PDF, the
 Word file and the tie between them (skqt/quickview, quickcarry). Rules only (No AI); nothing leaves the PC."""

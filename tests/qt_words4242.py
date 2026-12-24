@@ -42,7 +42,7 @@ check("an empty state: a heading, one short line and its button", shown[0] == "N
       and len(shown[1]) <= D.SHORT_LINE, shown)
 long = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read: the customer's, our drafts or any "
                     "other. Every acronym, abbreviation, unit and symbol found comes here to decide. Files are added on Documents.",
-                    "Select a file...", lambda: None)
+                    "Select a Document...", lambda: None)
 long.resize(600, 300); long.show(); app.processEvents()
 shown = [l for l in long.findChildren(QLabel) if l.isVisible()]
 check("... a long explanation is cut to its first sentence; all of it is the heading's tooltip",

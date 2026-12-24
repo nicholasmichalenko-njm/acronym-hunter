@@ -36,8 +36,8 @@ def install(page):
     bar = page.bar
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
-    page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
-    page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
+    page.b_newfolder = bar.add("New Folder", lambda: new_folder(page), "A folder inside the folder that is open")
+    page.b_move = bar.add("Move To...", lambda: move_to(page), "Move the selected documents to another folder, effort or program, or to the Acronym Finder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),
                            "The selected program documents against the standards. Changes nothing.")
     page.b_submit = bar.add(OF.SUBMIT, lambda: OF.submission_check(page.host, OF.selected_docs(page, (".docx",)) or None),
@@ -74,7 +74,7 @@ def install(page):
     t.installEventFilter(page._hub_keys); t.viewport().installEventFilter(page._hub_keys)
     from . import doctree as DT                                  # 4.171.0 (DH2): the folders at the left
     DT.install(page)
-    from . import typetags as DTY                                 # 4.172.0 (DH3): the type as a tag, Used by
+    from . import typetags as DTY                                 # 4.172.0 (DH3): the type as a tag
     DTY.install(page)
 
 
@@ -98,15 +98,16 @@ def fill_foot(page, shown):
     except Exception:  # noqa: BLE001
         diag.swallowed(); k = 0
     from . import loosetools as LT
+    whose = "Program" if __import__("typemarks").side(lib) == "program" else "Effort"      # 4.337.0 (AD-1, call i)
     gap = "&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;"
-    page.foot.setText(count + gap + "<a href='folder'>Open the effort's folder</a>" + gap
+    page.foot.setText(count + gap + f"<a href='folder'>Open the {whose}'s Folder</a>" + gap
                       + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>" + LT.links(page.host, gap))     # 4.330.0: the top bar's Tools menu once
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
     except Exception:  # noqa: BLE001
         diag.swallowed(); root = ""
-    page.foot.setToolTip((f"The effort's folder: {root}\n" if root else "") + "A file you put in it is added here by itself. "
+    page.foot.setToolTip((f"The {whose.lower()}'s folder: {root}\n" if root else "") + "A file you put in it is added here by itself. "
                          "Trash holds what was deleted or replaced here, with Restore.")
     return page.foot.text()
 
@@ -326,15 +327,6 @@ class _Keys(QObject):
             toggle(page, d["id"], False)
             return True
         return False
-
-
-# ---------------------------------------------------------------------------------------------- the right-click
-def menu_items(page, m, d):
-    """On a document's right-click: Compare with the one before, and Show or Hide older versions."""
-    if d is None or len(d.get("versions") or []) < 2:
-        return
-    m.addAction("Compare with the one before", lambda: compare(page, d=d))
-    m.addAction("Hide older versions" if is_open(page, d) else "Show older versions", lambda: toggle(page, d["id"]))
 
 
 def version_menu(page, r, at=None, run=True):

@@ -1,8 +1,9 @@
 """Acronyms > Decide, the empty page's way in (4.187.7). Nicholas, 2026-12-14 10:55 MT: "Upon going to the acronyms menu
 page, it shouldn't start with Read again. It should be select a file and another button for add a file".
 
-The empty Decide page has two buttons: Select a file... (main) lists the effort's own documents (the customer's, then
-our drafts, as Documents holds them) to tick and read; Add a file... picks a file on this PC, as the bar's does.
+The empty Decide page has one button, Select a Document... (main; Select a file... before 4.338.0), listing the effort's own documents (the customer's, then
+our drafts, as Documents holds them) to tick and read. 4.338.0 (AD-3): the window is docpicker's, the one
+every tool has; Add a File From This PC... is in it.
 
 4.217.0 (fix; Nicholas, 2026-12-17 14:49 MT, on 4.207.0: "when I try to select a file in acronyms, it claims there are no
 files in the effort ... I already added them to the documents tab"): the list held only the customer's documents and
@@ -13,15 +14,14 @@ others come last, under "Other documents in this effort".
 files(page) -> [(kind, name, path)]: kind "Customer", "Draft" (a draft's name is its volume) or "Other"
 read(page, picked) -> what the reading started: the customer's and the other documents are read with the files read
     before, each draft picked is read as a draft (First use and Changes keep its reading). 4.235.0 (NR2): what is
-    picked goes on Acronyms' own list (toollists); this window is Acronyms' Add from Documents
+    picked goes on Acronyms' own list (toollists); this window is Acronyms' Select a Document
 choose(page, run=True) -> the dialog; run False (tests) leaves it open as page._select_dialog
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import os
 
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QVBoxLayout
+from PySide6.QtWidgets import QDialog
 
 import diag
-from . import design as D
 
 CUSTOMER, DRAFT, OTHER = "Customer", "Draft", "Other"
 HEADS = {CUSTOMER: "The customer's documents", DRAFT: "Our drafts", OTHER: "Other documents in this effort"}
@@ -101,23 +101,28 @@ def choose(page, run=True):
     if not got:
         page.host.status("No documents in this effort yet: add them on Documents.")
         return None
-    dlg = QDialog(page); dlg.setWindowTitle("Select a file")
-    v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Tick the effort's documents to read. Every acronym, abbreviation, unit and symbol found comes "
-                        "to Decide.", "muted"))
-    boxes = []
-    for kind in (CUSTOMER, DRAFT, OTHER):
-        rows = [g for g in got if g[0] == kind]
-        if rows:
-            v.addWidget(D.label(HEADS[kind], "label"))
-        for g in rows:
-            cb = QCheckBox(f"{g[1]} ({os.path.basename(g[2])})" if kind == DRAFT else g[1])
-            cb.setToolTip(g[2]); v.addWidget(cb); boxes.append((cb, g))
-    bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-    bb.button(QDialogButtonBox.Ok).setText("Read")
-    bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject); v.addWidget(bb)
-    page._select_dialog, page._select_boxes = dlg, boxes
-    if not run or dlg.exec() != QDialog.Accepted:
+    from . import docpicker as DP
+    rows, back = rows_of(page, got)
+    dlg = page._select_dialog = DP.window(page, "acronyms", rows, go="Read", line="Tick the documents to read. Every acronym, abbreviation, "
+                                          "unit and symbol found comes to Decide.",
+                                          groups=[(HEADS[k], [r for r in rows if back[r.path][0] == k]) for k in (CUSTOMER, DRAFT, OTHER)])
+    if not run:
         return None
-    picked = [g for cb, g in boxes if cb.isChecked()]
+    ok = dlg.exec() == QDialog.Accepted
+    if dlg.adding:
+        return DP.add_from_pc(page, "acronyms")
+    picked = [back[r.path] for r in dlg.picked()] if ok else []
     return read(page, picked) if picked else None
+
+
+def rows_of(page, got):
+    """4.338.0 (AD-3): the same lines every tool has (the name, its folder and version), and what each one is here."""
+    import docchoice as DC
+    known = {os.path.normcase(r.path): r for r in DC.rows(getattr(page.host, "ws", None), "acronyms")}
+    rows, back = [], {}
+    for g in got:
+        r = known.get(os.path.normcase(g[2])) or DC.Row("", os.path.splitext(g[1])[0] if g[0] != DRAFT else g[1], g[2], "", "", (), True)
+        if g[0] == DRAFT and g[1] != r.name:
+            r = r._replace(name=f"{g[1]}: {r.name}" if r.id else g[1])       # the volume it is a draft of
+        rows.append(r); back[r.path] = g
+    return rows, back

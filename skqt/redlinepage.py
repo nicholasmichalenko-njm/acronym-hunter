@@ -22,9 +22,9 @@ from .commandbar import CommandBar
 from counted import s as _pl
 
 
-def folder(host):
+def folder(host, make=True):
     import effortfolders as EF
-    return EF.folder(host.effort_path, "redlines") if host.ws is not None and getattr(host, "effort_path", "") else ""
+    return EF.folder(host.effort_path, "redlines", make=make) if host.ws is not None and getattr(host, "effort_path", "") else ""
 
 
 def customer_pdfs(host):
@@ -89,7 +89,7 @@ class PreparePage(QWidget):
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu(self.table.rowAt(pos.y()), self.table.viewport().mapToGlobal(pos)))
         v.addWidget(self.table, 1)
         # 4.59.2 (decision 226): one line and one button; the how-to is in the Guide
-        self.empty = D.EmptyState("No document is on Redlining's list, and none is marked To redline.", "", "Choose a document...",
+        self.empty = D.EmptyState("No document is on Redlining's list, and none is marked Redline.", "", "Select a Document...",
                                   lambda: __import__("skqt.redlinechoose", fromlist=["x"]).choose(self))
         v.addWidget(self.empty, 1); self.empty.hide()      # 4.62.0: in the middle of the page
         self.rows, self.sugg = [], []
@@ -115,7 +115,7 @@ class PreparePage(QWidget):
         keep = self.table.currentRow()
         self.table.setRowCount(len(self.rows) + len(self.sugg))
         for r, (did, name, p, _k) in enumerate(self.sugg, start=len(self.rows)):
-            for c, val in enumerate((name, os.path.basename(p) if p else "", "Suggested: marked To redline. Add puts it on this list")):
+            for c, val in enumerate((name, os.path.basename(p) if p else "", "Suggested: marked Redline. Add puts it on this list")):
                 it = QTableWidgetItem(val); it.setData(Qt.UserRole, did); it.setFlags(it.flags() & ~Qt.ItemIsEnabled)
                 self.table.setItem(r, c, it)
             self.table.setCellWidget(r, 3, D.button("Add", None, lambda _=False, did=did: self.take_in(did),
@@ -149,7 +149,7 @@ class PreparePage(QWidget):
         anyr = bool(self.rows or self.sugg)
         self.table.setVisible(anyr); self.empty.setVisible(not anyr); self.bar.setVisible(anyr); self.say.setVisible(anyr)
         self.say.setText(f"{len(self.rows)} document{_pl(len(self.rows))} on Redlining's list, {done} prepared. Prepared files go to "
-                         "the effort's Redlines folder." + (f" {len(self.sugg)} more marked To redline are suggested."
+                         "the effort's Redlines folder." + (f" {len(self.sugg)} more marked Redline are suggested."
                                                             if self.sugg else "") if anyr else "")
 
     def take_in(self, doc_id):

@@ -24,6 +24,11 @@ NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
         "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
         "eighty": 80, "ninety": 90, "hundred": 100}
+# 4.339.0: "one hundred" is one number; "several hundred" is no count, and "twenty thousand" or "one hundred and ten" stay whole
+_W19, _BIG = "|".join(NUMBER_WORDS[1:]), "hundred|thousand|million|billion"
+_W10 = "|".join(w for w in TENS if w != "hundred")
+_LARGE = re.compile(rf"\b(?:({_W19}) hundred\b(?! (?:and )?(?:{_W19}|{_W10}|{_BIG})\b)|({_W10})\b(?![- ](?:{_W19})\b)(?! (?:{_BIG})\b))", re.I)
+_LARGE_IN = re.compile(rf"(?:\b(?:{_BIG})(?: and)?|\b(?:{_W19}|{_W10}))[ -]$", re.I)
 UNITS = r"(?:kg|km|cm|mm|nm|µm|um|m|g|mg|lb|lbs|ft|in|V|mV|kV|W|kW|MW|A|mA|Hz|kHz|MHz|GHz|dB|dBW|dBm|s|ms|µs|us|min|hr|h|K|°C|°F|Mbps|Gbps|kbps|MB|GB|TB|N|Pa|kPa|psi)"
 WORDY = {"in order to": "to", "due to the fact that": "because", "at this point in time": "now", "in the event that": "if",
          "prior to": "before", "subsequent to": "after", "a number of": "several", "the majority of": "most",
@@ -93,10 +98,40 @@ def read(path):
         num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
         out.append({"i": i, "text": text, "style": sid, "heading": head, "table": table,
                     "outline": int(ol.get(W + "val")) if ol is not None else None,
-                    "list": (num is not None and not head) or sid.lower().startswith("list")})
+                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p), "gaps": _gaps(p)})
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
+
+
+def _hidden(p):
+    """[(start, end)] of the paragraph's hidden words, in its text (4.339.0)."""
+    out, pos = [], 0
+    for t in p.iter(W + "t"):
+        v = t.getparent().find(f"{W}rPr/{W}vanish")
+        n = len(t.text or "")
+        if n and v is not None and v.get(W + "val") not in ("0", "false", "off"):
+            out.append((pos, pos + n))
+        pos += n
+    return out
+
+
+def _gaps(p):
+    """Where a tab or a line break stands in the paragraph's text, which leaves them out (4.339.0)."""
+    out, pos = [], 0
+    for e in p.iter(W + "t", W + "tab", W + "br"):
+        if e.tag == W + "t":
+            pos += len(e.text or "")
+        elif e.getparent().tag == W + "r" and pos:
+            out.append(pos)
+    return out
+
+
+def _unmatched(t, gaps):
+    """A parenthesis or quotation mark with no partner, a mark for feet or inches (12") not counted (4.341.0)."""
+    import techquotes as TQ
+    size = [t[i] for i in TQ.sizes(t, gaps)]
+    return t.count("(") != t.count(")") or t.count("\u201c") != t.count("\u201d") - size.count("\u201d") or (t.count('"') - size.count('"')) % 2
 
 
 def _ptext(p):
@@ -191,6 +226,8 @@ def rules():
         ("colon_cap", "Punctuation", "A full sentence after a colon that starts in lower case", CHECK, "One rule: the team owns it."),
         ("eg_comma", "Punctuation", "e.g. or i.e. with no comma after it", FIX, "e.g. a sensor"),
         ("quote_punct", "Punctuation", "A period or comma outside the closing quotation mark", FIX, "\u201cready\u201d."),
+        ("quotes", "Punctuation", "A quotation mark or apostrophe another way than Rules says", FIX, "\"ready\", the crew's"),   # TW-1 (techquotes)
+        ("feet_inches", "Punctuation", "Feet or inches written another way than Rules says", FIX, "a curly mark after 12"),
         ("us_form", "Punctuation", "US or U.S. written another way than Rules says", FIX, "U.S. for US"),
         # 4.263.0 (TE6): prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py)
         ("prefix_closed", "Hyphens", "A prefix written another way than Rules says", FIX, "non-linear"),
@@ -342,9 +379,9 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             for m in re.finditer(r"(?<=\S)  +(?=\S)", t):
                 _f(out, "spaces", p, m.start(), m.end(), " ", "One space between words.", section=sec)
         if on("space_punct"):
-            for m in re.finditer(r"(?<=\w)\s+([,.;:])(?=\s|$)", t):
+            for m in re.finditer(r"(?<=\w)\s+([,.;:])(?=\s|$)(?!\s\.)", t):
                 _f(out, "space_punct", p, m.start(), m.end(), m.group(1), "No space before punctuation.", section=sec)
-        if on("unmatched") and (t.count("(") != t.count(")") or t.count("“") != t.count("”") or t.count('"') % 2):
+        if on("unmatched") and _unmatched(t, p.get("gaps") or ()):
             _f(out, "unmatched", p, 0, min(len(t), 40), "Close it", "A parenthesis or quote opens and does not close.", hit=t[:40])
         # range_dash: every number range, not only years (4.262.0, TE5): techlater.numbers
         if on("spelling") and not p["heading"]:
@@ -379,11 +416,11 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             for m in re.finditer(r"\bthe government\b", t):
                 _f(out, "government", p, m.start() + 4, m.end(), "Government", "Capitalized elsewhere for the customer.", section=sec)
         if on("unit_space"):
-            for m in re.finditer(r"\b(\d+(?:\.\d+)?)(" + UNITS + r")\b", t):
+            for m in re.finditer(r"\b(?!(?:\d0|[12]\d\d0)s\b)(\d+(?:\.\d+)?)(" + UNITS + r")\b", t):   # 4.341.0: not the 1990s or the '90s
                 _f(out, "unit_space", p, m.start(), m.end(), f"{m.group(1)} {m.group(2)}", "A space between a number and its unit.", section=sec)
         # Chicago (with numbers one to nine spelled out)
         if on("numbers_small") and not p["table"] and not p["heading"]:
-            for m in re.finditer(r"(?<![\w.,$/-])([1-9])(?![\w.,%/:-])(?!\s*(?:" + UNITS + r"|percent|%)\b)", t):
+            for m in re.finditer(r"(?<![\w.,$/\u2013\u2014-])([1-9])(?![\w.,%/:'\"\u2019\u201d\u00b0\u2013\u2014-])(?!\s*(?:" + UNITS + r"|percent)\b)(?!\s*[%\u00b0])", t):
                 before = t[max(0, m.start() - 12):m.start()]
                 if re.search(r"(Figure|Table|Exhibit|Section|Volume|Appendix|Attachment|page|para|p\.|No\.|Rev|Phase|Step|Level|Tier|Option|CLIN|Item)\s*$", before, re.I):
                     continue
@@ -395,10 +432,11 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                     continue
                 _f(out, "numbers_small", p, m.start(), m.end(), NUMBER_WORDS[int(m.group(1))], "One to nine spelled out in running text.", section=sec)
         if on("numbers_large") and not p["table"]:
-            for m in re.finditer(r"\b(" + "|".join(TENS) + r")\b(?![- ](?:one|two|three|four|five|six|seven|eight|nine))", t, re.I):
-                if m.start() == 0 or re.search(r"[.!?]\s+$", t[:m.start()]):
+            for m in _LARGE.finditer(t):
+                if m.start() == 0 or re.search(r"[.!?]\s+$", t[:m.start()]) or _LARGE_IN.search(t[:m.start()]):
                     continue
-                _f(out, "numbers_large", p, m.start(), m.end(), str(TENS[m.group(1).lower()]), "10 and up as numerals.", section=sec)
+                n = 100 * NUMBER_WORDS.index(m.group(1).lower()) if m.group(1) else TENS[m.group(2).lower()]
+                _f(out, "numbers_large", p, m.start(), m.end(), str(n), "10 and up as numerals.", section=sec)
         if on("serial_comma"):
             for m in re.finditer(r"\b(\w+), (\w+(?: \w+)?) (and|or) (\w+)", t):
                 if "," not in m.group(2):

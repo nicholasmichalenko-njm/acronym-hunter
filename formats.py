@@ -53,6 +53,7 @@ FORMATS = {
     # Word's words (stylecells); a Format 4 workbook is read as before (bookshape), and a copy before 4.109.0 refuses a 5
     "team library state": ("teamlib -> team_library_state.json in the config folder", "format", 1),   # 4.7.0
     "home folders": ("homefolders -> home.json in the data folder", "format", 1),   # 4.184.0 (ER4): where Efforts and Global Standards are
+    "own document types": ("owntypes._save -> own_types.json in the config folder", "format", 1),   # 4.337.0 (AD-1): the person's own labels, one list for efforts and one for programs
     "matrix base": ("matrixlive.keep_base -> matrix_base.json in the effort's app data folder", "format", 1),   # 4.185.0 (ER5): the matrix workbook's cells as last read or written
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0
@@ -69,6 +70,8 @@ FORMATS = {
                                 "format", 1),   # 4.315.0 (BD-E): by volume, the draft, the choices it still has with their place and comment, and how many it undid are left to answer
     "cross-reference fixes": ("xrefreview.write_fixes -> Stationkeeper Data\\xref_fixes.json in the effort's folder, or beside the draft "
                               "with no effort (Stationkeeper Macros' Apply Cross-reference Fixes reads it)", "format", 1),   # 4.253.0 (XR3): by draft, the accepted fixes: update, relink or link, each with its sentence, old bookmark and target
+    "technical edit for Word": ("techword.write_open -> Stationkeeper Data\\tech_edit_open.json in the effort's folder (Stationkeeper Macros' Technical Edit "
+                                "window reads it)", "format", 1),   # 4.341.0 (TW-3): by draft, Copy Review's open findings no macro fixes. Word writes tech_edit_word.json beside it (format 1, read by techword.word_of): counts by rule, no words of the document
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 2),   # 2 in 4.332.0 (TS-1): the Global set it starts from, and which value came from where (a format 1 file reads as it is; globalsets.adopt names its set); 4.32.0: the effort's own set
     "template sets": ("globalsets._save -> template_sets.json in the config folder", "format", 1),   # 4.332.0 (TS-1): the Global sets by name; each but the first has its files in template_sets\<id>
     "datum values": ("datumvalues.keep -> datum_values.json in the config folder", "format", 1),   # 4.48.0: the values the code carried, kept in the Global version

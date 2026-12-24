@@ -21,7 +21,7 @@ CUSTOMER_SIDE = ("customer", "bidders", "qa")
 SIDES = (("all", "All"), ("customer", "Customer"), ("ours", "Internal"))
 SIDE_NAMES = {"customer": "Customer", "ours": "Internal"}
 # 4.172.0 (DH3): Type is the document's type (it was Purpose); the customer's kind of document (RFP, SOW) is Kind
-COLUMNS = ["Document", "Kind", "Source", "Version", "Type", "Status", "Used by"]
+COLUMNS = ["Document", "Kind", "Source", "Version", "Type", "Status"]      # 4.337.0 (AD-1): no Used By
 
 
 def classic():
@@ -69,7 +69,7 @@ def install(page, side="all"):
     for a in page.bar.more_menu.actions():           # 4.25.2: folders took the place of categories
         if a.text() == "+ Category...":
             a.setVisible(False)
-    page.bar.main.setText("Add documents...")
+    page.bar.main.setText("Add Documents...")
     page.bar.main.setToolTip("Pick documents or drop them on the page: each one is extracted as it arrives")
     # the tree becomes the two tabs; a type filter beside Find instead of the role filter
     page.role_f.setVisible(False)
@@ -97,7 +97,7 @@ def install(page, side="all"):
     hh.setStretchLastSection(False)
     for c in range(len(COLUMNS)):
         hh.setSectionResizeMode(c, QHeaderView.Stretch if c == 0 else QHeaderView.Interactive)
-    for c, w in enumerate((260, 70, 76, 150, 184, 150, 116)):   # 4.170.0: the name has more room
+    for c, w in enumerate((260, 70, 76, 150, 200, 190)):   # 4.170.0: the name has more room
         if c:
             t.setColumnWidth(c, w)
     # the panel: Versions once, one next thing; the rest on the right-click
@@ -109,7 +109,7 @@ def install(page, side="all"):
     i = lay.indexOf(page.empty)
     new = D.EmptyState("No documents yet",
                        "Add the customer's files and your own, or drop files or a folder on this page.",
-                       "Add documents...", lambda: page.add())
+                       "Add Documents...", lambda: page.add())
     lay.insertWidget(i, new)
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new
@@ -164,32 +164,39 @@ def folder_of(page, d):
 
 def top_folder(page, d):
     f = folder_of(page, d)
-    return f.split("/")[0] if f else "(the effort's folder)"
+    return f.split("/")[0] if f else "(the top folder)"
 
 
 def fill_types(page):
-    """Show (4.172.0, DH3): Every type, the eight types, then From the customer and Internal."""
+    """Show (4.172.0, DH3): Every Type, the types here, then From the Customer and Internal."""
     if not page.focus or page.lib is None:
         return
     effort_line(page)
     keep = page.type_f.currentData() if page.doc_side == "all" else "side:" + page.doc_side
     page.type_f.blockSignals(True)
     page.type_f.clear()
-    from . import typetags as DTY                        # 4.172.0 (DH3): Every type, the eight types, then whose
+    from . import typetags as DTY
     DTY.fill_show(page)
     page.type_f.setCurrentIndex(max(0, page.type_f.findData(keep or "")))
     page.type_f.blockSignals(False)
 
 
+def what_of(page):
+    """"program" or "effort": whose documents the page shows."""
+    import typemarks as TM
+    return TM.side(page.lib) if page.lib is not None else "effort"
+
+
 def effort_line(page):
-    """The line over the list: where the effort's folder is."""
+    """The line over the list: where the effort's (or the program's) folder is."""
+    what = what_of(page).capitalize()
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
     except Exception:  # noqa: BLE001
         root = ""
     import html
-    page.folder_lbl.setText(f"Effort folder: <a href='open'>{html.escape(root)}</a>" if root else "")   # 4.242.0 (LF3): the rest is its tooltip
+    page.folder_lbl.setText(f"{what} folder: <a href='open'>{html.escape(root)}</a>" if root else "")   # 4.242.0 (LF3): the rest is its tooltip
     page.folder_lbl.setToolTip("A file you put in it is added here by itself; what you delete here goes to its Deleted folder."
                                if root else "")
     return root
@@ -268,7 +275,7 @@ def fill_row(page, r, d, st, terms, item):
         it.setForeground(D.color("warn")); it.setToolTip("The original file is not here. Its text and record are.")
     page.table.setItem(r, 0, it)
     typ = d.get("type") if d.get("category", "customer") == "customer" and d.get("type") else kind_of(vs[-1].get("file", "") if vs else "")
-    page.table.setItem(r, 1, item(typ or "", None, "In " + (folder_of(page, d) or "the effort's folder")))
+    page.table.setItem(r, 1, item(typ or "", None, "In " + (folder_of(page, d) or f"the {what_of(page)}'s folder")))
     side = side_of(d)
     page.table.setItem(r, 2, item(SIDE_NAMES[side]))
     gv = vs[-1] if vs else {}
@@ -276,7 +283,7 @@ def fill_row(page, r, d, st, terms, item):
     gov = (gv.get("label") or "") + (f"  ·  {when}" if when else "")
     tip = gv.get("file", "") + (f"\nArrived {say_day(gv['arrived_on'])}; added {say_day(gv.get('added', ''))}" if gv.get("arrived_on") else "")
     page.table.setItem(r, 3, item(gov, None, tip))
-    __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type and Used by
+    __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type
     txt, tone = needs(page, d)
     ci = item(txt)
     if txt:
@@ -295,23 +302,3 @@ def fill(page, docs, item):
     from . import docgroups as DG
     DG.fill(page, docs, item)
     return True
-
-
-# ------------------------------------------------------------------ the right-click menu
-def more_items(page, m, d):
-    """4.6.0: what left the panel, at the end of the row's menu."""
-    if not getattr(page, "focus", False) or d is None:
-        return
-    m.addSeparator()
-    if d.get("category", "customer") == "customer":
-        m.addAction("Initial and kind...", lambda: page.identity())     # 4.172.0 (DH3): Type is the document's type now
-        __import__("skqt.docgroups", fromlist=["x"]).menu(page, m, d)
-    m.addAction("More about this document...", lambda: page.doc_menu(page.table.viewport().mapToGlobal(
-        page.table.visualRect(page.table.currentIndex()).bottomLeft())))
-    try:
-        import ctxdocs as CX
-        nt = len(CX.Store(page.host.ws.root).load().of_doc(d["id"]))
-    except Exception:  # noqa: BLE001
-        nt = 0
-    if nt:
-        m.addAction(f"See where its text went ({nt})...", lambda: page.show_taken())

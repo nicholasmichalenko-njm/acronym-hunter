@@ -108,13 +108,16 @@ class FolderPlanCard(D.Card):
 
     def _boxes(self, it, role="", kind="", color=""):
         """The folder's job, type and color (DF1: Type and Color are columns, not buttons)."""
+        import owntypes as OT
         import typemarks as T
         import foldercolors as FC
         from .foldericons import icon
         self._job_box(it, role)
-        tb = QComboBox(); tb.setAccessibleName("Type"); tb.addItem("No type", "")
-        for k, n in T.TYPES:
+        tb = QComboBox(); tb.setAccessibleName("Type"); tb.addItem("No Type", "")
+        for k, n in list(T.TYPES) + [(T.own(n), n) for n in OT.names("effort")]:
             tb.addItem(n, k)
+        if kind and tb.findData(kind) < 0:
+            tb.addItem(T.name(kind), kind)
         tb.setCurrentIndex(max(0, tb.findData(kind)))
         self.tree.setItemWidget(it, 2, tb)
         cb = QComboBox(); cb.setAccessibleName("Color"); cb.addItem(icon(""), "No color", "")

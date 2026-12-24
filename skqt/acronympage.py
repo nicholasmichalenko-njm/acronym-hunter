@@ -616,7 +616,7 @@ class AcronymPage(QWidget):
     def scan_customer(self):
         paths = self.customer_paths()
         if not paths:
-            self.host.status("No document is on Acronyms' list yet: Select a file... adds them from Documents.")
+            self.host.status("No document is on Acronyms' list yet: Select a Document... lists what is on Documents.")
             return None
         diag.activity("customer_terms_scan", files=len(paths))
         return self.scan(paths)

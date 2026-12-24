@@ -25,7 +25,12 @@ UNIT_AFTER = (r"\s*(?:%|percent\b|kg\b|g\b|km\b|cm\b|mm\b|m\b|mi\b|ft\b|in\.|lb\
               r"MHz\b|GHz\b|dB\b|dBm\b|s\b|ms\b|min\b|h\b|hr\b|hrs\b|K\b|°C|°F|Mbps\b|Gbps\b|kbps\b|MB\b|GB\b|TB\b|psi\b|"
               r"days?\b|weeks?\b|months?\b|years?\b|hours?\b|minutes?\b|seconds?\b|people\b|staff\b|FTEs?\b)")
 RANGE_BEFORE = re.compile(r"\b(?:pages?|pp?\.|ages?|years?|days?|weeks?|months?|hours?|steps?|levels?|items?|paragraphs?|"
-                          r"chapters?|sections?|figures?|tables?|weeks|FY|CY|Q)\s*$", re.I)
+                          r"chapters?|weeks|FY|CY|Q)\s*$", re.I)
+# 4.342.0: the number right after one of these is the thing's own (Table 2-1), never a range; so is one later in its list
+# (Tables 2-1, 2-2 and 2-4; Tables 2-1 to 2-6) unless years or a unit say otherwise. The same in Word (SKW_TeFix, LABEL)
+_LABEL = r"\b(?:Figures?|Figs?\.?|Tables?|Exhibits?|Sections?|Appendix|Appendices|Attachments?)\s*"
+LABEL_BEFORE = re.compile(_LABEL + "$", re.I)
+LABEL_LIST = re.compile(_LABEL + r"(?:[A-Z]?\d+(?:[.-]\d+)*\s*(?:,\s*and\b|,|and\b|to\b|through\b|" + EN + r")\s*)+$", re.I)
 # a hyphen between numbers right after one of these is an identifier (FAR 52.212-4, DD Form 254, Part 15-3): never changed
 IDENT_BEFORE = re.compile(r"(?:\b(?:FAR|DFARS|MIL|STD|DoD[DI]?|DOD[DI]?|No\.?|Nos\.?|Part|Clause|Form|DD|SF|ISO|IEEE|RFC|NIST|"
                           r"SP|CLIN|SLIN|Rev\.?|Model|Serial|S/N|P/N|Phone|Tel\.?|ext\.?|Ext\.?|Lot|Contract|Order|TO|AR|AFI|"
@@ -117,7 +122,11 @@ def numbers(p, on, add):
                 continue
             if re.search(r"\b(?:from|between)\s*$", t[:m.start()], re.I):
                 continue                                           # range_from says it with words
+            if LABEL_BEFORE.search(t[:m.start()]):
+                continue
             sure = (_year(a) and _year(b)) or bool(re.match(UNIT_AFTER, t[m.end():])) or bool(RANGE_BEFORE.search(t[:m.start()]))
+            if not sure and LABEL_LIST.search(t[:m.start()]):
+                continue
             add("range_dash", p["i"], m.start(), m.end(), f"{m.group(1)}{EN}{m.group(2)}",
                 "Chicago 6.83: an en dash in a range of numbers." + ("" if sure else
                 " Check it is a range and not a code or an identifier."), level=FIX if sure else CHECK)
@@ -126,6 +135,9 @@ def numbers(p, on, add):
 # ------------------------------------------------------------------ TE5: dashes and punctuation (G6)
 def _forms(v):
     return [x.strip() for x in str(v or "").split(";") if x.strip()]
+
+
+PUNCT_OUT = re.compile(r"(?<=[A-Za-z.!?%)])([”\"])([.,])")      # a period or comma after the closing quotation mark
 
 
 def punctuation(p, on, add, values, us):
@@ -142,6 +154,18 @@ def punctuation(p, on, add, values, us):
             if m.group(0) == want:
                 continue
             add("dash_break", p["i"], m.start(), m.end(), want, why)
+    sized = []
+    if on("feet_inches"):                                    # 4.341.0 (his pick 2026-12-23 21:19 MT, "Set it on Rules")
+        import techquotes as TQ
+        for a, b, fix, why in TQ.measures(t, values.get("feet_inches") or TQ.STRAIGHT_MARKS, p.get("hide") or (), p.get("gaps") or ()):
+            sized.append((a, b)); add("feet_inches", p["i"], a, b, fix, why)
+    way = (values.get("quotes") or "Smart") if on("quotes") else ""            # 4.339.0 (TW-1): Smart or Straight
+    if way:
+        import techquotes as TQ
+        moved = {m.start() for m in PUNCT_OUT.finditer(t)} if on("quote_punct") and not p.get("heading") and not p.get("table") else ()
+        for a, b, fix, why in TQ.marks(t, way, p.get("hide") or (), p.get("gaps") or ()):
+            if a not in moved and not any(s <= a < e for s, e in sized):   # quote_punct makes that one right as it moves it
+                add("quotes", p["i"], a, b, fix, why)
     if p.get("heading") or p.get("table"):
         return
     if on("colon_cap"):
@@ -157,8 +181,8 @@ def punctuation(p, on, add, values, us):
         for m in re.finditer(r"\b(e\.g\.|i\.e\.)(?=[ \u00a0]+[\w(“\"])", t, re.I):
             add("eg_comma", p["i"], m.start(1), m.end(1), m.group(1) + ",", "Chicago 6.51: e.g. and i.e. take a comma after them.")
     if on("quote_punct"):
-        for m in re.finditer(r"(?<=[A-Za-z.!?%)])([”\"])([.,])", t):
-            add("quote_punct", p["i"], m.start(), m.end(), m.group(2) + m.group(1),
+        for m in PUNCT_OUT.finditer(t):
+            add("quote_punct", p["i"], m.start(), m.end(), m.group(2) + {"Smart": "”", "Straight": '"'}.get(way, m.group(1)),
                 "Chicago 6.9: periods and commas go inside the closing quotation mark.")
     if on("us_form") and us[0] and not t.isupper():           # a line in capitals may say "US" for "us"
         minor, allowed = us

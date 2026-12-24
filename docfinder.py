@@ -110,4 +110,4 @@ def taken_text(name, job, out):
     if out["holds"].get("readings"):
         more += "A draft's readings on Changes have no place in the Acronym Finder: they stay with it in this effort's Trash. "
     return (f"Took {name} out to the Acronym Finder as the job {job}: {MV.holds_text(out['holds'])}. "
-            "It is in this effort's Trash until emptied.", more.strip())
+            "It is in the Trash here until emptied.", more.strip())

@@ -6,6 +6,7 @@ techeditpage.TechEditPage. Nothing runs by itself; nothing leaves the PC."""
 import diag
 import techanswers as TA
 import techedit as T
+import techword as TW
 import worklines as WL
 import workrecord as WR
 import xrefreview as XR
@@ -17,6 +18,7 @@ def _n(c):
 
 class Keeps:
     cur = None                                # the draft whose list shows
+    copy_made, just_read = "", False          # for Word: the edited copy just made; the draft was read just now
 
     def _keep_init(self):
         self._rec, self._rec_of, self.root = None, None, None
@@ -158,7 +160,19 @@ class Keeps:
                     rec.note(job, pl, lines, who=self.me())
             rec.note("techedit", pl, jobs.get("techedit", {}), who=self.me(), level=self.read_level,
                      **({} if others else {"seen": seen, "total": total}))
+        self.tell_word(pl, mine)
         self.host.finish_line.soon()
+
+    def tell_word(self, pl, mine):
+        """4.341.0 (TW-3): what is still open and no macro fixes, for the Technical Edit window's By Hand."""
+        ep = getattr(self.host, "effort_path", None)
+        if not ep:
+            return
+        try:
+            TW.write_open(self.fixes_folder(), self.cur, pl, self.read_level, mine, self.status, self.copy_made, self.just_read)
+            self.copy_made, self.just_read = "", False
+        except OSError:                                  # the folder is away: Word keeps the list it had
+            diag.swallowed()
 
     def compare_work(self):
         """How many findings to decide the earlier draft did not have (when it was read at this level, or in full)."""

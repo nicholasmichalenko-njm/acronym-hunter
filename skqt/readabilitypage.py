@@ -9,8 +9,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QHeaderView, QTableWidget,
 
 import diag
 import techedit as T
-from . import design as D
-from .draftfollow import follow
+from . import design as D, docpicker
 from counted import s as _pl
 
 COLS = ["Section", "Grade", "Words a sentence", "Passive", "Words"]
@@ -29,6 +28,7 @@ class ReadabilityPage(QWidget):
         top = QHBoxLayout(); v.addLayout(top)
         top.addWidget(D.label("Draft", "label", wrap=False))
         self.draft = QComboBox(); self.draft.setMinimumWidth(260); top.addWidget(self.draft, 1)
+        docpicker.wire(self, "readability")
         self.b_read = D.button("Read", "primary", lambda: self.read()); top.addWidget(self.b_read)
         self.sum = D.label("", "muted"); v.addWidget(self.sum)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)
@@ -36,33 +36,27 @@ class ReadabilityPage(QWidget):
         self.t.setColumnWidth(2, 130)                              # its heading in full
         v.addWidget(self.t, 1)
 
-    def files(self):
-        """Copy Review's drafts: the effort's Volumes folder and any added there."""
-        te = getattr(self.host, "techedit_page", None)
-        if te is None:
-            return []
-        return list(dict.fromkeys(te.volumes() + [f for f in te.files if os.path.isfile(f)]))
-
     def refresh(self):
-        keep = self.draft.currentData()
-        fs = self.files()
-        self.draft.blockSignals(True); self.draft.clear()
-        for f in fs:
-            self.draft.addItem(os.path.basename(f), f)
-        self.draft.setCurrentIndex(max(0, self.draft.findData(follow(self, keep))))      # 4.313.0 (G13)
-        self.draft.blockSignals(False)
-        follow(self, self.draft.currentData())
-        self.b_read.setEnabled(bool(fs))
-        if not fs:
-            self.sum.setText("No draft yet: put drafts in the effort's Volumes folder, or Add files... on Copy Review.")
+        te = getattr(self.host, "techedit_page", None)      # a file brought to Copy Review from outside Documents is here too
+        if not docpicker._mine(self):                       # another effort is open: its figures are not this one's
+            self.stats = []; self.t.setRowCount(0); self.sum.setText("")
+        if te is not None:
+            docpicker._mine(te)
+        self.extra_files = list(getattr(te, "extra_files", [])) if te is not None else []
+        got = docpicker.fill(self, "readability")
+        some = bool(got or self.extra_files)
+        self.b_read.setEnabled(some)
+        if not some:
+            self.sum.setText("No Word file on Documents yet: add one there, or with the last line of the Draft list.")
 
     def read(self, path=None):
         path = path or self.draft.currentData()
         if not path or not os.path.isfile(path):
-            self.host.status("Pick a draft first.")
+            self.host.status("Select a document first, in the Draft list.")
             return []
         try:
             self.stats = T.section_stats(T.read(path)[0])
+            docpicker.carry_path(self, path)
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self.host.status(f"The draft could not be read ({type(e).__name__}).")

@@ -26,8 +26,8 @@ def _lib(host):
     return DV.Library(host.ws.p("documents")).load() if host.ws is not None else None
 
 
-SUGG = " (suggested: Customer document)"
-ADD = "Add from Documents..."
+SUGG = " (suggested: Customer Doc)"
+ADD = "Select a Document..."
 EXTS = (".docx", ".pdf", ".xlsx", ".pptx")
 
 
@@ -134,7 +134,7 @@ def fill(page):
         page.files.setCurrentIndex(-1)
         real = [e for e in ents if e[1] != ADD]
         page.files.setPlaceholderText("Pick a document to shred" if real else "No documents on Shred yet")
-        page.note.setText(HINT if real else "Pick Add from Documents... in the list above to choose the documents to shred. "
+        page.note.setText(HINT if real else "Pick Select a Document... in the list above to choose the documents to shred. "
                           "Customer documents are suggested here.")
     else:                                       # 4.94.0: a matrix is open, so the list shows its document, never an earlier
         page.files.setPlaceholderText("")       # effort's "No customer documents yet" (Qt picks no row while a placeholder is set)

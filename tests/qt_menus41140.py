@@ -51,7 +51,8 @@ dpf, dpp = lib.doc_of_file("Heron Pricing Form.pdf"), lib.doc_of_file("Heron Pas
 lp.selected_ids = lambda: [dpf["id"]]
 m = DS.row_menu(lp, run=False)
 words = [a.text() for a in m.actions() if a.text()]
-check("the right-click menu says Make it a deliverable..., right after Open", words[:2] == ["Open", "Make it a deliverable..."], words)
+check("the right-click menu no longer repeats it: picking the type makes the deliverable (4.338.0)", words[:3] == ["Open", "Show in Folder", "Type"]
+      and not any("deliverable" in x for x in words), words)
 check("Documents has no More to repeat it in (4.170.0, DH1)", not lp.bar.more_menu.actions() and not lp.bar.b_more.isVisibleTo(w))
 dlg = MK.ask(lp, dpf, run=False)
 kinds = [dlg.kind.itemData(i) for i in range(dlg.kind.count())]
@@ -73,7 +74,7 @@ lib = DV.Library(ws.p("documents")).load(); rec = RR.Record(ws.root)
 check("a new deliverable when none fits", n == 1 and lib.returns_of(lib.doc(dpp["id"])) == ["submit"] and len(DL.items(rec)) == 2,
       [(x["name"], x.get("our_doc")) for x in DL.items(rec)])
 lp.selected_ids = lambda: [dpf["id"], dpp["id"]]
-check("several selected: Make these 2 deliverables...", "Make these 2 deliverables..." in [a.text() for a in DS.row_menu(lp, run=False).actions()])
+check("several selected: the same short list", not any("deliverable" in a.text() for a in DS.row_menu(lp, run=False).actions()))
 
 # 2. Acronyms in the left-hand menu
 items = [t for _g, its in MW.RAIL for _k, t in its]

@@ -64,7 +64,11 @@ def last_says(last, label, what="checked"):
 
 def job_row(s, key=None, name=None, level="job"):
     last = dict(s["last"], now=s["label"]) if s.get("last") else None
-    row = _row(key or s["job"], name or s["name"], s["state"], last_says(last, s["label"]) if last else says_of(s), s["part"], PAGE[s["job"]], level, last=last)
+    says = last_says(last, s["label"]) if last else says_of(s)
+    if s.get("word"):                                                     # 4.341.0 (TW-3): before what is next, or a long line hides it
+        done, sep, then = says.partition(" Next: ")
+        says = f"{done} {s['word']}{sep}{then}"
+    row = _row(key or s["job"], name or s["name"], s["state"], says, s["part"], PAGE[s["job"]], level, last=last)
     line = (_next(s) or {}).get("line", "") if _left(s) else ""            # 4.313.0 (G11): the button opens what the line names
     row["go"].update(page=LINE_PAGE.get((s["job"], line), row["go"]["page"]), line=line)
     return row
@@ -177,6 +181,13 @@ def _shred_row(s, reqs, pieces):
     return _pieces(row, reqs)
 
 
+def _in_word(effort_path, job, r):
+    """4.341.0 (TW-3): what the Technical Edit window did in Word on this draft since it was read."""
+    import effortdata as ED
+    import techword as TW
+    return TW.facts(ED.folder(effort_path), job, r["file"], r["place"]) if effort_path else {}
+
+
 def board(ws, effort_path="", M=None, L=None, reqs=None):
     import diag
     import donefacts as DF
@@ -204,7 +215,7 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
         if job in DL.BY_DRAFT:
             kids = []
             for r in have:
-                f = DF.by_draft(job, ws, rec, r["place"], r["file"], rules)
+                f = dict(DF.by_draft(job, ws, rec, r["place"], r["file"], rules), **_in_word(effort_path, job, r))
                 k = job_row(DL.status(job, f, rec, r["place"], out), f"{job}|{r['id']}", r["shown"], "doc")
                 k["go"].update(doc=r["id"], path=r["file"])
                 kids.append(k)

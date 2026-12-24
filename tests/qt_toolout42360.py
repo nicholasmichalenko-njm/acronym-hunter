@@ -85,7 +85,7 @@ w.go("acronyms"); app.processEvents()
 from skqt import acrdecidetab as DT
 DT.docs_again(ap, force=True)
 box = ap.showing_box
-box.setCurrentIndex(box.findText("Section M (suggested: Customer document)")); app.processEvents()
+box.setCurrentIndex(box.findText("Section M (suggested: Customer Doc)")); app.processEvents()
 check("Section M scanned on Acronyms' list", wait(lambda: ap.worker is None and "SSA" in set((ap.session.results or {}).keys())))
 DT.docs_again(ap, force=True)
 k = next((i for i in range(box.count()) if str(box.itemData(i) or "") == "Osprey_Section_M.pdf"), -1)

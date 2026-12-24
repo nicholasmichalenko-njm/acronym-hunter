@@ -240,7 +240,7 @@ def drafts(ws, M):
 
 def _why_not(d):
     if d.get("volume") == PROGRAM and not d.get("folder"):
-        return "No program document yet: Add documents on Documents"
+        return "No program document yet: Add Documents on Documents"
     if not d["folder"]:
         return "No draft yet: add one on Documents with the type Draft, or choose its folder with Volume folders..."
     if not os.path.isdir(d["folder"]):

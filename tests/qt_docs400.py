@@ -51,7 +51,7 @@ rows = {r[0]: r for r in lp.status_now}
 check("the status panel: text check, shred, feeds the matrix (4.6.0: the versions are listed once, below)",
       list(rows)[:2] == ["Text check", "Shred"] and "Type" in rows and "Versions" not in rows, list(rows))
 check("... not extracted yet; it feeds the matrix", rows["Shred"][1] == "Not extracted yet"
-      and rows["Type"][1] == "Customer document", rows)
+      and rows["Type"][1] == "Customer Doc", rows)
 __import__("skqt.docclean", fromlist=["x"]).toggle_details(lp, True); app.processEvents()   # 4.62.0: the panel is closed until Details opens it
 check("... one button: its next thing (4.1.0: Shred it)", lp.b_read.isVisibleTo(w) and lp.b_read.text() == "Shred it", lp.b_read.text())
 check("... no question: the button extracts it at once and opens Shred (4.1.0)",
@@ -66,13 +66,12 @@ rows = {r[0]: r for r in lp.status_now}
 check("4.25.2: a document that is not for the shred says Reference", rows["Type"][1] == "Reference", rows["Type"])
 m = DS.row_menu(lp, run=False)
 acts = [a.text() for a in m.actions() if a.text()]
-check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:11] == ["Open", "Make it a deliverable...", "Type", "Source",
-      "Rename...", "Move to...", "Move to another effort...", "Take out to the Acronym Finder...", "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[11:] if a != "Prepare for redline"]   # 4.170.0 (DH1): Rename and Move to on the row's menu; 4.181.0 (DC5): Move to another effort...; 4.190.0: Take out to the Acronym Finder...
-      == ["Initial and kind...", "More about this document...", "Details", "Delete..."], acts)   # 4.172.0 (DH3): Type is the type; the customer's kind is Kind   # 4.8.0: Prepare a redline copy for a PDF
-check("4.172.0 (DH3): Type holds the eight types; Source holds Customer and Internal", [a.text() for a in m.actions()[2].menu().actions() if a.text()][:8]
-      == ["Customer document", "Draft", "To redline", "Form to fill in", "File to submit", "Effort outline", "Effort template", "Reference"]
-      and [a.text() for a in m.actions()[3].menu().actions()] == ["Customer", "Internal"]
-      and [a.text() for a in m.actions()[2].menu().actions() if a.isChecked()] == ["Reference"])
+check("the right-click menu: the short list (4.338.0; what only some documents have is in Details...)",
+      acts == ["Open", "Show in Folder", "Type", "Rename...", "Move To...", "Add New Version...", "Details...", "Delete..."], acts)
+ty = next(a.menu() for a in m.actions() if a.text() == "Type")
+check("4.172.0 (DH3): Type holds the six types, the document's ticked", [a.text() for a in ty.actions() if a.text()][:6]
+      == ["Customer Doc", "Deliverable Draft", "Redline", "Form to Fill In", "File to Submit", "Reference"]
+      and [a.text() for a in ty.actions() if a.isChecked()] == ["Reference"])
 check("... Open and Show in folder find the file", os.path.isfile(DS.open_file(lp, lp.lib.doc(dS["id"])))
       and os.path.isdir(DS.show_in_folder(lp, lp.lib.doc(dS["id"]))))
 from skqt import usedfor as UF
@@ -84,15 +83,15 @@ rows = {r[0]: r for r in lp.status_now}
 check("... the panel says Left out, and offers nothing to do", rows["Shred"][1] == "Left out" and not lp.b_read.isVisibleTo(w), (rows, lp.b_read.text()))
 UF.toggle(lp, "reference"); UF.toggle(lp, "redline"); app.processEvents()
 check("4.25.2: ticking Reference brings it back; a document may carry several marks", lp.lib.role_of(lp.lib.doc(dS["id"])) == "reference"
-      and lp.lib.marks_of(lp.lib.doc(dS["id"])) == ["To redline"] and lp.lib.returns_of(lp.lib.doc(dS["id"])) == ["redline"])
+      and lp.lib.marks_of(lp.lib.doc(dS["id"])) == ["Redline"] and lp.lib.returns_of(lp.lib.doc(dS["id"])) == ["redline"])
 from skqt import docfocus as DF4252
 from PySide6.QtCore import Qt
 row = next(r for r in range(lp.table.rowCount()) if lp.table.item(r, 0).data(Qt.UserRole) == dS["id"])
 def _only(key):
     lp.type_f.setCurrentIndex(lp.type_f.findData(key)); app.processEvents()
     return [lp.table.item(r, 4).text() for r in range(lp.table.rowCount())]
-check("... the list's Used for column says so, and the filter shows what is returned, or what is for the shred", lp.table.item(row, 4).text() == "To redline"
-      and _only("type:redline") == ["To redline"] and _only("type:customer") and all("Customer document" in t for t in _only("type:customer"))
+check("... the list's Used for column says so, and the filter shows what is returned, or what is for the shred", lp.table.item(row, 4).text() == "Redline"
+      and _only("type:redline") == ["Redline"] and _only("type:customer") and all("Customer Doc" in t for t in _only("type:customer"))
       and len(_only("")) == len(lp.lib.all) and DF4252.COLUMNS[4] == "Type")
 UF.toggle(lp, "redline"); lp.select(dS["id"])
 check("... Source: Internal and back to Customer changes whose it is; no file moves", UF.set_source(lp, "ours") == 1

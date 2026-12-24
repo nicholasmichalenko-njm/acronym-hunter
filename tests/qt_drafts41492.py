@@ -109,21 +109,21 @@ def type_acts():
     return {a.text(): a for a in sub.actions() if a.text()}
 
 
-# 4.172.0 (DH3): Read as a draft is Type > Draft, one of the eight types; the saved word (draft) is the same
-check("a customer's document cannot be a Draft, and its menu says why", not type_acts()["Draft"].isEnabled() and "Word file" in type_acts()["Draft"].toolTip())
+# 4.172.0 (DH3): Read as a draft is Type > Deliverable Draft, one of the eight types; the saved word (draft) is the same
+check("a customer's document cannot be a Draft, and its menu says why", not type_acts()["Deliverable Draft"].isEnabled() and "Word file" in type_acts()["Deliverable Draft"].toolTip())
 lp.fill(); app.processEvents(); lp.select(d["id"]); app.processEvents()
 acts = type_acts()
-check("its right-click menu has Type > Draft, not ticked", acts["Draft"].isCheckable() and acts["Draft"].isEnabled()
-      and not acts["Draft"].isChecked(), list(acts))
+check("its right-click menu has Type > Deliverable Draft, not ticked", acts["Deliverable Draft"].isCheckable() and acts["Deliverable Draft"].isEnabled()
+      and not acts["Deliverable Draft"].isChecked(), list(acts))
 from skqt import draftofask as _DOA                           # 4.193.0 (DV2): ticking Draft asks Draft of first
 _DOA.choose = lambda page, d, current=None, answer=None, run=True: answer or "*whole"
-acts["Draft"].trigger(); app.processEvents()
+acts["Deliverable Draft"].trigger(); app.processEvents()
 d = lp.lib.doc(d["id"])
 check("ticked, Drafts reads it", d.get("draft") and any("Plan notes" in p for p in DV.marked(w.ws))
       and any("Plan notes" in (r["file"] or "") for r in DV.drafts(w.ws, M)), DV.marked(w.ws))
 check("... and the mark is kept with the effort", any(x.get("draft") for x in DVS.Library(w.ws.p("documents")).load().all))
 lp.select(d["id"]); app.processEvents()
-a = type_acts()["Draft"]
+a = type_acts()["Deliverable Draft"]
 check("the menu shows it ticked", a.isChecked())
 a.trigger(); app.processEvents()
 check("unticked, it is no longer read", not any("Plan notes" in p for p in DV.marked(w.ws)))

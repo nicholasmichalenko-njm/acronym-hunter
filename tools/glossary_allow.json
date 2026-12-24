@@ -616,7 +616,7 @@
     "why": "a storyboard review (the color team's review)"
    },
    {
-    "s": "Pick the draft (the effort's Volumes folder, or Ad",
+    "s": "Pick the draft (any Word file on Documents; the last",
     "why": "Technical Edit's Review button (copy review, a verb)"
    }
   ],
@@ -1416,6 +1416,14 @@
    {
     "s": "That file could not be opened as a Review Pack: ",
     "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   }
+  ]
+ },
+ "techword.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "key of a finding in tech_edit_open.json, the file the macros read (format 1)"
    }
   ]
  }

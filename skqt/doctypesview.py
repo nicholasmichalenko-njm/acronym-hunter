@@ -37,7 +37,7 @@ class DocTypesCard(D.Card):
         nb.addWidget(D.button("Add them", None, lambda: self.add_new()))
         self.body.addWidget(self.new_box)
         self.new_types = []
-        t = QTableWidget(0, 5); t.setHorizontalHeaderLabels(["Type", "Initial", "Numbered", "Customer document", "File name words"])
+        t = QTableWidget(0, 5); t.setHorizontalHeaderLabels(["Type", "Initial", "Numbered", "Customer Doc", "File name words"])
         t.setColumnHidden(2, True)                      # 4.24.0: numbering is automatic; the value is kept as it was saved
         t.verticalHeader().setVisible(False); t.setSelectionBehavior(QAbstractItemView.SelectRows)
         for i, w in enumerate((200, 80, 90, 130, 0)):
@@ -46,7 +46,7 @@ class DocTypesCard(D.Card):
         t.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
         t.verticalHeader().setDefaultSectionSize(32); t.setProperty("sk_rows_fixed", True); t.setMinimumHeight(300)
         t.horizontalHeaderItem(2).setToolTip("Each document of this type gets the next number: A1, A2, A3")
-        t.horizontalHeaderItem(3).setToolTip("New documents of this type are marked Customer document (you can change it per document)")
+        t.horizontalHeaderItem(3).setToolTip("New documents of this type are marked Customer Doc (you can change it per document)")
         t.horizontalHeaderItem(4).setToolTip("Words in a file name that mean this type, with commas between: pricing, cost volume")
         self.table = t
         self.add(t)

@@ -121,21 +121,6 @@ def back_in_force(page, doc_id):
     return ok
 
 
-def menu(page, m, d):
-    """Arrived as (4.25.4's Package), on a customer document's right-click menu, once there is an amendment or a
-    release."""
-    lib = page.lib
-    if lib is not None and DP.no_longer(d):                 # 4.85.0: undo No longer in force
-        m.addAction("Back in force", lambda: back_in_force(page, d["id"]))
-    if lib is None or not DP.has_groups(lib) or not DP.of(lib, d) or (DP.is_amendment(d) and not DP.first_release(d)):
-        return None
-    pm = m.addMenu("Arrived as")
-    now = DP.of(lib, d)
-    for k, n in DP.packages(lib):
-        a = pm.addAction(n, lambda k=k: set_package(page, k)); a.setCheckable(True); a.setChecked(k == now)
-    return pm
-
-
 def new_in(lib, made):
     """Of what was just added [(document, version)]: the customer's new documents (not a new version of one already in,
     not an amendment) with no package set, once the effort has an amendment."""

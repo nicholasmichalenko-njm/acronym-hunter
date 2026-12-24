@@ -2,7 +2,7 @@
 Stationkeeper makes a dated copy in the output folder and fixes the copy. The original is never changed: it is read
 once, and a file someone has open is not copied at all.
 
-The page: the output folder and the standard in force; the drafts (Volumes folder, or Add a file...); Check; the
+The page: the output folder and the standard in force; the drafts (Documents' list, or Select a Document...); Check; the
 fixes grouped by area, each switched on or off, with what it found; tables with every row's role, the questions
 grouped so one answer covers every row like it, and keys to set roles (C H 2 S B U T N K); lists that need a
 restart decision; broken cross-references to point at a target; Update fields in Word; Make the fixed copy; then
@@ -18,7 +18,7 @@ import bgwork, diag
 import prodcopy as PCY
 import prodfix as PF
 import prodrules as PRL
-from . import design as D
+from . import design as D, docpicker
 from .draftfollow import follow
 from counted import s as _pl
 
@@ -66,7 +66,7 @@ class FixPage(QWidget):
         self.files = QListWidget(); self.files.setFixedHeight(120); self.card.add(self.files)
         self.files.currentRowChanged.connect(lambda _r: self.file_changed())
         fr = QHBoxLayout()
-        fr.addWidget(D.button("Add a file...", None, lambda: self.add_file(), "Any Word file: it is only read"))
+        fr.addWidget(D.button("Select a Document...", None, lambda: self.add_file(), "Any document on Documents: it is only read"))
         fr.addStretch(1)
         self.cloud = D.label("", "muted"); fr.addWidget(self.cloud)
         self.card.body.addLayout(fr)
@@ -297,7 +297,16 @@ class FixPage(QWidget):
         self.out_lbl.setText(self.effort_folder())
         self.refresh_std()
         keep = [self.files.item(i).data(Qt.UserRole) for i in range(self.files.count())]
+        if not docpicker._mine(self):                # 4.338.0 (AD-3, call k): another effort's files stay with it
+            keep, self.path, self.chk, self.plan, self.checked = [], "", None, None, {}
+            for c in (self.fix_card, self.tab_card, self.more_card, self.res_card):
+                c.setVisible(False)
+            self.status.setText("")
         cur = follow(self, self.path)               # 4.313.0 (G13): its next draft, when that came in since
+        rows, new = docpicker.rows_for(self.host, "fixcopy"), docpicker.fresh(self)
+        if new:                                      # the document he was just working on is picked; nothing is checked
+            cur = next((r.path for r in rows if r.id == new), "")
+            keep += [cur] if cur else []
         self.files.blockSignals(True)
         self.files.clear()
         drafts = []
@@ -316,6 +325,8 @@ class FixPage(QWidget):
                             drafts.append((f, os.path.join(vdir, f)))
             except Exception:
                 diag.swallowed()
+            have = {os.path.normcase(p) for _n, p in drafts}
+            drafts += [(r.name, r.path) for r in rows if r.suggested and os.path.normcase(r.path) not in have]
         seen = set()
         for name, p in drafts + [(os.path.basename(x), x) for x in keep]:
             if p in seen:
@@ -326,13 +337,22 @@ class FixPage(QWidget):
             if self.files.item(i).data(Qt.UserRole) == cur:
                 self.files.setCurrentRow(i)
         self.files.blockSignals(False)
-        if cur != self.path and self.files.currentItem() is not None:
+        if cur != self.path:
             self.file_changed()
         self.word_cb.setEnabled(sys.platform.startswith("win"))
         if not sys.platform.startswith("win"):
             self.word_note.setText("Updating fields needs Word on Windows; open the copy in Word and press Ctrl+A, F9.")
 
     def add_file(self, path=None):
+        if path is None and self.host.ws is not None:
+            got = docpicker.choose(self, "fixcopy", many=False, go="Select")
+            if not got:
+                return ""
+            path = got[0].path
+            at = next((i for i, p in enumerate(self.draft_paths()) if os.path.normcase(p) == os.path.normcase(path)), -1)
+            if at >= 0:
+                self.files.setCurrentRow(at)
+                return path
         if path is None:
             path, _ = QFileDialog.getOpenFileName(self, "A Word file to fix (it is only read; the fixes go into a copy)",
                                                   os.path.expanduser("~"), "Word, Excel, PowerPoint (*.docx *.docm *.dotx *.dotm *.xlsx *.xlsm *.pptx *.pptm)")
@@ -377,7 +397,7 @@ class FixPage(QWidget):
     # ------------------------------------------------------------------ check
     def check(self, wait=False):
         if not self.path:
-            self.status.setText("Pick a draft first, or Add a file...")
+            self.status.setText("Pick a draft first, or Select a Document...")
             return None
         if self._work is not None and self._work.is_alive():
             return None
@@ -770,7 +790,7 @@ class FixPage(QWidget):
     def check_all(self, wait=False):
         paths = self.draft_paths()
         if not paths:
-            self.status.setText("No drafts: put the volumes' Word files in the effort's Volumes folder, or Add a file...")
+            self.status.setText("No drafts: put the volumes' Word files on Documents, or Select a Document...")
             return None
         if self._work is not None and self._work.is_alive():
             return None

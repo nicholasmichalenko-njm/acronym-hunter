@@ -117,6 +117,10 @@ check("an effort's own topic can't take a Global topic's name", not NT.change_ow
       and NT.change_own(rec, mine, name="Gate Passes", config_dir=r2), (mine, NT.own(rec), NT.shared(r2)))
 NT.remove_shared(r2, keep); NT.add_shared(r2, "Range Safety")
 check("a topic taken away and added again has its color back", NT.find(rec, r2, "Range Safety")["color"] == "#112233")
+r3 = os.path.join(tmp, "cfg4"); first = NT.add_shared(r3, "Orals"); NT.remove_shared(r3, first); live = NT.add_shared(r3, "Demos")
+NT.change_shared(r3, live, name="Orals")                                # a live topic takes the name of one taken away
+check("a name a live topic has is not added again, though a removed one had it first", NT.add_shared(r3, "orals") is None
+      and [t["id"] for t in NT.shared(r3) if t["name"].casefold() == "orals"] == [live], NT.shared(r3))
 for what in ("{ not json", "[]"):
     with open(os.path.join(r2, NT.FILE), "w", encoding="utf-8") as f:
         f.write(what)

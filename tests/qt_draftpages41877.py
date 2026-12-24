@@ -61,14 +61,14 @@ from PySide6.QtWidgets import QPushButton
 # ---- the empty page: Select a file and Add a file, not Read again (his words, 10:55 MT)
 pump(5)
 btns = [b.text() for b in ap.empty.findChildren(QPushButton)] if ap.empty.isVisibleTo(w) else None
-check("the empty Decide page offers Select a file, not Scan again (4.212.0, AM3: files are added on Documents)", btns == ["Select a file..."], btns)
+check("the empty Decide page offers Select a file, not Scan again (4.212.0, AM3: files are added on Documents)", btns == ["Select a Document..."], btns)
 got = SL.files(ap)
 check("Select a file lists the effort's draft by its volume", [(k, n) for k, n, _p in got] == [(SL.DRAFT, NAME)], got)
 SL.choose(ap, run=False)
-check("... in a window with a box to tick for it", len(ap._select_boxes) == 1 and NAME in ap._select_boxes[0][0].text(),
-      [cb.text() for cb, _g in ap._select_boxes])
+check("... in a window with a box to tick for it", len(ap._select_dialog.shown()) == 1 and NAME in ap._select_dialog.shown()[0].name,
+      ap._select_dialog.shown())
 ap._select_dialog.close()
-SL.read(ap, [g for _cb, g in ap._select_boxes]); pump(30)
+SL.read(ap, SL.files(ap)); pump(30)
 check("reading it sends its terms to Decide", any(NAME in (dd.get("from_drafts") or []) for dd in ap.session.results.values()))
 DT.read_again(ap); pump(30)
 t0 = time.time()

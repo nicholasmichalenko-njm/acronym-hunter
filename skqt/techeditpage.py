@@ -1,5 +1,5 @@
-"""Technical Edit (3.54.0): copy review in its own space. Pick a draft (the effort's Volumes folder, or Add files... for
-any Word file; Unfiled works the same), pick the level (Full copy review, Consistency and mechanics, Last look) and
+"""Technical Edit (3.54.0): copy review in its own space. Pick a document in Draft (4.338.0: Documents' list, skqt/docpicker;
+its last line adds a file; Unfiled works the same), pick the level (Full copy review, Consistency and mechanics, Last look) and
 Review. Findings by group, level, section and status; the selected one shows its sentence with the words marked, the
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
 accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
@@ -30,8 +30,7 @@ import techedit as T
 import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
-from . import design as D, editedoffer
-from .draftfollow import follow
+from . import design as D, docpicker, editedoffer
 from .techkeep import Keeps
 from counted import s as _pl
 
@@ -44,7 +43,7 @@ class TechEditPage(QWidget, Keeps):
         super().__init__()
         self.setObjectName("page")
         self.host = host
-        self.files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
+        self.extra_files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
         self.read_level = "full"
         self._keep_init()
         self.cmp, self.was, self.folded = None, None, {XC.FIXED: True, XC.OK: True}   # 4.254.0 (XR4)
@@ -62,7 +61,7 @@ class TechEditPage(QWidget, Keeps):
         self.draft = QComboBox(); self.draft.setMinimumWidth(260); top.addWidget(self.draft, 1)
         self.draft.currentIndexChanged.connect(lambda _i: None if self.found else self.fill())   # 4.298.0: where it stands
         self.draft.currentIndexChanged.connect(lambda _i: self.host.finish_line.soon(False))
-        top.addWidget(D.button("Add files...", None, lambda: self.add_files()))
+        docpicker.wire(self, "techedit")                                    # 4.338.0 (AD-3): Documents' list; its last line adds a file
         top.addWidget(D.label("Level", "label", wrap=False))
         self.level = QComboBox()
         for k, (t, _g) in T.LEVELS.items():
@@ -160,39 +159,19 @@ class TechEditPage(QWidget, Keeps):
             return None
 
     # ------------------------------------------------------------ drafts and the review
-    def volumes(self):
-        h = self.host
-        if not getattr(h, "effort_path", None):
-            return []
-        import effortfolders as EF
-        d = EF.folder(h.effort_path, "volumes", make=False)
-        return sorted(os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".docx") and not f.startswith("~$")
-                      and " - edited " not in f) if d and os.path.isdir(d) else []
-
     def refresh(self):
         self.left_effort()
-        keep = self.draft.currentData()
-        self.files = list(dict.fromkeys(self.volumes() + [f for f in self.files if os.path.isfile(f)]))
-        self.draft.blockSignals(True); self.draft.clear()
-        for f in self.files:
-            self.draft.addItem(os.path.basename(f), f)
-        new = follow(self, keep)
-        if new != keep and self.found:                       # 4.313.0 (G13): findings are open, so the draft stays until he picks
-            self.host.status(f"The next draft is in: {os.path.basename(new)}. Pick it in Draft when you are done with these findings.")
-            new = keep
-        i = self.draft.findData(new)
-        self.draft.setCurrentIndex(max(0, i)); self.draft.blockSignals(False)
-        follow(self, self.draft.currentData())
+        docpicker.fill(self, "techedit", hold=bool(self.found))
+        if self.next_held:                                   # 4.313.0 (G13): findings are open, so the draft stays until he picks
+            self.host.status(f"The next draft is in: {os.path.basename(self.next_held)}. Pick it in Draft when you are done with these findings.")
         editedoffer.show(self)
         self.fill()
 
     def add_files(self, paths=None, run=False):
-        if paths is None:
-            paths, _ = QFileDialog.getOpenFileNames(self, "Drafts to review", "", "Word (*.docx)")
+        """Files brought from outside Documents (Quick tools): listed on this page for this effort only."""
+        docpicker._mine(self)
         paths = [p for p in (paths or []) if p.lower().endswith(".docx") and os.path.isfile(p)]
-        for p in paths:
-            if p not in self.files:
-                self.files.append(p)
+        self.extra_files += [p for p in paths if p not in self.extra_files]
         self.refresh()
         rp = getattr(self.host, "readability_page", None)
         if rp is not None:
@@ -206,7 +185,7 @@ class TechEditPage(QWidget, Keeps):
     def run(self, path=None, level=None):
         path = path or self.draft.currentData()
         if not path or not os.path.isfile(path):
-            self.host.status("Pick a draft first: Add files..., or put drafts in the effort's Volumes folder.")
+            self.host.status("Select a document first, in the Draft list.")
             return []
         level = level or self.level.currentData()
         try:
@@ -226,8 +205,10 @@ class TechEditPage(QWidget, Keeps):
             self.host.status(f"The draft could not be read ({type(e).__name__}).")
             return []
         self.cur, self.read_level, self.root = path, level, self._ws_root()
+        docpicker.carry_path(self, path)
         self.compare_earlier(path, back, old)
         self.compare_work()
+        self.just_read = True
         self.note_work()
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
@@ -686,6 +667,7 @@ class TechEditPage(QWidget, Keeps):
             except OSError:
                 diag.swallowed()
                 word = " The cross-reference fixes could not be written for Word."
+        self.copy_made = out
         self.keep(made, made=True)
         editedoffer.show(self)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
