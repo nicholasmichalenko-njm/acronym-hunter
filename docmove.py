@@ -186,7 +186,10 @@ def _documents(lib, tlib, d, dst, place=None, kind=None, program=False):
     import docintake as DI
     import effortfolders as EF
     cat = "ours" if program else d.get("category") or "customer"
-    into = dst.get("customer_dir") if program else F.path(tlib, place) if place is not None else ""
+    if program:                                            # its own folders only: Program Documents, or one in it
+        import programs as PG
+        place = place if place and place.startswith(PG.DOCS + "/") and place in F.places(tlib) else PG.DOCS
+    into = (F.path(tlib, place) if place != PG.DOCS else dst.get("customer_dir")) if program else F.path(tlib, place) if place is not None else ""
     name = _free(tlib, d.get("name", "")) if program else d.get("name", "")
     tdoc, ids, files, where, same, missing, made = None, {}, {}, {}, 0, 0, False
     for v in d.get("versions") or []:

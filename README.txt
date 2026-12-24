@@ -5955,6 +5955,9 @@ A SHORT RIGHT-CLICK, MOVE TO, AND DETAILS (4.338.0)
     Version..., Compare with Last Version (when it has two), Details... and Delete... . A program's document has no Details.
   - Move To... takes one document or several to a folder of this effort, another effort, a program, a new effort or
     program, or the Acronym Finder. An effort asks the folder; a program keeps its files in Program Documents.
+  - Efforts and programs keep their own folders. Every effort has the numbered folders; every program has Program
+    Documents, and subfolders in it only where you make them. Move To... offers a program's subfolders when it has some, and
+    never makes a folder of one side on the other.
   - Between an effort and a program the window asks the type, since their lists differ. A type both have is kept. No Type
     is fine.
   - A document's versions, finds, decisions and readings go with it. It leaves through the Trash here, so Put Back returns

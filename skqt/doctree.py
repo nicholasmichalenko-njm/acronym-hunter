@@ -234,12 +234,19 @@ def open_place(page):
     return "" if p in (None, F.ELSEWHERE) else p
 
 
+def top_of(lib):
+    """The folder the others are in: the effort's folder itself; in a program, Program Documents (4.338.0; Nicholas 2026-12-23:
+    a program has a folder of its own, "and may need subfolders but not always")."""
+    import programs as PG
+    return PG.DOCS if __import__("typemarks").side(lib) == "program" else ""
+
+
 def new_folder(page, name=None, place=None):
     """A real folder inside the folder that is open (place: tests and the folder's own menu). Returns its place."""
     lib = page.lib
     if lib is None:
         return ""
-    parent = open_place(page) if place is None else place
+    parent = (open_place(page) if place is None else place) or top_of(lib)
     if name is None:
         name, ok = QInputDialog.getText(page, "New Folder", f"A folder in {name_of(parent, lib)}:")
         if not ok:
@@ -276,7 +283,8 @@ class PlaceDialog(QDialog):
 
 def choices(page, but=None):
     """The folders a document or a folder can go to: the effort's folder, then every folder (not but or inside it)."""
-    return [""] + [p for p in F.places(page.lib) if but is None or not (p == but or p.startswith(but + "/"))]
+    top = top_of(page.lib)
+    return [top] + [p for p in F.places(page.lib) if p != top if but is None or not (p == but or p.startswith(but + "/"))]
 
 
 def move_to(page, place=None, ids=None):
@@ -292,6 +300,7 @@ def move_to(page, place=None, ids=None):
         return MD.run(page, ids)
     if place in (None, F.ELSEWHERE):
         return 0
+    place = place or top_of(lib)
     n, stuck = 0, 0
     for i in ids:
         d = lib.doc(i)
