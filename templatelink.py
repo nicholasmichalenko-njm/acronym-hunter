@@ -121,18 +121,22 @@ def link(path, template, version=None):
         return False
     new = dict(zip((SETTINGS, RELS), _attach(settings, rels, target(template))))
     tmp = path + ".part"
-    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for i in zin.infolist():
-            z.writestr(i, new.pop(i.filename, None) or zin.read(i.filename))
-        for n, b in new.items():
-            z.writestr(n, b)
-    props = {NAME: name_of(template)}
-    v = version if version is not None else _property(template, VERSION)
-    if v:
-        props[VERSION] = str(v)
-    with open(tmp, "rb") as f:
-        data = PT.with_properties(f.read(), props)
-    with open(tmp, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
+    try:
+        with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for i in zin.infolist():
+                z.writestr(i, new.pop(i.filename, None) or zin.read(i.filename))
+            for n, b in new.items():
+                z.writestr(n, b)
+        props = {NAME: name_of(template)}
+        v = version if version is not None else _property(template, VERSION)
+        if v:
+            props[VERSION] = str(v)
+        with open(tmp, "rb") as f:
+            data = PT.with_properties(f.read(), props)
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):                        # stopped part-way: no half file beside the document
+            os.remove(tmp)
     return True
