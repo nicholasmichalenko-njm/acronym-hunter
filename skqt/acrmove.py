@@ -174,6 +174,10 @@ def move_on(op, after):
     """From the find just handled (its order key): the next to serve here, then the next page, then the Later ones."""
     if op.session is None or not op.key:
         return None
+    from . import acrlayout as AL
+    if AL.doubts(op.page) is not None:                # 4.350.0 (HP-D): Doubtful is shown: the hardest one left is next
+        t = AL.next_doubt(op.page, (getattr(op, "back_to", None) or (None,) * 3)[2])
+        return op.show_term(t) if t else _say(op, "Nothing left in doubt.")
     i = next_here(op, after)
     if i is not None:
         return serve(op, i)

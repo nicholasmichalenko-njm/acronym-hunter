@@ -94,6 +94,7 @@ def install(page):
         page.show_box.addItem(f"Show: {W.shown(name)}", name)
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
     from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
+    page.show_box.addItem(f"Show: {DOUBT}", DOUBT)        # 4.350.0 (HP-D): the terms with a place held, hardest first
     page.show_box.addItem(f"Show: {CAPS}", CAPS)          # SF9 (4.167.4): ordinary words in capitals, to mark at once
     page.show_box.addItem(f"Show: {LEFT}", LEFT)          # 4.168.2 (LO2): the terms left out always, in place
     page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
@@ -173,6 +174,7 @@ def fill_counts(page):
     import acrlater as LT                                  # 4.56.0: a term marked Later is not to decide; counted by reason
     mk = LT.marks(s) if s else {}
     c["To decide"] += len(DB.terms(s)) if s else 0         # 4.348.0 (HP-A): on the list, with a place still to decide
+    c[DOUBT] = len(DB.terms(s)) if s else 0
     undecided = c["To decide"]                             # one marked Later is still not decided
     c["To decide"] -= sum(1 for t in mk if P.passes(s.results[t], "To decide", kind_of(s.results[t]))
                           and not (s.results[t].get("plural_of") or s.results[t].get("form_of") or s.results[t].get("part_of")))
@@ -207,6 +209,7 @@ def fill_counts(page):
 
 
 CAPS = "Ordinary words in capitals"
+DOUBT = "Doubtful"                                      # 4.350.0 (HP-D; his card 2026-12-24: "A Doubtful filter, hardest first")
 LEFT = "Excluded"                                       # 4.192.0 (EL3, design 4): was Left out always
 
 
@@ -234,12 +237,48 @@ def caps_words(page):
     return [t for t, d in s.results.items() if DV.plain_word(t) and AG.state_of(d) == "decide"]
 
 
+def doubts(page):
+    """{term: (its order, how sure, why)} while Doubtful is shown, else None."""
+    on = getattr(page, "only", None) is not None and getattr(page, "only_name", None) == DOUBT and page.session is not None
+    if not on:
+        return None
+    got = DB.hardest(page.session)
+    page._doubt_was = dict(getattr(page, "_doubt_was", {}), **got)      # one answered keeps its place, for what comes next
+    return got
+
+
+def doubt_cols(page, on):
+    """While Doubtful is shown the list is Term and Why; then the columns he keeps come back."""
+    if not hasattr(page.table, "col_usual") or on == getattr(page, "_doubt_cols", False):
+        return
+    from . import colpick as CP
+    page._doubt_cols = on
+    page.table.horizontalHeaderItem(5).setText("Why" if on else "Status")
+    keep = CP._saved(page.table.col_name)
+    CP.apply(page.table, [0, 5] if on else sorted(keep) if keep else list(page.table.col_usual), room=5 if on else 0)
+    if on:
+        page.table.setColumnWidth(0, 150)
+
+
+def next_doubt(page, after=None):
+    """The next term in doubt, down the list from the term given (answered or not) and round to its top. A place skipped
+    waits. None when none is left."""
+    import acrskiphere as SH
+    s, why = page.session, doubts(page) or {}
+    gone = SH.pairs(s)
+    order = lambda t: (why.get(t) or page._doubt_was.get(t) or (-1,), t.casefold())     # noqa: E731
+    left = sorted({t for k, t in DB.holds(s) if t in why and (k, t) not in gone}, key=order)
+    return next((t for t in left if after is not None and order(t) > order(after)), left[0] if left else None)
+
+
 def showing_line(page):
     """4.140.0 (OL1): one line over the one list: how many are left to decide, and how many it shows."""
     s = page.session
     c = getattr(page, "_counts", None) or P.count_of(s.results, kind_of)
     left = c.get("To decide", 0)
     shown = len(page.terms)
+    if doubts(page) == {}:
+        return f"Nothing left in doubt; {left} to decide"
     total = sum(1 for d in s.results.values() if not (d.get("plural_of") or d.get("form_of") or d.get("part_of")))
     return (f"{left} to decide of {total}" if left else f"Nothing left to decide of {total}") + \
         ("" if shown >= total else f"; showing {shown}")
@@ -278,6 +317,14 @@ def show(page, name):
         page.only, page.only_name = set(caps_words(page)), CAPS
         page.fill()
         return sorted(page.only)
+    if name == DOUBT:                                      # HP-D: its rows are worked out as it fills, so one answered leaves
+        page.only, page.only_name = set(), DOUBT
+        if current_count(page) != "To decide":
+            pick_count(page, "To decide")
+        page.sort_col, page.sort_desc = 5, False
+        page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
+        page.fill()
+        return list(page.terms)
     if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to the Acronym Database on the row
         page.only, page.only_name = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page)), DBDIFF
         page.fill()
