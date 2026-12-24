@@ -93,7 +93,10 @@ def answer(op, f, use):
     undo = DB.answer(op.session, op.key, t, use, mean) if mean else None
     if undo is None:
         return None
-    diag.activity("acronym_held_" + use)
+    if use == "same":
+        diag.activity("acronym_held_same")
+    else:
+        diag.activity("acronym_held_both")
     where = "at this place" if f.held["id"] else "in this document"
     return op.decided("", undo=undo, line=f"{t} is {mean} {where}." if use == "same"
                       else f"{t}: {mean} added to its meanings in the effort list. It is the one used {where}.")
