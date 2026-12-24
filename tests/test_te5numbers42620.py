@@ -78,6 +78,17 @@ f = run(["The bus -- not the car -- left. The van - a loaner - came. The cab \u2
          "One rule holds: the team owns every report it signs. Two notes: rain, wind.",
          "Pick a sensor, e.g. the Kestrel one, i.e., the small one. He said \u201cready\u201d. She said \u201cgo\u201d, then left.",
          "US forces met U.S. teams. The U.S. Army helped. Kestrel works in the U.S."])
+# 4.342.0: a table's or a figure's own number is not a range (Table 2-1 never became Table 2\u20131 at one press)
+LABELS = ("Table 2-1. Kestrel staffing", "See Table 2-1 for it.", "See Fig. 2-1.", "Exhibit 3-2 shows it.", "Section 3-5 says so.", "See Appendix 2-1.",
+          "Attachment 1-2 holds it.", "See Figures 2-1 and 2-2.", "See Tables 2-1, 2-2, and 2-4.", "See Tables 2-1 to 2-6.",
+          "See Tables 2-1 through 2-6.", "See Tables 2\u20131 and 2-2.", "See Table 2-1 to Table 2-6.")
+for x in LABELS:
+    got = of(run([x]), "range_dash")
+    check(f"a label's number is no range: {ascii(x)}", got == [], got)
+for x, want in (("Table 2-1 and 3-5 days of work.", ["3-5"]), ("See Table 2-1, 2027-2029 plan.", ["2027-2029"]), ("See Table 2-1 on pages 10-12.", ["10-12"]),
+                ("Steps 3-5 and chapters 2-4.", ["3-5", "2-4"]), ("Table 2-1 lists 4-6 crews.", ["4-6"])):
+    got = of(run([x]), "range_dash")
+    check(f"... and a range beside it still is: {x}", [g[0] for g in got] == want, got)
 check("closed em dash (his card G6-1): double hyphens, spaced hyphens and spaced en dashes are fixed; a closed em dash is left",
       len(of(f, "dash_break")) == 6 and all(x[1] == "\u2014" for x in of(f, "dash_break")), of(f, "dash_break"))
 check("a full sentence after a colon takes a capital; a list of words does not", [x[:2] for x in of(f, "colon_cap")] == [("the", "The")],

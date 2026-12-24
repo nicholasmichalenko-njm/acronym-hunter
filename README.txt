@@ -5985,3 +5985,5 @@ NUMBERS SUCH AS TABLE 2-7 (4.342.0)
   - Submission Check and Check the Drafts read Table 2-7 as one table when the draft's captions are numbered by chapter.
     A draft numbered 1, 2, 3 still has Tables 3-5 read as 3, 4 and 5.
   - A range (Tables 2-1 to 2-6, or Table 2-1 to Table 2-6) mentions every table in it, and a missing one is named.
+  - Copy Review leaves those numbers alone: no en dash in Table 2-1, Figures 2-1 and 2-2, or Tables 2-1 to 2-6. Word does the
+    same from Stationkeeper Macros 1.65.0.
