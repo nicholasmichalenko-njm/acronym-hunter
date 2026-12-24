@@ -17,11 +17,11 @@ import zipfile
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 VAR = "SK References"
-_VAR = re.compile(r"^SK References(?: (\d+))?$")
+_VAR = re.compile(r"^SK References(?: ([2-9]|[1-9]\d+))?$")
 _NAME = re.compile(r"^\s*(?:REF|PAGEREF|HYPERLINK)\s.*?(_Ref\w+)", re.I | re.S)
-_NUM = r"(?:[A-Z]|\d+|[IVX]+)(?:[.\-\u2010-\u2013][A-Za-z0-9]+)*"
+_NUM = r"(?:[IVX]+|[A-Z]|\d+)(?:[.\-\u2010-\u2013][A-Za-z0-9]+)*"
 _CAP = re.compile(r"^([A-Za-z]+)[ \u00a0]+" + _NUM)
-_LEAD = re.compile(r"^(?:Appendix|Attachment|Annex|Section|Volume|Chapter|Part)\s+(?:[A-Z]|\d+(?:[.\-]\d+)*)(?=[.:\s]|$)|^\d+(?:\.\d+)*(?=[.:\s])")
+_LEAD = re.compile(r"^(?:Appendix|Attachment|Annex|Section|Volume|Chapter|Part)\s+(?:[IVX]+|[A-Z]|\d+(?:[.\-]\d+)*)(?=[.:\s]|$)|^\d+(?:\.\d+)*(?=[.:\s])")
 _SEQ = re.compile(r"\s*SEQ\s", re.I)
 _SKIP = re.compile(r"^(?:[.:]|\s)+")
 
@@ -172,7 +172,10 @@ def kept(path):
         m = _VAR.match(v.get(W + "name") or "")
         if m:
             got[int(m.group(1) or 1)] = v.get(W + "val") or ""
-    rows = "".join(got[k] for k in sorted(got)).split("\u00b6")
+    text, k = "", 1
+    while got.get(k):                                       # up to the first one missing, as the macros read it
+        text, k = text + got[k], k + 1
+    rows = text.split("\u00b6")
     if rows[0] != "1":
         return {}
     out = {}
@@ -219,8 +222,8 @@ def _drafts(ws):
 
 
 def print_of(ws):
-    """What the drafts are now: it changes when one is filed."""
-    return sorted(h for _p, h in _drafts(ws))
+    """What the drafts are now: it changes when one is filed or renamed."""
+    return sorted([os.path.basename(p), h] for p, h in _drafts(ws))
 
 
 def for_word(ws):

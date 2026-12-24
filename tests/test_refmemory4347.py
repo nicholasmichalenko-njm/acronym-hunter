@@ -71,6 +71,11 @@ b = Builder(); b.p("One", "Heading 1"); b.caption(b.p(), "Table", "1", 1, "Moved
 old = b.doc.paragraphs[2]._p; mv = etree.Element(RM.W + "moveFrom"); [mv.append(x) for x in list(old) if x.tag == RM.W + "r"]; old.append(mv); q4 = os.path.join(tmp, "moved.docx"); b.doc.save(q4)
 check("words marked as moved away are not there", [r["alike"] for r in RM.read(q4)] == [1], RM.read(q4))
 
+b = Builder(); b.p("Volume II: Cost", "Heading 1"); over(b, b.doc.paragraphs[-1], "_Ref2"); b.p()
+c4 = b.p("Table ", "Caption"); bid = b.bm_start(c4, "_Ref1"); b.field(c4, "SEQ Table \\* ROMAN", "XIV"); b.bm_end(c4, bid); c4.add_run(". Rates")
+b.field(b.p(), "REF _Ref1 \\h", "Table XIV"); b.field(b.p(), "REF _Ref2 \\h", "Volume II: Cost"); q5 = os.path.join(tmp, "roman.docx"); b.doc.save(q5)
+check("Roman numerals of more than one letter", [(r["kind"], r["part"], r["words"]) for r in RM.read(q5)] == [("Table", "label", "Rates"), ("Heading", "all", "Cost")], RM.read(q5))
+
 # ---- to Word, from the last filed draft
 LIST = os.path.join(tmp, "Kestrel_Effort_List.xlsx")
 ws = WS.Workspace(WS.data_dir_for(LIST), "Kestrel")
@@ -79,6 +84,9 @@ d, _v = lib.add(p, [], doc_name="Volume I", category="ours"); VO.set_draft(lib, 
 got = PD.build("", {}, ws)["references"]
 check("the effort data holds the last filed draft's", sorted(r["bookmark"][-1] for r in got) == ["1", "2", "4", "5"] and got[0]["draft"], got)
 h = PD.references_print(ws)
+import refmemory
+_d = refmemory._drafts; refmemory._drafts = lambda w: [(os.path.join(os.path.dirname(x), "Renamed.docx"), y) for x, y in _d(w)]
+check("a renamed draft is noticed", PD.references_print(ws) != h); refmemory._drafts = _d
 lib = DV.Library(ws.p("documents")).load(); lib.add(draft(os.path.join(tmp, "Kestrel Volume I b.docx"), lost=True), [], doc_id=d["id"], category="ours"); lib.save()
 got = PD.build("", {}, ws)["references"]
 check("one lost in the newest is not in it, and a new draft is noticed", "_Ref300000001" not in [r["bookmark"] for r in got] and PD.references_print(ws) != h, got)
@@ -92,6 +100,8 @@ ONE = "1\u00b6_Ref300000001\u00a6Table\u00a6label\u00a6Crew hours\u00a6Approach\
 m = variables(draft(os.path.join(tmp, "m.docx"), lost=True), SK_References=ONE[:20], SK_References_2=ONE[20:], Mine="keep")
 check("read back whole from its pieces", RM.kept(m).get("_Ref300000001", {}).get("words") == "Crew hours", RM.kept(m))
 check("none, and one in a form this app does not know", RM.kept(p) == {} and RM.kept(variables(draft(os.path.join(tmp, "n.docx")), SK_References="9\u00b6x")) == {})
+g = variables(draft(os.path.join(tmp, "g.docx")), SK_References=ONE, SK_References_1="x", SK_References_3="\u00b6_Ref9\u00a6Table\u00a6label\u00a6Lost\u00a6\u00a61")
+check("a missing piece ends it, as it does in Word; another's variable is not ours", list(RM.kept(g)) == ["_Ref300000001"], RM.kept(g))
 f = next(x for x in X.findings(m) if x["rule"] == "xref_broken")
 check("Copy Review: one caption has those words, so it is chosen", (f["xref"]["target"] or {}).get("text", "").endswith("Crew hours") and "Crew hours" in f["why"] and X.fix_of(f)["do"] == "relink", f)
 m2 = variables(draft(os.path.join(tmp, "m2.docx"), lost=True, title="Crew hours by site"), SK_References=ONE)
