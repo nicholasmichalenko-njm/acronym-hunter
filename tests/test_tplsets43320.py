@@ -212,6 +212,44 @@ check("no other set can be called Global Standards, which means the first one", 
 GSS.rename(cfg, "efforts", "Proposals")
 check("nor Efforts once the first one has another name", GSS.name_problem(cfg, "Efforts") != "" and GSS.name_problem(cfg, "Efforts", "efforts") == "")
 
+# 4.335.0 review of PR 163: a list of sets that is there but cannot be read (locked, garbled) is never written over
+LISTF = os.path.join(cfg, GSS.FILE)
+good = open(LISTF, encoding="utf-8").read()
+own = GSS.new(cfg, "Kept Set")["id"]
+good = open(LISTF, encoding="utf-8").read()
+mark = os.path.join(ES.dir_of(cfg, "limited"), "kept.txt"); open(mark, "w").close()
+def says(f):
+    try:
+        return f()
+    except ValueError as e:
+        return str(e)
+def held(what, f):
+    """f with the list unreadable: it leaves the list, every set's folder and nothing half made."""
+    open(LISTF, "w", encoding="utf-8").write("{half")
+    dirs = sorted(os.listdir(os.path.join(cfg, ES.SETS)))
+    r = says(f)
+    check(what, open(LISTF, encoding="utf-8").read() == "{half" and sorted(os.listdir(os.path.join(cfg, ES.SETS))) == dirs and os.path.exists(mark), r)
+    open(LISTF, "w", encoding="utf-8").write(good)
+    return r
+r = held("an unreadable list: a rename leaves it", lambda: GSS.rename(cfg, "efforts", "Other"))
+check("... and says why", "cannot be read" in str(r), r)
+r = held("... a new set leaves it", lambda: GSS.new(cfg, "Another"))
+check("... and says why", "cannot be read" in str(r), r)
+held("... a set from an effort leaves it", lambda: GSS.from_effort(cfg, ws, "Another"))
+held("... taking one out leaves it", lambda: GSS.remove(cfg, own))
+held("... opening the app does not make the starting sets again", lambda: GSS.ensure(cfg))
+real = GSS._place
+def lost(c, sid, fill):
+    real(c, sid, fill); open(LISTF, "w", encoding="utf-8").write("{half")
+GSS._place = lost
+held("... nor when it goes while a set is being copied", lambda: GSS.new(cfg, "Another"))
+held("... or made from an effort", lambda: GSS.from_effort(cfg, ws, "Another"))
+GSS._place = real
+check("read again, every set is there", {"Kept Set", "Short Efforts"} <= {s["name"] for s in GSS.sets(cfg)}, [s["name"] for s in GSS.sets(cfg)])
+bare = tempfile.mkdtemp()
+check("no list saved yet: the first set can still be renamed", GSS.rename(bare, "efforts", "Ours") == "" and GSS.name_of(bare, "efforts") == "Ours")
+shutil.rmtree(bare, ignore_errors=True)
+
 print(f"TEST TPLSETS43320 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 shutil.rmtree(tmp, ignore_errors=True)
 sys.exit(0 if all(checks) else 1)
