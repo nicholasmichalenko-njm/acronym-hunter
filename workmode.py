@@ -101,9 +101,9 @@ def folder_warning(settings, path):
 
 
 def datum_warning(settings, path):
-    """4.256.0 (SR2 of claude/stationkeeper-scif-ready-direction.md): the Production Datum (Global Standards) folder. Only
+    """4.256.0 (SR2 of claude/stationkeeper-scif-ready-direction.md): the Global Standards folder. Only
     SCIF-ready warns of a synced one, in the team folder's words; in the other modes a synced folder is how a team shares
-    the Datum, so nothing is said. A warning, never a refusal ('' when there is none)."""
+    it, so nothing is said. A warning, never a refusal ('' when there is none)."""
     return folder_warning(settings, path) if path and get(settings) == SECURED else ""
 
 

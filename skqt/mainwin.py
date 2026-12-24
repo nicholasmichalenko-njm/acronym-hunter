@@ -253,9 +253,9 @@ class MainWindow(QMainWindow):
         from .techeditpage import TechEditPage
         self.techedit_page = TechEditPage(self)                  # 3.54.0
         from .toolshome import ToolsHome
-        from .refspage import TeamReferencesPage
+        from .refspage import WordsPage
         self.tools_page = ToolsHome(self)                       # 3.53.0: the first screen
-        self.refs_page = TeamReferencesPage(self)
+        self.refs_page = WordsPage(self)
         from .profilespage import EffortProfilesPage
         from .templatespage import TemplatesPage
         self.profiles_page = EffortProfilesPage(self)          # 3.52.0

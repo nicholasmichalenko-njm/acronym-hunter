@@ -1551,7 +1551,7 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
     workbook and then removed can be put back by the proposal manager; it is written into the workbook again.
   - Settings > Keyboard shortcuts lists Shred's menu options with no key. A key set there marks the selected piece on
     Shred and shows in the option's hover and its ? card.
-  - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
+  - SCIF-ready warns of a synced Global Standards folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
 GRAPHICS REVIEW: CHECK THE LAST ROUND (4.323.0)

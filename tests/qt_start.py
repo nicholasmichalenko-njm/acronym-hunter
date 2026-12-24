@@ -87,10 +87,10 @@ rec = RR.Record(root)
 import datum as DT
 from skqt import datummark as DM
 lab = DM.started_label(w)
-check("the effort remembers the Production Datum it was started on, and its details say so (4.47.1)",
-      w.ws.get(DT.STARTED_KEY, None) == 0 and DT.started(w.ws) == "Started with no Production Datum installed" and lab.text() == DT.started(w.ws) and not lab.isHidden(),
+check("the effort remembers the Global version it was started on, and its details say so (4.47.1)",
+      w.ws.get(DT.STARTED_KEY, None) == 0 and DT.started(w.ws) == "Started with no Global version" and lab.text() == DT.started(w.ws) and not lab.isHidden(),
       (w.ws.get(DT.STARTED_KEY, None), lab.text()))
-check("Make the setup's readiness list names what this PC works from, and never blocks on it", DM.ready_row(w) == (True, "Production Datum: none installed", 0), DM.ready_row(w))
+check("Make the setup's readiness list names what this PC works from, and never blocks on it", DM.ready_row(w) == (True, "Global version: none", 0), DM.ready_row(w))
 reg = w.efforts.get("Kestrel Thermal")
 check("... its own folders, made in the folder chosen", os.path.isdir(reg.get("customer_dir", "")) and os.path.isdir(reg.get("volumes_dir", ""))
       and os.path.normcase(reg.get("customer_dir", "")).startswith(os.path.normcase(where)), reg.get("customer_dir"))

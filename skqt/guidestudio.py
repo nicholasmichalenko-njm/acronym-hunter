@@ -305,11 +305,11 @@ GLOBALSTD = \
    "Open in Excel opens it.",
    "On a PC that can write to the shared folder, a save reaches everyone the next time they open Stationkeeper. "
    "There is no button to press.",
-   "The version at the right (Global Standards, version 15. 8 of 9 people are on it.) opens the list of who is on which version, "
+   "The version at the right (Global version 15. 8 of 9 people are on it.) opens the list of who is on which version, "
    "people behind first. Each PC leaves its own line when it opens Stationkeeper.",
    "When someone else has changed the standards while this PC holds a change of its own, that list says a newer version "
    "is ready and what Use it now would replace. Nothing moves until you press it."],
-  ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
+  ["Setting this PC up is Settings > Where Global comes from: Connect to a folder, or Connect from a file.",
    "Rules and Words and Terms are the same for every set."])
 
 AUTHORS = ("authors", "Overview", "Authors",

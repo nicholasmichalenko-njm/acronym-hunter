@@ -271,7 +271,7 @@ def do_entries(h):
     out = [("Do", words[k], DR.WHAT[k], ("do", "door:" + k)) for k in DR.for_home(DV.kind_now(h))]
     out += [("Do", "Start an effort", "Its name and where it is saved", ("do", "new_effort")),
             ("Do", "Start a program", "A program holds program documents; a name only", ("do", "new_program")),
-            ("Do", "Connect", "The Production Datum from a file someone sent", ("do", "connect"))]
+            ("Do", "Connect", "Global from a file someone sent", ("do", "connect"))]
     return out
 
 

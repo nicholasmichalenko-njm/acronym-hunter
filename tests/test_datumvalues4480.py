@@ -1,5 +1,5 @@
 """4.48.0, UX decision 67: the values the code carried (rules, effort folders, stages, phrases, topics, effort types,
-the numbering scheme) are written once into the Production Datum when its keeper's save becomes a version, so the
+the numbering scheme) are written once into the Global version when its keeper's save becomes a version, so the
 first Datum holds them before any leaves the code. Nothing reads the file yet. Two fictional PCs and one folder."""
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +26,7 @@ def put(cfg, rel, text):
 
 A = os.path.join(tmp, "A", "Stationkeeper Data", "config"); os.makedirs(A)
 B = os.path.join(tmp, "B", "Stationkeeper Data", "config"); os.makedirs(B)
-Fd = os.path.join(tmp, "Shared", "Production Datum"); os.makedirs(Fd)
+Fd = os.path.join(tmp, "Shared", "Global version"); os.makedirs(Fd)
 
 c = DV.collect()
 check("every value the code carries is collected by name", set(c) >= {"effort_folders", "stages", "roles", "record_stages", "gate_goals",

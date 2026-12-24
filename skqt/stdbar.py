@@ -109,6 +109,8 @@ class StdBar(QFrame):
             return T.book_path(h.config_dir)
 
     def where_words(self):
+        if self.step in SHARED_ONLY:                              # 4.336.0: each list there says its own file
+            return "One set for every effort and program. A change here reaches all of them."
         name = os.path.basename(self.book())
         if self.side() == "shared":
             return f"A change here goes to {name} and to everyone."
@@ -123,8 +125,8 @@ class StdBar(QFrame):
             n = GS.state(cfg)["version"]
             folder = GF.folder()
             if not n:
-                return "Global Standards: this PC's own. No version yet."
-            said = f"Global Standards, version {n}."
+                return "Global: this PC's own. No version yet."
+            said = f"Global version {n}."
             if folder and os.path.isdir(folder):
                 cur = (GF.current(folder) or {}).get("version", 0)
                 rows = GF.receipts(folder, self._people())
@@ -135,7 +137,7 @@ class StdBar(QFrame):
             return said
         except Exception:  # noqa: BLE001  the line is a courtesy; the page still opens
             diag.swallowed()
-            return "Global Standards"
+            return "Global"
 
     def _people(self):
         try:
@@ -201,11 +203,11 @@ class StdBar(QFrame):
         self.b_every.setVisible(self.step == "setfmt")
         self.b_layout.setVisible(self.step in ("prodstd", "effortfmt", "setfmt"))
         tabs = self.actions.get("tabs") or ()
-        self.b_excel.setVisible(bool(tabs))
+        self.b_excel.setVisible(bool(tabs) and self.actions.get("excel", True))
         self.b_excel.setToolTip(f"Opens {os.path.basename(self.book())}. This page's rows are on its "
                                 + (f"{tabs[0]} tab." if len(tabs) == 1 else ", ".join(tabs[:-1]) + f" and {tabs[-1]} tabs.") if tabs else "")
         mine, _all = self.refused()
-        n = len(mine)
+        n = len(mine) if tabs or self.step not in SHARED_ONLY else 0
         self.b_refused.setText(f"{n} cell{'s' if n != 1 else ''} in the workbook could not be used" if n else "")
         self.b_refused.setVisible(bool(n))
         k = self.own_columns() if tabs else 0
@@ -281,7 +283,7 @@ class StdBar(QFrame):
     def open_version(self, run=True):
         """Who has which version, and Use it now. Returns the dialog."""
         from .globalpage import GlobalPage
-        d = QDialog(self.host); d.setWindowTitle("Global Standards: who has it"); d.resize(760, 520)
+        d = QDialog(self.host); d.setWindowTitle("Global version: who has it"); d.resize(760, 520)
         v = QVBoxLayout(d)
         d.page = GlobalPage(self.host)
         d.page.edit_card.setVisible(False)

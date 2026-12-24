@@ -49,7 +49,7 @@ check("... and the bar names the workbook a change goes to", "Global Standards.x
 check("the three buttons, in the same words on every page", (SB.ADD, SB.BRING, SB.EXCEL) == ("Add...", "Bring in from a Word file...", "Open in Excel")
       and [b.text() for b in (bar.b_add, bar.b_bring, bar.b_excel)] == ["Add...", "Bring in from a Word file...", "Open in Excel"])
 want = {"styles": (1, 1, 1), "prodstd": (0, 1, 1), "formatstd": (1, 1, 0), "designs": (1, 1, 0), "templates": (1, 0, 0),
-        "rules": (1, 0, 0), "refs": (0, 0, 1)}
+        "rules": (1, 0, 0), "refs": (0, 0, 0)}
 got = {}
 for step in want:
     w.go(step); app.processEvents()
@@ -106,7 +106,7 @@ check("a change saved in the Global Standards is shared when the person leaves t
       and GF.versions(F)[-1] == n0 + 1, (n0, GS.state(cfg)["version"], GF.versions(F)))
 w.go("styles"); app.processEvents()
 line = bar.b_version.text()
-check("the version line: the number, and how many people are on it", line.startswith(f"Global Standards, version {n0 + 1}.") and "1 of 1 person is on it." in line, line)
+check("the version line: the number, and how many people are on it", line.startswith(f"Global version {n0 + 1}.") and "1 of 1 person is on it." in line, line)
 d = bar.open_version(run=False)
 check("the line opens who has it: the list, no buttons to other pages, Use it now when one is ready",
       d.page.edit_card.isHidden() and not d.page.who_card.isHidden() and d.page.who.rowCount() == 1 and hasattr(d.page, "gs_use"))

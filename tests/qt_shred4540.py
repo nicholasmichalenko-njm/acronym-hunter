@@ -232,8 +232,8 @@ got_ids = [ws.cell(r, 1).value for r in range(2, ws.max_row + 1)]
 check("Export writes the rows shown, in the order shown", got == out and got_ids == shown() and len(got_ids) == 22, got_ids[:5])
 check("... with the matrix's columns (Type, was Kind)", hdr == list(SQ.TABLE_COLUMNS) and hdr[1] == "Type", hdr)
 about = {r[0]: r[1] for r in wb["About"].iter_rows(values_only=True)}
-check("... and an About sheet: the documents, the date and time, the rows, the Production Datum", about.get("Documents") == "Section_L.pdf"
-      and about.get("Rows") == 22 and len(str(about.get("Made"))) == 16 and about.get("Working from") == "No Production Datum installed", about)
+check("... and an About sheet: the documents, the date and time, the rows, the Global version", about.get("Documents") == "Section_L.pdf"
+      and about.get("Rows") == 22 and len(str(about.get("Made"))) == 16 and about.get("Working from") == "Global version: none", about)
 src = R.M.path_of("Section_L.pdf")
 size = os.path.getsize(src)
 msgs.clear()
