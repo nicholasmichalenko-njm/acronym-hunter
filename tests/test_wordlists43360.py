@@ -212,6 +212,35 @@ check("a word that is too long says so, added or changed", refused(d.add, [long_
       refused(d.change, row("dictionaries", "Kestrel"), 0, long_))
 check("a space inside a changed word says so", refused(d.change, row("dictionaries", "Kestrel"), 0, "Kestrel One") == "A dictionary word has no spaces in it.")
 check("nothing refused was written", vals("dictionaries") == [["Kestrel"]], vals("dictionaries"))
+# ---------------------------------------------------------------- the review after 4.336.0
+import master_db as MD
+f1 = os.path.join(tempfile.mkdtemp(), "Kestrel terms.csv")
+with open(f1, "w", encoding="utf-8", newline="") as f_:
+    w = csv.writer(f_); w.writerow(["Term", "Definition"]); w.writerow(["KZZQ", "Kestrel zone"])
+was = MD.master_info()
+H.run(a, "Database loaded", lambda: MD.load_master(f1))
+check("Load a Database is on the list and noted as loaded", "KZZQ" in [v[0] for v in vals("database")] and MD.master_info() != was, MD.master_info())
+H.undo()
+check("Undo takes back the rows and the note of what was loaded", "KZZQ" not in [v[0] for v in vals("database")] and MD.master_info() == was, MD.master_info())
+o = by["ordinary"]
+os.remove(o.path()); o.forget()                     # left unreadable by a check above
+word = o.add(["Kestrelwise", "", ""]).vals[0]
+real, o._cache = openpyxl.load_workbook, {}
+o.forget()
+
+
+def once(*x, **k):
+    openpyxl.load_workbook = real                   # the first reading fails, the next one works
+    raise OSError("half written")
+
+
+openpyxl.load_workbook = once
+before = open(o.path(), "rb").read()
+said = refused(o.add, [word, "", ""])
+openpyxl.load_workbook = real
+check("a workbook that cannot be read just now takes no change, so nothing is on the list twice", said and "could not be read" in said and open(o.path(), "rb").read() == before, said)
+o.forget()
+check("... and the same row is refused once it can be read", "already on this list" in (refused(o.add, [word, "", ""]) or ""))
 n = sum(checks)
 print(f"WORDLISTS 43360 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
