@@ -72,7 +72,7 @@ w.go("acrlist"); app.processEvents()
 lp.f_status.setCurrentText("No definition yet"); app.processEvents()
 lp.select(["KTV"]); app.processEvents()
 edits = [b for b in lp.others_view.findChildren(QPushButton) if b.text() == "Edit"]
-check("in the define pass each database meaning has Edit beside it", len(edits) == 2 and all("database" in b.toolTip() for b in edits), [b.text() for b in lp.others_view.findChildren(QPushButton)])
+check("in the define pass each database meaning has Edit beside it", len(edits) == 2 and all("Acronym Database" in b.toolTip() for b in edits), [b.text() for b in lp.others_view.findChildren(QPushButton)])
 got = ME.correct(lp, "KTV", "Kestrel test vehicle", "Kestrel Test Vehicle"); app.processEvents()
 check("a correction is written to the database at once", got == "changed" and db("KTV") == ["Kestrel Television", "Kestrel Test Vehicle"], (got, db("KTV")))
 labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]
