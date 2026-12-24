@@ -81,7 +81,7 @@ for key, says, button in (("rcheck", "No Word copy to check yet", "Open Prepare"
                           ("mywork", "No name picked yet", "Pick your name..."),
                           ("truth", "No truths yet", "+ Truth..."),
                           ("markups", "No markups yet", "Put a PDF's comments into my Word file..."),
-                          ("audit", "No files to check yet", "Add files..."),
+                          ("audit", "No files to check yet", "Select a Document..."),
                           ("tasks", "No tasks yet", "Add a task..."),
                           ("datacalls", "No data calls yet", "+ Data call"),
                           ("meetings", "No meetings yet", "+ Meeting"),
