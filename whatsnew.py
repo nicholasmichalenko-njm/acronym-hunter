@@ -17,7 +17,8 @@ WHATS_NEW = {
                 "place by place.",
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
                 "on your lists are not reopened.",
-                "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses."],
+                "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses.",
+                "A meaning such as Office of Personnel Management (OPM) is read whole. It was kept as \"of Personnel Management\"."],
     "4.344.0": ["Quick Parts, one page: each row has its picture, name, category and the menu it has in Word. Rename changes the name in every template made from "
                 "then on. Edit in Word opens the part itself, and Save Back takes in what you saved with its styles, lists and pictures.",
                 "A Quick Part in a document remembers which one it is. When you change one, Word lists the documents' old ones and updates those you pick, only when "

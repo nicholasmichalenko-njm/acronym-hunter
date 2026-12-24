@@ -250,5 +250,20 @@ got = {n: [c.text for r in _docx.Document(os.path.join(out, n)).tables[0].rows f
 check("the exported list for one volume has its own meaning", [v for n, v in got.items() if "ICD" in n] == [PAY] and [v for n, v in got.items() if "SOW" in n] == [PRE], got)
 check("... the whole effort's list has both", any(PRE in v and PAY in v for v in got.values()), got)
 
+# ------------------------------------------------------------------ a meaning whose first word begins like a small word in it
+import custdefs as CD
+for sf, text, want in (("OPM", "sent to the Office of Personnel Management", "Office of Personnel Management"), ("OMB", "The Office of Management and Budget", "Office of Management and Budget"),
+                       ("OCIO", "the Office of the Chief Information Officer", "Office of the Chief Information Officer"), ("OSD", "The Office of the Secretary of Defense", "Office of the Secretary of Defense"),
+                       ("OPM", "the office of personnel management", "office of personnel management"), ("DOD", "The Department of Defense", "Department of Defense"),
+                       ("IAW", "work included in accordance with", "in accordance with"), ("FOUO", "Files marked For Official Use Only", "For Official Use Only"),
+                       ("OOM", "a cost within an order of magnitude", "order of magnitude"), ("PDR", "Only one of the Preliminary Design Review", "Preliminary Design Review")):
+    got = CD._best_long_form(sf, text.split())
+    check(f"{sf} is read whole: {want}", got == want, got)
+s = session()
+OPM = word("Kestrel_Office.docx", ("1. NOTE", "The Office of Personnel Management (OPM) replies."), ("2. NEXT", "The OPM files it."))
+OP2 = word("Kestrel_Second.docx", ("1. NOTE", "The Office of Personnel Management (OPM) agrees."),)
+s.scan([OPM, OP2]); s.add(["OPM"], "Office of Personnel Management")
+check("... so a document that spells it out is not held", held(s, "OPM") == [] and s.results["OPM"]["effort"] == "In the list", DB.holds(s))
+
 print(f"TEST held places {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1) if hasattr(hangguard, "end") else sys.exit(0 if all(checks) else 1)
