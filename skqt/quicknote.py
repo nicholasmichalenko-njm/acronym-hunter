@@ -6,7 +6,7 @@ Started on a selected section, that section is offered.
 open_note(host, text, target, run)   the box; with text given (tests) it is saved at once
 SendTo(host, targets)                the places a note goes, as chips a person takes off again, and the menu that adds one
 send_menu(menu, host, pick)          that menu; the Notes tab uses it too
-quicknote.py and notebook.py hold the rules; nothing leaves the PC."""
+quicknote.py and noteslist.py hold the rules; nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 

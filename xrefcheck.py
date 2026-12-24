@@ -8,7 +8,12 @@ import re, zipfile
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 KINDS = ("Figure", "Table", "Exhibit")
 _CAP = re.compile(r"^\s*(Figure|Table|Exhibit)\s+([A-Z]?\d+(?:[.\-‐-–]\d+)?)\b", re.I)
-_REF = re.compile(r"\b(Figures?|Tables?|Exhibits?)\s+([A-Z]?\d+(?:[.\-‐-–]\d+)?(?:\s*(?:,|and|through|to|-)\s*[A-Z]?\d+(?:[.\-]\d+)?)*)", re.I)
+_DASH = "\\-\u2010-\u2013"
+_NUM = rf"[A-Z]?\d+(?:[.{_DASH}]\d+)?"
+_THRU = rf"(?:through|to|[{_DASH}])"
+# a mention: one number, or a list and ranges of them ("Tables 2-1, 2-2, and 2-4 to 2-6"; "Table 2-1 to Table 2-6")
+_REF = re.compile(rf"\b(Figure|Table|Exhibit)(s?)\s+({_NUM}(?:\s*(?:,\s*and\b|,|and\b)\s*{_NUM}|\s*{_THRU}\s*(?:\1s?\s+)?{_NUM})*)", re.I)
+_MORE = re.compile(rf"\s*(?:({_THRU})\s*(?:(?:Figure|Table|Exhibit)s?\s+)?|,\s*and\b\s*|,\s*|and\b\s*)({_NUM})", re.I)
 _BROKEN = re.compile(r"Error!\s+(Reference source not found|Bookmark not defined|No text of specified style in document|"
                      r"Not a valid bookmark self-reference)\.?", re.I)
 
@@ -34,7 +39,7 @@ def blocks(path):
         if el.tag == f"{W}p":
             st = el.find(f"{W}pPr/{W}pStyle")
             style = st.get(f"{W}val") if st is not None else ""
-            text = "".join(t.text or "" for t in el.iter(f"{W}t"))
+            text = "".join("-" if t.tag == f"{W}noBreakHyphen" else t.text or "" for t in el.iter(f"{W}t", f"{W}noBreakHyphen"))
             ol = el.find(f"{W}pPr/{W}outlineLvl")
             pic = el.find(f".//{W}drawing") is not None or el.find(f".//{W}pict") is not None
             out.append({"type": "p", "text": " ".join(text.split()), "style": style,
@@ -56,17 +61,54 @@ def _is_caption(b):
     return b["style"].lower().startswith("caption") or bool(_CAP_PUNCT.match(b["text"]))
 
 
-def _expand(kind, spec):
-    """'3, 4 and 6' -> ['3','4','6']; '3 through 5' -> ['3','4','5'] (plain numbers only)."""
-    parts = re.split(r"\s*(?:,|and)\s*", spec)
+def _between(a, b, have):
+    """Every number from a to b: "2-1", "2-4" -> 2-1, 2-2, 2-3, 2-4. Over two chapters, the ends and the captions between
+    them (only the draft knows where a chapter's numbers stop). Backwards or unlike ends: the two as written."""
+    x, y = _split(a), _split(b)
+    if not x or not y or x[0] != y[0] or (x[2] is None) != (y[2] is None) or y[1:] <= x[1:]:
+        return [a, b]
+    if x[2] is None and y[1] - x[1] < 50:
+        return [f"{x[0]}{k}" for k in range(x[1], y[1] + 1)]
+    if x[2] is not None and x[1] == y[1] and y[2] - x[2] < 50:
+        stem, last = re.match(r"(.*[.-])(\d+)$", a).groups()
+        return [f"{stem}{k:0{len(last)}d}" for k in range(x[2], y[2] + 1)]      # 2-01 to 2-03 keeps its zeros
+    mid = [n for n in have if (s := _split(n)) and s[0] == x[0] and (s[2] is None) == (x[2] is None) and x[1:] < s[1:] < y[1:]]
+    return [a, *mid, b]
+
+
+def _one(num, plural, have):
+    """A number written "2-7": one chapter-style number, or Tables 2 to 7? The draft's own captions say."""
+    m = re.match(r"^(\d+)-(\d+)$", num)
+    if not m or num in have or int(m.group(2)) <= int(m.group(1)):
+        return [num]
+    ends = m.group(1) in have and m.group(2) in have
+    chapters = any((s := _split(n)) and s[2] is not None for n in have)
+    if (ends and (plural or not chapters)) or (plural and have and not chapters):
+        return _between(m.group(1), m.group(2), have)
+    return [num]
+
+
+def _expand(spec, plural=False, have=()):
+    """The numbers a mention names: "3, 4 and 6" -> 3, 4, 6; "3 through 5" -> 3, 4, 5; "2-1 to 2-3" -> 2-1, 2-2, 2-3;
+    "2-7" -> 2-7 where the captions (have) are numbered by chapter."""
+    first = re.match(_NUM, spec, re.I)
+    items = [[_norm(first.group())]]
+    for m in _MORE.finditer(spec, first.end()):
+        num, thru = _norm(m.group(2)), m.group(1)
+        if not thru:
+            items.append([num])
+            continue
+        if num.isdigit() and num not in have:
+            stem = re.match(r"(.*[.-])(\d+)$", items[-1][-1])
+            whole = stem.group(1) + num if stem and int(num) > int(stem.group(2)) else num      # "Tables 2-1 to 6": 6 is 2-6
+            if not plural and thru[0] not in "tT" and whole not in have:
+                continue                             # "See Table 2-1 - 40 hours": a dash in the sentence
+            num = whole
+        items[-1].append(num)
     out = []
-    for p in parts:
-        m = re.match(r"^([A-Z]?\d+(?:[.\-]\d+)?)\s*(?:through|to|-)\s*([A-Z]?\d+(?:[.\-]\d+)?)$", p.strip(), re.I)
-        if m and m.group(1).isdigit() and m.group(2).isdigit() and int(m.group(2)) - int(m.group(1)) < 50:
-            out += [str(k) for k in range(int(m.group(1)), int(m.group(2)) + 1)]
-        elif p.strip():
-            out.append(_norm(p.strip()))
-    return out
+    for it in items:
+        out += _one(it[0], plural, have) if len(it) == 1 else [n for a, b in zip(it, it[1:]) for n in _between(a, b, have)]
+    return list(dict.fromkeys(out))
 
 
 def check(path):
@@ -110,7 +152,7 @@ def check(path):
             continue
         for m in _REF.finditer(b["text"]):
             kind = _kind(m.group(1))
-            for n in _expand(kind, m.group(2)):
+            for n in _expand(m.group(3), bool(m.group(2)), have[kind]):
                 mentioned[kind].add(n)
                 if n not in have[kind]:
                     problems.append({"kind": f"{kind} not found", "where": heading,

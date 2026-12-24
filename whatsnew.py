@@ -13,6 +13,15 @@ WHATS_NEW = {
                 "Captions and page numbers inside a Quick Part follow Formatting.",
                 "A setup is attached to its Word template, so its authors have the effort's Quick Parts in Word. A copy of the template is kept beside it: keep the two together.",
                 "Word's own table styles are gone from the app: none is put on, asked for or checked. A table's design is its Quick Part, kept as you drew it."],
+    "4.342.0": ["Submission Check and Check the Drafts now read a number such as Table 2-7 as one table. They used to read it as Tables 2 to 7, and "
+                "said tables were missing or never mentioned when they were fine.",
+                "Tables 2-1 to 2-6 counts as a mention of all six, and so does a list such as Tables 2-1, 2-2, and 2-3. Figures and exhibits "
+                "read the same way.",
+                "Copy Review no longer asks for an en dash in the number of a table, figure, exhibit, section, appendix or attachment (Table 2-1). Pages "
+                "3-5, 2027-2029 and 10-20 kg still get one.",
+                "Words and Terms: Undo after Load a Database also puts back which database was loaded. A list whose workbook can't be read just now is "
+                "left as it is, so nothing is added twice.",
+                "Notes: adding a topic that is already on the list no longer brings back a removed topic of the same name beside it."],
     "4.341.0": ["Copy Review and Word now work as one technical edit. After Review, and after each answer, the effort's data tells Word which findings no "
                 "macro can fix. Word's new Technical Edit window (Stationkeeper Macros 1.59.0) lists them under By Hand.",
                 "What was fixed in that window shows in Complete means and on the Overview, such as \"Done in Word, Dec 23, by Avery Finch: 41 fixed, 2 "

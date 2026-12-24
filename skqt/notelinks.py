@@ -58,7 +58,7 @@ def opened(page, index):
         return follow(page.host, nids[0])
     from PySide6.QtGui import QCursor
     from PySide6.QtWidgets import QMenu
-    import notebook as NB
+    import noteslist as NB
     m, rec = QMenu(page), _rec(page.host)
     for nid in nids:
         n = NB.get(rec, nid)

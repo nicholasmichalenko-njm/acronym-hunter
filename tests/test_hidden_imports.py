@@ -29,5 +29,19 @@ def static(m):
 
 missing = sorted(m for m in dyn - STD if f"'{m}'" not in spec and not static(m))
 check("every module reached only through __import__ is a hidden import of the build", not missing, missing)
+# 4.331.0: a notebook.py of ours was left out of the build, which leaves out Jupyter's package of that name, and PyInstaller
+# runs its own step for any module so named: such a module needs another name
+m = re.search(r"^    excludes=(.*?)^    noarchive=", spec, re.S | re.M)
+left_out = set(re.findall(r"'([\w.]+)'", re.sub(r"#.*", "", m[1]))) if m else set()
+ours = {os.path.relpath(f, ROOT)[:-3].replace(os.sep, ".") for f in files}
+clash = sorted(left_out & ours - {"tess_train", "trainerkit"})          # left out on purpose: only the training build has them
+check("nothing the build leaves out has the name of one of our own modules", len(left_out) > 20 and not clash, clash or sorted(left_out))
+try:
+    import _pyinstaller_hooks_contrib as HK                             # on the build PC
+    hooks = {h[5:-3] for h in os.listdir(os.path.join(os.path.dirname(HK.__file__), "stdhooks")) if h.startswith("hook-")}
+except ImportError:
+    hooks = {"notebook"}
+clash = sorted(hooks & ours)
+check("none of our modules has a name PyInstaller has a step of its own for", not clash, clash)
 print(f"HIDDEN IMPORTS {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

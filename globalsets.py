@@ -38,6 +38,9 @@ _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)$", re.I)
 
 
 # ------------------------------------------------------------------ the list
+UNREAD = "The list of Global sets cannot be read now, so nothing was changed. Close any program that has it open and try again."
+
+
 def _path(config_dir):
     return os.path.join(config_dir, FILE)
 
@@ -57,6 +60,27 @@ def _load(config_dir):
     if not any(s["id"] == FIRST for s in got):
         got.insert(0, _first())
     return sorted(got, key=lambda s: s["id"] != FIRST)
+
+
+def _there(config_dir):
+    """The list is on this PC. When it cannot be read (another program holds it, or it is damaged) it is never written over."""
+    return os.path.lexists(_path(config_dir))
+
+
+def _rows(config_dir):
+    """The list to change and save: the first set alone when none was ever saved, None when it is there and cannot be read."""
+    got = _load(config_dir)
+    return got if got is not None else None if _there(config_dir) else [_first()]
+
+
+def _add(config_dir, s):
+    """A set just made, onto the list as it is now. One that cannot be listed leaves no folder behind."""
+    rows = _rows(config_dir)
+    if rows is None:
+        shutil.rmtree(ES.dir_of(config_dir, s["id"]), ignore_errors=True)
+        raise ValueError(UNREAD)
+    _save(config_dir, rows + [s])
+    _dirty(config_dir, s["id"])
 
 
 def _save(config_dir, sets_):
@@ -158,7 +182,7 @@ def new(config_dir, name, for_="efforts", src=FIRST):
     """A new set with the values another holds now. Returns it. ValueError with a sentence for a name it cannot have."""
     ensure(config_dir)
     if _load(config_dir) is None:
-        raise ValueError("The Global Standards folder cannot be reached now. Try again when it is there.")
+        raise ValueError(UNREAD if _there(config_dir) else "The Global Standards folder cannot be reached now. Try again when it is there.")
     why = name_problem(config_dir, name)
     if why:
         raise ValueError(why)
@@ -168,8 +192,7 @@ def new(config_dir, name, for_="efforts", src=FIRST):
     s = {"id": _id_for(config_dir, n), "name": n, "for": for_ if for_ in dict(FOR) else "efforts", "base": src or FIRST}
     _place(config_dir, s["id"], lambda d: _copy_set(config_dir, src, d))
     s["from"] = _copied(config_dir, s["base"])
-    _save(config_dir, (_load(config_dir) or [_first()]) + [s])
-    _dirty(config_dir, s["id"])
+    _add(config_dir, s)
     return s
 
 
@@ -183,7 +206,7 @@ def from_effort(config_dir, ws, name, for_="efforts", drop=()):
     import setvalues as SV
     ensure(config_dir)
     if _load(config_dir) is None:
-        raise ValueError("The Global Standards folder cannot be reached now. Try again when it is there.")
+        raise ValueError(UNREAD if _there(config_dir) else "The Global Standards folder cannot be reached now. Try again when it is there.")
     why = name_problem(config_dir, name)
     if why:
         raise ValueError(why)
@@ -213,8 +236,7 @@ def from_effort(config_dir, ws, name, for_="efforts", drop=()):
         PRL.save(d, flat)
     _place(config_dir, s["id"], fill)
     s["from"] = _copied(config_dir, base, SV.of_set(config_dir, s["id"]))
-    _save(config_dir, (_load(config_dir) or [_first()]) + [s])
-    _dirty(config_dir, s["id"])
+    _add(config_dir, s)
     return s
 
 
@@ -223,7 +245,9 @@ def rename(config_dir, sid, name):
     why = name_problem(config_dir, name, sid or FIRST)
     if why:
         return why
-    all_ = _load(config_dir) or [_first()]
+    all_ = _rows(config_dir)
+    if all_ is None:
+        return UNREAD
     s = next((x for x in all_ if x["id"] == (sid or FIRST)), None)
     if s is None:
         return "That set is not there any more."
@@ -290,8 +314,9 @@ def _own_values(e):
 
 def ensure(config_dir):
     """Makes the starting sets when this PC has no list of sets yet. Returns the ids made. A PC connected to a shared
-    folder takes the folder's sets when it has them, and waits (nothing is made) while the folder cannot be reached."""
-    if _load(config_dir) is not None:
+    folder takes the folder's sets when it has them, and waits (nothing is made) while the folder cannot be reached. A list that is there
+    and cannot be read waits too: the sets are not made again over the ones it names."""
+    if _load(config_dir) is not None or _there(config_dir):
         return []
     import globalfolder as GF
     folder = GF.folder()

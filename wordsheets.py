@@ -32,8 +32,9 @@ class Sheets(WordList):
             XL._save(self._open(self.tabs()[0][0]), p)
         return p
 
-    def _grid(self):
-        """[(tab, cells)], read again when the file changed. A file that cannot be read keeps its last good reading."""
+    def _grid(self, sure=False):
+        """[(tab, cells)], read again when the file changed. A file that cannot be read keeps its last good reading; sure:
+        a change is about to be checked against it, so an old or empty reading will not do."""
         import exclusionlists as XL
         p = self.path()
         st, key = _stamp(p), (p, tuple(t for t, _c in self.tabs()))
@@ -62,6 +63,8 @@ class Sheets(WordList):
                 wb.close()
         except Exception:  # noqa: BLE001  half written, or not a workbook: the last reading stays
             diag.swallowed()
+            if sure:
+                raise WordsError(f"{os.path.basename(p)} could not be read just now, so nothing was changed. Try again in a moment.") from None
             return hit[1] if hit else []
         self._cache[key] = (st, got)
         return got
@@ -129,7 +132,7 @@ class Sheets(WordList):
 
     def _change(self, row, vals, col):
         was, old = row.raw
-        if row.raw not in self._grid():
+        if row.raw not in self._grid(sure=True):
             raise self._gone()
         tab, cells = self._store(vals, row)
         self._check(tab, cells, row)
@@ -164,7 +167,7 @@ class Sheets(WordList):
 
     def _others(self, row):
         """The grid without the row being changed (one of them, when two say the same)."""
-        got = list(self._grid())
+        got = list(self._grid(sure=True))
         if row is not None and row.raw in got:
             got.remove(row.raw)
         return got

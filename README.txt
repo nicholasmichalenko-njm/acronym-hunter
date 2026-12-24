@@ -5980,6 +5980,13 @@ ONE TECHNICAL EDIT, IN THE APP AND IN WORD (4.339.0 to 4.341.0)
   - Word and the app pass this through the effort's Stationkeeper Data folder. Word's report holds counts only, and never
     text from the document.
 
+NUMBERS SUCH AS TABLE 2-7 (4.342.0)
+  - Submission Check and Check the Drafts read Table 2-7 as one table when the draft's captions are numbered by chapter.
+    A draft numbered 1, 2, 3 still has Tables 3-5 read as 3, 4 and 5.
+  - A range (Tables 2-1 to 2-6, or Table 2-1 to Table 2-6) mentions every table in it, and a missing one is named.
+  - Copy Review leaves those numbers alone: no en dash in Table 2-1, Figures 2-1 and 2-2, or Tables 2-1 to 2-6. Word does the
+    same from Stationkeeper Macros 1.65.0.
+
 QUICK PARTS YOU CAN DEPEND ON (4.343.0 and 4.344.0)
   - On Quick Parts each row shows the part's picture, name, category and the menu it has in Word. Rename changes the name
     everywhere: the list, the part sets and every template made from then on.

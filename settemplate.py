@@ -157,7 +157,9 @@ def from_word(config_dir, name, for_, path):
             pdir = os.path.join(ES.base(config_dir), "production_parts")
             data = PRL.load(config_dir)
             got = PL.learn(path, PRL.engine_ready(copy.deepcopy(data["company"])), parts_dir=pdir)    # its cover pages into the set
-            layer = got.layer(list(got.areas))
+            layer = got.layer([k for k in got.areas if k != "table_styles"])     # his rule 2026-12-23: a table's design is a Quick Part, never a Word table style
+            for t in (layer.get("table_types") or {}).values():
+                t.pop("word_style", None)
             defs = dict(data["company"].get("style_defs") or {}, **(layer.get("style_defs") or {}))
             data["company"] = PRL.merge(data["company"], layer)
             data["company"]["style_defs"] = defs
