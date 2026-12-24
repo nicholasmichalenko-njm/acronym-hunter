@@ -25,7 +25,7 @@ STUDIO = \
 FORMATSTD = \
 ("formatstd", "Templates", "Page Layout",
   "The page and what sits on it, in one list (4.28.0: Formatting and Layout are one screen). The page: page setups, pagination, "
-  "headers and footers, sections, the contents. Text and tables: theme, font sets, heading numbering, lists, table styles, table looks, captions.",
+  "headers and footers, sections, the contents. Text and tables: theme, font sets, heading numbering, lists, table looks, captions.",
   "When a new template or Word document comes in; when the team changes a style; before building an effort profile.",
   ["Three panes: the categories with their counts; the category's items with their effort types, status, version and where each "
    "came from; the selected item's picture and every value it holds.",

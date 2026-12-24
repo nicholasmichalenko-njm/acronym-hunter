@@ -184,46 +184,23 @@ check("3.9: a template's list styles show their bullets and numbers (3.32.1: the
       got_t.get("List Bullet", {}).get("text") == "\uf0b7" and got_t["List Bullet"].get("font") == "Symbol"
       and got_t.get("List Number", {}).get("text") == "%1." and tj9.check.count() == 0, (got_t, [f["what"] for f in tj9.check.findings]))
 
-# ---------------------------------------------------------------- 3.10.0: Word table styles
-from prodengine.pe import tablestyles as TSS
+# ---------------------------------------------------------------- QP-1: Word table styles are never used (his rule 2026-12-23)
 TS_XML = ('<w:style xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:type="table" w:customStyle="1">'
-          '<w:name w:val="PE Data Table"/><w:uiPriority w:val="59"/><w:pPr><w:spacing w:after="0"/></w:pPr>'
-          '<w:tblPr><w:tblBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="1F3864"/>'
-          '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="1F3864"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="8EA9DB"/>'
-          '</w:tblBorders></w:tblPr><w:tblStylePr w:type="firstRow"><w:rPr><w:b/><w:color w:val="FFFFFF"/></w:rPr>'
-          '<w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="1F3864"/></w:tcPr></w:tblStylePr></w:style>')
-ts_std = PRL.merge(std, {"table_styles": {"PE Data Table": {"xml": TS_XML, "based_on": "Normal Table"}},
+          '<w:name w:val="PE Data Table"/><w:tblPr/></w:style>')
+ts_std = PRL.merge(std, {"table_styles": {"PE Data Table": {"xml": TS_XML, "based_on": "Normal Table"}},      # a set kept before the rule
                          "table_types": {"std": {"word_style": "PE Data Table"}}})
 c10 = PF.check(orig, ts_std)
-r5 = [f for f in c10.findings if f["rule"] == "R5"]; r6 = [f for f in c10.findings if f["rule"] == "R6"]
-check("3.10: Check lists a Word table style the profile has and the file lacks, and tables not using their type's style",
-      len(r5) == 1 and "not in the file" in r5[0]["what"] and len(r6) >= 10, (len(r5), len(r6)))
-pl10 = PF.default_plan(c10)
-check("3.10: the table style and table fixes are on by default", {"table_styles", "tables"} <= set(pl10["on"]))
-j10 = PF.run(orig, os.path.join(tmp, "out10"), ts_std, {"on": ["table_styles", "tables"], "word_update": False,
-                                                       "table_answers": {}, "table_roles": {}, "table_types": {}}, open_list=[], before=c10)
-st10 = {x.get("key"): x for x in j10.steps}
-p10 = Package(j10.copy)
-sid = TSS.style_id(p10, "PE Data Table")
-from prodengine.pe import tables as _T
-std_tables = [t for t in p10.tree(p10.main).iter(_q("tbl")) if not list(t.iterancestors(_q("tbl"))) and not _T.is_figure_table(t)]
-check("3.10: the style is added through the guard and every standard table uses it", st10["table_styles"]["changed"]
-      and "refused" not in st10["table_styles"] and sid and all(t.find("w:tblPr/w:tblStyle", WO.NS) is not None
-                                                                 and t.find("w:tblPr/w:tblStyle", WO.NS).get(_q("val")) == sid for t in std_tables)
-      and not [f for f in j10.after_check.findings if f["rule"] in ("R5", "R6")], (st10["table_styles"].get("refused"), sid))
-j10b = PF.run(j10.copy, os.path.join(tmp, "out10b"), ts_std, {"on": ["table_styles"], "word_update": False}, open_list=[])
-check("3.10: a second run changes no table style", not next(x for x in j10b.steps if x.get("key") == "table_styles")["changed"])
-back10 = PL.learn(j10.copy, ts_std).layer(["table_styles", "tables"])
-check("3.10: learning takes the table style back whole, and the table type's style", "PE Data Table" in back10.get("table_styles", {})
-      and TSS._sig(_et.fromstring(back10["table_styles"]["PE Data Table"]["xml"])) == TSS._sig(_et.fromstring(TS_XML))
-      and back10.get("table_types", {}).get("std", {}).get("word_style") == "PE Data Table", back10.get("table_types"))
-changed_xml = TS_XML.replace('w:fill="1F3864"', 'w:fill="C00000"')
-diff_std = PRL.merge(ts_std, {"table_styles": {"PE Data Table": {"xml": changed_xml, "based_on": "Normal Table"}}})
-check("3.10: a table style that differs is reported as differing", any(f["rule"] == "R5" and "differs" in f["what"]
-                                                                        for f in PF.check(j10.copy, diff_std).findings))
+check("a set that still names a Word table style: no draft is reported for not using it", not [f for f in c10.findings if "table style" in f["what"].lower()])
+check("... and no fix writes one", "table_styles" not in [f["key"] for f in PF.FIXES])
+j10 = PF.run(orig, os.path.join(tmp, "out10"), ts_std, {"on": ["tables"], "word_update": False, "table_answers": {}, "table_roles": {},
+                                                       "table_types": {}}, open_list=[], before=c10)
+_refs = lambda path: [el.get(_q("val")) for el in Package(path).tree(Package(path).main).iter(_q("tblStyle"))]
+check("formatting tables leaves each table's own Word table style, or none, as it is", _refs(j10.copy) == _refs(orig))
 tj10 = PT.make(ts_std, out)
-check("3.10: a template carries the table style, its sample table uses it, and it passes its own check",
-      TSS.style_id(Package(tj10.copy), "PE Data Table") and tj10.check.count() == 0, [f["what"] for f in tj10.check.findings])
+check("a template takes none and uses none", b"PE Data Table" not in zipfile.ZipFile(tj10.copy).read("word/styles.xml") and _refs(tj10.copy) == []
+      and tj10.check.count() == 0, [f["what"] for f in tj10.check.findings])
+check("learning from a file takes none", not PL.learn(orig, std).layer(["table_styles", "tables"]).get("table_styles")
+      and not any("word_style" in t for t in (PL.learn(orig, std).layer(["tables"]).get("table_types") or {}).values()))
 
 # ---------------------------------------------------------------- 3.10.0: covers and back covers
 import docx as _docx
@@ -263,11 +240,9 @@ check("3.10: Check reports a cover built differently and a missing back cover (r
       len(p12) == 1 and "differently" in p12[0]["what"] and len(p13) == 1 and "no back cover" in p13[0]["what"]
       and not p12[0]["fix"] and not p13[0]["fix"], ([f["what"][:80] for f in p12 + p13]))
 
-# 3.10.0, from the template gate: Word recomputes theme-linked colors from the file's theme when it saves, and
-# writes a table style without an empty tblPr or a property that only repeats the defaults
+# 3.10.0, from the template gate: Word recomputes theme-linked colors from the file's theme when it saves
 from lxml import etree as _et
 from prodengine.engine.ops import word_ops as _WO
-from prodengine.pe import tablestyles as _TS
 _W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 _c = _et.fromstring(f'<w:color {_W} w:val="17365D" w:themeColor="text2" w:themeShade="BF"/>')
 check("3.10: a theme-linked color reads as the file's theme shows it", _WO.theme_hex(_c, {"_colors": {"dk2": "0E2841"}}) == "0A1D30"
@@ -275,13 +250,6 @@ check("3.10: a theme-linked color reads as the file's theme shows it", _WO.theme
 check("3.10: with no theme in the file it never matches a color, so the fix writes the color itself",
       _WO.theme_hex(_c, {}) == "THEME" and _WO.theme_hex(_c, None) is None
       and _WO.theme_hex(_et.fromstring(f'<w:color {_W} w:val="FFFFFF" w:themeColor="background1" w:themeTint="99"/>'), {"_colors": {"lt1": "000000"}}) is None)
-_ts_want = _et.fromstring(f'<w:style {_W} w:type="table"><w:name w:val="T"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:tblStylePr w:type="firstRow"><w:rPr><w:b/></w:rPr></w:tblStylePr></w:style>')
-_ts_word = _et.fromstring(f'<w:style {_W} w:type="table" w:styleId="T"><w:name w:val="T"/><w:basedOn w:val="TableNormal"/><w:tblStylePr w:type="firstRow"><w:rPr><w:b/></w:rPr><w:tblPr/></w:tblStylePr></w:style>')
-_ts_root = _et.fromstring(f'<w:styles {_W}><w:docDefaults><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>')
-_ts_root2 = _et.fromstring(f'<w:styles {_W}><w:docDefaults><w:pPrDefault><w:pPr><w:spacing w:after="160"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>')
-check("3.10: a table style Word re-saved reads the same; a real difference still shows", _TS._sig(_ts_want, _ts_root) == _TS._sig(_ts_word, _ts_root)
-      and _TS._sig(_ts_want, _ts_root2) != _TS._sig(_ts_word, _ts_root2)
-      and _TS._sig(_ts_want, _et.fromstring(f'<w:styles {_W}><w:docDefaults><w:pPrDefault/></w:docDefaults></w:styles>')) == _TS._sig(_ts_word, _ts_root))
 
 # ---------------------------------------------------------------- per-deliverable types, page limits
 check("page limits read from the Deliverables board's wording", PRL.page_limit("25 pages") == 25 and PRL.page_limit("15-page limit") == 15

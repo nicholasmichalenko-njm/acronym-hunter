@@ -4,7 +4,7 @@ version (the one it came from stays; sets are asked before they move):
     1. The style first. A part follows the styles it names; changing a style in Styles changes every part that uses it,
        with no new version. Typed formatting (a size or font typed into the part) stops the style from deciding:
        Let the styles decide takes it out, as a new version.
-    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, its table style, and its
+    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, and its
        paragraph styles swapped for others. Saved as a new version under its own name.
     3. Anything else in Word: Open in Word opens the part on its own; Bring back as a new version reads the saved file.
 
@@ -190,14 +190,12 @@ def strip_typed(dp):
 
 def apply_variant(dp, opts, ids=None):
     """Change the part's tables and styles. opts: {"padding": {side: in}, "width": in, "columns": [in], "row_height": in,
-    "table_style": style id, "swap": {old style id: new style id}}. ids: {style name: id} to read names."""
+    "swap": {old style id: new style id}}. ids: {style name: id} to read names."""
     ids = ids or {}
     sid = lambda x: ids.get(x, x)
     b = body(dp)
     for tbl in b.iter(q("tbl")):
         pr = _child(tbl, "tblPr", first=True)
-        if opts.get("table_style"):
-            _child(pr, "tblStyle", first=True).set(q("val"), sid(opts["table_style"]))
         if opts.get("width"):
             w = _child(pr, "tblW"); w.set(q("w"), str(int(round(float(opts["width"]) * TWIP)))); w.set(q("type"), "dxa")
         pad = {k: v for k, v in (opts.get("padding") or {}).items() if v not in (None, "")}
@@ -231,7 +229,7 @@ def apply_variant(dp, opts, ids=None):
 
 
 def _bring_styles(data, g, want_ids, extra_xml):
-    """Styles a swap or a table style names that the source lacks, added to its glossary styles."""
+    """Styles a swap names that the source lacks, added to its glossary styles."""
     part = posixpath.join(posixpath.dirname(g), "styles.xml")
     if part not in data or not extra_xml:
         return 0

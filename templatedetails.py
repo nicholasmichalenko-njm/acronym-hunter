@@ -123,14 +123,13 @@ def sections(std, problems=(), installed_fonts=None):
             w = _num(t.get("width_pct"), "%")
         cm = t.get("cell_margins") or {}
         rows.append([t.get("name") or k, w, ", ".join(_num(x) for x in (t.get("col_widths_in") or [])), t.get("align", ""),
-                     " / ".join(_num(cm.get(s), " pt") for s in ("top", "bottom", "left", "right")), t.get("word_style", "")])
+                     " / ".join(_num(cm.get(s), " pt") for s in ("top", "bottom", "left", "right"))])
     looks = []
     for role, rt in (std.get("row_types") or {}).items():
         looks.append([role, rt.get("tag_style", ""), _v(std, rt.get("font")), _num(_v(std, rt.get("size")), " pt"),
                       "yes" if rt.get("bold") else "", rt.get("fill") or "", rt.get("align", "")])
-    out.append(("Tables", "<h4>Table types</h4>" + _table(["Table type", "Width", "Column widths (in)", "Align", "Cell padding (top / bottom / left / right)", "Word table style"], rows)
-                + "<h4>Row looks</h4>" + _table(["Row role", "Style", "Font", "Size", "Bold", "Fill", "Align"], looks)
-                + (f"<p>Word table styles carried whole: {_e(', '.join(sorted(std.get('table_styles'))))}</p>" if std.get("table_styles") else "")))
+    out.append(("Tables", "<h4>Table types</h4>" + _table(["Table type", "Width", "Column widths (in)", "Align", "Cell padding (top / bottom / left / right)"], rows)
+                + "<h4>Row looks</h4>" + _table(["Row role", "Style", "Font", "Size", "Bold", "Fill", "Align"], looks)))
     rows = []
     for c in std.get("captions") or []:
         num = (f"chapter (level {c['chapter_level']}) {c.get('separator', '-')} sequence" if c.get("chapter_level") else "sequence only")

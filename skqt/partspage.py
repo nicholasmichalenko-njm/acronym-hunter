@@ -210,7 +210,7 @@ class PartsPage(QWidget):
             it = self.lib.get(pid[2:])
             if it:
                 v = self.lib.values(it) or {}
-                return {"name": self.lib.base_of(it), "what": f"Quick Part · {v.get('category') or 'no category'}",
+                return {"name": self.lib.base_of(it), "what": f"Quick Part · {self.lib.menu_of(it)[0] or 'no category'}",
                         "from": it.get("source", ""), "at": say_day(it.get("at") or ""), "version": int(it.get("version") or 1),
                         "label": it.get("label", ""), "it": it, "values": v}
         return None

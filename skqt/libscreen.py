@@ -557,11 +557,8 @@ class QuickPartsPage(LibraryScreen):
         n = 0
         with self.lib.transaction():
             for iid in ids:
-                v = dict(self.lib.values(self.lib.get(iid)) or {})
-                if v.get("category") != cat:
-                    v["category"] = cat
-                    self.lib.update(iid, v)
-                    n += 1
+                if self.lib.menu_of(self.lib.get(iid))[0] != cat:       # QP-1: on the part, not in what finds it in its file
+                    n += bool(self.lib.set_menu(iid, category=cat))
         self.fill_cats(); self.select_category(cat or LC.NO_CATEGORY)
         return n
 
@@ -593,12 +590,12 @@ class LayoutPage(LibraryScreen):
 class PageLayoutPage(FormattingStandardsPage):
     """4.28.0 (answer 21): Page Layout. Formatting and Layout are one screen with one list at the left: the page first
     (page setups, pagination, headers and footers, sections, the contents), then the text and tables (theme, fonts,
-    heading numbering, lists, table styles, table looks, captions). Each row knows which library holds it; the items,
+    heading numbering, lists, table looks, captions). Each row knows which library holds it; the items,
     the import and the pictures are the same as before. Styles are on Styles; covers and title pages on Quick Parts."""
     moved = FormattingStandardsPage.moved + LayoutPage.moved
     GROUPS = (("The page", (("formatting", "page_setup"), ("formatting", "pagination"), ("layout", "hf"), ("layout", "sections"), ("layout", "toc"))),
               ("Text and tables", (("formatting", "theme"), ("formatting", "fonts"), ("formatting", "heading_numbering"), ("formatting", "lists"),
-                                   ("formatting", "table_styles"), ("layout", "table_looks"), ("layout", "captions"))))
+                                   ("layout", "table_looks"), ("layout", "captions"))))
     LIB = Qt.UserRole + 1
 
     def __init__(self, host):
@@ -650,7 +647,7 @@ class PageLayoutPage(FormattingStandardsPage):
         groups = [(g, list(rows)) for g, rows in self.GROUPS]
         listed = {r for _g, rows in groups for r in rows}
         for lb, k in titles:                              # a category added later still shows; a style opened from Styles too
-            if (lb, k) not in listed and (k not in self.moved or k == self.reveal):
+            if (lb, k) not in listed and (k not in self.moved or k == self.reveal) and k != "table_styles":   # QP-1: not used
                 groups[-1][1].append((lb, k))
         self.cats.blockSignals(True); self.cats.clear()
         for g, rows in groups:

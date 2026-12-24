@@ -1,7 +1,7 @@
 """Change a part (3.98.0; canvas "Libraries and Sets", board 5): three ways, each saved as a new version (the version it
 came from stays). 1. The style first: the styles the part names (change them on Styles and every part follows) and the
 formatting typed into it, which the styles cannot change (Let the styles decide). 2. Make a variant: cell padding, the
-table's width, its column widths, its rows' height, its table style, a paragraph style swapped for another; with a
+table's width, its column widths, its rows' height, a paragraph style swapped for another; with a
 name and the set it goes into. 3. Anything else in Word: Open in Word, then Bring back as a new version. Rules:
 partvariant. Nothing leaves the PC."""
 import os
@@ -70,11 +70,6 @@ class ChangePart(QDialog):
             f.addRow("Column widths (in)", self.cols)
             self.row_h = QDoubleSpinBox(); self.row_h.setRange(0, 5); self.row_h.setDecimals(2); self.row_h.setSpecialValueText("as it is")
             self.row_h.setValue(float(self.table["row_height"] or 0)); f.addRow("Row height, at least (in)", self.row_h)
-            self.tstyle = QComboBox(); self.tstyle.addItem(f"{self.table['style'] or 'none'} (as it is)", "")
-            for nm, typ in self.used:
-                if typ == "table" and nm != self.table["style"]:
-                    self.tstyle.addItem(nm, nm)
-            f.addRow("Table style", self.tstyle)
         else:
             f.addRow(D.label("This part has no table: its paragraph styles can be swapped.", "muted"))
         self.swap_from = QComboBox(); self.swap_to = QComboBox()
@@ -159,8 +154,6 @@ class ChangePart(QDialog):
                 o["columns"] = cols
             if self.row_h.value() > 0 and self.row_h.value() != (self.table["row_height"] or 0):
                 o["row_height"] = self.row_h.value()
-            if self.tstyle.currentData():
-                o["table_style"] = self.tstyle.currentData()
         if self.swap_from.currentData() and self.swap_to.currentData() and self.swap_from.currentData() != self.swap_to.currentData():
             o["swap"] = {self.swap_from.currentData(): self.swap_to.currentData()}
         return o

@@ -79,7 +79,7 @@ def _styles(lib, rec, styles_xml):
     return OK, f"All {len(want)} styles are in the file"
 
 
-def _parts(lib, config_dir, rec, glossary):
+def _parts(lib, config_dir, rec, glossary, path="", std=None):
     import templatesets as TS
     if not rec["part_set"]:
         return SKIP, "No Quick Part set picked"
@@ -88,6 +88,12 @@ def _parts(lib, config_dir, rec, glossary):
     lost = [n for n in want if n.casefold() not in have]
     if lost:
         return BAD, f"{len(lost)} of {len(want)} Quick Parts are not in the file: " + ", ".join(lost[:5])
+    if path:                                          # QP-1: one that is there but does not fit, with the reason
+        import partfields
+        bad = partfields.misfits(path, std)
+        if bad:
+            n = len({name for name, _why in bad})
+            return BAD, f"{n} of {len(want)} Quick Parts do{'es' if n == 1 else ''} not fit: " + "; ".join(f"{a}: {b}" for a, b in bad[:3])
     return OK, f"All {len(want)} Quick Parts are in the file"
 
 
@@ -117,7 +123,7 @@ def check(config_dir, t, path=None, lib=None, data=None):
         return out
     out = []
     for k, name, fn in (("layout", "Page Setup", lambda: _page(std, doc)), ("numbering", "Page Numbers", lambda: _numbers(std, doc)),
-                        ("styles", "Styles", lambda: _styles(lib, rec, styles)), ("quick", "Quick Parts", lambda: _parts(lib, config_dir, rec, gloss))):
+                        ("styles", "Styles", lambda: _styles(lib, rec, styles)), ("quick", "Quick Parts", lambda: _parts(lib, config_dir, rec, gloss, path, std))):
         try:
             state, says = fn()
         except Exception:  # noqa: BLE001  a check that cannot run is not a failed pick

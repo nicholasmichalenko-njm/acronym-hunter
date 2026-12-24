@@ -1003,7 +1003,7 @@ class BuilderPage(QWidget):
         return bool(r)
 
     # ------------------------------------------------------------ the library and what is not placed
-    SHELVES = ("quickpart", "table_look", "table_style", "cover", "backer", "hf_design", "part")
+    SHELVES = ("quickpart", "table_look", "cover", "backer", "hf_design", "part")
 
     def fill_library(self):
         import templatelib as TL

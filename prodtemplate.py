@@ -29,7 +29,7 @@ COVER_STYLES = {"PE Volume Name": {"type": "paragraph", "based_on": "Normal", "s
 # the fixes that put the standard into the template, in Fix a Copy's order
 # 3.38.0: rules Make templates cannot meet yet, left out of a template's own check (Audit and Fix a Copy still check them)
 RULES_LATER = {}    # 3.42.0: Make templates builds Rule 7's footer, so every rule is checked
-TEMPLATE_FIXES = ("styles_apply", "unnumber_inheriting", "heading_numbering", "list_numbering", "table_styles", "tables", "lists", "caption_typed", "caption_fields",
+TEMPLATE_FIXES = ("styles_apply", "unnumber_inheriting", "heading_numbering", "list_numbering", "tables", "lists", "caption_typed", "caption_fields",
                   "caption_after", "toc_field", "toc_styles", "toc_list_identifiers", "chapter_breaks", "page_numbers",
                   "page_setup", "page_field_clean", "hf_build")
 
@@ -492,7 +492,7 @@ def make(std, folder, start_from="", word=None, when=None, progress=None, parts_
         say("Putting in the Quick Parts")
         rec = PCY.run_step(job, "Put in the standard's Quick Parts", QP.op_quick_parts, QP.QP_ALLOWED,
                            {"entries": qp["entries"], "parts_dir": parts_dir or std.get("_parts_dir") or "",
-                            "one_gallery": qp.get("one_gallery", True)})
+                            "one_gallery": qp.get("one_gallery", False), "std": std})
         rec["key"] = "quick_parts"
     if (std.get("section_contents") or {}):            # 3.45.0: each document section's components at its start
         import sectioncontents as SC
@@ -514,6 +514,11 @@ def make(std, folder, start_from="", word=None, when=None, progress=None, parts_
     try:                                              # 3.23.0: the validation report
         import templatecheck as TC
         job.validation = TC.validate(job.copy, installed_fonts=std.get("_installed_fonts"))
+        import partfields                             # QP-1: a Quick Part that does not fit is named, with the reason
+        parts = next((s.get("report") or {} for s in job.steps if s.get("key") == "quick_parts"), {})
+        why = {"name conflict": "another Quick Part has the same name, category and menu"}
+        for name, w in [(n, why.get(w, w)) for n, w in parts.get("skipped") or []] + partfields.misfits(job.copy, std):
+            job.validation.add("quickparts", "problem", f"Quick Part {name}: {w}")
     except Exception:                                 # noqa: BLE001  the report never stops a template
         import diag
         diag.swallowed()

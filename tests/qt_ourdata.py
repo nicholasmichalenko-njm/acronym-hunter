@@ -52,7 +52,7 @@ n = sp.add_quick_parts(SRC, picks=["Volume cover", "CUI header"])
 check("Add from a template: the picked Quick Parts are listed to carry, from a kept copy of the file", n == 2
       and [e["name"] for e in sp.work["quick_parts"]["entries"]] == ["Volume cover", "CUI header"]
       and sp.tables["quickparts"]["w"].rowCount() == 2 and os.path.isfile(os.path.join(sp.parts_dir(), sp.work["quick_parts"]["entries"][0]["source"])))
-check("one gallery is on by default", sp.work["quick_parts"]["one_gallery"] is True)
+check("each part keeps its own Word menu by default", sp.work["quick_parts"]["one_gallery"] is False)
 from skqt.prodstdpage import STYLE_COLS
 check("the style library has Hidden text", any(c[0] == "hidden" for c in STYLE_COLS))
 

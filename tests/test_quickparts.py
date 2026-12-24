@@ -37,7 +37,7 @@ k1 = QP.keep_source(cfg, src)
 k2 = QP.keep_source(cfg, src)
 check("a copy of the source is kept with the standards, once", k1 == k2 and k1.startswith("qp_Team_Master_") and k1.endswith(".dotx")
       and os.path.isfile(os.path.join(PP.parts_dir(cfg), k1)) and len(os.listdir(PP.parts_dir(cfg))) == 1)
-check("the standards carry a Quick Parts list, in one gallery by default", PRL.for_effort(tempfile.mkdtemp())["quick_parts"] == {"one_gallery": True, "entries": []})
+check("the standards carry a Quick Parts list, each part in its own Word menu by default", PRL.for_effort(tempfile.mkdtemp())["quick_parts"] == {"one_gallery": False, "entries": []})
 
 std = PRL.for_effort(tempfile.mkdtemp())
 std["_parts_dir"] = PP.parts_dir(cfg)

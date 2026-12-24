@@ -187,14 +187,7 @@ def gate():
     learned["style_defs"]["PE Callout"] = {"type": "paragraph", "based_on": "Normal", "tabs": [[72, "left", "dot"], [468, "right", "none"]],
                                            "border_top": "1 1F3864", "border_bottom": "0.5 1F3864", "shading": "D9E2F3"}   # 3.8.0
     learned["name"] = "Learned technical volume"
-    # 3.10.0: a Word table style for the standard tables, and the cover page of a finished volume
-    learned["table_styles"] = {"PE Data Table": {"based_on": "Normal Table", "xml": (
-        '<w:style xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:type="table" w:customStyle="1">'
-        '<w:name w:val="PE Data Table"/><w:uiPriority w:val="59"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:tblPr><w:tblBorders>'
-        '<w:top w:val="single" w:sz="8" w:space="0" w:color="1F3864"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="1F3864"/>'
-        '</w:tblBorders></w:tblPr><w:tblStylePr w:type="firstRow"><w:rPr><w:b/></w:rPr><w:tcPr><w:shd w:val="clear" w:color="auto" '
-        'w:fill="1F3864"/></w:tcPr></w:tblStylePr></w:style>')}}
-    learned.setdefault("table_types", {}).setdefault("std", {})["word_style"] = "PE Data Table"
+    # 3.10.0: the cover page of a finished volume
     import prodparts as PP
     pdir = os.path.join(work, "parts")
     learned["page_parts"] = {"cover": PP.save_part(pdir, PP.extract(open(os.path.join(fixtures, "small.docx"), "rb").read(), "cover", std),
@@ -231,8 +224,8 @@ def gate():
         res[key]["style_mismatch"] = bad[:30]
         ok[f"{key}: Word reads every style of the library as defined ({len(lib_k)} styles)"] = rd.get("opens") and not bad
         if key == "learned base":
-            ok[f"{key}: Word reads the sample tables in the profile's Word table style, and the profile's cover (3.10.0)"] = \
-                rd.get("opens") and "PE Data Table" in (rd.get("table_styles_used") or []) and "Example Program Technical Volume" in (rd.get("cover_text") or "")
+            ok[f"{key}: the sample tables use no Word table style of ours, and Word reads the profile's cover"] = \
+                rd.get("opens") and "PE Data Table" not in (rd.get("table_styles_used") or []) and "Example Program Technical Volume" in (rd.get("cover_text") or "")
             res[key]["table_styles_used"] = rd.get("table_styles_used"); res[key]["cover_text"] = (rd.get("cover_text") or "")[:120]
         if key == "team base":
             want_l = {lv["style"]: lv for l in PRL.COMPANY["list_numbering"]["lists"] for lv in l["levels"]}

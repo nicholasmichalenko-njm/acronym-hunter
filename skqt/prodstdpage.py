@@ -36,7 +36,7 @@ GROUPS = [                                               # 3.45.0: the menu acro
 SECTIONS = [x for _g, items in GROUPS for x in items]
 # 3.25.0: what each section's own Import from a file brings in (template library item kinds)
 IMPORT_KINDS = {"styledefs": ("style", "theme", "font"), "variables": ("variables",), "headnum": ("heading_numbering",),
-                "lists": ("list_numbering",), "ttypes": ("table_style",), "rows": ("table_look",), "setups": ("page_setup", "section"),
+                "lists": ("list_numbering",), "rows": ("table_look",), "setups": ("page_setup", "section"),
                 "pages": ("cover", "backer"), "hf": ("hf", "hf_design", "section"), "toc": ("toc",), "quickparts": ("quickpart",)}
 ROLE_NAMES = {"caption": "Caption row", "header": "Header row", "header2": "Second header row", "subhead": "Subhead row",
               "body": "Body rows", "subtotal": "Subtotal row", "total": "Total row", "note": "Notes row"}
@@ -553,7 +553,7 @@ class StandardsPage(QWidget):
                                       ("part_appendix", "appendix"), ("part_backer", "backer"))},
                     "profile_parts": ("library_pins",), "content_map": ("content_map",),           # 3.33.0
                     "variables": ("variables",), "fonts": ("fonts",), "styles": ("styles",), "headnum": ("heading_numbering",),
-                    "styledefs": ("style_defs",), "rows": ("row_types",), "ttypes": ("table_types", "table_styles"),
+                    "styledefs": ("style_defs",), "rows": ("row_types",), "ttypes": ("table_types",),
                     "rules": ("row_rules",), "captions": ("captions", ("checks", "caption_fields"), ("checks", "table_caption_position")),
                     "pages": ("pagination", "page_parts"), "quickparts": ("quick_parts",), "fillins": ("fill_ins",),
                     "setups": ("page_setups", ("checks", "landscape_ok")), "hf": ("hf_layouts", "hf_designs", ("checks", "page_numbers")),
@@ -928,8 +928,7 @@ class StandardsPage(QWidget):
                 ("width_pct", "Width (%)", "num"), ("width_in", "Width (in)", "num"), ("col_widths_in", "Column widths (in, comma)", "list"),
                 ("align", "Table align", ("enum", ALIGN[:3])), ("cm_top", "Cell margin top (pt)", "num"),
                 ("cm_bottom", "Bottom", "num"), ("cm_left", "Left", "num"), ("cm_right", "Right", "num"),
-                ("roles", "Rows it has (comma)", "list"), ("caption_position", "Caption row", ("enum", [("", "First row"), ("below", "Last row (figures)")])),
-                ("word_style", "Word table style (3.10.0)", "text")]
+                ("roles", "Rows it has (comma)", "list"), ("caption_position", "Caption row", ("enum", [("", "First row"), ("below", "Last row (figures)")]))]
         c = D.Card("Table types", "What differs between table types: width, alignment, cell margins, which rows it has, and "
                    "where its caption row sits. Each type's own row looks are set in Table rows (Applies to).")
         v.addWidget(c)
@@ -1068,7 +1067,7 @@ class StandardsPage(QWidget):
                 return 0
             picks = [lst.item(i).data(Qt.UserRole) for i in range(lst.count()) if lst.item(i).checkState() == Qt.Checked]
         kept = QP.keep_source(self.host.config_dir, path)
-        qp = dict(self.work.get("quick_parts") or {"one_gallery": True, "entries": []})
+        qp = dict(self.work.get("quick_parts") or {"one_gallery": False, "entries": []})
         entries = list(qp.get("entries") or [])
         have = {(x.get("name"), x.get("category")) for x in entries}
         n = 0
@@ -1460,8 +1459,7 @@ class StandardsPage(QWidget):
                 d.update({kk: vv for kk, vv in r.items()})
                 if cm:
                     d["cell_margins"] = cm
-                if not d.get("word_style"):
-                    d.pop("word_style", None)
+                d.pop("word_style", None)              # QP-1: no Word table styles
                 if d.get("caption_position") in ("", None):
                     d.pop("caption_position", None)
                 out[k] = d
