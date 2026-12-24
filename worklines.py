@@ -14,7 +14,7 @@ CHECKED = (
       "ly_hyphen", "compound_mod")),
     ("techedit", "numbers", "Numbers, units, dashes and punctuation follow Rules",
      ("range_dash", "unit_space", "numbers_small", "numbers_large", "serial_comma", "percent", "keep_together", "num_start",
-      "num_category", "range_from", "dash_break", "colon_cap", "eg_comma", "quote_punct", "us_form", "unit_symbol",
+      "num_category", "range_from", "dash_break", "colon_cap", "eg_comma", "quote_punct", "quotes", "us_form", "unit_symbol",
       "unit_numeral", "unit_mixed", "data_rate", "unit_power")),
     ("techedit", "headings", "Headings and lists follow Rules",
      ("list_punct", "list_caps", "list_lead", "list_parallel", "heading_case")),

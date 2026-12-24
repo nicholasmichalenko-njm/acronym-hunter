@@ -128,6 +128,9 @@ def _forms(v):
     return [x.strip() for x in str(v or "").split(";") if x.strip()]
 
 
+PUNCT_OUT = re.compile(r"(?<=[A-Za-z.!?%)])([”\"])([.,])")      # a period or comma after the closing quotation mark
+
+
 def punctuation(p, on, add, values, us):
     t = p["text"]
     if on("dash_break") and not p.get("table") and not p.get("heading") and not t.isupper():   # a title's separator is left
@@ -142,6 +145,13 @@ def punctuation(p, on, add, values, us):
             if m.group(0) == want:
                 continue
             add("dash_break", p["i"], m.start(), m.end(), want, why)
+    way = (values.get("quotes") or "Smart") if on("quotes") else ""            # 4.339.0 (TW-1): Smart or Straight
+    if way:
+        import techquotes as TQ
+        moved = {m.start() for m in PUNCT_OUT.finditer(t)} if on("quote_punct") and not p.get("heading") and not p.get("table") else ()
+        for a, b, fix, why in TQ.marks(t, way, p.get("hide") or ()):
+            if a not in moved:                             # quote_punct makes that one right as it moves it
+                add("quotes", p["i"], a, b, fix, why)
     if p.get("heading") or p.get("table"):
         return
     if on("colon_cap"):
@@ -157,8 +167,8 @@ def punctuation(p, on, add, values, us):
         for m in re.finditer(r"\b(e\.g\.|i\.e\.)(?=[ \u00a0]+[\w(“\"])", t, re.I):
             add("eg_comma", p["i"], m.start(1), m.end(1), m.group(1) + ",", "Chicago 6.51: e.g. and i.e. take a comma after them.")
     if on("quote_punct"):
-        for m in re.finditer(r"(?<=[A-Za-z.!?%)])([”\"])([.,])", t):
-            add("quote_punct", p["i"], m.start(), m.end(), m.group(2) + m.group(1),
+        for m in PUNCT_OUT.finditer(t):
+            add("quote_punct", p["i"], m.start(), m.end(), m.group(2) + {"Smart": "”", "Straight": '"'}.get(way, m.group(1)),
                 "Chicago 6.9: periods and commas go inside the closing quotation mark.")
     if on("us_form") and us[0] and not t.isupper():           # a line in capitals may say "US" for "us"
         minor, allowed = us

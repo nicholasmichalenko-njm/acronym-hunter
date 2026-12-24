@@ -93,10 +93,22 @@ def read(path):
         num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
         out.append({"i": i, "text": text, "style": sid, "heading": head, "table": table,
                     "outline": int(ol.get(W + "val")) if ol is not None else None,
-                    "list": (num is not None and not head) or sid.lower().startswith("list")})
+                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p)})
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
+
+
+def _hidden(p):
+    """[(start, end)] of the paragraph's hidden words, in its text (4.339.0)."""
+    out, pos = [], 0
+    for t in p.iter(W + "t"):
+        v = t.getparent().find(f"{W}rPr/{W}vanish")
+        n = len(t.text or "")
+        if n and v is not None and v.get(W + "val") not in ("0", "false", "off"):
+            out.append((pos, pos + n))
+        pos += n
+    return out
 
 
 def _ptext(p):
@@ -191,6 +203,7 @@ def rules():
         ("colon_cap", "Punctuation", "A full sentence after a colon that starts in lower case", CHECK, "One rule: the team owns it."),
         ("eg_comma", "Punctuation", "e.g. or i.e. with no comma after it", FIX, "e.g. a sensor"),
         ("quote_punct", "Punctuation", "A period or comma outside the closing quotation mark", FIX, "\u201cready\u201d."),
+        ("quotes", "Punctuation", "A quotation mark or apostrophe another way than Rules says", FIX, "\"ready\", the crew's"),   # TW-1 (techquotes)
         ("us_form", "Punctuation", "US or U.S. written another way than Rules says", FIX, "U.S. for US"),
         # 4.263.0 (TE6): prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py)
         ("prefix_closed", "Hyphens", "A prefix written another way than Rules says", FIX, "non-linear"),
