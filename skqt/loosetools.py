@@ -1,6 +1,6 @@
 """The tools that work on a loose file, and the ones few people use, each on its own page (4.330.0; his words 2026-12-23 of the
 top bar's Tools menu, 4.158.0: "a tools menu which i dont think I need"). Make a Word File from a PDF and Full Text are
-Documents' (More) and the start page's; Themes and Shred Accuracy are Shred's (More); the Training Library is Settings'.
+Documents' (links under the list) and the start page's; Themes and Shred Accuracy are Shred's (More); the Training Library is Settings'.
 Reviewer Markups stays on Redlining's and Drafts' pages, What Changed on Documents. One a role may not open is not offered.
 Rules only; nothing leaves the PC."""
 from . import design as D
@@ -27,10 +27,9 @@ def offered(host, key):
     return host.blocked(key) is None
 
 
-def fill_bar(bar, host):
-    """Documents: the two file tools under More."""
-    for key, text, tip in FILES:
-        bar.more(text, lambda k=key: run(host, k), tip)
+def links(host, gap):
+    """Documents: the two file tools as links on the line under the list (it has no More menu: his words 2026-12-10)."""
+    return "".join(f"{gap}<a href='{key}'>{text}</a>" for key, text, _tip in FILES if offered(host, key))
 
 
 def buttons(host):

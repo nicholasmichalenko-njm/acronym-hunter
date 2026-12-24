@@ -76,6 +76,7 @@ class SortPage(QWidget):
                               "File the selected rows (or every row shown) under their suggested topic; each shows why"))
         split.addWidget(mid)
         right = QWidget(); self.card = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(right)
+        right.setMinimumWidth(240)                             # 4.325.0: at 150% it was squeezed until its note was cut
         split.addWidget(right)
         split.setSizes([260, 700, 320])
         self.stack.addWidget(sw)

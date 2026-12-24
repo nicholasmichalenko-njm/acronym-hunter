@@ -5871,7 +5871,7 @@ NOTES ACROSS THE APP (4.330.0)
   - Topics... names and colors the topics. The Global ones start every effort (also under Global Lists); an effort can add
     its own. Taking a topic away never takes it off a note that has it.
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
-  - The Tools menu is gone. Its tools are on the pages they belong to: Documents and the start page (Make a Word File from
+  - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from
     a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
 
 SENDING A NOTE (4.331.0)

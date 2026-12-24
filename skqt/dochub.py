@@ -36,7 +36,6 @@ def install(page):
     bar = page.bar
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
-    __import__("skqt.loosetools", fromlist=["x"]).fill_bar(bar, page.host)       # 4.330.0: once the top bar's Tools menu
     page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
     page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),
@@ -98,9 +97,10 @@ def fill_foot(page, shown):
         k = len(T.entries(page.host.ws)) if page.host.ws is not None else 0
     except Exception:  # noqa: BLE001
         diag.swallowed(); k = 0
+    from . import loosetools as LT
     gap = "&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;"
     page.foot.setText(count + gap + "<a href='folder'>Open the effort's folder</a>" + gap
-                      + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>")
+                      + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>" + LT.links(page.host, gap))     # 4.330.0: the top bar's Tools menu once
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
@@ -116,6 +116,9 @@ def foot_go(page, href, run=True):
         from . import doctree as DT
         DT.pick(page, DT.TRASH)
         return page.trash_panel
+    if href in ("redline", "fulltext"):              # 4.330.0
+        from . import loosetools as LT
+        return LT.run(page.host, href)
     if run:
         page.host.open_effort_folder()
     return "folder"

@@ -160,4 +160,5 @@ m = QNV.send_menu(__import__("PySide6.QtWidgets", fromlist=["x"]).QMenu(w), w, l
 check("... in the menu too", "Wall of Truth" not in [a.text() for a in m.actions()])
 RA.allowed = old
 print(f"NOTESEND 43310 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+sys.stdout.flush()
+import hangguard; hangguard.end(0 if all(checks) else 1)
