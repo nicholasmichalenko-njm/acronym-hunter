@@ -102,7 +102,7 @@ def build(effort=None, rec=None, lib=None, req_rows=(), matrix=None, info=None, 
                             [[t["title"], t.get("owner", ""), t.get("due", "").replace("T", " "), names.get(t.get("stage"), ""), t.get("status", ""),
                               t.get("about", ""), t.get("notes", ""), _when(t.get("created")), t.get("by", ""), t.get("done", "")]
                              for t in rec.data.get("tasks", [])])
-        import notebook as NB, notetopics as NT, quicknote as QN     # 4.330.0: the note's name, topics and where it went
+        import noteslist as NB, notetopics as NT, quicknote as QN     # 4.330.0: the note's name, topics and where it went
         look = NT.book(rec, None)
         out["Notes and open questions.csv"] = (["When", "Who", "Kind", "About", "Name", "Topics", "Text", "Answer", "Resolved", "Stage", "Sent to"],
                                                [[_when(n.get("at")), n.get("who", ""), "Open question" if n.get("question") and not n.get("resolved")

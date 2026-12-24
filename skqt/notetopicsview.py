@@ -149,6 +149,8 @@ class TopicsDialog(QDialog):
             b.setEnabled(self.now()[0] is not None)
 
     def _did(self, tid, ok, glob, no=""):
+        if not ok and glob and not NT.writable(self.host.config_dir):
+            no = "The Global topics can't be read right now, so nothing was changed. Try again in a moment."
         self.says.setText("" if ok else no)
         self.shared_changed = self.shared_changed or bool(ok and glob)
         if ok:
@@ -172,7 +174,7 @@ class TopicsDialog(QDialog):
             name, ok = QInputDialog.getText(self, "Rename", "Its name, everywhere it is used:", text=self.list.currentItem().text(0))
             if not ok:
                 return False
-        ok = NT.change_shared(self.host.config_dir, tid, name=name) if glob else NT.change_own(_rec(self.host), tid, name=name)
+        ok = NT.change_shared(self.host.config_dir, tid, name=name) if glob else NT.change_own(_rec(self.host), tid, name=name, config_dir=self.host.config_dir)
         return self._did(tid, ok, glob, "That name is in use, or empty.")
 
     def color(self, c=None):

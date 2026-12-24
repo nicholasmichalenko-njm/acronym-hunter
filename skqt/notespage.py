@@ -3,7 +3,7 @@ note of the effort in one list. To Sort is on top, what nobody has sent or kept 
 name, topics (by name, with their color), who, when and where it went. Find looks in the words; Filter and Group By take
 topic, person, date or place. The note picked is beside the list, to read, change, send, keep or delete.
 
-A change is kept when the note is left. notebook.py, notetopics.py and quicknote.py hold the rules (No AI); nothing leaves
+A change is kept when the note is left. noteslist.py, notetopics.py and quicknote.py hold the rules (No AI); nothing leaves
 the PC."""
 import datetime
 
@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout
 
 import diag
 import effortrec as R
-import notebook as NB
+import noteslist as NB
 import notetopics as NT
 import notesend as NS
 import quicknote as QN
@@ -241,9 +241,9 @@ class NotesPage(QWidget):
         self.sent_says.setText(words); self.sent_says.setVisible(bool(words))
 
     def again(self, e):
-        """Send Again: the note's words now, in place of what was sent. A part is the words highlighted now."""
+        """Send Again: the note's words now, in place of what was sent: all of them, or for a part the words highlighted now."""
         self.keep_changes()
-        part = self.picked()
+        part = "" if e.get("whole") else self.picked()
         if not e.get("whole") and not part:
             self._say("Highlight the words to send, then press Send Again.")
             return None
@@ -278,6 +278,9 @@ class NotesPage(QWidget):
             return False
         if not text.strip():                                # a note is never emptied by accident: Delete is the way
             text = was[1]
+            self.text.setPlainText(text)                    # shown again, or the page would say the note is empty
+            if name == was[2]:
+                return False
         self._loaded = (was[0], text, name)
         ok = NB.edit(self.rec, was[0], text=text, name=name, who=self._who())
         if ok:
