@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.345.0": ["Copy Review now checks ranges and lists of tables, figures, exhibits and sections, such as Tables 2-1 through 2-6. It lists one with "
+                "a number typed by hand, one that runs backwards or mixes kinds, and one that names a table that is not there.",
+                "Cross-reference ranges is a new rule on Rules: through (your pick of 2026-12-23), to, or an en dash.",
+                "Accept sends the whole range to Word. Making every number in it live needs the next Stationkeeper Macros release. Until then, Word lists it as "
+                "skipped.",
+                "Typed references such as Fig. 2-1 and Table A-1 are found too, and an appendix or a volume when it is one of the draft's own headings.",
+                "Choose target... puts the caption that says what the sentence says ahead of the one with the old number."],
     "4.342.0": ["Submission Check and Check the Drafts now read a number such as Table 2-7 as one table. They used to read it as Tables 2 to 7, and "
                 "said tables were missing or never mentioned when they were fine.",
                 "Tables 2-1 to 2-6 counts as a mention of all six, and so does a list such as Tables 2-1, 2-2, and 2-3. Figures and exhibits "

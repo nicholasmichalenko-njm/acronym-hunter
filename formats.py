@@ -69,7 +69,7 @@ FORMATS = {
     "choices made on purpose": ("onpurpose.write_shared -> Stationkeeper Data\\on_purpose.json in the effort's folder (Stationkeeper Macros and the Overview board read it)",
                                 "format", 1),   # 4.315.0 (BD-E): by volume, the draft, the choices it still has with their place and comment, and how many it undid are left to answer
     "cross-reference fixes": ("xrefreview.write_fixes -> Stationkeeper Data\\xref_fixes.json in the effort's folder, or beside the draft "
-                              "with no effort (Stationkeeper Macros' Apply Cross-reference Fixes reads it)", "format", 1),   # 4.253.0 (XR3): by draft, the accepted fixes: update, relink or link, each with its sentence, old bookmark and target
+                              "with no effort (Stationkeeper Macros' Apply Cross-reference Fixes reads it)", "format", 1),   # 4.253.0 (XR3): by draft, the accepted fixes: update, relink or link, each with its sentence, old bookmark and target; range since 4.345.0, with its parts
     "technical edit for Word": ("techword.write_open -> Stationkeeper Data\\tech_edit_open.json in the effort's folder (Stationkeeper Macros' Technical Edit "
                                 "window reads it)", "format", 1),   # 4.341.0 (TW-3): by draft, Copy Review's open findings no macro fixes. Word writes tech_edit_word.json beside it (format 1, read by techword.word_of): counts by rule, no words of the document
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 2),   # 2 in 4.332.0 (TS-1): the Global set it starts from, and which value came from where (a format 1 file reads as it is; globalsets.adopt names its set); 4.32.0: the effort's own set

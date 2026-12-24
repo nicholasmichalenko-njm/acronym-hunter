@@ -268,7 +268,11 @@ def rules():
         ("xref_error", "Cross-references", "A cross-reference that shows an error", FIX, "Error! Bookmark not defined."),
         ("xref_stale", "Cross-references", "A cross-reference that shows an old number", FIX, "Figure 3 for Figure 4"),
         ("xref_mismatch", "Cross-references", "A cross-reference whose words name another kind than its target", CHECK, "Table 2 to a figure"),
-        ("xref_typed", "Cross-references", "A reference typed by hand, not linked", CHECK, "see Section 2.3"))]
+        ("xref_typed", "Cross-references", "A reference typed by hand, not linked", CHECK, "see Section 2.3"),
+        # 4.345.0 (RF-1): ranges and lists (xrefrange.py)
+        ("xref_range_ends", "Cross-references", "A range or list that runs backwards, mixes kinds or names a number that is not there", FIX, "Tables 2-6 through 2-1"),
+        ("xref_range", "Cross-references", "A range or list with a number typed by hand, not linked", CHECK, "Tables 2-1 through 2-6"),
+        ("xref_range_word", "Cross-references", "A range or list worded another way than Rules says", CHECK, "Tables 2-1 to 2-6"))]
 
 
 RULE = {r["id"]: r for r in rules()}
@@ -524,7 +528,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
     if xpath and "Cross-references" in groups:            # 4.253.0 (XR1 to XR3): every reference, fine ones as OK
         import xrefreview as XR
         try:
-            out += [f for f in XR.findings(xpath, refs.get("standard")) if f["rule"] == "xref_ok" or on(f["rule"])]
+            out += [f for f in XR.findings(xpath, refs.get("standard"), vals.get("xref_range_word") or XR.XG.THROUGH, on) if f["rule"] == "xref_ok" or on(f["rule"])]
         except Exception:  # noqa: BLE001  (a file the field reader refuses: the rest of the review stands)
             import diag
             diag.swallowed()

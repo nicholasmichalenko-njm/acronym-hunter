@@ -23,7 +23,8 @@ CHECKED = (
      ("long_sentence", "short_last", "passive", "voice_person", "voice_tense", "voice_weak", "wordy", "nominal", "shall",
       "claims", "captions", "banned")),
     ("formatting", "xrefs", "Cross-references work and show the current number",
-     ("xref_broken", "xref_error", "xref_stale", "xref_mismatch", "xref_typed")))
+     ("xref_broken", "xref_error", "xref_stale", "xref_mismatch", "xref_typed", "xref_range_ends",
+      "xref_range", "xref_range_word")))
 
 
 def counts(found, status, level, before=None):
