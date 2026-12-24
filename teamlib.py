@@ -702,7 +702,7 @@ def write_effort_book(ws, effort_path, effort_name, config_dir=None):
     except PermissionError:
         return "waiting"
     eb = dict(ws.get("effort_book") or {})
-    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False)
+    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False, starts=BR.starts_word(cfg, ws) or "")
     ws.set("effort_book", eb)
     BM.keep_base(cfg, p)
     return "written"
@@ -778,7 +778,7 @@ def effort_tick(ws, effort_path, effort_name):
     try:
         p = effort_book_path(effort_path, effort_name, _effort_cfg())
         eb = ws.get("effort_book") or {}
-        if not os.path.isfile(p) or eb.get("dirty"):
+        if not os.path.isfile(p) or eb.get("dirty") or BR.starts_moved(_effort_cfg(), ws, eb):
             return write_effort_book(ws, effort_path, effort_name)
         import bookmerge as BM
         if eb.get("stamp") == _stamp(p) and not os.path.isfile(BM.base_path(_effort_cfg(), p)):

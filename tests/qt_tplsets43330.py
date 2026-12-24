@@ -130,6 +130,13 @@ check("... with the values it started from", v["caption_size"] == 9, v)
 w.rail_go("tplsets"); pump()
 check("... and it has a card", s["id"] in sp.cards and not vis(sp.form))
 check("Rename", sp.rename(s["id"], "Short Papers") == "" and sp.cards[s["id"]].title.text() == "Short Papers" and sp.rename(s["id"], "Efforts") != "")
+import openpyxl, teamlib as T
+A.CONFIG_DIR = cfg
+hp = os.path.join(tmp, "Heron", "Heron_Effort_List.xlsx"); os.makedirs(os.path.dirname(hp)); hl = E.EffortList(hp, "Heron"); hl.pending = True; hl.save()
+w.efforts.put("Heron", path=hp); GSS.start(cfg, hp, s["id"]); T.effort_tick(sp._ws("Heron"), hp, "Heron")
+told = lambda: [r[1].value for r in openpyxl.load_workbook(T.effort_book_path(hp, "Heron", cfg))["Read me"].iter_rows() if r[0].value == "It starts from"]
+was = told(); sp.rename(s["id"], "Shorter Papers"); pump()
+check("... and the workbook of an effort that starts from it, not open, says the new name (4.335.0)", (was, told()) == (["Short Papers"], ["Shorter Papers"]), (was, told()))
 check("Remove asks first", not sp.remove(s["id"], sure=False) and s["id"] in sp.cards)
 check("... then takes it out", sp.remove(s["id"], sure=True) and s["id"] not in sp.cards)
 check("the first set has no Remove", [a.text() for a in sp.cards["efforts"].b_more.menu().actions()] == ["Rename..."])
