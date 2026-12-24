@@ -22,7 +22,7 @@ WIDTHS = (2, 4, 6, 8, 12, 18, 24, 36, 48)            # the line widths Word's ma
 VALIGN = {"top": 0, "center": 1, "both": 0, "bottom": 3}
 ALIGN = {"left": 0, "start": 0, "center": 1, "right": 2, "end": 2, "both": 3}
 EDGES = (("top", "insideH"), ("left", "insideV"), ("bottom", "insideH"), ("right", "insideV"))
-CAPTION = re.compile(r"\s*(table|figure|exhibit)\b[\s\u00a0]*[\dA-Z]", re.I)
+CAPTION = re.compile(r"\s*(?i:table|figure|exhibit)\b[\s\u00a0]*(?:\d|[A-Z](?![A-Za-z])|[IVXLC]+\b)")   # a number, one letter or a Roman numeral: never "Table of contents"
 
 
 def _int(v):
@@ -169,7 +169,7 @@ def read(tbl, names, styles):
     trs = tbl.findall("w:tr", NS)
     rows = []
     for i, tr in enumerate(trs):
-        cells, at = [], _int((_kid(tr, "trPr", "gridBefore").get(q("val"))) if _kid(tr, "trPr", "gridBefore") is not None else 0)
+        cells = []
         tcs = tr.findall("w:tc", NS)
         for j, tc in enumerate(tcs):
             tp = _kid(tc, "tcPr")
@@ -193,7 +193,7 @@ def read(tbl, names, styles):
                 c[side] = own if own is not None else v
             if p is not None:
                 c.update(_typed(p, sid, styles))
-            cells.append(c); at += c["span"]
+            cells.append(c)
         h = _kid(tr, "trPr", "trHeight")
         rows.append({"el": tr, "cells": cells, "height": _int(h.get(q("val"))) / 20 if h is not None else 0,
                      "exact": h is not None and h.get(q("hRule")) == "exact", "keep": _on(_kid(tr, "trPr", "cantSplit")),

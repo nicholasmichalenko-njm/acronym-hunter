@@ -106,7 +106,7 @@ def _int(el, att="w"):
         return 0
 
 
-def _table(t, styles, deep=0):
+def _table(t, styles, deep=0, under=None):
     cols = [_int(c) for c in t.findall("w:tblGrid/w:gridCol", NS)]
     b = t.find("w:tblPr/w:tblBorders", NS)
     lines = b is not None and any(_on(x) and x.get(q("val")) != "nil" for x in b)
@@ -123,7 +123,7 @@ def _table(t, styles, deep=0):
             dark = bool(fill) and sum(int(fill[i:i + 2], 16) * w for i, w in ((0, 3), (2, 6), (4, 1))) < 1100
             cells.append({"at": at, "span": span, "under": vm is not None and vm.get(q("val")) != "restart", "fill": fill,
                           "lines": lines or (tb is not None and any(x.get(q("val")) not in ("nil", "none") for x in tb)),
-                          "blocks": _blocks(tc, styles, deep + 1, "FFFFFF" if dark else None)})
+                          "blocks": _blocks(tc, styles, deep + 1, "FFFFFF" if dark else None if fill else under)})
             at += span
         rows.append(cells)
     wide = max((c["at"] + c["span"] for r in rows for c in r), default=0)
@@ -140,11 +140,11 @@ def _blocks(el, styles, deep=0, under=None):
         if c.tag == q("p"):
             out.append(_paragraph(c, styles, under))
         elif c.tag == q("tbl") and deep < 3:
-            out.append(_table(c, styles, deep))
+            out.append(_table(c, styles, deep, under))
         elif c.tag == q("sdt"):
             inner = c.find("w:sdtContent", NS)
             out += _blocks(inner, styles, deep, under) if inner is not None else []
-    return out
+    return out[:MOST]
 
 
 def of_file(path, name):

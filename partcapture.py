@@ -87,8 +87,9 @@ def _take(config_dir, data_dir, ws, company, a, label, work):
             return ""
         new, st = PV.keep_version(lib, old, src, label, name=None if got else lib.base_of(old))
         PH.changed(lib, old, new, st)
-        if _listed(company, lib.base_of(old)):
-            company["quick_parts"]["entries"] = [e for e in company["quick_parts"]["entries"] if e not in _listed(company, lib.base_of(old))]
+        listed = _listed(company, lib.base_of(old))
+        if listed:
+            company["quick_parts"]["entries"] = [e for e in company["quick_parts"]["entries"] if e not in listed]
             TL.use_in_standard(lib, new["id"], company)
         return lib.base_of(old)
     want = str(a.get("replaces") or "").casefold()

@@ -272,6 +272,11 @@ def _names(root):
     return out
 
 
+def _caption_styles(rules):
+    """The caption styles by name; a rule with no style of its own names none."""
+    return {"caption"} | {str(r["style"]).casefold() for r in rules if r.get("style")}
+
+
 def _in_caption(p, names, styles):
     ps = p.find("w:pPr/w:pStyle", NS)
     return ps is not None and str(names.get(ps.get(q("val")), "")).casefold() in styles
@@ -290,7 +295,7 @@ def write(pkg, std):
         return out
     pkg.touch(g)
     rules = std.get("captions") or []
-    names, styles = _names(pkg.tree(pkg.word_part("/styles"))), {"caption"} | {str(r.get("style") or "").casefold() for r in rules}
+    names, styles = _names(pkg.tree(pkg.word_part("/styles"))), _caption_styles(rules)
     want = _body_numbers(std)
     for dp in pkg.tree(g).iter(q("docPart")):
         pkg.mark(dp)
@@ -320,7 +325,7 @@ def misfits(path, std):
     names = _names(pkg.tree(sp))
     twice = {n for n in (x.casefold() for x in names.values()) if sum(1 for y in names.values() if y.casefold() == n) > 1}
     rules = (std or {}).get("captions") or []
-    styles = {"caption"} | {str(r.get("style") or "").casefold() for r in rules}
+    styles = _caption_styles(rules)
     out = []
     for dp in pkg.tree(g).iter(q("docPart")):
         name, dp = _part_name(dp), copy.deepcopy(dp)
