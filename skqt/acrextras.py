@@ -83,6 +83,9 @@ def sorted_terms(page, terms):
         key = lambda t, d: s.found_in(d)              # noqa: E731
     elif col == 5 and not getattr(page, "tool", False):        # 4.140.0 (OL1): To decide first, then For later, then decided
         mk = __import__("acrlater").marks(s)
+        doubt = __import__("skqt.acrlayout", fromlist=["x"]).doubts(page)
+        if doubt:                                              # 4.350.0 (HP-D): Doubtful, the hardest first
+            return sorted(terms, key=lambda t: (doubt[t], t.casefold()), reverse=page.sort_desc)
         key = lambda t, d: SAY.rank(d, t in mk)       # noqa: E731
     elif col == 7:
         key = lambda t, d: s.known_cell(t, d)         # noqa: E731

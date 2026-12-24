@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.350.0": ["Filter > Show > Doubtful on Decide lists only the terms with a place in doubt, the hardest first: picture readings (the least sure at "
+                "the top), then another meaning spelled out, a matching phrase, and several known meanings. The Why column says which.",
+                "While it is on, each answer and Next to Decide go on to the next one down that list. Back to every term to decide takes you out."],
     "4.348.0": ["Adding an acronym settles every place that is surely right and holds the doubtful ones (your words of 2026-12-24: \"the issue is knowing "
                 "if all the found items for that acronym are accurate\"). A held place stays To Decide.",
                 "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "

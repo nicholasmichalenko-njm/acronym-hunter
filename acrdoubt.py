@@ -213,6 +213,12 @@ def _read(d, pages):
     return res
 
 
+def _sureness(d, key):
+    """How sure the reader was of the term on a page read there only in pictures: its best reading."""
+    conf = d.get("read_conf") or {}
+    return max((float(conf[x][0]) for x in d.get("locations") or [] if x in conf and AG.place_of(x) == key), default=1.0)
+
+
 def _family(s, doc):
     """The other versions of a document, by file name, the newest first (their answers stand for this one)."""
     fam = s.__dict__.get("_held_family")
@@ -264,7 +270,7 @@ def _unsure(s, t, d, doc, pages, means):
         return {}
     done = {i for r in recs for i in r.get("seen") or []} | {i for r in recs for i, a in (r.get("at") or {}).items() if _stands(a, mine)}
     return {k: {"term": t, "key": k, "doc": doc, "why": "read", "other": "", "line": READ, "tip": f"{READ}: {line}",
-                "listed": len(means) > 1, "id": i} for i, line, k in got if i not in done}
+                "listed": len(means) > 1, "id": i, "sure": _sureness(d, k)} for i, line, k in got if i not in done}
 
 
 def _meant(s, t, d, doc, pages, means):
@@ -357,6 +363,19 @@ def terms(s):
     out = {}
     for _k, t in holds(s):
         out[t] = out.get(t, 0) + 1
+    return out
+
+
+ORDER = ("read", "spelled", "phrase", "several")            # 4.350.0 (HP-D): the hardest first
+
+
+def hardest(s):
+    """{term: (its reason's place in ORDER, how sure the reading was, the reason in words)} for each term held; one with several
+    places held goes by its hardest."""
+    out = {}
+    for (_k, t), h in holds(s).items():
+        got = (ORDER.index(h["why"]), h.get("sure", 1.0), h["line"])
+        out[t] = min(out.get(t, got), got)
     return out
 
 

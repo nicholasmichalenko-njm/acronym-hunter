@@ -6023,3 +6023,5 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     place by place.
   - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on
     a list before 4.348.0 are not reopened.
+  - To take the hard ones first (4.350.0): Decide > Filter > Show > Doubtful. The list has only the terms with a place in
+    doubt, the least sure picture readings at the top, and a Why column. Each answer goes on to the next one down.

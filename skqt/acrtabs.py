@@ -126,7 +126,8 @@ def tool(page):
     page.tabs.setCurrentIndex(1)
     page.tab_stack.setCurrentIndex(1); page.bars.setCurrentIndex(1)
     page.mid.setVisible(True)
-    from .acrlayout import KEEP_COLS
+    from .acrlayout import DOUBT, KEEP_COLS
+    page.show_box.removeItem(page.show_box.findData(DOUBT))     # 4.350.0: a place is held only in an effort
     for c in range(page.table.columnCount()):
         page.table.setColumnHidden(c, c not in KEEP_COLS)
     if getattr(page, "split", None) is not None:
