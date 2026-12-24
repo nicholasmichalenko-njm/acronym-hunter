@@ -2,13 +2,9 @@
 number that is there twice; a page number built by hand in the footer. Made-up drafts."""
 import os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "tests"))
 os.environ.setdefault("SK_SANDBOX_TEMP", "temp_pagenum")
 import copy, shutil
-from docx import Document
-from docx.enum.section import WD_SECTION
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
 from prodengine.engine import safewrite
 from prodengine.engine.ordered import check_order
 from prodengine.engine.ops import word_ops as WO
@@ -17,6 +13,7 @@ from prodengine.pe import pagenum as PN, rules as R, sections as S
 import pageplan as PP
 import templatesample as TSM
 import structparts as SP
+from pagedrafts import PAGE, RIGHT, draft
 
 ok = []
 def check(name, cond, detail=""):
@@ -52,49 +49,6 @@ check("the template sample: I-1", TSM.page_number(SEC, h) == "I-1" and TSM.page_
 check("the structure's words: I-1, I-2 by section", SP.numbers_text(SEC, "body", h).startswith("I-1, I-2"), SP.numbers_text(SEC, "body", h))
 
 # ------------------------------------------------------------------ made-up drafts
-def field(p, instr, shown):
-    for kind in ("begin", "instr", "separate", "text", "end"):
-        r = p.add_run()
-        if kind == "instr":
-            it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = f" {instr} "; r._r.append(it)
-        elif kind == "text":
-            r.text = shown
-        else:
-            fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), kind); r._r.append(fc)
-
-def footer(sec, *bits):
-    f = sec.footer; f.is_linked_to_previous = False
-    p = f.paragraphs[0]
-    for b in bits:
-        field(p, *b) if isinstance(b, tuple) else p.add_run(b)
-
-def numbered(sec, **kw):
-    sp = sec._sectPr
-    for x in sp.findall(qn("w:pgNumType")):
-        sp.remove(x)
-    if kw:
-        el = OxmlElement("w:pgNumType")
-        for k, v in kw.items():
-            el.set(qn("w:" + k), v)
-        sp.find(qn("w:cols")).addprevious(el)
-
-def draft(*sections, look="decimal"):
-    """sections: (heading, style, footer bits, pgNumType)."""
-    path = os.path.join(tempfile.mkdtemp(prefix="pn_"), "Kestrel Volume II draft.docx")
-    d = Document(); d.add_paragraph("Kestrel Ground Segment", "Title")
-    for head, style, bits, nums in sections:
-        s = d.add_section(WD_SECTION.NEW_PAGE)
-        d.add_paragraph(head, style); d.add_paragraph("The work is planned, staffed and controlled. " * 3)
-        footer(s, *bits); numbered(s, **nums)
-    d.save(path)
-    pk = Package(path)
-    WO.op_heading_numbering(pk, [((st, look if st == "Heading 1" else f, *rest)) for st, f, *rest in WO.HEADING_LEVELS])
-    with open(path, "wb") as f:
-        f.write(pk.to_bytes())
-    return path
-
-PAGE = ("PAGE", "1")
-RIGHT = {"start": "1", "chapStyle": "1"}
 three = draft(("Management", "Heading 1", ["Page ", PAGE], RIGHT),
               ("Staffing", "Heading 1", [("STYLEREF 1 \\s", "2"), "-", PAGE], {"start": "1"}),
               ("Cost Notes", "Heading 1", [("STYLEREF 1 \\s", "3"), "-", PAGE], RIGHT),
