@@ -216,6 +216,24 @@ check("Author Review keeps the list's meaning, marks it and settles the place", 
 undo()
 check("... Undo takes both back", not AR.is_marked(ws, "KQV") and any(t == "KQV" for _k, t in DB.holds(s)))
 
+# ------------------------------------------------------------------ HP-B: read from a picture with low confidence
+here = [x for x in s.results["PDR"]["locations"] if "SOW" in x and "PLAN" in x]
+s.results["PDR"]["read_conf"] = {x: [DB.READ_SURE - 0.2, "PDR closes"] for x in here}
+op.refresh() if hasattr(op, "refresh") else ap.fill(); app.processEvents()
+show("SOW", "PLAN")
+check("a doubtful reading is to decide at its place", kind("PDR") == "decide", kind("PDR"))
+b = pick("PDR")
+check("... its card says why, with Same Meaning first", b.held is not None and b.why_held.text() == "Read from a picture with low confidence" and b.main.text() == "Same Meaning", b.main.text())
+check("... Keep Both waits for a meaning", not b.b_both.isEnabled(), b.b_both.toolTip())
+check("... Same Meaning is for this place", "this place" in b.main.toolTip(), b.main.toolTip())
+b.main.click(); app.processEvents()
+show("SOW", "PLAN")
+check("... and settles it", kind("PDR") == "list", kind("PDR"))
+undo()
+check("... Undo holds it again", DB.held(s, op.key, "PDR") is not None or any(h["why"] == "read" for h in DB.holds(s).values()))
+s.results["PDR"].pop("read_conf")
+ap.fill(); app.processEvents()
+
 # ------------------------------------------------------------------ the Term List and the counts
 ap.f_status.setCurrentIndex(1); ap.fill(); app.processEvents()
 check("the Term List's To decide has the held term", "KQV" in ap.terms, ap.terms)

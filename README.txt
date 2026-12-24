@@ -5926,3 +5926,15 @@ WORDS AND TERMS ON ONE PAGE (4.336.0)
   - What this app called My database or This PC's database is the Acronym Database.
   - The Production Datum is now said as Global, with its version number. The top bar speaks only when a newer Global
     version is ready to take. Settings > Where Global Comes From connects this PC to a folder or a file, as before.
+
+DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
+  - Adding a term settles every place that is surely right, in documents scanned now and later. A doubtful place stays
+    To Decide, in its color and in the count, and its card says why:
+      Spelled out here as ...         the document gives the term another meaning than the list
+      Several meanings known          the Acronym Database has more than one, and the document does not say which
+      Read from a picture             the reader was not sure of the word
+  - Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. Undo takes either back.
+  - One answer settles the whole document. A document that spells out both meanings, and a doubtful reading, are answered
+    place by place.
+  - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on
+    a list before 4.348.0 are not reopened.

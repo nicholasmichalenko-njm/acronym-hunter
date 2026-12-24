@@ -2,6 +2,15 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.348.0": ["Adding an acronym settles every place that is surely right and holds the doubtful ones (your words of 2026-12-24: \"the issue is knowing "
+                "if all the found items for that acronym are accurate\"). A held place stays To Decide, and its card says why.",
+                "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
+                "when the term was read from a picture with low confidence.",
+                "A held place has two answers first. Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. One answer "
+                "settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered place by place.",
+                "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
+                "on your lists are not reopened.",
+                "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses."],
     "4.336.0": ["Words and Terms is one page and one table (your pick of 2026-12-23). The lists are at the left, with how many each holds: Banned Phrases, "
                 "Wall of Truth, Custom Dictionaries, Acronym Database, Exclusion Lists, Ordinary Words and Misread Text Fixes. Pick one and change it at the right.",
                 "Every list has the same buttons: Search, Add, Remove, Undo, Open in Excel and More. Click a cell to change it, and it is saved at once. Undo "

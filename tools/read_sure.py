@@ -2,8 +2,8 @@
 
 Reads the Kestrel pictures (read_pictures.pictures: the pictures in test_samples, and with --hard the same ones darker,
 smaller, turned, noisy, blurred and saved poorly) with this checkout's own reader, takes each term-shaped word the reader
-made of them with its line's confidence, and calls it right when the Kestrel documents have that word in typed text or drawn (DRAWN, or
-ground_truth.csv says it is there) and wrong when they do not.
+made of them with its line's confidence, and calls it right when the Kestrel documents have that word in typed text or
+drawn (DRAWN, ground_truth.csv) and wrong when they do not.
 
 python tools/read_sure.py out.json [--hard] [--workers N]     prints a table by confidence, each wrong word, and for each
 cutoff how many wrong reads it would hold and how many right ones it would ask about. No network."""
