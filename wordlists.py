@@ -147,8 +147,18 @@ class WordList:
             diag.swallowed()
             raise WordsError(f"{os.path.basename(self.files()[0])} could not be written ({e.strerror or 'the folder cannot be reached'}).") from None
 
+    @staticmethod
+    def _choice(col, value):
+        """The choice as its column writes it; a blank stays blank (the list fills in its own)."""
+        if col.kind != "choice" or not value:
+            return value
+        got = next((c for c in col.choices if c.casefold() == value.casefold()), None)
+        if got is None:
+            raise WordsError(f"{col.name} is one of these: {', '.join(col.choices)}.")
+        return got
+
     def add(self, vals):
-        vals = self._clean(vals)
+        vals = [self._choice(c, v) for c, v in zip(self.cols, self._clean(vals))]
         with self._writing():
             return self._add(vals)
 
@@ -156,7 +166,7 @@ class WordList:
         if self.cols[col].kind == "fixed":
             raise WordsError(f"{self.cols[col].name} is filled in by the app.")
         vals = list(row.vals)
-        vals[col] = _one(value)
+        vals[col] = self._choice(self.cols[col], _one(value))
         if vals == list(row.vals):
             return row
         vals = self._clean(vals)
@@ -348,6 +358,16 @@ class Dictionaries(WordList):
         d = self.current()
         return [Row([w], w) for w in (d["words"] if d else [])]
 
+    @staticmethod
+    def _not_a_word(w):
+        """Why this cannot be a dictionary word, "" when it can."""
+        import customdict as CD
+        if not any(c.isalnum() for c in w):
+            return "A dictionary word needs a letter or a number in it."
+        if len(w) > CD.MAX_WORD:
+            return f"A dictionary word is at most {CD.MAX_WORD} letters."
+        return "" if CD.clean_word(w) else "A dictionary word has no spaces in it."
+
     def _need(self):
         st = self._store()
         d = self.current(st)
@@ -358,19 +378,19 @@ class Dictionaries(WordList):
     def _add(self, vals):
         import customdict as CD
         st, d = self._need()
-        words = [CD.clean_word(w) for w in re.split(r"[\s,;]+", vals[0]) if w]
-        words = [w for w in words if w]
+        typed = [w for w in re.split(r"[\s,;]+", vals[0]) if w]
+        words = [CD.clean_word(w) for w in typed if not self._not_a_word(w)]
         if not words:
-            raise WordsError(f"A dictionary word is at most {CD.MAX_WORD} letters.")
+            raise WordsError(self._not_a_word(typed[0] if typed else ""))
         if not st.add_words(d["id"], words):
             raise self._already(words[0]) if len(words) == 1 else WordsError("Those words are already on this list.")
         return Row([words[0]], words[0])
 
     def _change(self, row, vals, col):
-        import customdict as CD
         st, d = self._need()
-        if not CD.clean_word(vals[0]):
-            raise WordsError("A dictionary word has no spaces in it.")
+        why = self._not_a_word(vals[0])
+        if why:
+            raise WordsError(why)
         if row.raw not in d["words"]:
             raise self._gone()
         if vals[0] in d["words"]:

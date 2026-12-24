@@ -195,6 +195,23 @@ with open(A.DB_FILE, "w", encoding="utf-8-sig", newline="") as f_:
         w.writerow([f"K{i:05d}", f"Kestrel item {i}", "Acronym", "Include"])
 s = time.time(); rows = a.rows(); a.change(rows[6000], 2, "Kestrel changed"); took = time.time() - s
 check("12,000 terms: read and one change in under 2 seconds", took < 2 and len(rows) == 12000, took)
+# ---------------------------------------------------------------- what a cell may hold (the review of 4.336.0)
+b.add(["Kestrel-grade", "Avoid", "", ""])
+said = refused(b.change, row("banned", "Kestrel-grade"), 1, "Sometimes")
+check("a choice column takes only its choices, and says them", said == "Level is one of these: Banned, Avoid." and row("banned", "Kestrel-grade").vals[1] == "Avoid", said)
+check("... typed in other capitals it is still that choice", b.change(row("banned", "Kestrel-grade"), 1, "banned").vals[1] == "Banned")
+said = refused(b.add, ["Kestrel-ready", "Sometimes", "", ""])
+check("... for a new row too, and nothing is written", said == "Level is one of these: Banned, Avoid." and "Kestrel-ready" not in [v[0] for v in vals("banned")], said)
+d = by["dictionaries"]
+d.new("Kestrel cells"); d.add(["Kestrel"])
+NOT = "A dictionary word needs a letter or a number in it."
+check("a dictionary word of punctuation only is refused, and says why", [refused(d.add, [x]) for x in (",;", "---", "...")] == [NOT] * 3, [refused(d.add, [x]) for x in (",;", "---", "...")])
+check("... on a change too", refused(d.change, row("dictionaries", "Kestrel"), 0, "--") == NOT, refused(d.change, row("dictionaries", "Kestrel"), 0, "--"))
+long_ = "K" * (CD.MAX_WORD + 1); said = f"A dictionary word is at most {CD.MAX_WORD} letters."
+check("a word that is too long says so, added or changed", refused(d.add, [long_]) == said and refused(d.change, row("dictionaries", "Kestrel"), 0, long_) == said,
+      refused(d.change, row("dictionaries", "Kestrel"), 0, long_))
+check("a space inside a changed word says so", refused(d.change, row("dictionaries", "Kestrel"), 0, "Kestrel One") == "A dictionary word has no spaces in it.")
+check("nothing refused was written", vals("dictionaries") == [["Kestrel"]], vals("dictionaries"))
 n = sum(checks)
 print(f"WORDLISTS 43360 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
