@@ -1,31 +1,33 @@
-"""Documents > Add documents (4.173.0, step DH4 of the Documents hub; Nicholas's card answer D4 of 2026-12-10: "As
-pictured, plus customer details"). One top line sets the folder (Put in) and the Type for every file; the folder fills
-in the type. Part of and Arrived as show on the top line only while a file is a Customer document. Each row says what
-the file is (a New document, or a new version of one here; the same file already added is said and cannot be added
-twice), then its Type and Folder in words; a click on either makes it a chooser for that file alone. A row asks only
-what its type needs: Initial and Kind for a new Customer document; which deliverable for To redline, Form to fill in
-and File to submit; Draft of (the whole response, a volume, New volume...) for a new Draft; Compare with for a new
-version of a customer document. The button says how many are added. 4.193.0 (DV2, his card V3 of 2026-12-14: "Follow the
-structure"): Draft of starts on the whole response with no structure or one volume; with several (several=True) it
-starts on Pick a volume and Add waits until every draft has one. The whole response is saved as its own answer
-(draftof.WHOLE). kind: the top line's type to start on (the Acronym Finder hands a draft here, V1).
+"""Documents > Add Documents (4.173.0, step DH4 of the Documents hub; made over in 4.337.0, step AD-1 of
+claude/stationkeeper-documents-hub-direction.md). Nicholas's cards of 2026-12-23: "A. Each file shows its own" (a row's Type
+and Folder are always its own; with two or more files one line, Set All Files To, fills every row), "One type, with its
+stage beside it", "Six types plus your own labels"; his words: a program's file "should automatically make it go to a
+Program Documents folder", "Same at the top line doesn't make sense and should go".
 
-A file already in the effort's folder stays where it is. A new version keeps its document's type; its Folder starts
-at its document's folder (a chooser when that is not Put in), and the document is from then on where its newest file is.
+A row: the file, its Type (the types of this effort or program; a name typed there is an own label, owntypes), its
+Folder, and Details, which asks only what the type needs. A Customer Doc: its stage (Draft, Final or Amendment) with its
+number, and which document here it is a version of, if any; its short name and kind are filled in without asking. A
+Deliverable Draft: Draft Of (the whole response, a volume, New Volume...); with several volumes it starts on Pick a
+volume and Add waits (4.193.0, DV2). A Redline, a Form to Fill In or a File to Submit: which deliverable it is the file of.
+A program asks the type alone: its files go to Program Documents.
+
+A type is never guessed from a file's name or from looking like another document (4.234.0, N3): it starts on the type the
+folder gives, else No Type, which is allowed and says nothing. A type a person picks moves the row to that type's folder
+unless they set the folder themselves; a folder they pick fills in the type unless they set that. A file that looks like a
+document here says so and is a new document until its row is set to a version of it. The same file already added is said
+and cannot be added twice. A file that is empty, locked or damaged says so and is left out unless its row says Add It
+Anyway (4.313.0, G9; filecheck). A file already in the effort's folder stays where it is. A new version keeps its
+document's type and starts at its document's folder; a customer document's is ready to compare after the add.
+
 After the add, finish() puts each new document's file in its folder and sets the marks the saved role cannot carry
-(draft, outline, template, volume). The plan it returns is the one docintake.apply always took.
-4.234.0 (step NR1 of the Documents hub; his card N3 of 2026-12-18 20:08 MT, "Folder sets it, else you pick", and call
-b): Type starts on No type unless the folder gives one; it is never guessed from a file's name or from looking like
-another document. A file that looks like a document here says "New document, looks like a version of <name>" and is
-added as a new document unless its row is set to that version. 4.312.0 (UF-1, G10): the row has the button for it, Yes,
-it's a new version; it is still his to say, and not asked where the types differ (a Draft that quotes the RFP). No type adds the file with no mark, and the top line says no tool will read it, beside the Type (4.313.0, G8). A file that is
-empty, locked or damaged says so here and is left out unless its row says Add it anyway (4.313.0, G9; filecheck).
+(draft, own_type, volume). The plan it returns is the one docintake.apply always took.
 Rules only (No AI); nothing leaves the PC."""
+import datetime
 import os
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
-                               QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QSizePolicy,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import delivdoor as DD
 import diag
@@ -34,25 +36,20 @@ import docintake as DI
 import docpackages as DP
 import docversions as DV
 import draftof as DO
+import owntypes as OT
+import programs as PG
 import typemarks as T
 from . import design as D
-from . import releasestrip as RS
-from .doctypeui import type_box
+from .releasestrip import Number
 
-COLS = ["File", "This is", "Type", "Folder", "Asked for this file", ""]
-C_FILE, C_WHAT, C_TYPE, C_FOLDER, C_ASK, C_OUT = range(len(COLS))
+COLS = ["File", "Type", "Folder", "Details", ""]
+C_FILE, C_TYPE, C_FOLDER, C_ASK, C_OUT = range(len(COLS))
 WHOLE, NEW_VOLUME = DO.WHOLE, "*new"              # 4.193.0 (DV2): the whole response is its own answer (it was "")
-TOP = "Same as the top line"
-NO_TYPE = "No type"
-TYPE_ITEMS = [(NO_TYPE, "")] + [(n, k) for k, n in T.TYPES]   # 4.234.0 (NR1, N3): a file can be added with no type
-
-
-def type_words(k):
-    return T.NAMES.get(k or "", NO_TYPE)
+NO_TYPE = "No Type"
 
 
 def place_words(place):
-    return place.replace("/", " / ") if place else "The effort's folder"
+    return place.replace("/", " / ") if place else "The Effort's Folder"
 
 
 def like_of(e):
@@ -60,143 +57,143 @@ def like_of(e):
     return next((d for d, sc, _how in e.get("cands") or [] if not str(d.get("id", "")).startswith("batch:") and DV.Library.band(sc)), None)
 
 
-class Differs(QWidget):
-    """A cell that follows the top line and reads as words; a click (or Enter) makes it a chooser for this file alone."""
-    changed = Signal()
+class Pick(QComboBox):
+    """A chooser that says when a person changed it (picked) and not when the window did (set_to)."""
+    picked = Signal()
 
-    def __init__(self, items, what):
+    def __init__(self, items, name, tip="", hint=""):
         super().__init__()
-        h = QHBoxLayout(self); h.setContentsMargins(4, 0, 4, 0); h.setSpacing(0)
-        self.words = QPushButton(""); self.words.setFlat(True); self.words.setCursor(Qt.PointingHandCursor)
-        self.words.setStyleSheet("text-align: left; border: none; padding: 0;")
-        self.words.setToolTip(f"From the top line. Click to pick another {what} for this file only.")
-        self.words.setAccessibleDescription(f"Pick another {what} for this file only")
-        self.box = QComboBox()
-        self.box.addItem(TOP, None)
-        for n, k in items:
-            self.box.addItem(n, k)
-        self.box.hide()
-        h.addWidget(self.words, 1); h.addWidget(self.box, 1)
-        self.words.clicked.connect(self.open)
-        self.box.activated.connect(lambda _i: self._picked())
-        self.fixed = False
+        self.setAccessibleName(name); self.setToolTip(tip)
+        self.by_hand = False                                 # the person set it: nothing else changes it
+        for words, key in items:
+            self.addItem(words, key)
+        if hint:                                             # Set All Files To: it names itself and holds nothing
+            self.setPlaceholderText(hint); self.setCurrentIndex(-1)
+        self.activated.connect(lambda _i: self._chosen())
 
-    def open(self):
-        if self.fixed:
-            return
-        self.words.hide(); self.box.show(); self.box.setFocus()
+    def _chosen(self):
+        self.by_hand = True
+        self.picked.emit()
 
-    def _picked(self):
-        if self.box.currentData() is None:
-            self.follow()
-        self.changed.emit()
-
-    def follow(self):
-        self.box.setCurrentIndex(0); self.box.hide(); self.words.show()
-
-    def preset(self, key):
-        """This file's own choice, set by the window (a new version starts beside its document): nothing is said."""
-        i = self.box.findData(key)
-        if i < 1:
-            return self.follow()
-        self.box.setCurrentIndex(i); self.words.hide(); self.box.show()
+    def set_to(self, key):
+        i = self.findData(key)
+        if i >= 0:
+            self.setCurrentIndex(i)
+        return i >= 0
 
     def pick(self, key):
-        """This file's own choice (tests, and a file whose folder gives another type)."""
-        i = self.box.findData(key)
-        if i < 1:
+        """As a person picks it (tests, and Set All Files To)."""
+        if not self.set_to(key):
             return False
-        self.box.setCurrentIndex(i); self.words.hide(); self.box.show()
-        self.changed.emit()
+        self._chosen()
         return True
 
     def value(self):
-        return None if self.fixed or self.box.isHidden() else self.box.currentData()
+        return self.currentData()
 
-    def differs(self):
-        return self.value() is not None
+    def wheelEvent(self, e):                                 # the wheel scrolls the list, never a row's answer
+        e.ignore()
 
-    def say(self, text):
-        self.words.setText(text)
 
-    def fix(self, text, tip=""):
-        """Words only: nothing to choose (a new version, a file that stays where it is)."""
-        self.fixed = True
-        self.follow(); self.words.setText(text); self.words.setToolTip(tip); self.words.setCursor(Qt.ArrowCursor)
-        self.words.setFocusPolicy(Qt.NoFocus)
+class TypePick(Pick):
+    """The types, and a name typed in is an own label."""
 
-    def free(self, what):
-        self.fixed = False
-        self.words.setCursor(Qt.PointingHandCursor); self.words.setFocusPolicy(Qt.StrongFocus)
-        self.words.setToolTip(f"From the top line. Click to pick another {what} for this file only.")
+    def __init__(self, lib):
+        super().__init__([(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)], "Type", "What the file is. Pick a type, or type a name of your own.")
+        self.lib = lib
+        self.setEditable(True); self.setInsertPolicy(QComboBox.NoInsert); self.setCompleter(None)
+        self.lineEdit().setMaxLength(OT.LONGEST)
+        self.lineEdit().editingFinished.connect(self._typed)
+
+    def set_to(self, key):
+        if self.findData(key) < 0 and T.is_own(key):         # a folder's or a document's label that is not on the list
+            self.addItem(T.name(key), key)
+        ok = super().set_to(key)
+        if ok:
+            self.setEditText(self.itemText(self.currentIndex()))
+        return ok
+
+    def _typed(self):
+        text = OT.clean(self.lineEdit().text())
+        if text == self.itemText(self.currentIndex()) or not self.isEnabled():
+            return
+        self.pick("" if text.casefold() == NO_TYPE.casefold() else T.key_for(self.lib, text))
+
+    def type_in(self, text):
+        self.lineEdit().setText(text)
+        self._typed()
+
+    def value(self):
+        return self.currentData() or ""
 
 
 class AddDialog(QDialog):
-    """Add documents: Put in and Type on the top line; a row differs only where it must."""
+    """Add Documents: a row a file, each with its own Type and Folder."""
 
-    def __init__(self, page, plan, lib, rec=None, put_in=None, volumes=(), several=False, kind=None):
+    def __init__(self, page, plan, lib, rec=None, put_in=None, volumes=(), several=False, kind=None, home=""):
         super().__init__(page)
-        self.setWindowTitle("Add documents")
-        self.resize(1240, 640)
+        self.program = T.side(lib) == "program"
+        self.set_home(home)
+        self.resize(900 if self.program else 1120, 560)
         self.plan, self.lib, self.rec = plan, lib, rec
         self.places = [""] + F.places(lib)
         self.volumes = [x for x in volumes if x and x != WHOLE]
         self.several = bool(several)
         self.cust = list(F.role_places(lib, ("customer",)))
+        self.guess = DP.guess(lib, [os.path.basename(e["path"]) for e in plan])     # the release the files' names say
         v = QVBoxLayout(self)
-        top = QHBoxLayout(); v.addLayout(top)
-        top.addWidget(D.label("Put in", "label", wrap=False))
-        self.put = QComboBox(); self.put.setAccessibleName("Put in"); self.put.setMinimumWidth(260)
-        self.put.setSizeAdjustPolicy(QComboBox.AdjustToContents)
-        self.put.setToolTip("The folder every file goes to. A file already in the effort's folder stays where it is.")
-        for p in self.places:
-            self.put.addItem(place_words(p), p)
-        top.addWidget(self.put)
-        top.addSpacing(12)
-        top.addWidget(D.label("Type", "label", wrap=False))
-        self.type = QComboBox(); self.type.setAccessibleName("Type")
-        self.type.setToolTip("What the files are, which decides the tool that reads them. The folder fills it in.")
-        for n, k in TYPE_ITEMS:
-            self.type.addItem(n, k)
-        top.addWidget(self.type)
-        self.no_tool = D.label("No tool will read these until you pick a type.", "", wrap=False)         # 4.313.0 (G8)
-        D.themed(self.no_tool, lambda t: f"color: {t['warn']}; font-weight: 600;")
-        top.addWidget(self.no_tool)
-        top.addSpacing(12)
-        names = [os.path.basename(e["path"]) for e in plan]
-        self.strip = RS.ReleaseStrip(lib, names)               # Part of and Arrived as, for a Customer document
-        self.strip.note.hide()
-        top.addWidget(self.strip, 1)
+        self.all_row = QWidget(); top = QHBoxLayout(self.all_row); top.setContentsMargins(0, 0, 0, 4)
+        top.addWidget(D.label("Set All Files To", "label", wrap=False))
+        folders = [(place_words(p), p) for p in self.places]
+        self.all_typ = Pick([(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)], "Type for every file", "Fills in every file's Type. A row can still be changed.", "Type")
+        self.all_fol = Pick(folders, "Folder for every file", "Fills in every file's Folder. A row can still be changed.", "Folder")
+        for b, what in ((self.all_typ, "typ"), (self.all_fol, "fol")):
+            b.setMinimumWidth(170)
+            b.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+            b.picked.connect(lambda b=b, what=what: self._set_all(b, what))
+            top.addWidget(b)
+        top.addStretch(1)
+        self.all_fol.setVisible(not self.program)
+        v.addWidget(self.all_row)
         self.table = QTableWidget(len(plan), len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        for c, wdt in enumerate((220, 230, 160, 230, 300, 76)):
+        for c, wdt in enumerate((250, 190, 230, 330, 84)):
             self.table.setColumnWidth(c, wdt)
-        hh = self.table.horizontalHeader(); hh.setStretchLastSection(False); hh.setSectionResizeMode(C_ASK, QHeaderView.Stretch)
+        hh = self.table.horizontalHeader(); hh.setStretchLastSection(False)
+        hh.setSectionResizeMode(C_FILE if self.program else C_ASK, QHeaderView.Stretch)
+        if self.program:
+            self.table.setColumnHidden(C_FOLDER, True)
+            self.table.setColumnWidth(C_TYPE, 230)
         v.addWidget(self.table, 1)
+        self.goes = D.label(f"Saved in {PG.DOCS}.", "muted"); self.goes.setVisible(self.program); v.addWidget(self.goes)
         self.problem = D.label("", "crit"); self.problem.hide(); v.addWidget(self.problem)
         foot = QHBoxLayout(); v.addLayout(foot)
         foot.addStretch(1)
         foot.addWidget(D.button("Cancel", None, self.reject))
         self.ok = D.button("Add", "primary", self.accept); self.ok.setDefault(True)
         foot.addWidget(self.ok)
-        self.rows = []
-        first = self._first_place(put_in)
+        self.first = self._first_place(put_in)
         if kind in T.NAMES and put_in in (None, "") and self.place_for(kind) is not None:
-            first = self.place_for(kind)                    # DF1 (call e): a Draft starts in 01_Proposal
-        self.put.setCurrentIndex(max(0, self.put.findData(first)))
-        self.type.setCurrentIndex(max(0, self.type.findData(kind if kind in T.NAMES else self._first_type(first))))
+            self.first = self.place_for(kind)                # DF1 (call e): a draft starts in 01_Proposal
+        self.first_type = kind if kind in T.NAMES else T.gives(lib, self.first)      # 4.234.0 (N3): the folder's type, else none
+        self.rows = []
         for i, e in enumerate(plan):
-            self._row(i, e)
-        self.put.currentIndexChanged.connect(lambda _i: self._put_changed())
-        self.type.currentIndexChanged.connect(lambda _i: self._type_changed())
+            self._row(i, e, folders)
         self.show_all()
 
-    # ------------------------------------------------------------ the top line
+    def set_home(self, home):
+        """The effort or program the files go to, in the title."""
+        self.setWindowTitle(("Add Program Documents" if self.program else "Add Documents") + (f" to {home}" if home else ""))
+
+    # ------------------------------------------------------------ where a file starts
     def _first_place(self, put_in):
-        """The folder asked for (the open folder, a drop on a folder); else Our Documents where the effort has it, else the
-        effort's folder (4.234.0: never the customer's folder because the files' names look like the customer's)."""
+        """A program: Program Documents, or the folder in it that was asked for. An effort: the folder asked for (the open
+        folder, a drop on a folder); else Our Documents where the effort has it, else the effort's folder (4.234.0: never
+        the customer's folder because the files' names look like the customer's)."""
+        if self.program:
+            return put_in if put_in in self.places and str(put_in).startswith(PG.DOCS + "/") else PG.DOCS
         if put_in is not None and put_in in self.places:
             return put_in
         try:
@@ -205,137 +202,150 @@ class AddDialog(QDialog):
             ours = None
         return ours if ours in self.places else ""
 
-    def _first_type(self, place):
-        return T.gives(self.lib, place)                     # 4.234.0 (NR1, N3): the folder's type, else No type
-
     def place_for(self, kind):
-        """DF1 (call e): the folder a type starts in: Draft, the folder that gives Draft, else the volumes' folder
+        """DF1 (call e): the folder a type starts in: Deliverable Draft, the folder that gives it, else the volumes' folder
         (01_Proposal); any other type, the first folder that gives it. None when no folder does."""
         got = next((p for p in self.places if p and T.gives(self.lib, p) == kind), None)
         if got is None and kind == "draft":
             got = next((p for p in F.role_places(self.lib, ("volumes",)) if p in self.places), None)
         return got
 
-    def _type_changed(self):
-        """The Type picked: Put in moves to that type's folder, unless the folder already gives it."""
-        k = self.type.currentData()
-        here = self.put.currentData() or ""
-        want = self.place_for(k) if k and T.gives(self.lib, here) != k else None    # No type moves nothing
-        if want is not None and want != here:
-            self.put.blockSignals(True)
-            self.put.setCurrentIndex(max(0, self.put.findData(want)))
-            self.put.blockSignals(False)
-        self.show_all()
-
-    def _put_changed(self):
-        k = T.gives(self.lib, self.put.currentData() or "")
-        if k:                                               # the folder fills in the type
-            self.type.setCurrentIndex(max(0, self.type.findData(k)))
-        self.show_all()
-
-    def strip_wanted(self):
-        return self.rec is not None and any(self.kind(r) in ("new", "version") and self.is_customer(r) and not w["out"]
-                                            for r, w in enumerate(self.rows))
+    def _set_all(self, box, what):
+        key = box.value()
+        for r, w in enumerate(self.rows):
+            if not w["out"] and w[what].isEnabled() and self.kind(r) in ("new", "version"):
+                w[what].pick(key)
+        box.setCurrentIndex(-1)
 
     # ------------------------------------------------------------ one row
-    def _row(self, i, e):
+    def _row(self, i, e, folders):
         lib = self.lib
         it = QTableWidgetItem(os.path.basename(e["path"])); it.setFlags(it.flags() & ~Qt.ItemIsEditable); it.setToolTip(e["path"])
         self.table.setItem(i, C_FILE, it)
-        what = QComboBox()
-        if e.get("dup") and not e.get("dup_how"):        # the same file (its fingerprint): said, not asked
-            what.addItem(f"Already here: {e['dup'][0]['name']}", ("skip", None))
-            what.setEnabled(False)
-            what.setToolTip("This very file is already in Documents. It is not added again.")
-        elif e.get("dup"):                               # the same words, other bytes: added only if asked
-            what.addItem(f"Same text as {e['dup'][0]['name']}, already here", ("skip", None))
-            if e["dup"][0].get("id"):
-                what.addItem(f"New version of {e['dup'][0]['name']}", ("version", e["dup"][0]["id"]))
-        else:
-            back = e.get("back") or {}                       # 4.187.8: a deleted document come back
-            like = like_of(e) if not back else None          # 4.234.0 (NR1, call b): said, never chosen
-            if e.get("cannot"):                              # 4.313.0 (G9): said at the door; kept only if asked
-                what.addItem("Cannot be read", ("skip", None))
-            what.addItem("Add it anyway, to keep the file" if e.get("cannot") and not back else
-                         f"Comes back: {back['name']}, with what was decided" if back else
-                         f"New document, looks like a version of {like['name']}" if like else
-                         "New document", ("new", None))
-            if e.get("replace_of"):
-                rd = lib.doc(e["replace_of"])
-                if rd is not None:
-                    what.addItem(f"Replaces the file of {rd['name']} (edited)", ("replace", rd["id"]))
-            for d, _sc, how in e.get("cands", [])[:6]:
-                what.addItem(f"New version of {d['name']}  ({how})", ("version", d["id"]))
-            if e["choice"] in ("version", "replace") and e.get("doc") and not e.get("cannot"):
-                what.setCurrentIndex(max(0, next((k for k in range(what.count()) if what.itemData(k) == (e["choice"], e["doc"])), 0)))
-        typ = Differs(TYPE_ITEMS, "type")
-        fol = Differs([(place_words(p), p) for p in self.places], "folder")
-        ini = QLineEdit(e.get("initial", "")); ini.setMaxLength(6); ini.setFixedWidth(64); ini.setPlaceholderText("Initial")
-        ini.setAccessibleName("Initial"); ini.setToolTip("Starts each requirement's reference (RFP-L-4.2.1)")
-        ini.setProperty("sk_typed", False)
-        ini.textEdited.connect(lambda t, w=ini: w.setProperty("sk_typed", bool(t.strip())))
-        ty = type_box(e.get("type", "")); ty.setAccessibleName("Kind"); ty.setToolTip("The customer's kind of document")
+        typ = TypePick(lib)
+        fol = Pick(folders, "Folder", "The folder the file goes to")
+        what = QComboBox(); what.setAccessibleName("New document or a version")
+        what.setToolTip("A version is kept with its document, and what was decided there stays")
+        stage = Pick([("No Stage", "")] + [(n, k) for n, k in DP.STAGES], "Stage", "Where the customer's document is: a draft, the final, or an amendment")
+        num = Number(); num.setAccessibleName("Number")
         deliv = QComboBox(); deliv.setAccessibleName("Deliverable"); deliv.setToolTip("The deliverable this is the file of")
-        vol = QComboBox(); vol.setAccessibleName("Draft of"); vol.setToolTip("The volume this draft is of")
-        vol.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        vol = QComboBox(); vol.setAccessibleName("Draft Of"); vol.setToolTip("The volume this draft is of")
         if self.several:                                         # 4.193.0 (DV2): several volumes, so nothing is picked yet
             vol.addItem(DO.PICK, None)
-        vol.addItem("Draft of: the whole response", WHOLE)
+        vol.addItem("The Whole Response", WHOLE)
         for n in self.volumes:
-            vol.addItem("Draft of: " + n, n)
-        vol.addItem("New volume...", NEW_VOLUME)
-        cmp = QCheckBox(""); cmp.setChecked(True)
+            vol.addItem(n, n)
+        vol.addItem("New Volume...", NEW_VOLUME)
         says = D.label("", "muted", wrap=False)
         ask = QWidget(); ah = QHBoxLayout(ask); ah.setContentsMargins(4, 0, 4, 0); ah.setSpacing(6)
-        yes = D.button("Yes, it's a new version", None, lambda _c=False, r=i: self.is_version(r))    # 4.312.0 (G10)
-        for wdg in (yes, ini, ty, deliv, vol, cmp, says):
-            ah.addWidget(wdg)
+        for b in (what, deliv, vol):
+            b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
+        what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMaximumWidth(340)
+        for wdg in (stage, num, deliv, vol, what, says):
+            ah.addWidget(wdg, 10 if wdg is what else 0)
         ah.addStretch(1)
         out = D.button("Remove", "ghost", lambda _c=False, r=i: self.take_out(r), "This file is not added")
-        for c, wdg in ((C_WHAT, what), (C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
+        for c, wdg in ((C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
             self.table.setCellWidget(i, c, wdg)
         here = F.rel(lib, os.path.dirname(e["path"])) if DI.in_effort(lib, e["path"]) else None
-        row = {"what": what, "typ": typ, "fol": fol, "ini": ini, "ty": ty, "deliv": deliv, "vol": vol, "cmp": cmp, "says": says, "yes": yes,
-               "out": False, "here": here, "deliv_for": None, "fol_for": None}
-        self.rows.append(row)
-        if here is None and (e.get("back") or {}).get("place") in self.places:
-            fol.preset(e["back"]["place"])                   # 4.187.8: back to the folder it was in
-        if here is not None and e["choice"] == "new":        # it stays where it is, and takes that folder's type
-            k = T.gives(lib, here)                           # 4.234.0 (NR1, N3): its folder's type, never its category
-            if k and k != self.type.currentData():
-                typ.pick(k)
-        elif e["choice"] == "new" and DV.use_key(e.get("role") or "") in DD.DOOR_MARKS:     # asked for by a deliverable (preset)
-            typ.pick(DV.use_key(e["role"]))
-        what.currentIndexChanged.connect(lambda _k, r=i: self._what_changed(r))
-        typ.changed.connect(lambda r=i: self.show_row(r))
-        fol.changed.connect(lambda r=i: self.show_row(r))
-        ty.currentTextChanged.connect(lambda _t, r=i: self._kind_changed(r))
+        w = {"what": what, "typ": typ, "fol": fol, "stage": stage, "num": num, "deliv": deliv, "vol": vol, "says": says,
+             "out": False, "here": here, "deliv_for": None, "doc_for": None, "as_new": None}
+        self.rows.append(w)
+        self._fill_what(i, (e["choice"], e.get("doc")))
+        start, kind = self.first, self.first_type
+        if here is not None:                                 # it stays where it is, and takes that folder's type
+            start = here
+            kind = T.gives(lib, here) or kind                # 4.234.0 (NR1, N3): its folder's type, never its category
+        elif (e.get("back") or {}).get("place") in self.places:
+            start = e["back"]["place"]; fol.by_hand = True   # 4.187.8: back to the folder it was in
+        if e["choice"] == "new" and DV.use_key(e.get("role") or "") in DD.DOOR_MARKS and not self.program:     # asked for by a deliverable (preset)
+            kind = DV.use_key(e["role"]); typ.by_hand = True
+        if fol.findData(start) < 0:
+            fol.addItem(place_words(start), start)
+        fol.set_to(start); typ.set_to(kind)
+        _part, rel, n = DP.guess(lib, [os.path.basename(e["path"])]) if DP.says_release(e["path"]) else self.guess
+        stage.set_to(rel if rel in DP.STAGE_KINDS else "")
+        self._show_num(i, n)
+        what.activated.connect(lambda _k, r=i: self.show_row(r))
+        what.currentIndexChanged.connect(lambda _k, r=i: self.show_row(r))
+        typ.picked.connect(lambda r=i: self._type_picked(r))
+        fol.picked.connect(lambda r=i: self._folder_picked(r))
+        stage.currentIndexChanged.connect(lambda _k, r=i: self._show_num(r))
         vol.activated.connect(lambda _k, r=i: self._vol_picked(r))
         vol.currentIndexChanged.connect(lambda _k: self.show_top())
 
-    def _what_changed(self, r):
+    def _fill_what(self, r, keep=None):
+        """What the file is: a new document, or a version of one here. A customer's document offers every customer
+        document (an amendment is a version of what it amends); any other file, only what it looks like."""
+        w, e = self.rows[r], self.plan[r]
+        lib, box = self.lib, w["what"]
+        back, dup = e.get("back") or {}, e.get("dup")        # back, 4.187.8: a deleted document come back
+        rows = []
+        if dup and not e.get("dup_how"):                     # the same file (its fingerprint): said, not asked
+            rows.append((f"Already Here: {dup[0]['name']}", ("skip", None)))
+        elif dup:                                            # the same words, other bytes: added only if asked
+            rows.append((f"Same Text as {dup[0]['name']}", ("skip", None)))
+            if dup[0].get("id"):
+                rows.append((f"Version of {dup[0]['name']}", ("version", dup[0]["id"])))
+        else:
+            like = like_of(e) if not back else None          # 4.234.0 (NR1, call b): said, never chosen
+            if e.get("cannot"):                              # 4.313.0 (G9): said at the door; kept only if asked
+                rows.append(("Cannot Be Read", ("skip", None)))
+            rows.append(("Add It Anyway" if e.get("cannot") and not back else
+                         f"Comes Back: {back['name']}" if back else
+                         f"New Document (looks like {like['name']})" if like else "New Document", ("new", None)))
+            rd = lib.doc(e["replace_of"]) if e.get("replace_of") else None
+            if rd is not None:
+                rows.append((f"Replaces the File of {rd['name']}", ("replace", rd["id"])))
+            near = [d for d, sc, _how in e.get("cands") or [] if DV.Library.band(sc) or d["id"] == (keep or ("", None))[1]]
+            if rd is not None and rd["id"] not in [d["id"] for d in near]:
+                near.append(rd)
+            if w["typ"].value() == "customer":
+                near += [d for d in lib.docs if "customer" in T.of(lib, d) and not d.get("withdrawn") and d["id"] not in [x["id"] for x in near]]
+            rows += [(f"Version of {d['name']}", ("version", d["id"])) for d in near]
+        if [(box.itemText(k), tuple(box.itemData(k))) for k in range(box.count())] == rows:
+            return
+        keep = keep or box.currentData()
+        box.blockSignals(True)
+        box.clear()
+        for words, key in rows:
+            box.addItem(words, key)
+        at = next((k for k, (_n, key) in enumerate(rows) if keep and tuple(key) == tuple(keep) and not (e.get("cannot") and key[0] == "new")), 0)
+        box.setCurrentIndex(at)
+        box.setEnabled(len(rows) > 1)
+        w["asked"] = len(rows) > 1 or bool(dup or back)
+        box.blockSignals(False)
+
+    def _type_picked(self, r):
+        """The type a person picked: the row goes to that type's folder, unless its folder gives it or they set the folder."""
         w = self.rows[r]
-        w["fol_for"] = None                                  # another document: the folder starts over
-        if w["here"] is None:
-            w["fol"].fixed = False; w["fol"].follow()
+        k = w["typ"].value()
+        if T.is_own(k):                                      # every row, and the line above, can pick it from now on
+            for b in [self.all_typ] + [x["typ"] for x in self.rows]:
+                if b.findData(k) < 0:
+                    b.addItem(T.name(k), k)
+        if k and w["here"] is None and not w["fol"].by_hand and T.gives(self.lib, w["fol"].value() or "") != k:
+            want = self.place_for(k)
+            if want is not None:
+                w["fol"].set_to(want)
         self.show_row(r)
 
-    def like(self, r):
-        """The document the row may be a new version of: it looks like it, and the row's type does not say otherwise."""
-        w, e = self.rows[r], self.plan[r]
-        if w["out"] or self.kind(r) != "new" or e.get("dup") or e.get("back"):
-            return None
-        d, k = like_of(e), self.type_of(r)
-        return d if d is not None and (not k or k in T.of(self.lib, d)) else None
+    def _folder_picked(self, r):
+        """The folder a person picked fills in the type, unless they set that themselves."""
+        w = self.rows[r]
+        k = T.gives(self.lib, w["fol"].value() or "")
+        if k and not w["typ"].by_hand and self.kind(r) == "new":
+            w["typ"].set_to(k)
+        self.show_row(r)
 
-    def is_version(self, r):
-        d = self.like(r)
-        cb = self.rows[r]["what"]
-        at = next((k for k in range(cb.count()) if d is not None and tuple(cb.itemData(k)) == ("version", d["id"])), -1)
-        if at >= 0:
-            cb.setCurrentIndex(at)
-            cb.setFocus()                  # the button went: the row's own chooser takes it back
-        return at >= 0
+    def _show_num(self, r, n=None):
+        w = self.rows[r]
+        k = w["stage"].value()
+        w["num"].four = k == "Amendment"
+        if k in DP.NUMBERED:
+            w["num"].setValue(int(n or DP.next_number(self.lib, self.part(), k)))
+        w["num"].lineEdit().setText(w["num"].textFromValue(w["num"].value()))
+        w["num"].setVisible(k in DP.NUMBERED and not w["stage"].isHidden())
 
     def kind(self, r):
         return (self.rows[r]["what"].currentData() or ("",))[0]
@@ -345,34 +355,32 @@ class AddDialog(QDialog):
         return self.lib.doc(got[1]) if got[0] in ("version", "replace") and got[1] else None
 
     def type_of(self, r):
-        """The row's type: its own, else the top line's. None for a new version (it keeps its document's)."""
-        if self.kind(r) != "new":
-            return None
-        v = self.rows[r]["typ"].value()
-        return v if v is not None else (self.type.currentData() or "")
+        """The row's type ("" for none). None for a new version (it keeps its document's)."""
+        return self.rows[r]["typ"].value() if self.kind(r) == "new" else None
 
     def place_of(self, r):
-        """Where the row's file goes: where it already is, its own folder, else Put in. None when it is not added."""
-        w = self.rows[r]
+        """Where the row's file goes: where it already is, else its folder. None when it is not added."""
         if self.kind(r) not in ("new", "version"):
             return None
-        if w["here"] is not None:
-            return w["here"]
-        v = w["fol"].value()
-        return v if v is not None else (self.put.currentData() or "")
+        w = self.rows[r]
+        return w["here"] if w["here"] is not None else (w["fol"].value() or "")
 
     def is_customer(self, r):
+        if self.program:
+            return False
         d = self.doc_of(r)
         if d is not None:
             return d.get("category", "customer") == "customer"
         return self.type_of(r) == "customer"
 
     def category(self, r):
-        """Whose the document is, from its type and folder: a Customer document is the customer's; another file in the
-        customer's folder is the customer's, for reference; anything else is yours."""
+        """Whose the document is, from its type and folder: a Customer Doc is the customer's; another file in the customer's
+        folder is the customer's, for reference; anything else is yours, and so is everything in a program."""
         d = self.doc_of(r)
         if d is not None:
             return d.get("category", "customer")
+        if self.program:
+            return "ours"
         k, place = self.type_of(r), self.place_of(r) or ""
         if k == "customer":
             return "customer"
@@ -380,18 +388,25 @@ class AddDialog(QDialog):
             return "bidders"
         return "ours"
 
-    def _kind_changed(self, r):
+    def part(self):
+        """The package a stage is of: the one the files' names say, else the open solicitation."""
+        part, kind, _n = self.guess
+        return part if kind in DP.STAGE_KINDS else DP.solicitation(self.lib)
+
+    def release_of(self, r):
+        """(package, release) of a customer document's row, or None when it has no stage."""
         w = self.rows[r]
-        if not w["ini"].property("sk_typed"):
-            taken = [x["ini"].text().strip() for k, x in enumerate(self.rows) if k != r]
-            w["ini"].setText(self.lib.suggest_initial(w["ty"].currentText(), taken))
+        k = w["stage"].value()
+        if not k or not self.is_customer(r) or self.kind(r) not in ("new", "version"):
+            return None
+        return self.part(), DP.release_name(k, w["num"].value() if k in DP.NUMBERED else None)
 
     def _vol_picked(self, r, name=None):
         cb = self.rows[r]["vol"]
         if cb.currentData() != NEW_VOLUME:
             return cb.currentData()
         if name is None:
-            name, ok = QInputDialog.getText(self, "New volume", "Name of the volume:")
+            name, ok = QInputDialog.getText(self, "New Volume", "Name of the volume:")
             name = name if ok else ""
         name = " ".join((name or "").split())
         if not name:
@@ -399,7 +414,7 @@ class AddDialog(QDialog):
             return cb.currentData()
         if cb.findData(name) < 0:
             for w in self.rows:                                  # every row can pick it from now on
-                w["vol"].insertItem(w["vol"].count() - 1, "Draft of: " + name, name)
+                w["vol"].insertItem(w["vol"].count() - 1, name, name)
         cb.setCurrentIndex(cb.findData(name))
         return name
 
@@ -417,71 +432,68 @@ class AddDialog(QDialog):
         for did, words in opts:
             if did != sugg:
                 cb.addItem(words, did)
-        cb.addItem("New deliverable", DD.NEW)
+        cb.addItem("New Deliverable", DD.NEW)
         cb.setCurrentIndex(max(0, cb.findData(cur or sugg or DD.NEW)))
         w["deliv_for"] = mark
 
     def compare_with(self, r):
         """The version a row's new version is compared with after the add, or None when it is not compared."""
-        w = self.rows[r]
         d = self.doc_of(r)
-        if self.rec is None or w["out"] or self.kind(r) != "version" or d is None:
+        if self.rec is None or self.rows[r]["out"] or self.kind(r) != "version" or d is None:
             return None
         if d.get("category", "customer") != "customer" or not d.get("versions"):
             return None
         return d["versions"][-1]
 
+    def _as_version(self, r, d):
+        """A version keeps its document's type and starts at its folder; a new document again gets back what it had."""
+        w = self.rows[r]
+        typ, fol = w["typ"], w["fol"]
+        if d is not None and w["doc_for"] != d["id"]:
+            if w["as_new"] is None:
+                w["as_new"] = (typ.value(), fol.value(), fol.by_hand)
+            w["doc_for"] = d["id"]
+            keys = T.of(self.lib, d)
+            if len(keys) == 1:
+                typ.set_to(keys[0])
+            else:
+                typ.set_to(""); typ.setEditText(", ".join(T.name(k) for k in keys) or NO_TYPE)
+            typ.setToolTip(f"Kept from {d['name']}")
+            if w["here"] is None:
+                fol.set_to(F.place_of(self.lib, d))
+        elif d is None and w["as_new"] is not None:
+            k, place, by = w["as_new"]
+            w["as_new"] = w["doc_for"] = None
+            typ.set_to(k); fol.set_to(place); fol.by_hand = by
+            typ.setToolTip("What the file is. Pick a type, or type a name of your own.")
+
     def show_row(self, r):
         w, e = self.rows[r], self.plan[r]
         kind, d = self.kind(r), self.doc_of(r)
-        typ, fol = w["typ"], w["fol"]
-        if kind == "new":
-            typ.free("type"); typ.say(type_words(self.type.currentData()))
-            if w["here"] is not None:
-                fol.fix(place_words(w["here"]), "This file is already in the effort's folder and stays where it is. Move to... moves it later.")
-            else:
-                fol.free("folder"); fol.say(place_words(self.put.currentData() or ""))
-        elif d is not None and kind == "version":
-            typ.fix(", ".join(T.NAMES[k] for k in T.of(self.lib, d)) or "No type", f"Kept from {d['name']}")
-            if w["here"] is not None:
-                fol.fix(place_words(w["here"]), "This file is already in the effort's folder and stays where it is.")
-            else:
-                fol.free("folder"); fol.say(place_words(self.put.currentData() or ""))
-                if w["fol_for"] != d["id"]:                  # it starts beside its document
-                    w["fol_for"] = d["id"]
-                    where = F.place_of(self.lib, d)
-                    fol.preset(where) if where != (self.put.currentData() or "") else fol.follow()
-        else:
-            typ.fix(""); fol.fix("")
+        self._as_version(r, d)
+        if d is None:
+            self._fill_what(r)
+        w["typ"].setEnabled(kind == "new")
+        w["fol"].setEnabled(kind in ("new", "version") and w["here"] is None)
+        w["fol"].setToolTip("This file is already in the effort's folder and stays where it is. Move To... moves it later."
+                            if w["here"] is not None else "The folder the file goes to")
         k = self.type_of(r)
-        new = kind == "new" and not w["out"]
-        like = self.like(r)                                      # 4.312.0 (G10)
-        w["yes"].setVisible(like is not None)
-        w["yes"].setToolTip(f"It is added as the next version of {like['name']}, and what was decided there is kept" if like else "")
-        w["ini"].setVisible(new and k == "customer"); w["ty"].setVisible(new and k == "customer")
-        if new and k == "customer" and not w["ini"].text().strip():
-            self._kind_changed(r)
-        door = new and k in DD.DOOR_MARKS and self.rec is not None
+        new = kind == "new"
+        w["what"].setVisible(w["asked"])
+        w["stage"].setVisible(self.is_customer(r) and kind in ("new", "version"))
+        w["num"].setVisible(not w["stage"].isHidden() and w["stage"].value() in DP.NUMBERED)
+        door = new and k in DD.DOOR_MARKS and self.rec is not None and not self.program
         if door:
             self._fill_deliv(r, k)
         w["deliv"].setVisible(door)
-        w["vol"].setVisible(new and k == "draft")                # DF1: Draft of answers the volume, never the folder
-        cv = self.compare_with(r)
-        w["cmp"].setVisible(cv is not None)
-        if cv is not None:
-            w["cmp"].setText("Compare with " + (cv.get("label") or cv.get("file", "the version before")))
-            w["cmp"].setToolTip("After the add, see in What changed what this version changed")
+        w["vol"].setVisible(new and k == "draft")                # DF1: Draft Of answers the volume, never the folder
         why = ""
         if e.get("cannot"):
             why = "Not read: " + e["cannot"] + "."
         elif new and k == "draft" and not e["path"].lower().endswith(".docx"):
             why = "A draft is a Word file."
-        elif kind == "version" and d is not None and d.get("initial"):
-            why = f"{d['initial']}, kept"
-        elif new and typ.value() == "":                          # 4.313.0 (G8): this file's own No type
-            why = "No tool will read it."
         w["says"].setText(why); w["says"].setVisible(bool(why))
-        w["says"].setProperty("role", "crit" if why.startswith(("A draft", "Not read")) else "muted")
+        w["says"].setProperty("role", "crit" if why else "muted")
         w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
         self.show_top()
 
@@ -493,17 +505,18 @@ class AddDialog(QDialog):
     def show_top(self):
         if len(self.rows) < len(self.plan):
             return
-        self.strip.setVisible(self.strip_wanted())
-        self.no_tool.setVisible(not self.type.currentData() and any(self.type_of(r) == "" and not w["typ"].differs() and not w["out"]
-                                                                    for r, w in enumerate(self.rows)))
-        n = sum(1 for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) != "skip")
-        self.ok.setText(f"Add {n} document" + ("" if n == 1 else "s"))
+        left = [r for r, w in enumerate(self.rows) if not w["out"]]
+        self.all_row.setVisible(len(left) > 1)
+        if self.program:                                         # a program's row asks nothing beside the type, but may say something
+            self.table.setColumnHidden(C_ASK, not any(self.rows[r]["asked"] or self.rows[r]["says"].text() for r in left))
+        n = sum(1 for r in left if self.kind(r) != "skip")
+        self.ok.setText(f"Add {n} Document" + ("" if n == 1 else "s"))
         wait = self.unpicked()                                   # 4.193.0 (DV2): a draft with no volume yet keeps Add off
         self.ok.setEnabled(n > 0 and not wait)
         self.ok.setToolTip("Pick the volume each draft is of first." if wait else "")
 
     def unpicked(self):
-        """The rows of new drafts whose Draft of is not answered yet (several volumes start on Pick a volume)."""
+        """The rows of new drafts whose Draft Of is not answered yet (several volumes start on Pick a volume)."""
         return [r for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft"
                 and w["vol"].currentData() in (None, NEW_VOLUME)]
 
@@ -516,12 +529,15 @@ class AddDialog(QDialog):
 
     # ------------------------------------------------------------ the answer
     def problems(self):
-        out = [p.replace("pick its type.", "pick its kind.") for p in DI.check(self.lib, self.result_plan())]
-        for r, (e, w) in enumerate(zip(self.plan, self.rows)):
-            if not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft" and not e["path"].lower().endswith(".docx"):
-                out.append(f"{os.path.basename(e['path'])}: a draft is a Word file. Pick another type for it.")
-            elif not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft" and w["vol"].currentData() in (None, NEW_VOLUME):
-                out.append(f"{os.path.basename(e['path'])}: pick the volume it is a draft of.")
+        out = DI.check(self.lib, self.result_plan())
+        for r in range(len(self.rows)):
+            name = os.path.basename(self.plan[r]["path"])
+            if self.rows[r]["out"] or self.kind(r) != "new" or self.type_of(r) != "draft":
+                continue
+            if not name.lower().endswith(".docx"):
+                out.append(f"{name}: a draft is a Word file. Pick another type for it.")
+            elif r in self.unpicked():
+                out.append(f"{name}: pick the volume it is a draft of.")
         return out
 
     def accept(self):
@@ -530,13 +546,14 @@ class AddDialog(QDialog):
             self.problem.setText("Before adding: " + " ".join(problems[:6]) + (" ..." if len(problems) > 6 else ""))
             self.problem.show()
             return
-        if self.strip.pending and self.strip_wanted():        # a package named here is kept with Documents
-            self.strip.keep_packages()
-            self.lib.save()
+        for r, w in enumerate(self.rows):                        # a name typed here is offered from now on
+            if not w["out"] and T.is_own(self.type_of(r)):
+                OT.add(T.side(self.lib), T.name(self.type_of(r)))
         super().accept()
 
     def result_plan(self):
-        """The plan docintake.apply takes, with what finish() needs after it: place, draft, outline, template, volume."""
+        """The plan docintake.apply takes, with what finish() needs after it: place, draft, own_type, volume."""
+        taken = []
         for r, (e, w) in enumerate(zip(self.plan, self.rows)):
             choice, doc = w["what"].currentData()
             if w["out"]:
@@ -544,16 +561,14 @@ class AddDialog(QDialog):
             e["choice"], e["doc"] = choice, doc
             if e.get("dup_how") and choice == "version":
                 e["dup"] = None
-            for k in ("place", "draft", "outline", "template", "volume", "part_of", "arrived_as", "arrived_on"):
+            for k in ("place", "draft", "own_type", "volume", "part_of", "arrived_as", "arrived_on"):
                 e.pop(k, None)
+            rel = self.release_of(r) if choice in ("new", "version") else None
+            if rel is not None:
+                e["part_of"], e["arrived_as"], e["arrived_on"] = rel[0], rel[1], datetime.date.today().isoformat()
+            e["compare"] = self.compare_with(r) is not None
             if choice == "version":
                 e["place"] = self.place_of(r)
-                e["compare"] = self.compare_with(r) is not None and w["cmp"].isChecked()
-                if self.strip_wanted() and self.is_customer(r):
-                    e["part_of"], e["arrived_as"], e["arrived_on"] = self.strip.part_name(), self.strip.release(), self.strip.day()
-                e.pop("deliverable", None)
-                continue
-            e["compare"] = False
             if choice != "new":
                 e.pop("deliverable", None)
                 continue
@@ -561,16 +576,16 @@ class AddDialog(QDialog):
             e["category"] = self.category(r)
             e["role"] = {"customer": "matrix", "": "not_needed"}.get(k, k if k in DD.DOOR_MARKS else "reference")
             e["suggested_role"] = ""                      # picked in this window, so it reads as confirmed
-            e["initial"] = DV.clean_initial(w["ini"].text()) if k == "customer" else ""
-            e["type"] = w["ty"].currentText() if k == "customer" else ""
+            e["type"] = DV.guess_type(os.path.basename(e["path"])) if k == "customer" else ""     # its kind and short name are
+            e["initial"] = self.lib.suggest_initial(e["type"], taken) if k == "customer" else ""      # filled in; Details changes them
+            taken.append(e["initial"])
             e["place"] = self.place_of(r)
-            if k in ("draft", "outline", "template"):
-                e[k] = True
+            if T.is_own(k):
+                e["own_type"] = T.name(k)
             if k == "draft":
+                e["draft"] = True
                 got = w["vol"].currentData()
                 e["volume"] = got if got not in (None, NEW_VOLUME) else WHOLE
-            if k == "customer" and self.strip_wanted():
-                e["part_of"], e["arrived_as"], e["arrived_on"] = self.strip.part_name(), self.strip.release(), self.strip.day()
             if k in DD.DOOR_MARKS and self.rec is not None:
                 e["deliverable"] = w["deliv"].currentData() or DD.NEW
             else:
@@ -587,7 +602,7 @@ def open_place(page):
 
 
 def window(page, plan):
-    """The Add documents window for this plan: Put in starts at the folder files were dropped on, or the open folder."""
+    """The Add Documents card for this plan: a file starts at the folder files were dropped on, or the open folder."""
     put_in = page.__dict__.pop("_put_in", None)
     __import__("skqt.putback", fromlist=["x"]).mark_plan(getattr(page.host, "ws", None), plan)     # 4.187.8
     vols, many = [], False
@@ -596,7 +611,8 @@ def window(page, plan):
         vols, many = DO.options(M, page.lib), DO.several(M)
     except Exception:  # noqa: BLE001
         diag.swallowed()
-    return AddDialog(page, plan, page.lib, page.effort_rec(), put_in if put_in is not None else open_place(page), vols, many)
+    return AddDialog(page, plan, page.lib, page.effort_rec(), put_in if put_in is not None else open_place(page), vols, many,
+                     home=getattr(page.host, "effort_name", "") or "")
 
 
 def host_M(host):

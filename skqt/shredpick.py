@@ -26,7 +26,7 @@ def _lib(host):
     return DV.Library(host.ws.p("documents")).load() if host.ws is not None else None
 
 
-SUGG = " (suggested: Customer document)"
+SUGG = " (suggested: Customer Doc)"
 ADD = "Add from Documents..."
 EXTS = (".docx", ".pdf", ".xlsx", ".pptx")
 

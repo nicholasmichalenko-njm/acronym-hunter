@@ -128,7 +128,7 @@ def load(config_dir):
             t = t if isinstance(t, dict) else {}
             role = t.get("role", "") if t.get("role") in ROLE_NAMES else ""
             kind = t.get("type", "customer" if role == "customer" and "type" not in t else "")   # a format 1 file: the customer's folder gives its type, as before
-            tree.append({"path": p, "role": role, "type": kind if kind in _types() else "",
+            tree.append({"path": p, "role": role, "type": _type(kind),
                          "color": t.get("color", "") if t.get("color", "") in _colors() else ""})
     if tree:
         out["tree"] = tree
@@ -152,9 +152,10 @@ def load(config_dir):
     return out
 
 
-def _types():
+def _type(kind):
+    """The folder's type as it is named now ("" for none): one of the six, or an own label (4.337.0)."""
     import typemarks as T
-    return T.NAMES
+    return T.known(kind)
 
 
 def _colors():

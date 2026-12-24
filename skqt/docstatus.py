@@ -142,8 +142,8 @@ def status(page, d, st=None):
     marks = ", ".join(lib.marks_of(d))
     if getattr(page, "focus", False):                 # 4.172.0 (DH3): the document's type, in the row's words
         import typemarks as TM
-        marks = ", ".join(TM.NAMES[k] for k in TM.of(lib, d))
-        out.append(("Type", marks or "No type: no tool reads it", OK if marks else NONE))
+        marks = ", ".join(TM.names(lib, d))
+        out.append(("Type", marks or "No Type", OK if marks else NONE))
     else:
         out.append(("Purpose", marks or "No mark: left out", OK if marks else NONE))
     try:
@@ -160,7 +160,8 @@ def status(page, d, st=None):
         from . import redlinepage as RLP
         import redlineprep as RP
         p = path_of(page, d)
-        st = RP.state(RLP.folder(page.host), p) if RP.kind(p) and RLP.folder(page.host) else None
+        at = RLP.folder(page.host, make=False) if RP.kind(p) else ""      # 4.337.0: looking makes no folder
+        st = RP.state(at, p) if at else None
         if st and st["copy"]:
             out.append(("For redline", RP.said(st), OK))
     except Exception:  # noqa: BLE001

@@ -35,6 +35,10 @@ PACKAGES = ("Solicitation", "Pre-RFP (RFI / Sources Sought)", "Discussions & FPR
 KINDS = ("RFI", "Industry Day", "Draft RFP", "Final RFP", "Amendment", "Q&A set", "Conformed copy", "Evaluation Notices",
          "FPR request", "Other customer update")
 NUMBERED = ("Draft RFP", "Amendment", "Q&A set")
+# 4.337.0 (AD-1; his card of 2026-12-23, "One type, with its stage beside it"): the three stages a Customer Doc has on Add
+# Documents, and the release each is saved as
+STAGES = (("Draft", "Draft RFP"), ("Final", "Final RFP"), ("Amendment", "Amendment"))
+STAGE_KINDS = tuple(k for _n, k in STAGES)
 REL = "rel:"
 _AMD = re.compile(r"(?<![a-z])(?:amend(?:ment)?|amd)[\s_.-]*(?:no\.?\s*)?(\d{1,4})(?![0-9])", re.I)
 _DRAFT = re.compile(r"(?<![a-z])(?:draft(?:[\s_.-]*(?:rfp|solicitation))?|drfp)[\s_.-]*(\d{0,2})(?![0-9])", re.I)
@@ -168,6 +172,17 @@ def guess(lib, names):
     if any(r["part"] == part for r in rs) or (part == PACKAGES[0] and amendments(lib)):
         return part, "Amendment", next_number(lib, part, "Amendment")
     return part, "Final RFP", None
+
+
+def says_release(path):
+    """A file's own name says its release: an amendment, a draft or a Q&A set."""
+    name = re.split(r"[\\/]", str(path or ""))[-1]
+    return any(x.search(name) for x in (_AMD, _DRAFT, _QA))
+
+
+def solicitation(lib):
+    """The solicitation in force, the package a stage is of."""
+    return _open(lib, PACKAGES[0])
 
 
 def _open(lib, part):

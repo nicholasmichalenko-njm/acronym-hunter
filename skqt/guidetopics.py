@@ -163,15 +163,15 @@ TOPICS = [
  ("library", "Documents", "Documents",
   "Every document of the effort: customer files and every version of them, categories, folders, tags and roles.",
   "Documents arrive: the RFP, amendments, Q&A rounds, forms, task orders.",
-  ["The folders at the left are the effort's folder as it is on disk. Click one to see its documents; Find looks in every folder. Show says which: Everything, From the customer, Internal or a purpose. Made by the app and Trash are the last two.",
-   "Press Add documents..., or drop files on the page or on a folder. The top line sets Put in (the folder) and Type for every file; the folder fills in the type. Each row says New document or a new version of one you have; click a row's Type or Folder to pick another for that file only.",
+  ["The folders at the left are the effort's folder as it is on disk. Click one to see its documents; Find looks in every folder. Show says which: Everything, From the customer, Internal or a type. Made by the app and Trash are the last two.",
+   "Press Add Documents..., or drop files on the page or on a folder. Each file has its own Type and Folder; Set All Files To, over the list, fills every row. A Customer Doc also has its stage, Draft, Final or Amendment with its number, and can be a version of a document you have. In a program only the type is asked: its files go to Program Documents.",
    "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
    "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
    "A file you put into the effort's folder is added by itself, where it sits, with its folder's type or no type, and nothing reads it. A file in the customer's "
    "folder or a folder you watch shows at the top of Documents: Add to Documents... or Ignore.",
-   "Type says what a document is, and so which tool reads it: click the tag on its row and tick Customer document, Draft, To redline, Form to fill in, File to submit, Effort outline, Effort template or Reference (a document may have several). Used by opens that tool. Show lists one type. "
-   "Right-click a folder > Files here are... sets the type a file put there takes. A file that goes back says which deliverable it is, "
-   "here or in Add documents; a document marked To redline is listed in Redlining, which its deliverable also opens.",
+   "Type says what a document is: click the tag on its row and tick Customer Doc, Deliverable Draft, Redline, Form to Fill In, File to Submit, Reference or a type of your own (New Type..., also typed in Add Documents). A program has its own list. Edit My Types... renames and removes yours. Show lists one type. "
+   "Right-click a folder > Files Here Are... sets the type a file put there takes. A file that goes back says which deliverable it is, "
+   "here or in Add Documents; a document marked Redline is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
    "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it) with its acronym finds, Move to another effort..., which takes it there with its finds, decisions and a draft's readings, and Take out to the Acronym Finder..., which makes it a Finder job of its own with its finds and decisions.",

@@ -76,6 +76,8 @@ class MainWindow(QMainWindow):
             _PR.apply(config_dir)
             import doctypes as _DT                 # 2.94.0: the team's document types and initials
             _DT.apply(config_dir)
+            import owntypes as _OT                 # 4.337.0 (AD-1): the person's own document types
+            _OT.apply(config_dir)
             import folderplan as _FP               # 2.95.0: the team's folders and file names
             _FP.apply(config_dir)
             import roleaccess as _RA               # 4.283.0 (PR-A): the team's roles, from the Global Standards folder

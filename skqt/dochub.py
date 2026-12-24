@@ -74,7 +74,7 @@ def install(page):
     t.installEventFilter(page._hub_keys); t.viewport().installEventFilter(page._hub_keys)
     from . import doctree as DT                                  # 4.171.0 (DH2): the folders at the left
     DT.install(page)
-    from . import typetags as DTY                                 # 4.172.0 (DH3): the type as a tag, Used by
+    from . import typetags as DTY                                 # 4.172.0 (DH3): the type as a tag
     DTY.install(page)
 
 
@@ -97,15 +97,16 @@ def fill_foot(page, shown):
         k = len(T.entries(page.host.ws)) if page.host.ws is not None else 0
     except Exception:  # noqa: BLE001
         diag.swallowed(); k = 0
+    whose = "Program" if __import__("typemarks").side(lib) == "program" else "Effort"      # 4.337.0 (AD-1, call i)
     gap = "&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;"
-    page.foot.setText(count + gap + "<a href='folder'>Open the effort's folder</a>" + gap
+    page.foot.setText(count + gap + f"<a href='folder'>Open the {whose}'s Folder</a>" + gap
                       + f"<a href='trash'>Trash{f' ({k})' if k else ''}</a>")
     try:
         import effortfolders as EF
         root = EF.root(page.host.effort_path) if page.host.effort_path else ""
     except Exception:  # noqa: BLE001
         diag.swallowed(); root = ""
-    page.foot.setToolTip((f"The effort's folder: {root}\n" if root else "") + "A file you put in it is added here by itself. "
+    page.foot.setToolTip((f"The {whose.lower()}'s folder: {root}\n" if root else "") + "A file you put in it is added here by itself. "
                          "Trash holds what was deleted or replaced here, with Restore.")
     return page.foot.text()
 

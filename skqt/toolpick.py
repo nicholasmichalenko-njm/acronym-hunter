@@ -34,7 +34,7 @@ def rows(host, tool):
         if not d.get("versions") or d["id"] in mine:
             continue
         v = d["versions"][-1]
-        kind = ", ".join(T.names(lib, d)) or "No type"
+        kind = ", ".join(T.names(lib, d)) or "No Type"
         words = f"{d['name']}  ({os.path.basename(v.get('file', ''))}; {kind})"
         out.append((SUGGESTED if d["id"] in sugg else OTHERS, d["id"], words))
     return sorted(out, key=lambda r: (r[0] != SUGGESTED, r[2].casefold()))

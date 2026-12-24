@@ -12,7 +12,7 @@ import diag
 import docversions as DV
 from counted import s as _pl
 
-FILTERS = (("shred", "Customer document"), ("returned", "Returned to the customer"))
+FILTERS = (("shred", "Customer Doc"), ("returned", "Returned to the customer"))
 
 
 def has(lib, d, key):
@@ -233,14 +233,14 @@ def open_tile(page, d):
     return t["id"]
 
 
-MARKS = (("shred", "Customer document"), ("reference", "Reference"), ("fill", "Form to fill in"), ("submit", "File to submit"),
-         ("redline", "To redline"))
+MARKS = (("shred", "Customer Doc"), ("reference", "Reference"), ("fill", "Form to Fill In"), ("submit", "File to Submit"),
+         ("redline", "Redline"))
 
 
 def menu(page, m, d):
     """The Type and Source parts of a document's right-click menu."""
     lib = page.lib
-    if getattr(page, "focus", False):                 # 4.172.0 (DH3): Type, the eight types (skqt/typetags.py)
+    if getattr(page, "focus", False):                 # 4.172.0 (DH3): Type (skqt/typetags.py)
         um = __import__("skqt.typetags", fromlist=["x"]).menu(page, m, d)
     else:
         um = m.addMenu("Purpose")

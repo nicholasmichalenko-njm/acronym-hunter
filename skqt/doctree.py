@@ -40,9 +40,11 @@ def place_of_key(key):
     return key[2:] if (key or "").startswith("p:") else None
 
 
-def name_of(place):
+def name_of(place, lib=None):
+    """The folder in words (lib: whose; a program's top folder says program, 4.337.0, call i)."""
     if place in (None, ""):
-        return "All folders" if place is None else ROOT_NAME
+        program = lib is not None and __import__("typemarks").side(lib) == "program"
+        return "All folders" if place is None else "The program's folder" if program else ROOT_NAME
     return "Kept elsewhere on this PC" if place == F.ELSEWHERE else place.replace("/", " > ")
 
 
@@ -106,7 +108,7 @@ def fill(page):
         for p in ("", F.ELSEWHERE):                       # only while something is there
             n = F.count(at, p)
             if n:
-                t.addTopLevelItem(_node(name_of(p), n, "p:" + p))
+                t.addTopLevelItem(_node(name_of(p, lib), n, "p:" + p))
         line = QTreeWidgetItem([""]); line.setFlags(Qt.NoItemFlags); line.setSizeHint(0, line.sizeHint(0).expandedTo(
             __import__("PySide6.QtCore", fromlist=["QSize"]).QSize(0, 8)))
         t.addTopLevelItem(line)
@@ -204,7 +206,7 @@ def after_fill(page, n):
     place = place_of_key(page.place_key)
     empty = place is not None and not n and bool(page.lib.all) and not page.search.text().strip()
     page.folder_empty.setText("Nothing in this folder yet. Drag documents onto it, select some and press Move to..., "
-                              "or press Add documents..." if empty else "")
+                              "or press Add Documents..." if empty else "")
     page.folder_empty.setVisible(empty)
     if empty:
         page.table.setVisible(False)
@@ -239,7 +241,7 @@ def new_folder(page, name=None, place=None):
         return ""
     parent = open_place(page) if place is None else place
     if name is None:
-        name, ok = QInputDialog.getText(page, "New folder", f"A folder in {name_of(parent)}:")
+        name, ok = QInputDialog.getText(page, "New folder", f"A folder in {name_of(parent, lib)}:")
         if not ok:
             return ""
     got = F.new_folder(lib, parent, name)
@@ -263,7 +265,7 @@ class PlaceDialog(QDialog):
         form = QFormLayout(self)
         self.place = QComboBox()
         for p in choices:
-            self.place.addItem(name_of(p), p)
+            self.place.addItem(name_of(p, page.lib), p)
         if other:                                  # 4.181.0 (DC5): one document can also go to another effort
             self.place.insertSeparator(self.place.count())
             self.place.addItem(OTHER, OTHER_KEY)
@@ -314,7 +316,7 @@ def move_to(page, place=None, ids=None):
     if n:
         diag.activity("library_moved", n=n)
         refill(page)
-        page.host.toast(f"{n} document" + ("" if n == 1 else "s") + f" moved to {name_of(place)}")
+        page.host.toast(f"{n} document" + ("" if n == 1 else "s") + f" moved to {name_of(place, lib)}")
     if stuck:
         page.host.status(f"{stuck} could not be moved (open in another program?). Close the file, then try again.")
     return n
@@ -350,7 +352,7 @@ def move_folder(page, place, parent=None):
             return ""
         parent = dlg.value()
     got = F.move_folder(page.lib, place, parent)
-    return _folder_done(page, place, got, f"Folder moved to {name_of(got)}" if got else "")
+    return _folder_done(page, place, got, f"Folder moved to {name_of(got, page.lib)}" if got else "")
 
 
 def delete_folder(page, place):
@@ -477,7 +479,7 @@ class MadePanel(QWidget):
         self.table.setRowCount(len(self.rows))
         for r, e in enumerate(self.rows):
             n = len(e["earlier"])
-            for c, val in enumerate((e["name"], name_of(e["place"]), e["when"], (f"{n} earlier" if n else ""))):
+            for c, val in enumerate((e["name"], name_of(e["place"], self.page.lib), e["when"], (f"{n} earlier" if n else ""))):
                 it = QTableWidgetItem(val)
                 it.setToolTip(e["path"] if c < 3 else "\n".join(os.path.basename(p) for p in e["earlier"]))
                 self.table.setItem(r, c, it)

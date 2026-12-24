@@ -120,7 +120,7 @@ def extras(page):
             out.append((f"{d['name']} (not read yet)", SCAN + d["id"]))
     for d in TL.suggested(page.host.ws, lib, TOOL):
         if _path(lib, d) and (not d.get("draft") or _path(lib, d).lower().endswith(".docx")):
-            kind = "Draft" if d.get("draft") else "Customer document"
+            kind = T.NAMES["draft" if d.get("draft") else "customer"]
             out.append((f"{d['name']} (suggested: {kind})", SCAN + d["id"]))
     out.append((ADD_WORDS, ADD))
     return out
