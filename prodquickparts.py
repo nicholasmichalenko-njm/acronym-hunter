@@ -66,6 +66,7 @@ def op_quick_parts(pkg, entries, parts_dir, one_gallery=False, std=None):
     want = {e["name"]: e for e in entries or [] if e.get("name") in copied}
     if copied:
         G.check_unique(pkg)
+        _remember(pkg, want, parts_dir)
     styles = sync_styles(pkg) if copied else {}
     follow = [n for n in copied if not (want.get(n) or {}).get("as_built") and not (want.get(n) or {}).get("made_here")]
     # (one built here already takes the standard's styles; its line sizes were chosen in the builder)
@@ -78,6 +79,39 @@ def op_quick_parts(pkg, entries, parts_dir, one_gallery=False, std=None):
             "styles_matched": styles.get("matched", 0), "fonts_followed": fonts, "field_changes": fields.get("field_changes", []),
             "captions_written": fields.get("captions", 0), "page_numbers_written": fields.get("pages", 0),
             "captions_left": fields.get("left", [])}
+
+
+def _remember(pkg, want, parts_dir):
+    """QP-4: each Quick Part just put in carries which one it is and what it looks like now (partmark). The look is
+    read from its own file, so a rename, a menu or a numbering rule changes no part."""
+    import partmark as PM
+    g, kept = G.gloss_part(pkg), {}
+    pkg.touch(g)
+    for x in G.entries(pkg):
+        e = want.get(x["name"])
+        if e is None:
+            continue
+        src = os.path.join(parts_dir or "", e.get("source") or "")
+        s = kept.setdefault(src, None) or Package(src)
+        kept[src] = s
+        try:
+            own = G.find(s, e.get("entry") or e["name"], e.get("entry_category")) if e.get("entry_category") is not None else \
+                G.find(s, e.get("entry") or e["name"])
+        except G.Refused:
+            own = next((y for y in G.entries(s) if y["name"] == (e.get("entry") or e["name"])), None)
+        if own is not None:
+            pkg.mark(x["el"])
+            body = x["el"].find("w:docPartBody", NS)
+            PM.stamp(body, e.get("part") or e["name"], PM.mark(s, G.gloss_part(s), own["el"].find("w:docPartBody", NS)), is_table(x))
+
+
+def is_table(x):
+    """A Quick Part that is a table design: its first thing is a table and it is not a header, a footer or a cover."""
+    if x.get("gallery") in ("hdrs", "ftrs", "coverPg", "wmks") or any(w in (x.get("category") or "").casefold() for w in ("header", "footer", "cover")):
+        return False
+    body = x["el"].find("w:docPartBody", NS)
+    first = next((c for c in body if c.tag == _w("tbl") or (c.tag == _w("p") and "".join(c.itertext()).strip())), None)
+    return first is not None and first.tag == _w("tbl")
 
 
 def _wanted(e, one_gallery):
@@ -185,7 +219,7 @@ def sync_styles(pkg):
     return {"added": added, "matched": matched}
 
 
-def as_design(path, name, kind="header"):
+def as_design(path, name, kind="header", part=""):
     """3.25.0: a Quick Part made into a part's header or footer, kept whole (its tables at their inch widths, tab stops,
     pictures and fields): {kind: xml, kind + "_media": [pictures]}, the shape the standard's hf_designs keep. The
     source file is only read. None when the Quick Part is not in it."""
@@ -198,7 +232,9 @@ def as_design(path, name, kind="header"):
     W = NS["w"]
     R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     root = etree.Element(f"{{{W}}}{'hdr' if kind == 'header' else 'ftr'}", nsmap={"w": W, "r": R})
-    body = hit["el"].find("w:docPartBody", NS)
+    body = copy.deepcopy(hit["el"].find("w:docPartBody", NS))
+    import partmark as PM                                # QP-6: a header made from a Quick Part remembers which one
+    PM.stamp(body, part or name, PM.mark(pkg, G.gloss_part(pkg), body))
     for ch in body:
         if etree.QName(ch).localname == "sectPr":
             continue

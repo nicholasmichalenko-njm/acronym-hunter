@@ -2355,7 +2355,7 @@ class StandardsPage(QWidget):
         e = next((x for x in entries if x["name"] == entry), None)
         if e is None:
             return None
-        d = QP.as_design(os.path.join(self.parts_dir(), e["source"]), e["name"], kind)
+        d = QP.as_design(os.path.join(self.parts_dir(), e["source"]), e["name"], kind, e.get("part") or "")
         if not d:
             self.host.status(f"{entry} is not in its kept file any more.")
             return None

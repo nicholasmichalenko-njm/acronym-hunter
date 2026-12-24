@@ -114,6 +114,8 @@ def link(path, template, version=None):
     if os.path.splitext(template)[1].lower() not in TEMPLATES or not os.path.isfile(template):
         return False
     template = os.path.abspath(template)
+    import partmark
+    partmark.tidy(path)                                # QP-4: the same Quick Part in two sections is remembered in both
     settings, rels, ct = _read(path, SETTINGS, RELS, "[Content_Types].xml")
     if not ct or not settings:                         # not a Word file, or one with no settings part: left as it is
         return False

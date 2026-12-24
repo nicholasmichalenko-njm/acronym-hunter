@@ -499,6 +499,8 @@ def make(std, folder, start_from="", word=None, when=None, progress=None, parts_
         say("Putting in each section's contents")
         rec = PCY.run_step(job, "Put in each section's contents", SC.op_section_contents, SC.ALLOWED, {"std": std})
         rec["key"] = "section_contents"
+    import partmark
+    partmark.tidy(job.copy)                          # QP-4: a part placed twice is remembered twice
     if word is not None:
         say("Updating fields in Word")
         try:
