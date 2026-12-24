@@ -12,7 +12,9 @@ WHATS_NEW = {
     "4.342.0": ["Submission Check and Check the Drafts now read a number such as Table 2-7 as one table. They used to read it as Tables 2 to 7, and "
                 "said tables were missing or never mentioned when they were fine.",
                 "Tables 2-1 to 2-6 counts as a mention of all six, and so does a list such as Tables 2-1, 2-2, and 2-3. Figures and exhibits "
-                "read the same way."],
+                "read the same way.",
+                "Copy Review no longer asks for an en dash in the number of a table, figure, exhibit, section, appendix or attachment (Table 2-1). Pages "
+                "3-5, 2027-2029 and 10-20 kg still get one."],
     "4.341.0": ["Copy Review and Word now work as one technical edit. After Review, and after each answer, the effort's data tells Word which findings no "
                 "macro can fix. Word's new Technical Edit window (Stationkeeper Macros 1.59.0) lists them under By Hand.",
                 "What was fixed in that window shows in Complete means and on the Overview, such as \"Done in Word, Dec 23, by Avery Finch: 41 fixed, 2 "
