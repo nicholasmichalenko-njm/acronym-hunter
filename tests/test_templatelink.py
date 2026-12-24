@@ -69,6 +69,18 @@ check("a template made elsewhere goes by its file name", TL.name_of(bare) == "Ho
 TL.link(doc, bare)
 check("and the document says that name, not the old one", TL.name_in(doc) == "House Look" and TL.linked(doc) == bare, TL.name_in(doc))
 
+# ---------------------------------------------------------------- Word calls a file damaged when two properties share a number
+nums = os.path.join(d, "numbers.docx")
+with open(doc, "rb") as f:
+    data = PT.with_properties(f.read(), {"StationkeeperMatrix": "Kestrel", "StationkeeperSetupPart": "Volume I"})
+with open(nums, "wb") as f:
+    f.write(data)
+TL.link(nums, tpl)
+with zipfile.ZipFile(nums) as z:
+    cx = z.read("docProps/custom.xml").decode()
+pids, held = [int(n) for n in re.findall(r'pid="(\d+)"', cx)], re.findall(r' name="([^"]+)"', cx)
+check("every property has a number of its own", len(pids) == len(held) == len(set(pids)) and min(pids) >= 2, cx)
+check("the setup's own properties are kept, each once", len(held) == len(set(held)) and {"StationkeeperMatrix", "StationkeeperSetupPart", TL.NAME} <= set(held), held)
 # ---------------------------------------------------------------- a copy beside the document, for an author on another PC
 far = os.path.join(d, "Templates"); os.makedirs(far)
 from_ = os.path.join(far, "Kestrel far.dotx"); shutil.copyfile(tpl, from_)
