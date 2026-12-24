@@ -6025,3 +6025,20 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     a list before 4.348.0 are not reopened.
   - To take the hard ones first (4.350.0): Decide > Filter > Show > Doubtful. The list has only the terms with a place in
     doubt, the least sure picture readings at the top, and a Why column. Each answer goes on to the next one down.
+
+SUGGEST MEANINGS (4.351.0)
+  - Decide > Suggest Meanings, after a scan. It never runs by itself. It lists every term still to decide with the meaning
+    it proposes. Nothing is added until you accept it.
+  - It compares three sources: your Acronym Databases, the customer's lists, and the text of every document Acronyms reads
+    (a meaning written beside the term, then words in a row with the same first letters).
+  - Strong: one meaning, on a list or written beside the term, and nothing disagrees. Accept All Strong adds them together,
+    and one Undo takes them all back.
+  - Check Each One: only the first letters match, there are several meanings, or the sources disagree. The row says which.
+    Pick a meaning or correct it, then Accept. Skip leaves the term to decide, and the next run offers it again.
+  - No Meaning Found: no list and no document has one. Type it, or leave the term to decide.
+  - Each meaning names its document and place, or its list, and shows the sentence with the matching words marked. Click the
+    place to open it in the Preview; Where It Is Used shows the acronym instead.
+  - Accept adds the term to the Effort List as any Add does, so a doubtful place stays To Decide. Terms of two letters are
+    not matched by first letters. A file that could not be read is named at the top.
+  - The lines on Decide that added every term with one database or customer meaning moved into this list. The Acronym Finder
+    keeps them.

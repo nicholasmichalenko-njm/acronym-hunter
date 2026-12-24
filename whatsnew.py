@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.351.0": ["Suggest Meanings on Decide: press it after the scan and it proposes a meaning for every term still to decide, from your databases, the "
+                "customer's lists and the documents. Each shows where it was found, with the sentence, and opens the page there.",
+                "Three groups: Strong (Accept All Strong takes them together, with one Undo), Check Each One, and No Meaning Found. Nothing is added "
+                "until you accept it. The two lines on Decide that added several at once are gone; this list does their work."],
     "4.350.0": ["Filter > Show > Doubtful on Decide lists only the terms with a place in doubt, the hardest first: picture readings (the least sure at "
                 "the top), then another meaning spelled out, a matching phrase, and several known meanings. The Why column says which.",
                 "While it is on, each answer and Next to Decide go on to the next one down that list. Back to every term to decide takes you out."],

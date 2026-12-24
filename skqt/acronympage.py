@@ -504,6 +504,10 @@ class AcronymPage(QWidget):
         return AS.one_customer(s.results, lambda d: status_ok(d, "To decide", A.status_kind(d.get("status", ""))))
 
     def show_bulk(self):
+        """The Acronym Finder's; on Decide, Suggest Meanings is the one place to accept several (4.351.0, his call a)."""
+        if not self.tool:
+            self.bulk.setVisible(False)
+            return []
         terms = self.one_customer()
         names = ", ".join(terms[:6]) + (f" and {len(terms) - 6} more" if len(terms) > 6 else "")
         got = ([f"<a href='add'>Add {len(terms)} with one customer meaning: {names}</a>"     # 4.151.0 (CL1): their list too

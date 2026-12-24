@@ -288,6 +288,7 @@ def install(page):
     page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
     from . import acrfilter as FI
     page.b_filter = bar.add("Filter", lambda: FI.open_menu(page), "Show another kind of term, or one document's terms")
+    __import__("skqt.suggestmeanings", fromlist=["x"]).install(page, bar)      # 4.351.0 (SM-A): a review list, when he asks
     __import__("skqt.acrkey", fromlist=["x"]).install(page, bar)      # 4.310.0: the color key, on a click
     page.decide_bar = bar
     head = page.head_w.layout()

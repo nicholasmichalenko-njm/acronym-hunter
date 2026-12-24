@@ -29,7 +29,7 @@ PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "
 LEGEND = ("Yellow: the term (the one selected is filled). Green: the scan's other readings. Orange: typed text on a PDF page. "
           "Click a box to see what the scan read there. Drag to draw a box around text (Read this area again reads only "
           "that part); right-drag, or hold Space and drag, to move the picture.")
-_CACHE = {}               # (path, source label) -> (QImage, lines, typed hits); the session's pictures
+_CACHE = {}               # (path, source label, term) -> (QImage, lines, typed hits); the session's pictures
 _SOURCES = {}             # path -> [(label, loader)]
 _ALIVE = []               # reading jobs until they finish (never dropped while running)
 
@@ -365,7 +365,7 @@ def prefetch(term, locs, path_of):
             if idx is None:
                 continue
             label, loader = srcs[idx]
-            key = (path, label)
+            key = (path, label, term)
             if key in _CACHE or any(getattr(w, "_key", None) == key for w in _ALIVE):
                 return None
             from .progress import JobWorker
@@ -640,7 +640,7 @@ class FoundView(QWidget):
                 page_line(self, path, loc)                                         # 4.136.0 (P1): its page
                 return self._controls()
             label, loader = srcs[idx]
-            key = (path, label)
+            key = (path, label, self.term)                   # 4.351.0: a page's typed finds are the term's own
             if key in _CACHE:
                 return self._paint(*_CACHE[key])
             self.state = "reading"
