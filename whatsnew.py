@@ -21,8 +21,7 @@ WHATS_NEW = {
     "4.345.0": ["Copy Review now checks ranges and lists of tables, figures, exhibits and sections, such as Tables 2-1 through 2-6. It lists one with "
                 "a number typed by hand, one that runs backwards or mixes kinds, and one that names a table that is not there.",
                 "Cross-reference ranges is a new rule on Rules: through (your pick of 2026-12-23), to, or an en dash.",
-                "Accept sends the whole range to Word. Making every number in it live needs the next Stationkeeper Macros release. Until then, Word lists it as "
-                "skipped.",
+                "Accept sends the whole range to Word. Apply Cross-reference Fixes, in Stationkeeper Macros 1.67.0, makes every number in it live.",
                 "Typed references such as Fig. 2-1 and Table A-1 are found too, and an appendix or a volume when it is one of the draft's own headings.",
                 "Choose target... puts the caption that says what the sentence says ahead of the one with the old number."],
     "4.344.0": ["Quick Parts, one page: each row has its picture, name, category and the menu it has in Word. Rename changes the name in every template made from "
