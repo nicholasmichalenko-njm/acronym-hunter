@@ -5,8 +5,8 @@ Smart curls double quotes, single quotes and apostrophes, one that starts a word
 or inches after a numeral stays straight (12" pipe, 6'2"). Straight takes every curl out. Hidden words are never touched.
 The Technical Edit window in Word reads the same rule the same way (Stationkeeper Macros, SKW_TeText: change both).
 
-marks(text, way, hide) -> [(start, end, the right mark, why)], one for each wrong mark, in order. hide: [(start, end)] of
-the hidden words. Rules only (No AI); nothing leaves the PC."""
+marks(text, way, hide, gaps) -> [(start, end, the right mark, why)], one for each wrong mark, in order. hide: [(start, end)]
+of the hidden words; gaps: where a tab or a line break stands that the text leaves out (a mark after one opens). Rules only (No AI); nothing leaves the PC."""
 import re
 
 SMART, STRAIGHT = "Smart", "Straight"
@@ -71,11 +71,15 @@ def _smart(text):
     return out
 
 
-def marks(text, way=SMART, hide=()):
+def marks(text, way=SMART, hide=(), gaps=()):
     if way == STRAIGHT:
         got = [(m.start(), m.end(), '"' if m.group(0) in LD + RD else "'") for m in re.finditer(f"[{LD}{RD}{LS}{RS}]", text)]
     elif '"' in text or "'" in text or LS in text:
-        way, got = SMART, _smart(text)
+        way, whole, cut = SMART, text, sorted(gaps, reverse=True)
+        for g in cut:
+            whole = whole[:g] + "\t" + whole[g:]
+        back = [i for i in range(len(text) + 1) for _ in range(1 + cut.count(i))]        # a place in whole -> its place in text
+        got = [(back[a], back[a] + 1, new) for a, _b, new in _smart(whole)]
     else:
         return []
     return [(a, b, new, WHY[way]) for a, b, new in got if not any(s < b and a < e for s, e in hide)]

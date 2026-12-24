@@ -50,6 +50,10 @@ check("Smart: an inch mark inside a quotation stays", fixed('He said "a 12" pipe
 check("Smart: hidden words are never touched", TQ.marks('see "this" and "that"', "Smart", ((4, 10),)) == TQ.marks('see "this" and "that"', "Smart")[2:]
       and len(TQ.marks('see "this" and "that"', "Smart", ((4, 10),))) == 2)
 
+check("Smart: a mark after a tab or a line break the text leaves out opens", TQ.marks('Item"ready"now"go"', "Smart", (), (4, 14))
+      == [(4, 5, "\u201c", TQ.WHY["Smart"]), (10, 11, "\u201d", TQ.WHY["Smart"]), (14, 15, "\u201c", TQ.WHY["Smart"]), (17, 18, "\u201d", TQ.WHY["Smart"])],
+      TQ.marks('Item"ready"now"go"', "Smart", (), (4, 14)))
+
 # ---- Straight
 check("Straight: every curl is made straight", fixed("\u201cReady\u201d and the crew\u2019s \u201890s \u2018plan\u2019", "Straight") == "\"Ready\" and the crew's '90s 'plan'")
 check("Straight: straight ones are left", TQ.marks("\"Ready\" and the crew's 5' mast", "Straight") == [])
@@ -99,6 +103,19 @@ SIX = ("doubled", "spaces", "space_punct", "serial_comma", "numbers_small", "num
 check("the six rows, and quotes, name the Technical Edit window", all("Word: Technical Edit window" in RS.WRITING_META[x][2] for x in SIX + ("quotes",)),
       [RS.WRITING_META[x][2] for x in SIX])
 check("no row says only Technical Edit", not [k for k, m in RS.WRITING_META.items() if m[2].endswith("Word: Technical Edit")])
+
+# ---- the numbers and spaces the Technical Edit window fixes: only what reads right once it is fixed
+def says(rule, text):
+    return [(x["hit"], x["fix"]) for x in run([para(0, text)]) if x["rule"] == rule]
+
+
+for text, want in (("We keep twelve crews.", [("twelve", "12")]), ("We keep one hundred crews and Two hundred kits.", [("one hundred", "100"), ("Two hundred", "200")]),
+                   ("We keep several hundred crews.", []), ("We keep a hundred crews.", []), ("We fly twenty thousand hours.", []), ("We fly one hundred and ten hours.", []),
+                   ("We fly one hundred twenty hours.", []), ("We fly twenty-five hours.", []), ("A ten-day course runs.", [("ten", "10")]), ("Between ten and twenty crews fly.", [("ten", "10"), ("twenty", "20")])):
+    check(f"Numbers 10 and up: {text}", says("numbers_large", text) == want, says("numbers_large", text))
+for text, want in (("We keep 7 engineers here.", [("7", "seven")]), ("The mast is 6' tall and 5\u201d wide.", []), ("It turns 5\u00b0 left.", []), ("It turns 5 \u00b0 left at 3 % power.", []), ("We fly 3\u20135 hours.", []), ("We fly 3\u2014at most\u2014hours.", [])):
+    check(f"Numbers one to nine: {text}", says("numbers_small", text) == want, says("numbers_small", text))
+check("A space before punctuation: spaced dots are left", says("space_punct", "and so on . . . then it ends .") == [(" .", ".")], says("space_punct", "and so on . . . then it ends ."))
 
 print(f"{sum(checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

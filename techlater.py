@@ -149,7 +149,7 @@ def punctuation(p, on, add, values, us):
     if way:
         import techquotes as TQ
         moved = {m.start() for m in PUNCT_OUT.finditer(t)} if on("quote_punct") and not p.get("heading") and not p.get("table") else ()
-        for a, b, fix, why in TQ.marks(t, way, p.get("hide") or ()):
+        for a, b, fix, why in TQ.marks(t, way, p.get("hide") or (), p.get("gaps") or ()):
             if a not in moved:                             # quote_punct makes that one right as it moves it
                 add("quotes", p["i"], a, b, fix, why)
     if p.get("heading") or p.get("table"):

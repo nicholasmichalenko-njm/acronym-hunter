@@ -24,6 +24,11 @@ NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
         "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
         "eighty": 80, "ninety": 90, "hundred": 100}
+# 4.339.0: "one hundred" is one number; "several hundred" is no count, and "twenty thousand" or "one hundred and ten" stay whole
+_W19, _BIG = "|".join(NUMBER_WORDS[1:]), "hundred|thousand|million|billion"
+_W10 = "|".join(w for w in TENS if w != "hundred")
+_LARGE = re.compile(rf"\b(?:({_W19}) hundred\b(?! (?:and )?(?:{_W19}|{_W10}|{_BIG})\b)|({_W10})\b(?![- ](?:{_W19})\b)(?! (?:{_BIG})\b))", re.I)
+_LARGE_IN = re.compile(rf"(?:\b(?:{_BIG})(?: and)?|\b(?:{_W19}|{_W10}))[ -]$", re.I)
 UNITS = r"(?:kg|km|cm|mm|nm|µm|um|m|g|mg|lb|lbs|ft|in|V|mV|kV|W|kW|MW|A|mA|Hz|kHz|MHz|GHz|dB|dBW|dBm|s|ms|µs|us|min|hr|h|K|°C|°F|Mbps|Gbps|kbps|MB|GB|TB|N|Pa|kPa|psi)"
 WORDY = {"in order to": "to", "due to the fact that": "because", "at this point in time": "now", "in the event that": "if",
          "prior to": "before", "subsequent to": "after", "a number of": "several", "the majority of": "most",
@@ -93,7 +98,7 @@ def read(path):
         num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
         out.append({"i": i, "text": text, "style": sid, "heading": head, "table": table,
                     "outline": int(ol.get(W + "val")) if ol is not None else None,
-                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p)})
+                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p), "gaps": _gaps(p)})
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
@@ -108,6 +113,17 @@ def _hidden(p):
         if n and v is not None and v.get(W + "val") not in ("0", "false", "off"):
             out.append((pos, pos + n))
         pos += n
+    return out
+
+
+def _gaps(p):
+    """Where a tab or a line break stands in the paragraph's text, which leaves them out (4.339.0)."""
+    out, pos = [], 0
+    for e in p.iter(W + "t", W + "tab", W + "br"):
+        if e.tag == W + "t":
+            pos += len(e.text or "")
+        elif e.getparent().tag == W + "r" and pos:
+            out.append(pos)
     return out
 
 
@@ -355,7 +371,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             for m in re.finditer(r"(?<=\S)  +(?=\S)", t):
                 _f(out, "spaces", p, m.start(), m.end(), " ", "One space between words.", section=sec)
         if on("space_punct"):
-            for m in re.finditer(r"(?<=\w)\s+([,.;:])(?=\s|$)", t):
+            for m in re.finditer(r"(?<=\w)\s+([,.;:])(?=\s|$)(?!\s\.)", t):
                 _f(out, "space_punct", p, m.start(), m.end(), m.group(1), "No space before punctuation.", section=sec)
         if on("unmatched") and (t.count("(") != t.count(")") or t.count("“") != t.count("”") or t.count('"') % 2):
             _f(out, "unmatched", p, 0, min(len(t), 40), "Close it", "A parenthesis or quote opens and does not close.", hit=t[:40])
@@ -396,7 +412,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                 _f(out, "unit_space", p, m.start(), m.end(), f"{m.group(1)} {m.group(2)}", "A space between a number and its unit.", section=sec)
         # Chicago (with numbers one to nine spelled out)
         if on("numbers_small") and not p["table"] and not p["heading"]:
-            for m in re.finditer(r"(?<![\w.,$/-])([1-9])(?![\w.,%/:-])(?!\s*(?:" + UNITS + r"|percent|%)\b)", t):
+            for m in re.finditer(r"(?<![\w.,$/\u2013\u2014-])([1-9])(?![\w.,%/:'\"\u2019\u201d\u00b0\u2013\u2014-])(?!\s*(?:" + UNITS + r"|percent)\b)(?!\s*[%\u00b0])", t):
                 before = t[max(0, m.start() - 12):m.start()]
                 if re.search(r"(Figure|Table|Exhibit|Section|Volume|Appendix|Attachment|page|para|p\.|No\.|Rev|Phase|Step|Level|Tier|Option|CLIN|Item)\s*$", before, re.I):
                     continue
@@ -408,10 +424,11 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                     continue
                 _f(out, "numbers_small", p, m.start(), m.end(), NUMBER_WORDS[int(m.group(1))], "One to nine spelled out in running text.", section=sec)
         if on("numbers_large") and not p["table"]:
-            for m in re.finditer(r"\b(" + "|".join(TENS) + r")\b(?![- ](?:one|two|three|four|five|six|seven|eight|nine))", t, re.I):
-                if m.start() == 0 or re.search(r"[.!?]\s+$", t[:m.start()]):
+            for m in _LARGE.finditer(t):
+                if m.start() == 0 or re.search(r"[.!?]\s+$", t[:m.start()]) or _LARGE_IN.search(t[:m.start()]):
                     continue
-                _f(out, "numbers_large", p, m.start(), m.end(), str(TENS[m.group(1).lower()]), "10 and up as numerals.", section=sec)
+                n = 100 * NUMBER_WORDS.index(m.group(1).lower()) if m.group(1) else TENS[m.group(2).lower()]
+                _f(out, "numbers_large", p, m.start(), m.end(), str(n), "10 and up as numerals.", section=sec)
         if on("serial_comma"):
             for m in re.finditer(r"\b(\w+), (\w+(?: \w+)?) (and|or) (\w+)", t):
                 if "," not in m.group(2):
