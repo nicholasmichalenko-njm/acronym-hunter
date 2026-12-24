@@ -88,6 +88,13 @@ check("a bookmark with the same id as ours keeps its start and its end", "_SKP_"
 plain = os.path.join(tmp, "Plain.docx"); b = Builder(); b.p("Approach", "Heading 1"); b.doc.save(plain)
 check("a file with no tag has nothing listed and nothing taken out", LO.check(plain)["counts"][LO.PROPS] == 0 and SS.strip(plain)["tags"] == 0)
 
+hurt = os.path.join(tmp, "Hurt.docx")
+with zipfile.ZipFile(hurt, "w") as z:
+    z.writestr("word/header1.xml", "<w:hdr _SKP_ ")
+    z.writestr("word/document.xml", f'<w:document {W}><w:body><w:p><w:bookmarkStart w:id="1" w:name="{PART}"/><w:bookmarkEnd w:id="1"/></w:p></w:body></w:document>')
+import sktags
+check("a damaged part does not stop the others being read", sktags.found(hurt) == {PART: 1}, sktags.found(hurt))
+
 n = sum(checks)
 print(f"SK TAGS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

@@ -5,7 +5,8 @@ setup style, the SK styles themselves once nothing uses them, and the Stationkee
 Bookmarks, comment anchors and section breaks inside a removed paragraph are kept (moved to the paragraph beside it),
 so the TOC's bookmarks and the page layout stay whole. The volume read is never changed: the result is a new file.
 
-strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n, "tags": n}
+strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n, "tags": n,
+                          "references": n}
 3.86.0: the references and notes for authors Make the setup put on the headings as Word comments (by Stationkeeper)
 come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory)
 and, from 4.353.0, of the headings (sectiontags).
@@ -106,6 +107,7 @@ def strip(src, out=None):
         data["word/styles.xml"] = etree.tostring(styles_root, xml_declaration=True, encoding="UTF-8", standalone=True)
     import setupcomments as SCM                          # 3.86.0: the references for authors, as Word comments
     comments = SCM.strip_tree(data)
+    references = 0
     import sktags
     for n in names:                                      # 4.353.0 (HT-1): last, when each bookmark is where it stays
         if re.match(r"word/.*\.xml$", n) and sktags.PREFIX.encode() in data[n]:
@@ -117,7 +119,8 @@ def strip(src, out=None):
     if "word/settings.xml" in data:                      # 4.347.0 (RF-3): what Update Field Codes remembers of the references
         import refmemory, sectiontags
         sroot = etree.fromstring(data["word/settings.xml"], parser=_parser())
-        if refmemory.strip(sroot) + sectiontags.strip(sroot):
+        references, headings = refmemory.strip(sroot), sectiontags.strip(sroot)
+        if references or headings:
             data["word/settings.xml"] = etree.tostring(sroot, xml_declaration=True, encoding="UTF-8", standalone=True)
     props = 0
     if "docProps/custom.xml" in data:
@@ -134,4 +137,4 @@ def strip(src, out=None):
             zout.writestr(n, data[n])
     os.replace(tmp, out)
     return {"out": out, "paragraphs": total, "styles": gone_styles, "properties": props, "by_style": counts, "comments": comments,
-            "tags": tags}
+            "tags": tags, "references": references}

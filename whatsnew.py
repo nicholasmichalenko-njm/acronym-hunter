@@ -17,7 +17,7 @@ WHATS_NEW = {
                 "the table of contents reads the same as the page."],
     "4.347.0": ["Rules > Field recipes has Field by What It Does...: a list in plain words, such as Page 3 of 12 for this volume, The heading this page is in, "
                 "First and last term on this page, and Table number by chapter.",
-                "Each one shows a sample and asks only what it needs. The code is written for you; See the code shows it.",
+                "Each one shows a sample and asks only what it needs. The code is written for you, and the button See the code shows it.",
                 "Add to Quick Parts puts it on the open effort's Quick Parts, or the Global ones, and on Field recipes so the checks know it.",
                 "Word has the same list: Insert Field Code, in Stationkeeper Macros 1.67.0. Cross-references have a tool of their own there, Insert Cross-reference: one table, figure or "
                 "exhibit, with or without its page, a first through a last, or a list.",

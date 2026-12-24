@@ -171,7 +171,7 @@ def joined(path, base):
     try:
         with zipfile.ZipFile(path) as z:
             root = _parse(z.read("word/settings.xml"))
-    except (KeyError, OSError, zipfile.BadZipFile):
+    except (KeyError, OSError, zipfile.BadZipFile, SyntaxError):      # SyntaxError: lxml's own error for a damaged part
         return ""
     got = {}
     for v in root.iter(W + "docVar"):

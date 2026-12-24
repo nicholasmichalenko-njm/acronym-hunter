@@ -30,7 +30,10 @@ def found(path):
             data = z.read(n)
             if PREFIX.encode() not in data:
                 continue
-            root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False))
+            try:
+                root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False))
+            except etree.XMLSyntaxError:                       # a damaged part: the others are still read
+                continue
             for b in root.iter(W + "bookmarkStart"):
                 nm = b.get(W + "name") or ""
                 if nm.startswith(PREFIX):
