@@ -14,7 +14,8 @@ from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
 TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1); MP1: one Effort entry by this name, its three pages tabs
-FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
+FORMATTING = "Template"      # 4.333.0 (TS-2): the open effort's own set; its heading is the effort's name (setplace.heading)
+EVERY = "Every Effort and Program"            # 4.333.0: the Global sets and the Global Lists
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
 # words parts the two from the tools below. MP1 (claude/stationkeeper-effort-menu-direction.md section 6, call b): the line
@@ -122,15 +123,15 @@ def _rule(rv):
 
 def build(w, rv, rail, beta):
     """The menu's entries into the rail's layout; w.step_btns maps each entry to its button. 4.60.0: Quick tools, a
-    line, the effort switcher and the effort's pages (no numbers, no heading), a line, Standards and Formatting under
-    its heading, then Settings at the bottom."""
+    line, the effort switcher and the effort's pages (no numbers, no heading), a line, the effort's own set under
+    its name, the Global sets and lists, then Settings at the bottom."""
     w.board = None
     w.group_heads, w.group_items, w.menu_line = {}, {}, None
     for group, items in rail:
         th = None
         if group == RAIL_HEAD:
             _rule(rv); rv.addWidget(w.rail_effort)
-        elif group == FORMATTING:
+        elif group in (FORMATTING, EVERY):
             _rule(rv)
             th = QLabel(group.upper()); th.setObjectName("railPathHead")
             th.setStyleSheet(f"QLabel#railPathHead{{color:{D.tokens()['rail_group']};font-size:11px;letter-spacing:1px;padding:10px 6px 2px 6px;background:transparent;}}")
@@ -230,12 +231,12 @@ def refresh_access(w, rail_of, members):
         items = w.group_items.get(RAIL_HEAD, [])
         at = next((i for i, b in enumerate(items) if b.key == LINE_BEFORE), -1)
         line.setVisible(at > 0 and any(not b.isHidden() for b in items[:at]) and any(not b.isHidden() for b in items[at:]))
-    for grp in (FORMATTING,):                                        # 4.28.0: a heading goes when none of its entries show (MP1: no Technical Editing heading)
+    for grp in (FORMATTING, EVERY):                                        # 4.28.0: a heading goes when none of its entries show (MP1: no Technical Editing heading)
         th = getattr(w, "group_heads", {}).get(grp)
         if th is not None:
             th.setProperty("wanted", any(not b.isHidden() for b in w.group_items[grp]))
             th.setVisible(th.property("wanted") and not getattr(w, "rail_mini", False))   # 4.258.0: no heading collapsed
-    show_open(w)
+    show_open(w); show_heading(w)
     refresh_steps(w)
     return prof
 
@@ -244,6 +245,16 @@ def until_work(w):
     """4.60.0 (Nicholas 2026-11-23: "I don't want them to disappear or appear just because an effort has been created"):
     no entry waits for work any more. With nothing open an effort's page says so and offers the way in."""
     return set()
+
+
+def show_heading(w):
+    """The open effort's name over its three pages, cut to the menu's width."""
+    th = getattr(w, "group_heads", {}).get(FORMATTING)
+    if th is not None:
+        from . import setplace as SP
+        said = SP.heading(w)
+        room = max(120, getattr(w, "rail_width", 232) - 36)
+        th.setText(th.fontMetrics().elidedText(said.upper(), Qt.ElideMiddle, room)); th.setToolTip(said)
 
 
 def show_open(w):

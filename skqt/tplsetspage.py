@@ -1,0 +1,208 @@
+"""Template Sets (4.333.0, TS-2; claude/stationkeeper-template-sets-direction.md, his cards of 2026-12-22): every Global
+template set as a card, with who uses it; New Set and Duplicate; and the set each effort and program has of its own. A
+set is the recipe for a Word template, and what the app and the macros check a document against.
+
+Rules only (No AI); nothing leaves the PC."""
+import html
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QScrollArea,
+                               QVBoxLayout, QWidget)
+
+import diag
+import effortformat as EFM
+import effortset as ES
+import globalsets as GSS
+import prodrules as PRL
+from . import design as D, setplace as SP
+from .adaptive import FlowLayout
+
+CARD_W = 330
+
+
+def used_words(names):
+    if not names:
+        return "Not used yet."
+    return f"Used by {names[0]}" + (f" and {len(names) - 1} more." if len(names) > 1 else ".")
+
+
+def pt(v):
+    try:
+        return f"{float(v):g} pt"
+    except (TypeError, ValueError):
+        return "not set"
+
+
+def glance(std):
+    """(the line a card says its sizes in, the heading's font and color)."""
+    get = lambda k: EFM.value(std, k)
+    h1 = (std.get("style_defs") or {}).get("Heading 1") or {}
+    return (f"Body {pt(get('body_size'))}, tables {pt(get('table_size'))}, captions {pt(get('caption_size'))}",
+            h1.get("font") or get("body_font") or "", h1.get("color") or "")
+
+
+class SetsPage(QWidget):
+    def __init__(self, host):
+        super().__init__()
+        self.setObjectName("page")
+        self.host, self.cards, self.effort_cards, self.source = host, {}, {}, None
+        outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0)
+        sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame); outer.addWidget(sc)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        body = QWidget(); sc.setWidget(body)
+        v = QVBoxLayout(body); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
+        top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
+        self.line = D.label("Each effort or program starts from one of these sets.", "muted"); top.addWidget(self.line, 1)
+        self.b_new = D.button("New Set", "primary", lambda: self.ask("New Set")); top.addWidget(self.b_new)
+        v.addWidget(self._form())
+        v.addWidget(D.label("Global Sets", "title", wrap=False))
+        self.box = QWidget(); self.flow = FlowLayout(self.box, D.SPACE["m"]); v.addWidget(self.box)
+        self.own_head = D.label("Effort and Program Sets", "title", wrap=False); v.addWidget(self.own_head)
+        self.own_box = QWidget(); self.own_flow = FlowLayout(self.own_box, D.SPACE["m"]); v.addWidget(self.own_box)
+        v.addStretch(1)
+
+    # ------------------------------------------------------------------ the form
+    def _form(self):
+        self.form = D.Card("New Set")
+        g = QGridLayout(); g.setHorizontalSpacing(D.SPACE["m"]); g.setVerticalSpacing(D.SPACE["s"]); self.form.body.addLayout(g)
+        self.f_name = QLineEdit(); self.f_name.setMaxLength(GSS.NAME_MOST); self.f_name.setAccessibleName("Name")
+        self.f_name.returnPressed.connect(lambda: self.create())
+        self.f_for = QComboBox(); self.f_for.setAccessibleName("For")
+        for k, t in GSS.FOR:
+            self.f_for.addItem(t, k)
+        self.f_from = QComboBox(); self.f_from.setAccessibleName("Start with the values from")
+        for i, (t, w) in enumerate((("Name", self.f_name), ("For", self.f_for), ("Start with the values from", self.f_from))):
+            w.setFixedWidth(320); g.addWidget(D.label(t, "label", wrap=False), i, 0); g.addWidget(w, i, 1, Qt.AlignLeft)
+        g.setColumnStretch(1, 1)
+        self.f_why = self.form.add(D.label("", None)); self.f_why.setVisible(False)
+        D.themed(self.f_why, lambda t: f"color:{t['crit']}")
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); self.form.body.addLayout(row)
+        self.f_make = D.button("Create Set", "primary", lambda: self.create())
+        row.addWidget(self.f_make); row.addWidget(D.button("Cancel", None, lambda: self.close_form())); row.addStretch(1)
+        self.form.setVisible(False)
+        return self.form
+
+    def ask(self, title, src=GSS.FIRST, name="", for_="efforts"):
+        """The form, for a new set or a copy of one."""
+        self.form.title.setText(title)
+        self.f_from.clear()
+        for s in GSS.sets(self.host.config_dir):
+            self.f_from.addItem(s["name"], s["id"])
+        self.f_from.setCurrentIndex(max(0, self.f_from.findData(src)))
+        self.f_for.setCurrentIndex(max(0, self.f_for.findData(for_)))
+        self.f_name.setText(name); self.f_why.setVisible(False)
+        self.form.setVisible(True); self.b_new.setVisible(False)
+        self.f_name.setFocus(); self.f_name.selectAll()
+
+    def close_form(self):
+        self.form.setVisible(False); self.b_new.setVisible(True)
+
+    def create(self):
+        """Makes the set and opens it. Returns it, or None with the reason under the form."""
+        try:
+            s = GSS.new(self.host.config_dir, self.f_name.text(), self.f_for.currentData(), self.f_from.currentData())
+        except ValueError as e:
+            self.f_why.setText(str(e)); self.f_why.setVisible(True); self.f_name.setFocus()
+            return None
+        diag.activity("template_set_made")
+        self.close_form()
+        self.share()
+        SP.open_set(self.host, s["id"])
+        self.host.status(f"{s['name']} is made. A value you change here changes only this set.")
+        return s
+
+    def share(self):
+        __import__("skqt.globalview", fromlist=["x"]).share_now(self.host)
+
+    # ------------------------------------------------------------------ the cards
+    def refresh(self):
+        cfg = self.host.config_dir
+        GSS.ensure(cfg)
+        used = GSS.used_by(cfg, self.host.efforts)
+        for flow in (self.flow, self.own_flow):
+            while flow.count():
+                w = flow.takeAt(0).widget()
+                w.hide(); w.setParent(None); w.deleteLater()
+        self.cards, self.effort_cards = {}, {}
+        for s in GSS.sets(cfg):
+            c = self.cards[s["id"]] = self.set_card(s, used.get(s["id"]) or [])
+            self.flow.addWidget(c)
+        for sid, names in used.items():
+            for n in names:
+                self.effort_cards[n] = self.effort_card(n, sid)
+        for n in sorted(self.effort_cards, key=str.casefold):
+            self.own_flow.addWidget(self.effort_cards[n])
+        self.own_head.setVisible(bool(self.effort_cards)); self.own_box.setVisible(bool(self.effort_cards))
+
+    def _card(self, title):
+        c = D.Card(title); c.setFixedWidth(CARD_W)
+        return c
+
+    def set_card(self, s, names):
+        c = self._card(s["name"])
+        c.used = c.add(D.label(f"For {s['for']}. {used_words(names)}", "muted"))
+        c.used.setToolTip("\n".join(names[:40]))
+        try:
+            with ES.as_set(s["id"]):
+                words, font, color = glance(PRL.load(self.host.config_dir)["company"])
+        except Exception:  # noqa: BLE001  the card still opens the set
+            diag.swallowed(); words, font, color = "", "", ""
+        c.sample = QLabel("1.1 Technical Approach"); c.add(c.sample)
+        ink = f"color:{color if str(color).startswith('#') else '#' + str(color)};" if color and not D.is_dark() else ""
+        c.sample.setStyleSheet(f"font-family:'{html.escape(str(font))}';font-size:17px;font-weight:600;{ink}background:transparent")
+        c.sizes = c.add(D.label(words, None))
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); c.body.addLayout(row)
+        c.b_open = D.button("Open", None, lambda: SP.open_set(self.host, s["id"])); row.addWidget(c.b_open)
+        c.b_dup = D.button("Duplicate", None, lambda: self.ask(f"Duplicate {s['name']}", s["id"], f"{s['name']} Copy", s["for"])); row.addWidget(c.b_dup)
+        c.b_more = D.button("More", None, None); m = QMenu(c.b_more); c.b_more.setMenu(m); row.addWidget(c.b_more); row.addStretch(1)
+        m.addAction("Rename...").triggered.connect(lambda: self.rename(s["id"]))
+        if s["id"] != GSS.FIRST:
+            m.addAction("Remove...").triggered.connect(lambda: self.remove(s["id"]))
+        return c
+
+    def effort_card(self, name, sid):
+        c = self._card(name)
+        c.line = c.add(D.label(f"Made from {GSS.name_of(self.host.config_dir, sid)}. Only {name} uses it.", "muted"))
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); c.body.addLayout(row)
+        c.b_open = D.button("Open", None, lambda: self.open_effort(name)); row.addWidget(c.b_open); row.addStretch(1)
+        return c
+
+    def open_effort(self, name):
+        """An effort's own set: the effort opens when another one is open, on its Formatting."""
+        if self.host.effort_name != name and not self.host.open_with_progress(name):
+            return False
+        return self.host.rail_go("prodstd")
+
+    # ------------------------------------------------------------------ rename and remove
+    def rename(self, sid, name=None):
+        """Returns "" when renamed, else why not (None when nothing was typed)."""
+        cfg = self.host.config_dir
+        if name is None:
+            from PySide6.QtWidgets import QInputDialog
+            name, ok = QInputDialog.getText(self, "Rename the Set", "Name", text=GSS.name_of(cfg, sid))
+            if not ok:
+                return None
+        why = GSS.rename(cfg, sid, name)
+        if why:
+            self.host.status(why)
+            return why
+        diag.activity("template_set_renamed")
+        self.share(); self.refresh()
+        return ""
+
+    def remove(self, sid, sure=None):
+        """Takes a Global set out after a question that says who started from it. Their own sets stay."""
+        cfg = self.host.config_dir
+        name, names = GSS.name_of(cfg, sid), GSS.used_by(cfg, self.host.efforts).get(sid) or []
+        said = f"Remove {name}?"
+        if names:
+            more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+            said += f" {', '.join(names[:3])}{more} started from it and keep{'s' if len(names) == 1 else ''} every value."
+        if sure is None:
+            sure = QMessageBox.question(self, "Remove a Set", said + " This cannot be undone.") == QMessageBox.Yes
+        if not sure or not GSS.remove(cfg, sid):
+            return False
+        diag.activity("template_set_removed")
+        self.share(); self.refresh()
+        self.host.status(f"{name} is removed.")
+        return True

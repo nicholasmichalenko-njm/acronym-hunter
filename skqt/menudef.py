@@ -1,7 +1,7 @@
 """The menu as data (moved out of mainwin.py in 4.175.0 to keep that file within its size): the groups and their
 entries (RAIL), each entry's tabs (TABS), the entry and the group every page lights up (RAIL_OF, GROUP_OF), and the
 keys that open inside another page. mainwin imports every name here, so `skqt.mainwin.RAIL` still reads the same."""
-from .navrail import FORMATTING
+from .navrail import EVERY, FORMATTING
 
 # 4.60.0 (Nicholas 2026-11-23, Layout 1; DECISIONS.md): the same menu with or without an effort open; no numbers
 # 4.158.0 (QT2, claude/stationkeeper-acronyms-direction.md; his card of 2026-12-07, "Retire it, after programs get
@@ -10,11 +10,13 @@ from .navrail import FORMATTING
 # first, each one entry whose pages are tabs, then a line, then Drafts, Redlining and Submit. Technical Editing (TE1,
 # 4.229.0, a section of three pages) is one entry whose three pages are tabs (MP-Q1, "One entry, its pages as tabs")
 RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("acronyms", "Acronyms"),
-                    ("techedit", "Technical Editing"), ("graphicsreview", "Graphics Review"),   # 4.285.0 (GI-A, call c)
+                    ("techedit", "Technical Editing"), ("rules", "Rules"),   # 4.333.0 (TS-2; his card 2026-12-22 20:27 MT, "Its own entry, under Technical Editing")
+                    ("graphicsreview", "Graphics Review"),   # 4.285.0 (GI-A, call c)
                     ("drafts", "Drafts"), ("redline", "Redlining"), ("deliverables", "Submit")]),   # MP1: the line is above Drafts (navrail.LINE_BEFORE)
-        # 4.175.0 (RA1): no Global Standards entry (every standards page has the switch, skqt/stdbar.py); Formatting is an entry
-        (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
-                      ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global Lists")]),
+        # 4.333.0 (TS-2, claude/stationkeeper-template-sets-direction.md): the open effort's own set under its name (setplace.heading);
+        # Page Layout is part of Formatting, Templates of the set; the Global sets are Template Sets, beside Global Lists
+        (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts")]),
+        (EVERY, [("tplsets", "Template Sets"), ("refs", "Global Lists")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
 STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps of 4.0.0, after Overview (MP1: not all entries now)
 SWITCHER = [("efforts", "Efforts and Programs"), ("mywork", "My Work")]
@@ -58,7 +60,7 @@ SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "s
 HEAD_OF.update({k: HEAD_OF[t] for k, t in SHOWN_AS.items()})
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
-TEAM, TEMPLATES = ("rules", "audit", "refs"), ("styles", "designs", "formatstd", "templates")   # 4.28.0: the standards have their own group
+TEAM, TEMPLATES = ("rules", "audit", "refs"), ("styles", "prodstd", "designs")   # 4.28.0: the standards have their own group
 # the menu entry each page lights up
 ENTRIES = tuple(k for _g, items in RAIL for k, _t in items)
 RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
@@ -68,13 +70,14 @@ RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.
 RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "assign", "setup": "assign", "structure": "assign", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "assign", "prove": "assign"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
-RAIL_OF.update({"effortfmt": "prodstd", "globalstd": "styles", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
+RAIL_OF.update({"effortfmt": "prodstd", "globalstd": "tplsets", "qpstd": "designs", "layoutstd": "prodstd", "formatstd": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
+RAIL_OF.update({k: "prodstd" for k in ("templates", "tplprofiles", "profiles")})   # 4.333.0: reached from a set
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
 VIEWS = {}                     # 3.90.0 views of Review's maps; 4.3.0: place, crosswalk and prove are the Shred page (placemode)
 BETA = {"fixcopy", "applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
 STANDARDS = tuple(k for g, items in RAIL if g == FORMATTING for k, _t in items)   # 4.229.0: by name
-GROUP_OF = {k: (FORMATTING if e in STANDARDS else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; the group only for the standards
+GROUP_OF = {k: (FORMATTING if e in STANDARDS else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; 4.333.0: setplace.crumb says it
 GROUP_OF.update({"settings": "", "efforts": "", "mywork": "", "tools": "", "team": ""})
 
 

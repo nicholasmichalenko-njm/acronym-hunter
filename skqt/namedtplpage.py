@@ -97,7 +97,7 @@ class NamedTemplatesPage(QWidget):
         self.empty = D.EmptyState("No templates yet", "A template is a name and a pick: a page setup, numbering, style sets, Quick Parts "
                                   "and the pages a document starts with. Build it once; an effort then picks it for a volume in Setup.",
                                   "Add...", lambda: self.new())
-        v.addWidget(self.empty)
+        v.addWidget(self.empty, 1)
 
     def can_change(self):
         """4.43.1 (ST47, ST48): proposal managers and production leads build, change and archive; everyone looks and exports."""

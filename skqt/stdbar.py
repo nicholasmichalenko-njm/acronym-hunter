@@ -1,16 +1,16 @@
-"""The bar at the top of every standards page (4.175.0, RA1 of claude/stationkeeper-the-record-and-the-app-direction.md,
-sections 5b to 5e; Nicholas's card answers of 2026-12-10: "A switch on each standards page", "A line on every
-standards page", "Three buttons, same on every page", "Refuse it, and the app lists misses").
+"""The bar at the top of every page of a template set, of Rules and of Global Lists (4.175.0, RA1 of
+claude/stationkeeper-the-record-and-the-app-direction.md, 5b to 5e; 4.333.0, TS-2 of
+claude/stationkeeper-template-sets-direction.md: the switch Global Standards | This effort is gone, because the menu's
+pages are the effort's own and a Global set is opened from Template Sets).
 
-  the switch    Global Standards | This effort. It names the workbook a change goes to. With an effort open a
-                standards page opens on This effort; with none only Global Standards shows. The side stays while the
-                person moves between standards pages and goes back to This effort when they leave them (entering).
-                A save to the Global Standards is still shared at once (globalview.share_now).
-  the line      "Global Standards, version 14. 3 of 4 people are on it." It opens who has it, and Use it now.
-  three buttons Add..., Bring in from a Word file..., Open in Excel: each shown where the page does it
-                (the page's std_actions()).
-  the notices   how many cells of the workbook the app could not use (it opens the list: tab, row, column, what was
-                typed, what is allowed) and how many columns of the person's own the workbook holds.
+  an effort's page      "Starts from the Global set Efforts", a link to that set; the workbook a change goes to.
+  a Global set's page   All Sets, and Styles, Formatting and Quick Parts as tabs; the workbook, and the version line:
+                        who has it, and Use it now. A save is shared at once (globalview.share_now).
+  Rules                 the effort's, and one link to the rules for every effort and program.
+  the buttons           Add..., Bring in from a Word file..., Open in Excel: each shown where the page does it
+                        (the page's std_actions()).
+  the notices           how many cells of the workbook the app could not use (it opens the list: tab, row, column, what
+                        was typed, what is allowed) and how many columns of the person's own the workbook holds.
 
 Setup of the shared folder stays in Settings. Rules only (No AI); nothing leaves the PC."""
 import os
@@ -21,38 +21,20 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QHBoxLayout, 
 
 import diag
 import effortset as ES
-from . import design as D, effortsetview as EV
+from . import design as D, effortsetview as EV, setplace as SP
 
-PAGES = frozenset(EV.STANDARDS | {"refs", "effortfmt"})   # 4.305.0 (SF-3): effortfmt, the effort's side of Formatting
+PAGES = frozenset(EV.STANDARDS | {"refs", "effortfmt"} | set(SP.PART_OF))
 SHARED_ONLY = frozenset({"refs"})                 # the team's lists: one set, no copy of an effort's own
 ADD, BRING, EXCEL = "Add...", "Bring in from a Word file...", "Open in Excel"
-GLOBAL, EFFORT = "Global Standards", "This effort"
+ALL = "All Sets"
 
 
 def entering(host, step):
-    """Before a page reads its values: leaving the standards pages puts This effort back in view and shares what was
-    saved in the Global Standards. Returns True when the Global Standards left view."""
-    if (step in PAGES and step != "effortfmt") or not ES.view_global(False):
-        return False
-    __import__("skqt.globalview", fromlist=["x"]).share_now(host)
-    return True
-
-
-def _effort_open(host):
-    return bool(getattr(host, "effort_name", "")) and getattr(host, "ws", None) is not None and bool(ES.active())
-
-
-def opens_on_effort(host):
-    """4.305.0 (SF-3): Formatting in the menu opens on the effort's page: an effort is open, its role has the page, and
-    the Global Standards are not in view."""
-    return _effort_open(host) and not ES.viewing_global() and host.blocked("effortfmt") is None
-
-
-def _program(host):
-    try:
-        return __import__("skqt.programsview", fromlist=["x"]).is_open(host)
-    except Exception:  # noqa: BLE001
-        return False
+    """Before a page reads its values: leaving the standards pages puts the effort's own set back in view and shares what
+    was saved in the Global one. Returns True when a Global set left view."""
+    left = False if step in PAGES else SP.leave(host)
+    SP.opening(host, step)
+    return left
 
 
 class StdBar(QFrame):
@@ -64,15 +46,18 @@ class StdBar(QFrame):
                                  f"QPushButton#stdSide{{border:1px solid {t['border_strong']};padding:4px 12px;background:{t['surface']};"
                                  f"color:{t['text']};border-radius:0;min-height:22px}}"
                                  f"QPushButton#stdSide:checked{{background:{t['accent_soft']};color:{t['accent']};font-weight:600}}"
-                                 f"QPushButton#stdLink{{border:none;background:transparent;color:{t['accent']};text-align:left;padding:2px 0}}")
+                                 f"QPushButton#stdLink{{border:none;background:transparent;color:{t['accent']};text-align:left;padding:2px 0;margin-right:12px}}")
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["s"], D.SPACE["xl"], D.SPACE["s"]); v.setSpacing(D.SPACE["s"])
         top = QHBoxLayout(); top.setSpacing(0); v.addLayout(top)
-        self.b_global = QPushButton(GLOBAL); self.b_effort = QPushButton(EFFORT)
-        for b, side in ((self.b_global, "shared"), (self.b_effort, "effort")):
-            b.setObjectName("stdSide"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
-            b.clicked.connect(lambda _c=False, s=side: self.pick(s)); top.addWidget(b)
-        self.b_global.setToolTip("Change the Global Standards: the foundation every effort starts from. A save is shared at once.")
-        self.b_effort.setToolTip("Change this effort's own standards. The Global Standards stay as they are.")
+        self.b_all = self._link(ALL, lambda: self.host.go("tplsets"), "Every template set"); top.addWidget(self.b_all)
+        self.tabs = {}
+        for k, t in SP.KINDS:                                    # a Global set's three pages
+            b = QPushButton(t); b.setObjectName("stdSide"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _c=False, k=k: self.open_tab(k)); top.addWidget(b); self.tabs[k] = b
+        self.b_from = self._link("", lambda: self.open_from(), "Open the Global set. A change there does not change this effort by itself.")
+        top.addWidget(self.b_from)
+        self.b_rules = self._link("", lambda: self.pick("effort" if self.side() == "shared" else "shared"), "")
+        top.addWidget(self.b_rules)
         top.addSpacing(D.SPACE["m"])
         self.where = D.label("", "muted"); self.where.setMinimumWidth(80); top.addWidget(self.where, 1)
         self.b_version = QPushButton(""); self.b_version.setObjectName("stdLink")
@@ -84,9 +69,11 @@ class StdBar(QFrame):
         self.b_excel = D.button(EXCEL, None, lambda: self.open_excel())
         for b in (self.b_add, self.b_bring, self.b_excel):
             row.addWidget(b)
-        self.b_effortfmt = D.button("What the Customer Requires", None, lambda: self.host.go("effortfmt"),   # MP1; 4.305.0 (SF-3)
-                                    "The customer's formatting rules, beside what this effort uses")
-        row.addWidget(self.b_effortfmt)
+        self.b_back = D.button("Back to Formatting", None, lambda: self.host.go("prodstd" if SP.in_set(self.host) else "effortfmt"),
+                               "The page this one is part of")
+        self.b_layout = D.button("Page Layout", None, lambda: self.host.go("formatstd"),
+                                 "Page setups, page numbers, headers and footers, sections, the contents, lists, tables and captions")
+        row.addWidget(self.b_back); row.addWidget(self.b_layout)
         row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
         self.b_refused.setToolTip("The cells of the workbook the app could not use, and what each accepts. No cell is changed.")
@@ -97,10 +84,15 @@ class StdBar(QFrame):
         self.actions = {}
         self.setVisible(False)
 
+    def _link(self, text, fn, tip):
+        b = QPushButton(text); b.setObjectName("stdLink"); b.setCursor(Qt.PointingHandCursor); b.setToolTip(tip)
+        b.clicked.connect(lambda _c=False: fn())
+        return b
+
     # ------------------------------------------------------------------ what is in view
     def side(self):
-        """"shared" (the Global Standards) or "effort": the set a change on this page goes to."""
-        if self.step in SHARED_ONLY or ES.viewing_global() or not _effort_open(self.host):
+        """"shared" (a Global set) or "effort": the set a change on this page goes to."""
+        if self.step in SHARED_ONLY or ES.viewing_global() or not SP.effort_open(self.host):
             return "shared"
         return "effort"
 
@@ -110,14 +102,14 @@ class StdBar(QFrame):
         h = self.host
         if (side or self.side()) == "effort":
             return T.effort_book_path(h.effort_path, h.effort_name, h.config_dir)
-        with ES.as_global():
+        with ES.as_set(ES.set_here()):
             return T.book_path(h.config_dir)
 
     def where_words(self):
         name = os.path.basename(self.book())
         if self.side() == "shared":
-            return f"A change here goes to {name} and is shared with everyone at once."
-        return f"A change here goes to {name}: {self.host.effort_name}'s own standards."
+            return f"A change here goes to {name} and to everyone."
+        return f"A change here goes to {name}."
 
     def version_words(self):
         """The version line: the number, and how many people are on it when the shared folder is connected."""
@@ -151,7 +143,8 @@ class StdBar(QFrame):
     def refused(self):
         """The cells of the workbook in view that the last reading could not use; with a tab named by the page, that tab's."""
         import teamlib as T
-        g, e = T.refused(self.host.config_dir, self.host.ws)
+        with ES.as_set(ES.set_here()):
+            g, e = T.refused(self.host.config_dir, self.host.ws)
         rows = g if self.side() == "shared" else e
         tabs = self.actions.get("tabs")
         return [r for r in rows if not tabs or r.get("tab") in tabs], rows
@@ -160,7 +153,8 @@ class StdBar(QFrame):
         import bookguard as BG
         import teamlib as T
         if self.side() == "shared":
-            own = T.state(self.host.config_dir).get("own_cols") or {}
+            with ES.as_set(ES.set_here()):
+                own = T.state(self.host.config_dir).get("own_cols") or {}
         else:
             own = ((self.host.ws.get("effort_book") or {}) if self.host.ws is not None else {}).get("own_cols") or {}
         return BG.own_count(own, self.actions.get("tabs") or list(own))
@@ -183,17 +177,25 @@ class StdBar(QFrame):
         return True
 
     def fill(self):
-        can_effort = _effort_open(self.host) and self.step not in SHARED_ONLY
-        side = self.side()
-        self.b_effort.setText(self.host.effort_name.replace("&", "&&") or EFFORT)     # 4.305.0 (SF-3): the effort's name, never This effort
-        self.b_effort.setVisible(can_effort)
-        self.b_global.setChecked(side == "shared"); self.b_effort.setChecked(side == "effort")
+        h, side = self.host, self.side()
+        sets = self.step not in SHARED_ONLY and self.step != "rules"
+        in_set, own = sets and side == "shared", sets and side == "effort"
+        self.b_all.setVisible(in_set)
+        for k, b in self.tabs.items():
+            b.setVisible(in_set); b.setChecked(SP.PART_OF.get(self.step) == k)
+        self.b_from.setVisible(own)
+        if own:
+            s = __import__("globalsets").starting(h.config_dir, h.ws.root)
+            self.b_from.setText(f"Starts from the Global set {s.get('name') or 'Efforts'}".replace("&", "&&"))
+        self.b_rules.setVisible(self.step == "rules" and SP.effort_open(h))
+        self.b_rules.setText(f"Back to {h.effort_name}'s Rules".replace("&", "&&") if side == "shared" else "Rules for Every Effort and Program")
         self.where.setText(self.where_words())
-        self.b_version.setText(self.version_words())
+        self.b_version.setText(self.version_words()); self.b_version.setVisible(side == "shared")
         self.b_add.setVisible(callable(self.actions.get("add")))
         self.b_add.setToolTip(self.actions.get("add_tip") or "A new one, or a copy of the one selected to change")
         self.b_bring.setVisible(callable(self.actions.get("bring")))
-        self.b_effortfmt.setVisible(self.step == "prodstd" and side == "effort")   # MP1: Formatting on This effort
+        self.b_back.setVisible((self.step in ("formatstd", "layoutstd")) or (self.step == "prodstd" and own))
+        self.b_layout.setVisible(self.step in ("prodstd", "effortfmt"))
         tabs = self.actions.get("tabs") or ()
         self.b_excel.setVisible(bool(tabs))
         self.b_excel.setToolTip(f"Opens {os.path.basename(self.book())}. This page's rows are on its "
@@ -206,30 +208,32 @@ class StdBar(QFrame):
         self.own.setText(f"{k} column{'s' if k != 1 else ''} of your own" if k else "")
         self.own.setVisible(bool(k))
 
-    # ------------------------------------------------------------------ the switch
+    # ------------------------------------------------------------------ whose set
+    def open_tab(self, kind):
+        """One of the Global set's three pages."""
+        self.tabs[kind].setChecked(True)
+        return self.host.go(kind)
+
+    def open_from(self):
+        """The Global set the open effort starts from, on the page this one is part of."""
+        s = __import__("globalsets").starting(self.host.config_dir, self.host.ws.root)
+        return SP.open_set(self.host, s.get("id", ""), SP.PART_OF.get(self.step, "prodstd"))
+
     def pick(self, side):
-        """Global Standards or This effort. Returns the side now in view."""
+        """Rules, Global Lists and the tests: the effort's own ("effort"), or the Global set it starts from ("shared")
+        on the same page. Returns the side now in view."""
         was = self.side()
-        if side == "effort" and not (_effort_open(self.host) and self.step not in SHARED_ONLY):
-            side = "shared"
-        if side == "shared":
-            ES.view_global(True)
-        elif ES.view_global(False):
-            __import__("skqt.globalview", fromlist=["x"]).share_now(self.host)     # what was saved there reaches everyone
-        if self.step == "effortfmt" and side == "shared":      # 4.305.0 (SF-3): the two sides of Formatting are two pages
-            self.host.go("prodstd")
-            return self.side()
-        if self.step == "prodstd" and side == "effort" and was == "shared" and self.host.blocked("effortfmt") is None:
-            self.host.go("effortfmt")
-            return self.side()
+        if side == "effort" and SP.effort_open(self.host) and self.step not in SHARED_ONLY:
+            SP.leave(self.host)
+        elif side != "effort" and not ES.viewing_global():
+            sid = __import__("globalsets").starting(self.host.config_dir, self.host.ws.root).get("id", "") if SP.effort_open(self.host) else ""
+            ES.view_global(True, "" if self.step == "rules" else sid)
         if self.side() != was:
-            if side == "shared":
-                diag.activity("standards_side_shared")
-            else:
+            if side == "effort":
                 diag.activity("standards_side_effort")
-            fn = getattr(self.page, "refresh", None)
-            if callable(fn):
-                fn()
+            else:
+                diag.activity("standards_side_shared")
+            self.host.go("prodstd" if self.step == "effortfmt" else self.step)
         self.fill()
         return self.side()
 
@@ -256,7 +260,7 @@ class StdBar(QFrame):
                 if self.side() == "effort":
                     T.effort_tick(h.ws, h.effort_path, h.effort_name)
                 else:
-                    with ES.as_global():
+                    with ES.as_set(ES.set_here()):
                         T.tick(h.config_dir)
         except Exception:  # noqa: BLE001
             diag.swallowed()

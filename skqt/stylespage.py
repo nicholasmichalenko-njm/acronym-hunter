@@ -208,7 +208,7 @@ class StylesPage(QWidget):
         self.tab_rows = None
         body = QHBoxLayout(); body.setSpacing(D.SPACE["l"])
         left = QVBoxLayout(); left.setSpacing(D.SPACE["s"])
-        left.addWidget(D.label("SETS", "faint", wrap=False))
+        left.addWidget(D.label("STYLE SETS", "faint", wrap=False))
         self.sets = SetList(self)
         self.sets.currentItemChanged.connect(lambda cur, _p: self.pick_set(cur.data(Qt.UserRole) if cur is not None else None))
         left.addWidget(self.sets, 1)
@@ -222,12 +222,12 @@ class StylesPage(QWidget):
         self.b_keep = D.button("Keep", None, lambda: self.keep_newer())
         nh.addWidget(self.b_move); nh.addWidget(self.b_keep)
         self.notice.hide(); mid.addWidget(self.notice)
-        head = QHBoxLayout(); head.setContentsMargins(8, 0, 8, 0)
+        self.head_box = QWidget(); head = QHBoxLayout(self.head_box); head.setContentsMargins(8, 0, 8, 0)
         for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W - 8)):     # 4.28.1; 4.97.0
             lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
             head.addWidget(D.label(t, "label", wrap=False), 1)
-        mid.addLayout(head)
+        mid.addWidget(self.head_box)
         self.rows = Rows(self)
         self.rows.itemDoubleClicked.connect(lambda li: self.review(li.data(Qt.UserRole)))    # 4.30.1: review or change it here
         mid.addWidget(self.rows, 1)
@@ -285,7 +285,7 @@ class StylesPage(QWidget):
         only = SV.add_tab_only(self)                       # 4.97.0: the tab's rows the app does not have, greyed
         SV.fill_line(self)
         has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
-        self.rows.setVisible(has); self.empty.setVisible(not has)
+        self.rows.setVisible(has); self.head_box.setVisible(has); self.empty.setVisible(not has)
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style{_pl(len(rows))}" if k else f"{len(rows)} style{_pl(len(rows))} · {len(SL.sets(self.lib))} set{_pl(len(SL.sets(self.lib)))}")
