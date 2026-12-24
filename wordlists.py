@@ -445,6 +445,11 @@ class Database(WordList):
 
     def files(self):
         import app_gui as A
+        import master_db as MD
+        return [A.DB_FILE, MD.info_path()]         # and the note of which file was loaded last, so Undo takes both back
+
+    def books(self):
+        import app_gui as A
         return [A.DB_FILE]
 
     def where(self):
@@ -591,7 +596,8 @@ class History:
         with lst._writing():
             for p, b in before.items():
                 if b is None:
-                    os.remove(p)
+                    if os.path.exists(p):              # not there before, nor written by this change: nothing to take away
+                        os.remove(p)
                     continue
                 tmp = p + ".undo.tmp"
                 try:
