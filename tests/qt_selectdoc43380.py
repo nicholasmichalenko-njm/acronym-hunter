@@ -207,10 +207,23 @@ check("back in the first effort: its own again", "Pink" in " ".join(words(te.dra
 
 # ------------------------------------------------------------------ a file from this PC goes to Documents first
 asked = []
-w.library_page.add = lambda paths=None, **k: asked.append(list(paths or []))
+w.library_page.add = lambda paths=None, **k: asked.append(list(paths or [])) or True
 DP.add_from_pc(te, "techedit", paths=[docx("New One.docx", ["New."])])
 check("Add a File From This PC... hands it to Documents, and comes back when it is filed", len(asked) == 1 and asked[0][0].endswith("New One.docx")
       and callable(w.library_page.then), asked)
+then = w.library_page.then; NEW1 = os.path.join(IN, "New One.docx"); OTHER = docx("Other.docx", ["Other."])
+w.go("library"); w.library_page._plan = [{"path": OTHER, "sha": "0"}]; then([(TOP, {})]); pump()
+check("... closed without adding, the next add of another file opens no tool", w.stack.currentWidget() is w.library_page and DP.carried(w) != TOP["id"])
+import docversions as DV
+top_file = w.library_page.lib.path_of(w.library_page.lib.doc(TOP["id"])["versions"][-1])
+DP.add_from_pc(te, "techedit", paths=[top_file]); then = w.library_page.then
+w.library_page._plan = [{"path": top_file, "sha": DV.sha256(top_file), "dup": True}]; then([]); pump()
+check("... a file Documents already has opens the tool on it, with no second copy", w.stack.currentWidget() is te and name_at(te.draft) == "Top Draft.docx", name_at(te.draft))
+w.library_page.add = lambda paths=None, **k: None
+DP.add_from_pc(te, "techedit", paths=[OTHER]); check("... Documents busy: nothing waits", w.library_page.then is None)
+w.go("techedit"); pump(); had = te.draft.currentData(); DP.add_from_pc = lambda *a, **k: None
+i = te.draft.count() - 1; te.draft.setCurrentIndex(i); te.draft.activated.emit(i); pump()
+check("... closed, the page keeps the draft it had", had and te.draft.currentData() == had, (had, te.draft.currentData()))
 w.close()
 print(f"QT SELECT DOC 43380 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1)

@@ -176,6 +176,7 @@ def fill(page, tool, hold=False):
     elif want is None and not getattr(page, "_nothing", False):
         want = next((r.path for r in got if r.suggested), extra[0] if extra else None)
     box.setCurrentIndex(box.findData(want) if want else -1)
+    page._had = box.currentData()
     box.blockSignals(False)
     if want:
         follow(page, want)
@@ -306,9 +307,15 @@ def add_from_pc(page, tool, paths=None, then=None):
         return None
     lp, step = host.library_page, next((k for k, p in host.pages.items() if p is page), "")
     host.go("library")
+    want = {os.path.normcase(os.path.abspath(p)) for p in paths}
 
     def filed(made):
+        mine = [e for e in getattr(lp, "_plan", None) or [] if os.path.normcase(os.path.abspath(e.get("path") or "")) in want]
+        if not mine:
+            return                                          # another add's end: this one was closed without adding
         ids = [d["id"] for d, _v in made or []]
+        if not ids and lp.lib is not None:                  # Documents has the very file already
+            ids = [hit[0]["id"] for hit in (lp.lib.find_sha(e["sha"]) for e in mine if e.get("sha")) if hit]
         if not ids:
             return
         carry(host, ids[0])
@@ -319,4 +326,7 @@ def add_from_pc(page, tool, paths=None, then=None):
             then(ids)
     lp.then = filed
     diag.activity("select_document_from_pc", n=len(paths))
-    return lp.add(list(paths))
+    got = lp.add(list(paths))
+    if got is None:                                         # Documents is reading other files, and says so
+        lp.then = None
+    return got
