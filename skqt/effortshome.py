@@ -157,9 +157,6 @@ class EffortsHome(QWidget):
         ur.addWidget(D.button("Clear...", "ghost", lambda: self.clear_unfiled(), "Empty it (a copy is kept)"))
         outer.addWidget(self.uf_card)
         # 4.50.0: the efforts of the type Program deliverables, each offered the move (the Programs view only)
-        self.offer_box = QWidget(); self.offer_lay = QVBoxLayout(self.offer_box); self.offer_lay.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(self.offer_box)
-        self.offer_btns = {}
         # the efforts
         self.grid_box = QWidget(); self.flow = FlowLayout(self.grid_box, D.SPACE["m"])
         outer.addWidget(self.grid_box)
@@ -198,8 +195,6 @@ class EffortsHome(QWidget):
         self.cards = {}
         from . import programsview as PV                   # 4.50.0: the Programs view
         progs = PV.fill_view(self, h.effort_name) if prog else []
-        PV.offer_rows(self, self.offer_lay, prog)
-        self.offer_box.setVisible(prog and self.offer_lay.count() > 0)
         self.prog_empty.setVisible(prog and not progs)
         self.add_btn.setText("Start a program" if prog else "Start an effort")
         self.add_btn.setToolTip("A new program: a name, and a folder for its program documents" if prog else "A new effort, with its own folder")
@@ -258,9 +253,6 @@ class EffortsHome(QWidget):
         else:
             m.addAction("Open", lambda: self.open(name))
             m.addAction("Add to this effort...", lambda: self.add_to(name))
-            if name in PG.all_candidates(self.host.efforts):          # 4.50.0: offered, never moved by itself
-                from .programsview import make_program
-                m.addAction("Make it a program...", lambda: make_program(self.host, name))
             m.addSeparator()
             m.addAction("Archive...", lambda: self.archive(name))
         return m
