@@ -794,7 +794,7 @@ def review_bins(root):
         r = R.Record(root)
         import qachanges as QC                               # 4.322.0 (QA-3): new direction from the customer's answers, by requirement
         return dict({k: r.data.get(k) or ([] if k != "topic_tags" else {}) for k in ("topics", "topic_tags", "excerpts", "bins")},
-                    directions=QC.by_requirement(r))
+                    directions=QC.by_requirement(r), notes=__import__("notesend").lines(r))   # 4.331.0: notes, by section
     except Exception:  # noqa: BLE001
         return None
 
@@ -975,6 +975,8 @@ def _doc_for(M, name, entries, P, inh, stamp, context=None, rules=None, styles=N
         mg = S["mgmt"].get(lab, "").strip()
         if mg:
             d.para(mg, color=GREEN, kind="pm")
+        for t in ((bins or {}).get("notes") or {}).get(lab, []):     # 4.331.0: beside the guidance, each naming its note
+            d.para(t, color=GREEN, kind="pm")
         for text, docname, where in (context or {}).get(lab, []):    # 2.84.0: context taken from library documents
             d.rich([("From " + docname + (f" ({where})" if where else "") + ": ", {"color": LIBRARY_TEAL, "bold": True}),
                     (text, {"color": LIBRARY_TEAL})], indent=720, border=LIBRARY_TEAL, kind="library")

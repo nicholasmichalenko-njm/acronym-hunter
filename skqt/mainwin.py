@@ -66,7 +66,7 @@ class MainWindow(QMainWindow):
 
     def _build(self, app, config_dir, version=""):
         self.app = app
-        self.config_dir = config_dir
+        self.config_dir = config_dir; __import__("notetopics").HERE = config_dir    # 4.330.0: the workbook names topics too
         self.version = version
         self.efforts = E.Registry(os.path.join(config_dir, "efforts.json"))
         try:                                       # 2.86.0: default gate goals saved on this PC
@@ -135,11 +135,8 @@ class MainWindow(QMainWindow):
         self.undo_btn = D.button("Undo", "ghost", lambda: self.undo_here(), "Undo the last change on this page (Ctrl+Z)")   # 3.18.2
         self.undo_btn.setEnabled(False)
         bh.addWidget(self.undo_btn)
-        from . import quicknote as QNV                # 3.63.0: a quick note from any page (Ctrl+Shift+N)
-        self.note_btn = D.button("Note", "ghost", lambda: QNV.open_note(self), "A quick note from this page (Ctrl+Shift+N)"); bh.addWidget(self.note_btn); QNV.install(self)
-        from . import toolsmenu as TMN                # 4.158.0 (QT2): the loose-file tools, once Quick tools'
-        self.tools_btn = D.button("Tools", "ghost", None, "Make a Word file from a PDF, Full Text, Reviewer markups, What changed")
-        self.tools_btn.setMenu(TMN.build(self)); bh.addWidget(self.tools_btn)
+        from . import quicknote as QNV                # 3.63.0: a note from any page (Ctrl+Shift+N); 4.330.0: Add a Note, last on the right
+        self.note_btn = D.button("Add a Note", None, lambda: QNV.open_note(self), "A note from this page, kept with the effort (Ctrl+Shift+N)"); QNV.install(self)
         self.search = QLineEdit(); self.search.setPlaceholderText("Find a piece or meeting (words or ID)...")
         self.search.setMinimumWidth(104); self.search.setClearButtonEnabled(True)   # 3.12.0: room for "Effort Dashboard" at 1280; 3.18.2: and Undo; 3.63.0: and Note
         self.search.returnPressed.connect(self.find_go)
@@ -150,7 +147,7 @@ class MainWindow(QMainWindow):
         bh.addWidget(self.effort_box)
         self.saved = D.Pill("Saved", "ok", dot=True); bh.addWidget(self.saved, 0, Qt.AlignVCenter)
         self.mode_chip = D.Pill("", "ok", dot=True); bh.addWidget(self.mode_chip, 0, Qt.AlignVCenter)   # 2.97.0: Offline, Connected or SCIF-ready
-        self.mode_chip.mousePressEvent = lambda _e: self.go_mode()
+        self.mode_chip.mousePressEvent = lambda _e: self.go_mode(); bh.addWidget(self.note_btn)       # 4.330.0: the bar ends with Add a Note
         self.marking = MarkingStrip(); cv.addWidget(self.marking)            # 2.88.0: CUI or proprietary, on every page
         from .unfiledview import UnfiledStrip
         self.unfiled_strip = UnfiledStrip(self); cv.addWidget(self.unfiled_strip)   # 2.91.0: work not filed yet

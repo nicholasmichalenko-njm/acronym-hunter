@@ -109,8 +109,8 @@ check("Meetings: Date, Start time, End time, Time zone, Title, Who came, Notes",
       [c.value for c in wb["Meetings"][1]] == ["ID", "Date", "Start time", "End time", "Time zone", "Title", "Who came", "Notes"])
 check("Topics: Meeting, Topic, Kind, Owner, Status, Points at",
       [c.value for c in wb["Topics"][1]] == ["ID", "Meeting", "Topic", "Kind", "Owner", "Status", "Points at"])
-check("Notes: Note, About, Who, When, Kind, Status, Answer",
-      [c.value for c in wb["Notes"][1]] == ["ID", "Note", "About", "Who", "When", "Kind", "Status", "Answer"])
+check("Notes: Note, About, Who, When, Kind, Status, Answer, with Name, Topics and Sent To (4.330.0)",
+      [c.value for c in wb["Notes"][1]] == ["ID", "Note", "Name", "Topics", "About", "Who", "When", "Kind", "Status", "Answer", "Sent To"], [c.value for c in wb["Notes"][1]])
 rm = " ".join(str(r_[0] or "") for r_ in wb["Read me"].iter_rows(values_only=True))
 check("Read me says how to add a task, a meeting, a topic and a note", all(x in rm for x in ("Tasks tab:", "Meetings tab:", "Topics tab:", "Notes tab:")))
 dvs = {str(dv.sqref): dv for dv in wb["Tasks"].data_validations.dataValidation}
@@ -360,7 +360,7 @@ check("a When cell: a real date and time, text, a day alone; a word is refused",
       TB._when(datetime.datetime(2026, 12, 15, 13, 59, 59, 999000)) == ("2026-12-15T14:00", True) and TB._when("12/15/2026 2:00 PM") == ("2026-12-15T14:00", True)
       and TB._when("2026-12-15") == ("2026-12-15T00:00", True) and TB._when("") == ("", True) and TB._when("later") == (None, False))
 import formats as FM
-check("the workbook's format number is unchanged: an older Stationkeeper keeps the new tabs as tabs of the person's own",
-      EB.FORMAT == FM.number("effort record workbook") == 2)
+check("the workbook's format number is 3 (4.330.0, the Notes tab's three columns)",
+      EB.FORMAT == FM.number("effort record workbook") == 3)
 print(f"{sum(checks)} of {len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

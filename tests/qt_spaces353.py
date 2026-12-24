@@ -85,7 +85,7 @@ heads = [g for g, _i in MW.RAIL]
 check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Standards and Formatting", "Settings"], heads)
 check("each page in one space only", len([k for _g, it in MW.RAIL for k, _t in it]) == len({k for _g, it in MW.RAIL for k, _t in it}))
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
-check("the tools button at the foot of the menu is gone (4.158.0: Tools is in the top bar)", w.tools_btn.objectName() != "rail" and w.tools_btn.text() == "Tools")
+check("the tools button at the foot of the menu is gone (4.158.0), and so is the top bar's (4.330.0)", not hasattr(w, "tools_btn"))
 w.rail_go("formatstd"); app.processEvents()
 check("a space with nothing to work on, like Formatting Standards, opens as it is", w.ws is None and w.stack.currentWidget() is w.formatstd_page)
 w.rail_go("acronyms"); app.processEvents()                 # 4.0.0: Acros & Abs, in Shred
@@ -122,7 +122,7 @@ check("4.51.0 Add to Documents: where is asked in the same step (a new effort he
 w.go("refs"); app.processEvents()
 refs = w.refs_page
 check("Global Lists: one space with every shared list", w.stack.currentWidget() is refs
-      and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth"} and refs.dict_card is not None)
+      and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth", "notetopics"} and refs.dict_card is not None)
 check("... each says how many it holds", refs.cards["banned"].count.text().endswith(("phrase", "phrases")), refs.cards["banned"].count.text())
 dlg = refs.open_banned(run=False)
 dlg.add_row({"Phrase": "best-in-orbit", "Level": "Avoid", "Use instead": "say what is better", "Why": "unproven claim"})

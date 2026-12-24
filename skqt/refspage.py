@@ -127,6 +127,8 @@ class TeamReferencesPage(QWidget):
              "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion())]),     # 4.233.0 (OW1); Open in Excel is in its window
             ("ocrfix", "Fixes for misread text", "When the reader misreads a word in a picture, the fix used every time a "
              "picture is read on this PC.", "Every space that reads pictures", [("Open...", lambda: self.open_fixes())]),
+            ("notetopics", "Note Topics", "What a note can be about, each with its color. Every effort starts with these; an effort adds "
+             "its own.", "Notes, Add a Note", [("Open...", lambda: __import__("skqt.notetopicsview", fromlist=["x"]).open_topics(h, self) and self.refresh())]),
             ("truth", "The Global Wall of Truth", "Facts and right forms every effort reads: one approved way to write each "
              "(Global Wall of Truth.xlsx beside Global Standards).",
              "Wall of Truth in each effort", [("Open the Wall of Truth", lambda: h.go("truth"))]),
@@ -137,14 +139,14 @@ class TeamReferencesPage(QWidget):
         import app_gui as A
         import banned as BN
         import ocrfixes as OF
-        return {"banned": _count(lambda: len(BN.load())), "database": _count(lambda: len(A.read_db_rows())),
+        return {"notetopics": _count(lambda: len(__import__("notetopics").shared(self.host.config_dir))), "banned": _count(lambda: len(BN.load())), "database": _count(lambda: len(A.read_db_rows())),
                 "exclusion": _count(lambda: len(__import__("exclusionlists").read()[__import__("exclusionlists").ACRONYMS])),
                 "ordinary": _count(lambda: len(__import__("exclusionlists").read()[__import__("exclusionlists").TERMINOLOGY])), "ocrfix": _count(lambda: len(OF.rows())),
                 "truth": _count(lambda: (lambda T: (T.move_pc_facts(self.host.config_dir), len(T.rows()) + len(T.facts()))[1])(
                     __import__("teamsheet")))}                    # 4.260.0 (WT4): the workbook's terms and facts
 
     def refresh(self):
-        words = {"banned": "phrase", "database": "term", "exclusion": "term", "ordinary": "word", "ocrfix": "fix", "truth": "row"}
+        words = {"notetopics": "topic", "banned": "phrase", "database": "term", "exclusion": "term", "ordinary": "word", "ocrfix": "fix", "truth": "row"}
         for k, n in self.counts().items():
             self.cards[k].count.setText("" if n is None else f"{n} {words[k]}{_pl(n, 'es' if k == 'ocrfix' else 's')}")
         try:

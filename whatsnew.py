@@ -2,6 +2,18 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.331.0": ["A note goes where it counts (your words of 2026-12-23: \"tools that allws the info to be useful across the app\"). Send all of it, or the words you "
+                "highlight, to the Wall of Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question or a deliverable.",
+                "A note sent to a section shows in Outline, Setup and the Matrix, and in the author's setup document and packet, on a line of its own that says "
+                "who added it and from which note. Click the source, or double-click the line, to open the note.",
+                "The note stays and lists where it went. Take Back undoes one. After the note changes it says Changed Since Sent and offers Send Again."],
+    "4.330.0": ["Add a Note is a button at the top right of every page (your words of 2026-12-23: \"the add a note tool is valuable and should be more "
+                "prominent\"). Ctrl+Shift+N opens it too. It opens over the page and leaves you where you were.",
+                "Notes is a tab of Overview, the last one. To Sort is on top. Each note has a name, who wrote it and when; with no name typed, its first "
+                "words are its name. Filter or group by topic, person, date or place, and Find looks in the words.",
+                "Topics are yours to name and color. Six start every effort, kept under Global Lists; an effort can add its own.",
+                "The Tools menu is gone. Make a Word File from a PDF and Full Text are on Documents and on the start page, Themes and Shred Accuracy are "
+                "on Shred, and the Training library is in Settings."],
     "4.329.1": ["Fixed: a program's documents stay as you labeled them. The app's folder check took them for its own files, dropped them, and added them back as "
                 "Customer documents with Shred on them. The ones it changed have no type again.",
                 "Fixed: the acronym work on those documents comes back when you open the document on Acronyms. It was still saved. A decision you made since stays.",

@@ -1,5 +1,5 @@
 """4.27.2 offscreen: the top bar and Quick tools (Nicholas's recording 2026-11-12 05:25 to 07:30; answer 4). The top bar's
-button is Quick note and opens the note; Undo is off the bar: Ctrl+Z, a line at the foot that says what it would put
+button is Add a Note (4.330.0) and opens the note; Undo is off the bar: Ctrl+Z, a line at the foot that says what it would put
 back, and History for the steps a page can still undo. Quick tools is at the bottom of the menu, out of the effort
 switcher. Unfiled is a list under Quick tools, not an effort to switch to. Fictional (an Osprey Section L)."""
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no type chips; the types go on through the call the chips made.
@@ -68,7 +68,7 @@ M = w.review.M
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 
 # ---- the top bar
-check("the top bar's button is Quick note and opens the note (no menu under it)", w.note_btn.text() == "Quick note" and w.note_btn.menu() is None
+check("the top bar's button is Add a Note and opens the note (no menu under it)", w.note_btn.text() == "Add a Note" and w.note_btn.menu() is None
       and w.note_btn.isVisibleTo(w))
 check("Issue or idea is off the top bar (4.103.0: gone; Note this takes its place and Ctrl+Shift+I lists the notes)", not hasattr(w, "issue_btn") and hasattr(w, "notes_key"))
 check("Undo is off the top bar", not w.undo_btn.isVisibleTo(w))
@@ -96,13 +96,13 @@ check("Ctrl+Z still undoes the last change", not by("Text shall be no smaller").
 
 # ---- Quick tools
 keys = [k for _g, items in RAIL for k, _t in items]
-check("Quick tools is out of the menu; Tools is in the top bar (4.60.0; 4.158.0: retired)", "tools" not in keys and keys[-1] == "settings"
-      and w.tools_btn.text() == "Tools" and w.tools_btn.menu() is not None, keys)
+check("Quick tools is out of the menu; its loose-file tools are on their pages (4.60.0; 4.158.0: retired; 4.330.0: no Tools menu)", "tools" not in keys and keys[-1] == "settings"
+      and not hasattr(w, "tools_btn"), keys)
 acts = [x.text() for x in FR.effort_menu(w).actions() if x.text()]
 check("... and out of the effort switcher, which holds no Unfiled to switch to either", "Quick tools" not in acts and not any("Unfiled" in x for x in acts), acts)
 w.go("tools"); app.processEvents()
 tl = w.pages["tools"]
-check("its page still opens behind the Tools menu", w.stack.currentWidget() is tl)
+check("its page still opens behind its tools", w.stack.currentWidget() is tl)
 rows = [tl.uf_list.item(i).text() for i in range(tl.uf_list.count())]
 check("4.51.0: with nothing in Unfiled, Quick tools hides its block (its buttons wait)", not tl.uf_card.isVisibleTo(tl)
       and rows == ["Nothing in it."] and not tl.uf_make.isEnabled(), rows)

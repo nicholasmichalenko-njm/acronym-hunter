@@ -23,7 +23,7 @@ QMessageBox.information = staticmethod(lambda *a, **k: None)
 QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
-from skqt import toolsmenu as TM
+from skqt import loosetools as TM
 
 checks = []
 
@@ -48,7 +48,7 @@ b = ET.add(ses, "confirmed", "TWTA", "TWTA", ["Kestrel_SOW.pdf (p.3)"], crop=img
 
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("Tools lists Training library", "Training library" in TM.labels(w), TM.labels(w))
+check("Settings opens the Training Library (4.330.0)", TM.offered(w, "training") and w.settings_page.train_btn.text() == "Training library...")
 TM.run(w, "training"); app.processEvents()
 pg = w.training_page
 check("the page opens with no effort open", w.stack.currentWidget() is pg)

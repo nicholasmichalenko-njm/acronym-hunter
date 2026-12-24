@@ -584,6 +584,10 @@ def _fold(out):
 
 
 def rows(M, design, ctx=None):
+    return __import__("notesend").in_matrix(_rows(M, design, ctx), design, ctx)     # 4.331.0: with the notes sent to a section
+
+
+def _rows(M, design, ctx=None):
     """The matrix rows (2.51.0): our structure's sections in outline order; in each, the compliance requirements in
     the order they appear in the RFP, each followed by the Context rows that support it (in document order); Context
     for the section without a requirement after them; a section with nothing assigned yet keeps one row so it is not
@@ -926,7 +930,7 @@ def effort_ctx(ws):
     try:
         import effortrec as R, deliverables as DL, docversions as DV, subreq as SR
         r = R.Record(ws.root)
-        out["answers"] = __import__("qaanswers").notes(r)     # 4.321.0 (QA-2): the customer's answers that stay with a requirement
+        out["answers"], out["notes"] = __import__("qaanswers").notes(r), __import__("notesend").lines(r)     # 4.321.0 (QA-2), 4.331.0 (NT-2)
         lib = DV.Library(ws.p("documents")).load()
         rows = SR.Register(lib).rows() if lib.docs else []
         vols = [x for x in (ws.get("volumes", []) or []) if isinstance(x, dict) and x.get("name")]

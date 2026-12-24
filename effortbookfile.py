@@ -21,7 +21,7 @@ import datetime, os, uuid
 
 import effortcal as EC
 
-FORMAT = 2                                           # formats.py "effort record workbook"
+FORMAT = 3                                           # formats.py "effort record workbook"
 KIND = "Effort Record"
 NAME = "{}_Effort_Record.xlsx"                     # effort-first, as the effort's list and matrix are named
 README, EFFORT, CALENDAR, ALLOWED = "Read me", "Effort", "Calendar", "Allowed values"

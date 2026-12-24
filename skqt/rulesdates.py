@@ -9,12 +9,14 @@ import diag
 import shredtypes as ST
 
 GROUPS = (("rule", "Rules from the shred", "Pieces the shred said are a Rule (U)"),
-          ("date", "Dates from the shred", "Pieces the shred said are a Date (D), and key dates captured"))
+          ("date", "Dates from the shred", "Pieces the shred said are a Date (D), and key dates captured"),
+          ("note", "From notes", "Sent here from a note, not read from the customer's documents"))       # 4.331.0 (NT-2)
 
 
 def rows(host):
     """{"rule": [row], "date": [row]}; a row: {"key", "id", "text", "file", "where", "how"}."""
-    out = {"rule": [], "date": []}
+    from . import notelinks as NL
+    out = {"rule": [], "date": [], "note": NL.checklist_rows(host)}
     M = host.review.M if host.review is not None else None
     seen = set()
     if M is not None:
@@ -106,7 +108,9 @@ def regroup(page):
             else:
                 gk = bucket(it.toolTip(1) or it.text(1) or it.text(0))
             from . import design as D
-            if label in ("Rules from the shred", "Dates from the shred"):     # 4.21.0: a typed piece is listed here; only a
+            if label == "From notes":
+                it.setText(4, "Listed here"); it.setToolTip(4, "It came from a note, not the solicitation")
+            elif label in ("Rules from the shred", "Dates from the shred"):     # 4.21.0: a typed piece is listed here; only a
                 it.setText(4, "Listed here")                                 # rule the reader found checks other pages
                 it.setToolTip(4, "A piece typed Format & Submission or Key Date in Shred is listed here. Add a rule... makes it one that "
                                  "the effort's Formatting and Submit check.")
@@ -129,6 +133,9 @@ def show(page, key):
     r = getattr(page, "shred_rows", {}).get(key or "")
     if r is None:
         return False
+    if key.startswith("n:"):
+        from .notelinks import checklist_card
+        return checklist_card(page, r)
     from PySide6.QtWidgets import QHBoxLayout, QWidget
     from . import design as D
     page.card.title.setText("Date" if key.startswith("x:") or _type(page, r) == "date" else "Rule")
@@ -171,8 +178,8 @@ def empty_state(page):
     if es is None:
         es = page.empty = D.EmptyState(
             "No rules or dates yet",
-            "A rule the reader finds in the customer's documents, a piece you type Format & Submission or Key Date in Shred, and a rule you "
-            "add yourself are listed here.", "Add a rule...", lambda: page.add())
+            "A rule the reader finds in the customer's documents, a piece you type Format & Submission or Key Date in Shred, a rule you "
+            "add yourself and a line sent here from a note are listed here.", "Add a rule...", lambda: page.add())
         page.layout().addWidget(es, 1)
     split = t.parentWidget()
     on = n == 0 and page.host.ws is not None

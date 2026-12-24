@@ -30,7 +30,7 @@ def build(hp):
     bar.more("Customize...", lambda: hp.customize(), "Your role's layout; show, hide, order and size the cards")
     bar.more("Add to this effort...", lambda: __import__("skqt.mergedialog", fromlist=["x"]).add_to_effort(host, host.effort_name),
              "Merge another copy of this effort (someone else's, an earlier one, or its package) or add files")
-    bar.more("Quick note", lambda: __import__("skqt.homecards", fromlist=["x"])._note(hp), "A line caught now, sorted later")
+    bar.more("Add a Note", lambda: __import__("skqt.homecards", fromlist=["x"])._note(hp), "What you heard or decided, sent somewhere now or later")
     bar.more("Steps...", lambda: hp.path.steps_dialog() if getattr(hp, "path", None) else None, "Switch a step on or off for this effort")
     bar.more("Check the drafts for the win themes", lambda: hp.check_themes())
     bar.more("Save this stage's gate goals as the default", lambda: hp.save_defaults())

@@ -246,7 +246,7 @@ class Finder(QDialog):
         return act
 
 
-RETIRED = ("tools",)          # 4.158.0 (QT2): Quick tools retired; its page is the Tools menu's engine only
+RETIRED = ("tools",)          # 4.158.0 (QT2): Quick tools retired; its page is the engine of loosetools only
 
 
 def page_now(h, key):

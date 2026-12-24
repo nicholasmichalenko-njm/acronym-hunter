@@ -24,7 +24,7 @@ def check(name, ok, info=""):
 app = QApplication([]); theme.apply(app)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 from skqt import mainwin as MW
-check("Accuracy is a rare tool under Tools (4.19.0; 4.158.0: Quick tools retired, it lights Shred)", MW.RAIL_OF["shredacc"] == "assign" and any(r[0] == "shredacc" for r in __import__("skqt.toolsmenu", fromlist=["x"]).RARE))
+check("Accuracy is a rare tool under Shred > More (4.19.0; 4.330.0), and lights Shred", MW.RAIL_OF["shredacc"] == "assign" and any(r[0] == "shredacc" for r in __import__("skqt.loosetools", fromlist=["x"]).SHRED))
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 import unfiled as UF
 w.work_on(UF.NAME); app.processEvents()

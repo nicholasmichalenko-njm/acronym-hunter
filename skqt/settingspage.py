@@ -148,10 +148,10 @@ class SettingsPage(QWidget):
                            actions=[D.button("Move the data folder...", None, lambda: self.move_data())])
         self.data_text = self.data.add(D.label("", "muted")); self.data_text.setWordWrap(True)
         v.addWidget(self.data)
-        self.tr = D.Card("The training team", "What this PC taught goes to the training team from Tools > Training library > "
+        self.tr = D.Card("The training team", "What this PC taught goes to the training team from the Training library > "
                                               "Send to the trainer...; what they release comes to this PC by itself from the linked "
                                               "folder (or as a Knowledge Pack). Approved SharePoint folder only.",
-                         actions=[D.button("Install a Knowledge Pack...", None, lambda: self.install_pack()), __import__("skqt.readerview", fromlist=["x"]).put_back_button(self)])
+                         actions=[self._train_btn(), D.button("Install a Knowledge Pack...", None, lambda: self.install_pack()), __import__("skqt.readerview", fromlist=["x"]).put_back_button(self)])
         self.tr_text = self.tr.add(D.label("", "muted"))   # TL3 (4.274.0): Send training data... is the Training library's
         v.addWidget(self.tr)
         from . import updates as UP                      # 2.76.0: update packs, and why no admin password is needed
@@ -283,8 +283,15 @@ class SettingsPage(QWidget):
         self.refresh()
         return r
 
+    def _train_btn(self):
+        """4.330.0: the Training Library's way in, once the top bar's Tools menu; for the roles that open it."""
+        from . import loosetools as LT
+        self.train_btn = LT.training_button(self.host)
+        return self.train_btn
+
     def refresh(self):
         h = self.host
+        self.train_btn.setVisible(__import__("skqt.loosetools", fromlist=["x"]).offered(h, "training"))
         info = (h.efforts.get(h.effort_name) or {}) if h.ws is not None else {}
         try:                                                # 3.22.0
             self.show_ourdata(); __import__("skqt.globalview", fromlist=["x"]).show_link(self)
@@ -670,7 +677,7 @@ def _tp_gather(self, areas, everything, text):
 
 
 def send_training(self, out=None, areas=None, everything=False, text=False, acknowledged=None):
-    """TL3 (4.274.0): Send training data left Settings for Tools > Training library > Send to the trainer...
+    """TL3 (4.274.0): Send training data left this card for the Training library > Send to the trainer...
     (skqt/trainsend); this stays for the code and the tests that call it on Settings."""
     import secure
     if secure.ACTIVE or not __import__("scifbuild").has("skqt.trainsend"):     # SR3: not in the SCIF build
