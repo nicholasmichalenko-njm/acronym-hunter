@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.329.1": ["Fixed: a program's documents stay as you labeled them. The app's folder check took them for its own files, dropped them, and added them back as "
+                "Customer documents with Shred on them. The ones it changed have no type again.",
+                "Fixed: the acronym work on those documents comes back when you open the document on Acronyms. It was still saved. A decision you made since stays.",
+                "Fixed: Select a file on Acronyms no longer freezes the window. A large document is read much faster, and the window says which file and picture it is reading."],
     "4.329.0": ["On Where Things Stand, a new draft's row now says how far the last draft got, such as Draft 1 was 100%. Draft 2 is not checked yet.",
                 "It shows for Technical Edit, Formatting and Acronyms, and for the draft itself under By Document, until you run the tool on the new draft."],
     "4.328.0": ["What you know about the customer now goes where it is needed (your pick of 2026-12-23: \"Author files and Submission Check\"). An author's file says the contract "
