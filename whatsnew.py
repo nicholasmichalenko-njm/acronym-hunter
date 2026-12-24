@@ -8,7 +8,7 @@ WHATS_NEW = {
                 "Add to Quick Parts puts it on the open effort's Quick Parts, or the Global ones, and on Field recipes so the checks know it.",
                 "Word has the same list: Insert Field Code, in Stationkeeper Macros 1.67.0. Cross-references have a tool of their own there, Insert Cross-reference: one table, figure or "
                 "exhibit, with or without its page, a first through a last, or a list.",
-                "Fix Numbers in Word is now Update Field Codes. It still makes typed caption numbers live.",
+                "Fix Numbers in Word is now Update Field Codes, the one update button: Safe Update All Fields is part of it. It still makes typed caption numbers live.",
                 "Lost cross-references can be put right. With Stationkeeper Macros 1.67.0, Update Field Codes in Word remembers what each one points to. When a caption is moved or typed again "
                 "with the same words, its references find it again. The last draft filed on Documents helps a file that has no memory yet.",
                 "Copy Review says what a broken cross-reference pointed to, and picks the caption or heading when only one has the same words.",
