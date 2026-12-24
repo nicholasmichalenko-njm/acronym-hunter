@@ -654,21 +654,14 @@ TOPICS = [
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
  ("refs", "Team", "Words and Terms",
-  "Every word and term that all efforts share, on one page: the lists at the left with how many each holds, and the one you "
-  "pick in a table at the right.",
+  "Every word and term that all efforts share, on one page: the lists at the left, and the one you pick in a table at the right.",
   "When a word or a term should count in every effort and tool from then on.",
-  ["How We Write It: Banned Phrases (Banned is always fixed, Avoid is checked by a person), the Global Wall of Truth (switch "
-   "between Terms and Facts) and the Custom Dictionaries Word should know (pick one above the table).",
-   "Acronyms: the Acronym Database, the Exclusion Lists and Ordinary Words, which are never offered as acronyms.",
-   "Reading Pictures: Misread Text Fixes, what the reader gets wrong in a picture and what it should say.",
-   "Every list works the same way: Search finds a row, Add puts in a new one, Remove takes the selected rows out. Click a "
-   "cell to change it; it is saved at once. Undo takes back the last change you made here.",
+  ["How We Write It: Banned Phrases (Banned is always fixed, Avoid is checked by a person), the Wall of Truth (Terms or Facts) and Custom Dictionaries for Word.",
+   "Acronyms: the Acronym Database, the Exclusion Lists and Ordinary Words. Reading Pictures: Misread Text Fixes.",
+   "Every list works the same way: Search, Add, Remove. Click a cell to change it; it is saved at once. Undo takes back the last change made here.",
    "Open in Excel opens the file the list is kept in. While Excel has it open, the list can be read here but not changed.",
-   "More holds what only one list has: Load a Database..., Save a Copy As... and Units... for the Acronym Database; New, Rename, "
-   "Remove, Import a .dic..., Export for Word... and Add the Effort's Acronyms for a dictionary."],
-  ["A change here reaches every effort, and everyone who shares your Global folder.",
-   "An effort's own wall, exclusions and note topics stay in the effort.",
-   "The top bar says when a newer Global version is ready. Settings > Where Global Comes From connects this PC to one."]),
+   "More holds what only one list has: Load a Database... and Units... for the Acronym Database; New, Import a .dic... and Export for Word... for a dictionary."],
+  ["An effort's own wall, exclusions and note topics stay in the effort. The top bar says when a newer Global version is ready."]),
  ("postsub", "Submission Check", "Checklist",
   "What the team does after the proposal goes in: owners, due dates and done.",
   "The proposal is submitted.",

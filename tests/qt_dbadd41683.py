@@ -76,8 +76,9 @@ check("... and keeps the term he added by hand", ("KQZ", "Kestrel Quartz Zone °
 # ---- 4.168.3: Save a copy as... (his word 2026-12-09 14:09 MT: "I will take those two optional extras")
 import acrdb
 rp = w.refs_page
-acts = dict([x for x in rp.catalog() if x[0] == "database"][0][4])
-check("Words and Terms: the database has Save a copy as...", "Save a copy as..." in acts, list(acts))
+rp.open_list("database")
+acts = [a.text() for a in rp.bar.more_menu.actions()]
+check("Words and Terms: the database's More has Save a Copy As...", "Save a Copy As..." in acts, acts)
 out = os.path.join(tmp, "out", "Acronym Database copy")
 os.makedirs(os.path.dirname(out))
 said = []
@@ -92,7 +93,7 @@ check("... starting with the mark Excel reads Unicode by", open(copy, "rb").read
 check("... and the line says how many terms and where", said and f"{len(A.read_db_rows())} terms" in said[-1] and "Acronym Database copy.csv" in said[-1], said[-1:])
 check("the Acronym Database and his loaded file are as they were", ("KQZ", "Kestrel Quartz Zone °C") in db() and os.path.isfile(A.DB_FILE))
 check("the copy loads back as a database", acrdb.save_as(os.path.join(tmp, "out", "again.csv"))["rows"] == len(A.read_db_rows()))
-check("saving over the Acronym Database is refused", rp.save_db_as(A.DB_FILE) is None and "own database" in said[-1], said[-1:])
+check("saving over the Acronym Database is refused", rp.save_db_as(A.DB_FILE) is None and "Acronym Database itself" in rp.said.text(), rp.said.text())
 n = sum(checks)
 print(f"QT DBADD 41683 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)

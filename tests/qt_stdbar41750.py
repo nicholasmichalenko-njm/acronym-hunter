@@ -58,7 +58,7 @@ check("each standards page shows the buttons it can do (Open in Excel only where
 check("the page's own bars no longer repeat them", not hasattr(w.styles_page, "b_bring") and not hasattr(w.styles_page, "b_new")
       and "Open the Global Standards workbook" not in w.styles_page.bar.labels() and not hasattr(w.named_page, "b_new")
       and w.formatstd_page.import_btn.isHidden() and w.designs_page.bar.main is None)
-check("with no version yet the line says so", "Global Standards" in bar.b_version.text(), bar.b_version.text())
+check("with no version yet the line says so", bar.b_version.text().startswith("Global: this PC"), bar.b_version.text())
 
 # ------------------------------------------------------------------ an effort open: its own set, and the way to the Global one
 w.open_effort("Kestrel"); app.processEvents()

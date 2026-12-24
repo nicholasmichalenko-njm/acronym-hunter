@@ -29,8 +29,8 @@ def fill(page):
         it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
         it.setCheckState(Qt.Checked if on else Qt.Unchecked)
     page.dbs.blockSignals(False)
-    page.dbs_line.setText(f"The scan runs against the ticked ones: {acrdbs.summary()}. Add to database writes to My "
-                          "database (this PC); the others are read where they are and never changed.")
+    page.dbs_line.setText(f"The scan runs against the ticked ones: {acrdbs.summary()}. Add to database writes to the "
+                          "Acronym Database; the others are read where they are and never changed.")
     page.dbs.setFixedHeight(min(8, max(2, page.dbs.count())) * 24 + 6)
     return acrdbs.entries()
 

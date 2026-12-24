@@ -122,14 +122,14 @@ check("4.51.0 Add to Documents: where is asked in the same step (a new effort he
 w.go("refs"); app.processEvents()
 refs = w.refs_page
 check("Words and Terms: one space with every shared list", w.stack.currentWidget() is refs
-      and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth"} and refs.dict_card is not None)
-check("... each says how many it holds", refs.cards["banned"].count.text().endswith(("phrase", "phrases")), refs.cards["banned"].count.text())
-dlg = refs.open_banned(run=False)
-dlg.add_row({"Phrase": "best-in-orbit", "Level": "Avoid", "Use instead": "say what is better", "Why": "unproven claim"})
-dlg.save(); refs.refresh()
+      and set(refs.by) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "wall", "dictionaries"})
 import banned as BN
+check("... each says how many it holds", refs.items["banned"].text(1) == f"{len(BN.load()):,}", refs.items["banned"].text(1))
+refs.open_list("banned"); refs.add(); refs.close_editor()
+for i, v in ((1, "Avoid"), (2, "say what is better"), (0, "best-in-orbit")):
+    refs.model.setData(refs.model.index(0, i), v)
 check("Banned phrases: added and saved for every effort", any(r["Phrase"] == "best-in-orbit" and r["Level"] == "Avoid" for r in BN.load()))
-check("Fixes for misread text open from here", refs.open_fixes(run=False) is not None)
+check("Fixes for misread text open from here", refs.open_list("ocrfix") is not None and refs.card.title.text() == "Misread Text Fixes")
 w.close()
 
 n = sum(checks)
