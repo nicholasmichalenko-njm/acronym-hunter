@@ -110,7 +110,7 @@ def check(path):
                         said_ = re.sub(rb"<[^>]+>", b"", m_.group(2)).strip()
                         (choice if said_.startswith(b"On purpose: ") else ours).add(got_.group(1).decode())
         custom = z.read("docProps/custom.xml").decode("utf-8", "replace") if "docProps/custom.xml" in names else ""
-    import refmemory, sktags
+    import refmemory, sectiontags, sktags
     for nm in re.findall(r'name="([^"]*)"', custom):
         if sktags.PROPERTY.match(nm):
             items.append({"kind": PROPS, "where": "File properties", "text": nm})
@@ -118,6 +118,8 @@ def check(path):
         items.append({"kind": PROPS, "where": "Kept in the file", "text": line})
     if refmemory.kept(path):                               # 4.347.0 (RF-3)
         items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Update Field Codes in Word"})
+    if sectiontags.kept(path):                             # 4.354.0 (HT-2)
+        items.append({"kind": PROPS, "where": "Kept in the file", "text": "The words of the headings, kept with their hidden tags"})
     head = "(before the first heading)"
     for p in body.iter(W + "p"):
         ppr = p.find(W + "pPr")

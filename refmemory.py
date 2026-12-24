@@ -17,7 +17,6 @@ import zipfile
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 VAR = "SK References"
-_VAR = re.compile(r"^SK References(?: ([2-9]|[1-9]\d+))?$")
 _NAME = re.compile(r"^\s*(?:REF|PAGEREF|HYPERLINK)\s.*?(_Ref\w+)", re.I | re.S)
 _NUM = r"(?:[IVX]+|[A-Z]|\d+)(?:[.\-\u2010-\u2013][A-Za-z0-9]+)*"
 _CAP = re.compile(r"^([A-Za-z]+)[ \u00a0]+" + _NUM)
@@ -161,21 +160,32 @@ def read(path):
     return out
 
 
-def kept(path):
+def _nth(base, nm):
+    """Which of a memory's variables this is (SK References, SK References 2...); 0 when it is not one of them."""
+    m = re.fullmatch(re.escape(base) + r"(?: ([2-9]|[1-9]\d+))?", nm or "")
+    return int(m.group(1) or 1) if m else 0
+
+
+def joined(path, base):
+    """The text a document remembers under a name, its variables put together. "" for none."""
     try:
         with zipfile.ZipFile(path) as z:
             root = _parse(z.read("word/settings.xml"))
     except (KeyError, OSError, zipfile.BadZipFile):
-        return {}
+        return ""
     got = {}
     for v in root.iter(W + "docVar"):
-        m = _VAR.match(v.get(W + "name") or "")
-        if m:
-            got[int(m.group(1) or 1)] = v.get(W + "val") or ""
+        n = _nth(base, v.get(W + "name"))
+        if n:
+            got[n] = v.get(W + "val") or ""
     text, k = "", 1
     while got.get(k):                                       # up to the first one missing, as the macros read it
         text, k = text + got[k], k + 1
-    rows = text.split("\u00b6")
+    return text
+
+
+def kept(path):
+    rows = joined(path, VAR).split("\u00b6")
     if rows[0] != "1":
         return {}
     out = {}
@@ -186,11 +196,11 @@ def kept(path):
     return out
 
 
-def strip(root):
-    """The memory taken out of a settings part. Returns how many variables went."""
+def strip(root, base=VAR):
+    """A memory taken out of a settings part. Returns how many variables went."""
     n = 0
     for v in list(root.iter(W + "docVar")):
-        if _VAR.match(v.get(W + "name") or ""):
+        if _nth(base, v.get(W + "name")):
             box = v.getparent()
             box.remove(v)
             n += 1

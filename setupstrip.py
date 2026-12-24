@@ -7,7 +7,8 @@ so the TOC's bookmarks and the page layout stay whole. The volume read is never 
 
 strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n, "tags": n}
 3.86.0: the references and notes for authors Make the setup put on the headings as Word comments (by Stationkeeper)
-come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory).
+come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory)
+and, from 4.354.0, of the headings (sectiontags).
 4.353.0 (HT-1): and Stationkeeper's hidden tags with the template's name (sktags); Word's own bookmarks stay."""
 import os, re, zipfile
 
@@ -114,9 +115,9 @@ def strip(src, out=None):
                 tags += got
                 data[n] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     if "word/settings.xml" in data:                      # 4.347.0 (RF-3): what Update Field Codes remembers of the references
-        import refmemory
+        import refmemory, sectiontags
         sroot = etree.fromstring(data["word/settings.xml"], parser=_parser())
-        if refmemory.strip(sroot):
+        if refmemory.strip(sroot) + sectiontags.strip(sroot):
             data["word/settings.xml"] = etree.tostring(sroot, xml_declaration=True, encoding="UTF-8", standalone=True)
     props = 0
     if "docProps/custom.xml" in data:

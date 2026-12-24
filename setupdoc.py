@@ -12,7 +12,7 @@ typed references, file rules, management direction, context paragraphs and expor
 and saved in the workbook (Setup sheets). Pure Python, no network.
 """
 import datetime, hashlib, os, re, zipfile
-import cwords
+import cwords, sectiontags
 from counted import s as _pl
 
 PURPLE, GREEN = "7030A0", "00B050"
@@ -881,6 +881,7 @@ def _doc_for(M, name, entries, P, inh, stamp, context=None, rules=None, styles=N
             d.body.append(EB.appendix_heading(lab, o.get("level", 1) - app_base + 1))   # 3.30.1: appendices' own styles
         else:
             d.heading(lab, lvl)
+        d.body[-1] = sectiontags.put(d.body[-1], o.get("oid"))   # 4.354.0 (HT-2): which section it is, whatever it comes to say
         for x in o.get("lib") or []:                             # 3.30.0: library items placed before the requirements
             if x.get("where") != "after":
                 d.body.append(EB.lib_xml(x))
@@ -1009,6 +1010,7 @@ def export(M, folder, when=None, context=None, part_rules=None, bins=None, extra
     tag = when.strftime("%Y-%m-%d_%H%M")
     P = placed_in(M)
     inh = inherited_sections(M)
+    sectiontags.ids_now(M)
     paths = []
     stem = _safe(os.path.splitext(os.path.basename(M.path))[0] if getattr(M, "path", "") else M.name)
     groups = volume_groups(M)
@@ -1023,6 +1025,7 @@ def export(M, folder, when=None, context=None, part_rules=None, bins=None, extra
                 import diag
                 diag.swallowed()
         _doc_for(M, name, entries, P, inh, stamp, context, rules, bins=bins, extras=extras).save(p)
+        sectiontags.finish(p, entries)
         paths.append(p)
     S = setup_of(M)
     snap = snapshot(M)

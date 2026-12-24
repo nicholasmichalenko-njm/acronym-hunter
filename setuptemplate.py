@@ -568,6 +568,8 @@ def _make_all(M, folder, config_dir, ws, effort_name, info, when, context, word,
     tag = when.strftime("%Y-%m-%d_%H%M")
     stamp = when.strftime("%Y-%m-%d %H:%M")
     opts = options(M)                              # 3.33.0: each volume takes its profile's content map below
+    import sectiontags
+    sectiontags.ids_now(M)
     P, inh = SD.placed_in(M), SD.inherited_sections(M)
     ctx = PRL.context(config_dir, effort_name, info or {}, rec=None)
     stem = SD._safe(os.path.splitext(os.path.basename(M.path))[0] if getattr(M, "path", "") else M.name)
@@ -607,6 +609,7 @@ def _make_all(M, folder, config_dir, ws, effort_name, info, when, context, word,
             import diag
             diag.swallowed()
         designs = section_designs(M, config_dir, std, vname, path)        # 3.87.0: the picked Section designs, filled
+        sectiontags.finish(path, entries)                    # 4.354.0 (HT-2)
         import templatelink as TK
         TK.attach(path, job.copy, ver)                 # QP-2: last, so what writes the file again above cannot lose it
         out.append({"volume": vname, "template": job.copy, "setup": path, "version": ver, "validation": getattr(job, "validation", None),

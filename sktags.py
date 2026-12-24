@@ -16,6 +16,7 @@ PREFIX = "_SK"
 PROPERTY = re.compile(r"^(?:Stationkeeper|SK Template)")
 KINDS = (("_SKP_", "which Quick Part a table, header, footer or cover came from"),
          ("_SKA", "that a table's row roles are set"),
+         ("_SKH", "which section of our outline a heading is"),
          (PREFIX, "something Stationkeeper keeps track of"))            # last: any other name of ours
 
 

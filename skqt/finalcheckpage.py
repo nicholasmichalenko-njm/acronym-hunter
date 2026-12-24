@@ -23,6 +23,7 @@ import subvols as SV
 from . import design as D
 from .commandbar import CommandBar
 from .offerline import Offer
+from . import sectionrows as SR
 from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
@@ -82,7 +83,7 @@ class FinalCheckPage(QWidget):
         row.addStretch(1)
         card.body.addLayout(row)
         v.addWidget(card)
-        self.rcard = rc = D.Card("The report", "What is owed first, then what is not right yet. Double-click a line to open where it is fixed. Nothing is changed.")
+        self.rcard = rc = D.Card("The report", "What is owed first, then what is not right yet. Double-click a line to open where it is fixed. Your files are not changed.")
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
         self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250)
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
@@ -276,6 +277,7 @@ class FinalCheckPage(QWidget):
             ctx["cui"] = h.ws is not None and RG.is_cui(h.ws) and RG.cui_rule(h.config_dir, h.ws).get("on", True) is not False
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        ctx["outline_kept"] = SR.kept(self)                          # 4.355.0 (HT-3)
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
         try:
             ctx["templates"] = self.templates()
@@ -449,6 +451,8 @@ class FinalCheckPage(QWidget):
                 if key:
                     it.setToolTip(3, "Double-click to open it")
                 s_it.addChild(it)
+                if x.get("sections"):                                # 4.355.0 (HT-3): Accept or Keep Ours on each
+                    SR.add(self, it, x)
             top.setExpanded(True)
             for name, s_it in secs.items():
                 kids = [s_it.child(i).text(1) for i in range(s_it.childCount())]
@@ -484,6 +488,12 @@ class FinalCheckPage(QWidget):
         self.asof.setText((f"As of the last check, {when}." if when else "As of the last check.")
                           + (f" Changed since: {', '.join(stale)}." if stale else ""))
         self.note.setVisible(False)
+
+    def undo_text(self):
+        return SR.undo_text(self)
+
+    def undo_here(self):
+        return SR.undo(self)
 
     def open_line(self, it):
         """A line opens the page where it is fixed (the older pages are no longer tabs; 4.91.0)."""

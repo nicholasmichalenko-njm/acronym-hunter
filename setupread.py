@@ -52,7 +52,8 @@ def style_names(path_or_zip):
 
 
 def paragraphs(path):
-    """[{"text", "style" (name), "outline", "styles_used": [names of the paragraph's, runs' and tables' styles]}] in order,
+    """[{"text", "style" (name), "outline", "styles_used": [names of the paragraph's, runs' and tables' styles],
+    "tag": the outline heading its hidden tag names, or ""}] in order,
     hidden text included. Word's own pages when saved: returned as the second value (None when the file does not say)."""
     from lxml import etree
     z = zipfile.ZipFile(path)
@@ -60,6 +61,8 @@ def paragraphs(path):
     root = etree.fromstring(z.read("word/document.xml"), parser=_parser())
     app = z.read("docProps/app.xml").decode("utf-8", "replace") if "docProps/app.xml" in z.namelist() else ""
     m = re.search(r"<Pages>(\d+)</Pages>", app)
+    import sectiontags
+    tags = sectiontags.on(root)                          # 4.354.0 (HT-2)
     out = []
     for p in root.iter(W_ + "p"):
         st = p.find(f"{W_}pPr/{W_}pStyle")
@@ -73,7 +76,8 @@ def paragraphs(path):
             if ts is not None:
                 used.append(names.get(ts.get(W_ + "val"), ts.get(W_ + "val")))
         out.append({"text": "".join(t.text or "" for t in p.iter(W_ + "t")), "style": names.get(sid, sid) if sid else "Normal",
-                    "outline": int(ol.get(W_ + "val")) if ol is not None else None, "styles_used": used})
+                    "outline": int(ol.get(W_ + "val")) if ol is not None else None, "styles_used": used,
+                    "tag": tags.get(p, "")})
     return out, (int(m.group(1)) if m else None)
 
 

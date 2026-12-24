@@ -172,13 +172,18 @@ def volume_for(name, names, n_volumes=1):
 
 
 def _headings(path):
-    """[(level, text)] the Word file's headings in order, the front matter's own (contents, acronyms) left out."""
+    """[(level, text, tag)] the Word file's headings in order, the front matter's own (contents, acronyms) left out unless
+    one is tagged. tag: the outline heading it is (sectiontags), or ""."""
     import setupread as SR_
     paras, _pages = SR_.paragraphs(path)
     out = []
     for p in paras:
         t = " ".join((p["text"] or "").split())
         s = (p["style"] or "")
+        if t and p["tag"]:                                       # 4.354.0 (HT-2): ours, whatever its style came to be
+            m = re.match(r"(?:appendix )?heading\s+(\d)", s, re.I)
+            out.append((p["outline"] + 1 if p["outline"] is not None else int(m.group(1)) if m else 1, t, p["tag"]))
+            continue
         if not t or s.lower() in ("title", "toc heading") or s.lower().startswith("toc"):
             continue
         lvl = p["outline"] + 1 if p["outline"] is not None else None
@@ -187,12 +192,17 @@ def _headings(path):
             lvl = int(m.group(1))
         if lvl is None or _norm(t) in FRONT:
             continue
-        out.append((lvl, t))
+        out.append((lvl, t, ""))
     return out
 
 
 def _strip(t):
     return _norm(_NUM.sub("", t or "", 1))
+
+
+def _is(ht, lab, title):
+    """Whether a file heading reads as an outline heading does; its number alone may differ."""
+    return _norm(ht) == _norm(lab) or _strip(ht) == _norm(title) or _norm(ht) == _norm(title)
 
 
 def outline_lines(volume, ctx):
@@ -210,7 +220,7 @@ def outline_lines(volume, ctx):
     if key is None:
         return [_line(S, CHECK, HUMAN, "Which volume of our outline this file is cannot be told from its name ("
                       + ", ".join(groups) + ").", "outline")]
-    want = [(o.get("level", 1), C.outline_label(o), o.get("num") or "", o.get("title") or "") for o in groups[key]]
+    want = [(o.get("level", 1), C.outline_label(o), o.get("num") or "", o.get("title") or "", o.get("oid") or "") for o in groups[key]]
     want = [w for w in want if _norm(w[1]) and w[1] != key]        # the heading that starts the volume is its name, not a section
     if not want:
         return [_line(S, CHECK, HUMAN, f"{key} has no heading in our outline yet.", "outline")]
@@ -220,31 +230,49 @@ def outline_lines(volume, ctx):
         return [_line(S, CHECK, HUMAN, f"The Word file's headings could not be read ({type(e).__name__}).")]
     deep = max(w[0] for w in want)
     used, at = set(), {}
-    for i, (_l, lab, _num, title) in enumerate(want):                # each outline heading, the first file heading that is it
-        for j, (_hl, ht) in enumerate(have):
-            if j in used:
-                continue
-            if _norm(ht) == _norm(lab) or _strip(ht) == _norm(title) or _norm(ht) == _norm(title):
-                at[i] = j; used.add(j)
-                break
-    renamed = []
-    for i, (_l, lab, num, title) in enumerate(want):                 # same number, or nearly the same words, under another name
+    named = {}                                                      # 4.354.0 (HT-2): by its hidden tag first; one from another effort says nothing
+    for j, (_hl, _ht, tag) in enumerate(have):
+        named.setdefault(tag, j)
+    for i, (_l, _lab, _num, _title, oid) in enumerate(want):
+        if oid and oid in named:
+            at[i] = named[oid]; used.add(named[oid])
+    tagged = set(at)
+    for i, (_l, lab, _num, title, _oid) in enumerate(want):          # then each outline heading, the first file heading that is it
         if i in at:
             continue
-        for j, (_hl, ht) in enumerate(have):
+        for j, (_hl, ht, _tag) in enumerate(have):
+            if j in used:
+                continue
+            if _is(ht, lab, title):
+                at[i] = j; used.add(j)
+                break
+    renamed = [(i, have[at[i]][1]) for i in sorted(tagged) if not _is(have[at[i]][1], want[i][1], want[i][3])]
+    for i, (_l, lab, num, title, _oid) in enumerate(want):           # same number, or nearly the same words, under another name
+        if i in at:
+            continue
+        for j, (_hl, ht, _tag) in enumerate(have):
             if j in used:
                 continue
             m = _NUM.match(ht)
             same_num = bool(num) and m is not None and m.group(1).strip(".").lower() == num.strip(".").lower()
             if same_num or difflib.SequenceMatcher(None, _norm(title), _strip(ht)).ratio() >= 0.75:
-                renamed.append(f"{lab} reads “{ht}”"); at[i] = j; used.add(j)
+                renamed.append((i, ht)); at[i] = j; used.add(j)
                 break
     missing = [want[i][1] for i in range(len(want)) if i not in at]
     first = min(at.values()) if at else len(have)
-    added = [ht for j, (hl, ht) in enumerate(have) if j not in used and j > first and hl <= deep]
+    added = [ht for j, (hl, ht, _tag) in enumerate(have) if j not in used and j > first and hl <= deep]
     seq = sorted(at.items(), key=lambda x: x[1])                      # in the file's order: the outline places they hold
     keep = _rising([i for i, _j in seq])
-    moved = [want[i][1] for i, _j in seq if i not in keep]
+    away = [i for i, _j in seq if i not in keep]
+    import sectionaccept as SA                                       # 4.355.0 (HT-3): Accept or Keep Ours, for a tagged one
+    rows = SA.rows(want, have, at, tagged, away, [i for i, _ht in renamed], ctx.get("outline_kept") or {}, _NUM)
+    ours = {r["oid"]: r for r in rows if r["kept"]}
+    fix = [r["ours"] + (f" reads “{r['draft']}”" if r["what"] != SA.MOVED else "") + (" is out of order" if r["what"] == SA.MOVED else
+           " and is out of order" if r["what"] == SA.BOTH else "") for r in rows if r["kept"]]
+    said = lambda i: want[i][4] in ours
+    renamed = [f"{want[i][1]} reads “{ht}”" for i, ht in sorted(renamed) if not said(i)]
+    with_it = {k for i in away if said(i) for k in SA.under(want, i)}
+    moved = [want[i][1] for i in away if not said(i) and i not in with_it]
     bits = []
     if missing:
         bits.append("Not in the volume: " + _few(missing))
@@ -252,10 +280,13 @@ def outline_lines(volume, ctx):
         bits.append("Renamed: " + _few(renamed))
     if moved:
         bits.append("Out of order: " + _few(moved))
+    if fix:
+        bits.append("To fix in the draft: " + _few(fix))
     if added:
         bits.append("Not in our outline: " + _few(added))
     if bits:
-        return [_line(S, CHECK, FAIL, ". ".join(bits) + ".", "outline")]
+        ln = _line(S, CHECK, FAIL, ". ".join(bits) + ".", "outline")
+        return [dict(ln, sections=rows) if rows else ln]
     return [_line(S, CHECK, PASS, f"{_n(len(want), 'heading')} of {key}, each in the volume by its name and in our order.", "outline")]
 
 
