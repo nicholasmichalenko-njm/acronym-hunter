@@ -106,7 +106,7 @@ for left in (0, 1):
     check(f"done in Word changes no count and no state ({left} left)", all(a[k] == b[k] for k in ("done", "of", "part", "state", "says")) and b["word"] and not a["word"], (a["says"], b["says"]))
 row = next(x for x in b["lines"] if x["line"] == "numbers")
 check("the line carries the words, still not done", row["word"].startswith("Done in Word") and not row["done"] and not any("word" in x for x in a["lines"]))
-check("the board says it after what is done", SB.job_row(b)["says"].endswith("In Word, Dec 24, by Avery Finch: 8 fixed, 3 left.") and "Word" not in SB.job_row(a)["says"], SB.job_row(b)["says"])
+check("the board says it after what is done and before what is next, so a long line does not hide it", " done. In Word, Dec 24, by Avery Finch: 8 fixed, 3 left. Next: " in SB.job_row(b)["says"] and "Word" not in SB.job_row(a)["says"], SB.job_row(b)["says"])
 
 says = {r for r, m in RS.WRITING_META.items() if "Word:" in m[2]}
 check("Rules names a Word tool for just the kinds the window fixes", says == set(TW.FIXES) - {"banned"}, says ^ (set(TW.FIXES) - {"banned"}))
