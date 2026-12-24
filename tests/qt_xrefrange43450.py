@@ -87,6 +87,16 @@ RS.set_value(cfg, "xref_range_word", "to")
 pg.run(); app.processEvents()
 fixed = [f["rule"] for f in pg.cmp["groups"][XC.FIXED]]
 check("with to on Rules it is fine in both, not fixed since", "xref_range_word" not in fixed and not any(f["rule"] == "xref_range_word" for f in pg.found), fixed)
+
+# 4.349.0: a joining word of his own, typed on the Rules row
+w.go("rules"); app.processEvents()
+v = w.rules_page.view; v.set_scope("standards"); v.select("xref_range_word"); app.processEvents()
+check("the row offers the three words and a box for his own", [b.text() for b in v.opt_buttons] == ["through", "to", "En dash"] and v.p_value.isVisibleTo(w) and v.p_value.lineEdit().placeholderText() == "Or your own word or mark",
+      [b.text() for b in v.opt_buttons])
+v.p_value.setCurrentText("up to"); v.b_set.click(); app.processEvents(); v.select("xref_range_word"); app.processEvents()
+check("his own is kept, and is one of the choices", RS.get(cfg, "xref_range_word")["value"] == "up to" and [b.text() for b in v.opt_buttons if b.isChecked()] == ["up to"], RS.get(cfg, "xref_range_word")["value"])
+v.p_value.setCurrentText("and"); v.b_set.click(); app.processEvents()
+check("a word that makes a list is not used", RS.get(cfg, "xref_range_word")["value"] == "up to")
 w.close(); app.processEvents()
 print(f"QT XREF RANGE {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

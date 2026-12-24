@@ -18,6 +18,8 @@ from the Settings or Styles value it points at (effortformat.FIELDS). A writing 
 
 Written to the Rules tab of the Global Standards workbook (listsbook) and the effort's workbook (teamlib), and to the
 effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
+import re
+
 import diag
 import fieldcheck as FC
 
@@ -159,6 +161,15 @@ FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car
               "Sentence case": "sentence case (Plan for the ground segment)",
               "through": "with through (Tables 2-1 through 2-6)", "to": "with to (Tables 2-1 to 2-6)", "En dash": "with an en dash (Tables 2-1\u20132-6)",
               "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
+OWN_WORD = re.compile(r"(?!(?:and|or|thru)$)[^\W\d_](?:[^\W\d_ ]| (?! )){0,18}[^\W\d_]|[-\u2014/~:+>\u2192]{1,3}", re.I)   # 4.349.0: a joining word or mark of his own
+
+
+def _joined(v):
+    """A range's joining word as the row says it, with its example (4.349.0)."""
+    from xrefrange import joined
+    return FORM_WORDS.get(v) or f"with {v} (Tables 2-1{joined(v)}2-6)"
+
+
 PERSON_WORDS = {"Not set": "as the draft does most (we or the company name)", "We": "as we",
                 "The company name": "by the company name"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
@@ -326,6 +337,8 @@ def readable(rid, v):
     for c in choices:
         if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
             return c
+    if rid == "xref_range_word":                          # his words of 2026-12-24: "change through to a word or - or something"
+        return "En dash" if t == "\u2013" else t if OWN_WORD.fullmatch(t) else None
     return None
 
 
@@ -338,11 +351,13 @@ def value_of(rid, vals):
         except (TypeError, ValueError):
             return default
         return v if 10 <= v <= 80 else default
-    return v if v in choices else default
+    return v if v in choices or (rid == "xref_range_word" and readable(rid, v) == v) else default
 
 
 def _text(rid, v):
     t = VALUES[rid][2]
+    if rid == "xref_range_word":
+        return t.format(w=_joined(v))
     return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or PERSON_WORDS.get(v) or v)
 
 
@@ -428,7 +443,7 @@ def writing(config_dir, ws=None):
     rows.sort(key=lambda x: order[x[1]])                     # 4.264.0: one group's rules together (a value row beside its check)
     for rid, group, finds, kind, cmos, kept, ex in rows:
         r = {"id": rid, "tab": WRITING, "group": group, "kind": kind, "chicago": cmos, "kept": kept, "example": ex,
-             "where": "Rules", "choices": (), "value": None, "on": True, "customer": "",
+             "where": "Rules", "choices": (), "value": None, "on": True, "customer": "", "own": rid == "xref_range_word",
              "source": "Chicago" if cmos else "Global Standards"}
         if kind == CHOICE:
             v = value_of(rid, gvals)

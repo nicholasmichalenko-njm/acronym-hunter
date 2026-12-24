@@ -10,7 +10,7 @@ Table 2-6". Tables, figures, exhibits and sections. What is reported, one findin
 A live number is read by its target, not by what it shows (that one is Out of date on its own). A range one of whose
 references is broken waits until that is fixed.
 
-mentions(text, have) -> [mention]     {"start", "end", "label", "plural", "again", "own", "items": [[number, ...]], "joins"}
+mentions(text, have, join) -> [mention]     {"start", "end", "label", "plural", "again", "own", "items": [[number, ...]], "joins"}
                                       a number: {"n", "kind", "a", "b"}; an item of two numbers is a range
 judge(m, text, live, nums, join, on) -> None or {"rule", "why", "fix", "will", "points", "parts"}
 Rules only (No AI); no Qt; nothing leaves the PC."""
@@ -27,7 +27,16 @@ _LABEL = r"(?:Figures?|Figs?\.?|Tables?|Exhibits?|Sections?)"
 _HEAD = re.compile(rf"\b({_LABEL})\s+", re.I)
 _NUM = re.compile(rf"(?:[A-Z][.{_D}]?)?\d+(?:[.{_D}]\d+)?")
 _SEC = re.compile(r"\d+(?:\.\d+)*")
-_THRU = re.compile(rf"(?:\s+(through|thru|to)\s+|\s*([{_D}])\s*)(?:({_LABEL})\s+)?", re.I)
+
+
+def _thru(join=""):
+    """A range's words as people write them, and the Rules row's own word or mark (4.349.0)."""
+    own = "" if join in JOINS or not join else re.escape(join)
+    words, marks = (own + "|" if own and join[0].isalpha() else ""), (own + "|" if own and not join[0].isalpha() else "")
+    return re.compile(rf"(?:\s+({words}through|thru|to)\s+|\s*({marks}[{_D}])\s*)(?:({_LABEL})\s+)?", re.I)
+
+
+_THRU = _thru()
 _LIST = re.compile(r"\s*,\s*(?:(and|or)\s+)?|\s+(and|or|&)\s+", re.I)
 _OWN = re.compile(r"\b(?:from|between)\s+(?:the\s+)?$", re.I)             # Chicago: these take their own word
 _WEIGH = re.compile(r"\b(?:compar|relat|trac|map|match|link|tie)\w*\s+(?:the\s+)?$", re.I)   # "Compare Table 2-1 to Table 2-6"
@@ -65,11 +74,11 @@ def _number(kind, text, at):
     return m if m and not re.match(r"\w", text[m.end():]) else None
 
 
-def _next(text, pos, first, kind, plural, own, have):
+def _next(text, pos, first, kind, plural, own, have, thru=_THRU, word_=""):
     """The next number of a mention that has read up to pos: (joined by, number) or None. joined by: a range word ("to",
     "-"), or "," "and" "or" for a list."""
     chapters = bool(_stem(first["n"])[0])
-    m = _THRU.match(text, pos)
+    m = thru.match(text, pos)
     if m:
         label = m.group(3)
         k = kind_of(label) if label else kind
@@ -80,9 +89,9 @@ def _next(text, pos, first, kind, plural, own, have):
                 return None                                # two references, each on its own
             if chapters and n.isdigit():                   # "Tables 2-1 to 6" is 2-1 to 2-6; "Table 2-1 - 40 hours" is not
                 n = _stem(first["n"])[0] + n
-                if n not in have.get(k, ()) or not (plural or word in ("through", "thru")):
+                if n not in have.get(k, ()) or not (plural or word in ("through", "thru", word_)):
                     return None
-            elif not (plural or label or word in ("through", "thru")) and (n not in have.get(k, ()) or (m.group(2) and " " in m.group())):
+            elif not (plural or label or word in ("through", "thru", word_)) and (n not in have.get(k, ()) or (m.group(2) and " " in m.group())):
                 return None                                # "Add Table 3 to 9 volumes", "Table 3 - 4 shifts"
             return word, {"n": n, "kind": k, "a": num.start(), "b": num.end()}, bool(label)
     m = _LIST.match(text, pos)
@@ -99,9 +108,11 @@ def _next(text, pos, first, kind, plural, own, have):
     return None
 
 
-def mentions(text, have):
-    """The mentions of two or more numbers in a paragraph. have: {kind: the numbers the draft's captions or headings show}."""
-    out, pos = [], 0
+def mentions(text, have, join=THROUGH):
+    """The mentions of two or more numbers in a paragraph. have: {kind: the numbers the draft's captions or headings show};
+    join: the Rules row's joining word, read as one too."""
+    out, pos, thru = [], 0, _THRU if join in JOINS else _thru(join)
+    word_ = "through" if join in JOINS else join.lower()
     while True:
         h = _HEAD.search(text, pos)
         if h is None:
@@ -118,7 +129,7 @@ def mentions(text, have):
             items = [[dict(first, n=both[0]), dict(first, n=both[-1])]]
             joins.append(text[num.start() + len(both[0])])
         while True:
-            got = _next(text, end, items[-1][-1] | {"head": h.start()}, kind, plural, own, have)
+            got = _next(text, end, items[-1][-1] | {"head": h.start()}, kind, plural, own, have, thru, word_)
             if got is None:
                 break
             word, n, label = got
@@ -148,8 +159,9 @@ def _between(a, b):
     return [f"{s}{k}" for k in range(int(x) + 1, int(y))] if s == t and int(y) - int(x) < MOST else []
 
 
-def _joined(join):
-    return "\u2013" if join == EN_DASH else f" {join} "
+def joined(join):
+    """What stands between the ends of a range: a word with its spaces, a mark against the numbers (4.349.0)."""
+    return "\u2013" if join == EN_DASH else f" {join} " if join[:1].isalpha() else join
 
 
 def _parts(m, join):
@@ -161,7 +173,7 @@ def _parts(m, join):
             out.append({"text": f" {conj} " if len(m["items"]) == 2 else (f", {conj} " if i == len(m["items"]) - 1 else ", ")})
         for j, n in enumerate(item):
             if j:
-                out.append({"text": _joined(join)})
+                out.append({"text": joined(join)})
             out.append({"text": n["n"], "target": n["target"]})
     return out
 
@@ -221,7 +233,7 @@ def judge(m, text, live, nums, join=THROUGH, on=lambda _rule: True):
     keep = join
     if m["own"]:
         keep = TO                                          # "from Tables 2-1 to 2-6": the word goes with from
-    elif any(w != ("\u2013" if join == EN_DASH else join) for w in thru):
+    elif any(w != ("\u2013" if join == EN_DASH else join.lower()) for w in thru):
         words.append(f"Rules joins a range with {'an en dash' if join == EN_DASH else chr(8220) + join + chr(8221)}.")
     if not m["plural"] and not m["again"]:
         words.append(f"More than one number takes the plural, {m['kind']}s.")
