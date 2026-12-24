@@ -218,6 +218,8 @@ def make(config_dir, ws, nid, given=None, name="", label=""):
         write_docx(path, t)
         data = PRL.load(config_dir)
         name = PC.add_new(config_dir, ws, lib, data["company"], path, work, name, CATEGORY, "docParts", source="Fields by what they do", label=label)
+        if not name:
+            raise ValueError("Word's file for it came out empty, so nothing was kept.")
         PRL.save(config_dir, data)
     finally:
         shutil.rmtree(work, ignore_errors=True)

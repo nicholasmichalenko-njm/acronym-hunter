@@ -84,6 +84,14 @@ check("... each with what to write, its sample and what it asks", row["text"] ==
       and [a["key"] for a in row["asks"]] == ["label", "level"] and row["asks"][0]["options"][:2] == ["Table", "Figure"], row)
 styles = next(r for r in data if r["id"] == "heading")["asks"][0]["options"]
 check("... with the effort's own styles to pick from", styles[0] == "Heading 1" and len(styles) == len(set(styles)), styles)
+import partcapture as PC
+_real, PC.add_new = PC.add_new, lambda *a, **k: ""
+try:
+    FN.make(tempfile.mkdtemp(), None, "page"); said = ""
+except ValueError as e:
+    said = str(e)
+PC.add_new = _real
+check("nothing kept is said, not called added", "nothing was kept" in said, said)
 check("it is plain data", json.loads(json.dumps(data)) == data)
 n = sum(checks)
 print(f"FIELD NEEDS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
