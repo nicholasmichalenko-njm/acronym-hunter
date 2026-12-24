@@ -2,6 +2,14 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.336.0": ["Words and Terms is one page and one table (your pick of 2026-12-23). The lists are at the left, with how many each holds: Banned Phrases, "
+                "Wall of Truth, Custom Dictionaries, Acronym Database, Exclusion Lists, Ordinary Words and Misread Text Fixes. Pick one and change it at the right.",
+                "Every list has the same buttons: Search, Add, Remove, Undo, Open in Excel and More. Click a cell to change it, and it is saved at once. Undo "
+                "takes back your last change on the page, in any list.",
+                "Over the table you see which file the list is kept in. While Excel has that file open, you can read the list here but not change it.",
+                "This PC's database and My database have one name everywhere: Acronym Database.",
+                "The Production Datum name and its badge are gone. The app says Global version and the number. The top bar speaks only when a newer version is "
+                "ready, and Use It Now takes it. Sharing by a folder or a file works as before, from Settings > Where Global Comes From."],
     "4.335.0": ["A Word template is made from a set. Over Styles, Formatting and Quick Parts, one line says whether the template is not made yet, is up to "
                 "date, or was made before the set changed. Make the Template makes it, and Make Again makes the next version. Earlier versions are kept.",
                 "New Set can start from a Word template you already have. Its formatting, styles and Quick Parts come in, and the file is only read.",
@@ -741,12 +749,6 @@ WHATS_NEW = {
                "effort open.",
                "One name: Company Standards (Default) is Global Standards on every page. The workbook is Global "
                "Standards.xlsx; the one you have is renamed once."],
-    "4.30.8": ["Acronyms: capital-letter terms written together with a slash, an ampersand, a hyphen, a period or an underscore "
-               "are offered once: the joined term, or its pieces when each piece is a term of its own. Never both.",
-               "More on the card: These are separate terms (on a joined term) and This is one term (on a piece). The answer is "
-               "kept with the effort and holds on every later scan.",
-               "A term of nine capitals or more is found. A Roman numeral (Volume III) is not offered. A term that starts with a "
-               "digit is one term, not a unit."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

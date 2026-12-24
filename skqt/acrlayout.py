@@ -27,7 +27,7 @@ LIST_COLS = (0, 2, 6)   # 4.168.4 (14:49 MT: "the term and it's decided definiti
 _WAS_LIST_COLS = (0,)                   # SF18 (4.168.1; his words 2026-12-09: "Those listed items should be just the candidate
                                    # since clicking on it takes the user to the place where it is used"); right-click a heading
                                    # for Status and Definition
-DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
+DBDIFF = "Meanings not in the Acronym Database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
 
 
 def install(page):
@@ -276,7 +276,7 @@ def show(page, name):
         page.only, page.only_name = set(caps_words(page)), CAPS
         page.fill()
         return sorted(page.only)
-    if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to my database on the row
+    if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to the Acronym Database on the row
         page.only, page.only_name = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page)), DBDIFF
         page.fill()
         return sorted(page.only)

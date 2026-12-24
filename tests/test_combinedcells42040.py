@@ -2,7 +2,7 @@
 typed with several versions of one acronym, DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev or a line break inside the cell,
 is read as one term with its other forms, when every piece has the same letters once case, periods, hyphens,
 ampersands and spaces are set aside. A/C keeps being one term. The same reading in every place a term cell is read:
-the effort list in Excel, the effort workbook, customer lists and My database, and a volume's own list table in Word.
+the effort list in Excel, the effort workbook, customer lists and the Acronym Database, and a volume's own list table in Word.
 Fictional Kestrel terms."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -101,14 +101,14 @@ L6 = E.EffortList(L5.path); L6.load()
 check("the term's own row after the typed cell keeps the form", L6.alts("DEV") == ["Dev"]
       and L6.rows["DEV"]["Definition"] == "Development" and L6.order.count("DEV") == 1, L6.rows.get("DEV"))
 
-# ---------------------------------------------------------------- My database
+# ---------------------------------------------------------------- The Acronym Database
 with open(A.DB_FILE, "w", encoding="utf-8") as f:
     f.write('Term,Definition,Category,Action\n"TT&C/TTC","Telemetry, Tracking, and Command",Acronym,Include\n'
             '"A/C",Aircraft,Acronym,Include\n')
 inc = A.load_database()[0]
-check("My database: TT&C/TTC is TT&C with the form TTC", "TT&C" in inc and (inc.get("TTC") or {}).get("alt_of") == "TT&C"
+check("The Acronym Database: TT&C/TTC is TT&C with the form TTC", "TT&C" in inc and (inc.get("TTC") or {}).get("alt_of") == "TT&C"
       and "TT&C/TTC" not in inc, sorted(inc)[:10])
-check("My database: A/C stays one term", "A/C" in inc)
+check("The Acronym Database: A/C stays one term", "A/C" in inc)
 
 # ---------------------------------------------------------------- a Word table: line breaks and paragraphs in a cell
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'

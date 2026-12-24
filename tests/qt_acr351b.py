@@ -1,7 +1,7 @@
 """3.51.0 the rest of the acronym toolset, offscreen: Acronym Finder's named lists (new, open, rename, add files, clear
 no longer found, the one open last reopens); Full Text in its own window (read, save as one .txt and one per file);
 another way of writing a term; the effort list's extras (export as chosen, for approval, import a volume's list,
-volumes, activity, add to this PC's database); Submission Check's place window with This place is the first use.
+volumes, activity, add to the Acronym Database); Submission Check's place window with This place is the first use.
 Fictional content (the Kestrel set)."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,7 +115,7 @@ check("Export... for one volume: only its terms", [r[0] for r in EX.rows_for(L, 
 act = EX.activity(lp, run=False)
 check("Activity: what changed, by whom and when", "KXT" in act and "Volume II" in act, act[:300])
 db = EX.to_database(lp, terms=[prim], run=False)
-check("Add to this PC's database: the chosen terms", db and db["added"] + db["updated"] + db["same"] == 1 and any(r[0] == prim for r in A.read_db_rows()))
+check("Add to the Acronym Database: the chosen terms", db and db["added"] + db["updated"] + db["same"] == 1 and any(r[0] == prim for r in A.read_db_rows()))
 
 # ---- Submission Check's place window
 from skqt.firstusetool import PlaceDialog

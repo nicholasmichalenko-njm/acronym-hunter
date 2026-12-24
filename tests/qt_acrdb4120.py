@@ -1,4 +1,4 @@
-"""4.120.0 the whole list checked against this PC's acronym database (his words, 2026-12-05: "cross ref with a acronym
+"""4.120.0 the whole list checked against the Acronym Database (his words, 2026-12-05: "cross ref with a acronym
 database I have and suggest too"), offscreen in the Acronym Finder: the terms the database holds one meaning for are
 added in one click, named with the reason; a term the customer spells out is left to the customer's link (the
 customer's meaning wins); a meaning in the list that is none of the database's is counted and shown on its own; Show all
@@ -58,7 +58,7 @@ check("the line names the database's terms and why", "Add 2 with one meaning in 
 check("QF5 (4.149.0): the line no longer counts the meanings that differ", "differ from your database" not in txt, txt)
 from skqt import acrlayout as ALY
 i = pg.show_box.findData(ALY.DBDIFF)
-check("... in the Finder it is a Show choice, Meanings not in my database", i >= 0)
+check("... in the Finder it is a Show choice, Meanings not in the Acronym Database", i >= 0)
 pg.show_box.setCurrentIndex(i); pg.show_box.activated.emit(i); app.processEvents()
 check("picked, it shows only the terms that differ", sorted(pg.terms) == ["KSF", "KTV"] and pg.show_box.currentIndex() == i, pg.terms)
 pg.show_box.setCurrentIndex(0); pg.show_box.activated.emit(0); app.processEvents()

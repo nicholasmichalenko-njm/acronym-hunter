@@ -73,7 +73,7 @@ def run():
     sow3 = [r for r in rows3 if r[0] == "SOW"][0]
     assert sow3[4][M.TIMES_COL] == "2" and len(rows3) == len(rows2)
 
-    # write, read back, load into this PC's database: alt forms and history survive
+    # write, read back, load into the Acronym Database: alt forms and history survive
     mp = os.path.join(d, "Master_Acronym_Database.xlsx")
     M.write_master(mp, rows3)
     back = M.read_master_file(mp)

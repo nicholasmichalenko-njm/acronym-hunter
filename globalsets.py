@@ -117,6 +117,8 @@ def name_problem(config_dir, name, sid=""):
     had = by_name(config_dir, n)
     if had is not None and had["id"] != (sid or None):
         return f"There is already a set named {had['name']}. Pick another name."
+    if n.casefold() == "global standards" or (n.casefold() == "efforts" and sid != FIRST):      # 4.335.0: on an effort's workbook
+        return f"The macros in Word know the first set as {n}. Pick another name."
     return ""
 
 
@@ -314,7 +316,7 @@ def ensure(config_dir):
                 except OSError:
                     pass
             _place(config_dir, m["id"], fill)
-    rows, names = [_first()], {STARTERS[FIRST].casefold()}
+    rows, names = [_first()], {STARTERS[FIRST].casefold(), "global standards"}
     for m in made:
         n = m.get("name") or STARTERS[m["id"]]
         while n.casefold() in names or _RESERVED.match(n):

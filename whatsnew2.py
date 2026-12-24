@@ -1,6 +1,12 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.30.7 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.30.8 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.30.8": ["Acronyms: capital-letter terms written together with a slash, an ampersand, a hyphen, a period or an underscore "
+               "are offered once: the joined term, or its pieces when each piece is a term of its own. Never both.",
+               "More on the card: These are separate terms (on a joined term) and This is one term (on a piece). The answer is "
+               "kept with the effort and holds on every later scan.",
+               "A term of nine capitals or more is found. A Roman numeral (Volume III) is not offered. A term that starts with a "
+               "digit is one term, not a unit."],
     "4.30.7": ["Acronyms, The list: the card no longer piles up as you decide (buttons and boxes from earlier cards stayed behind).",
                "The card's two lines are Candidate and Definition. Words selected on the page show on the card, with As the candidate "
                "and As the definition; the second text box under the page is gone.",

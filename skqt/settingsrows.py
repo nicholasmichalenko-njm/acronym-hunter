@@ -160,13 +160,17 @@ class SourceRows:
                                    "Setup's Templates for the volumes: each volume takes a template, or the effort's own formatting")
         row, self.template = _line("", self.change_tpl)
         form.addRow("Template", row)
-        self.open_db = D.button("Open", "ghost", lambda: self.host.go("refs"), "Words and Terms: the acronym database")
+        self.open_db = D.button("Open", "ghost", lambda: self.open_database(), "Words and Terms: the Acronym Database")
         w = QWidget(); v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 0, 0); v.setSpacing(2)
         row2, self.acr = _line(DB_LINE, self.open_db)
         v.addWidget(row2)
         self.acr_note = D.label("", "muted"); v.addWidget(self.acr_note)
         form.addRow("Acronym sources", w)
+
+    def open_database(self):
+        self.host.go("refs")
+        self.host.refs_page.open_list("database")
 
     def volumes(self):
         try:

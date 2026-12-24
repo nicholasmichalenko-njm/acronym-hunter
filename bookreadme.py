@@ -103,6 +103,12 @@ def starts_word(config_dir, ws):
     return GLOBAL if s.get("id") == GSS.FIRST else GSS.name_of(config_dir, s.get("id")) or str(s.get("name") or "") or None
 
 
+def starts_moved(config_dir, ws, kept):
+    """True when the workbook last written says another set than the effort's (the set has a new name, or the workbook is
+    from before 4.332.0): the macros find the set's workbook by that name. No line means the first set."""
+    return (kept.get("starts") or GLOBAL) != (starts_word(config_dir, ws) or GLOBAL)
+
+
 def write(wb, kind, owner, fmt, made_by, starts=None):
     """The Read me tab in an openpyxl workbook: made as the first tab when there is none, kept as it is when there is
     one (only its Made by and Format lines are set). The About tab is taken out."""

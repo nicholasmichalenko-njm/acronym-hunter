@@ -1,8 +1,8 @@
-"""Correct a meaning in my database, from the list (4.168.3, ME1; Nicholas 2026-12-09 11:58 MT: "I also want to be able
+"""Correct a meaning in the Acronym Database, from the list (4.168.3, ME1; Nicholas 2026-12-09 11:58 MT: "I also want to be able
 to modify meaning options from the app and have it update the database. I'm seeing some inconsistent capitalization and
 I want to resolve these as I go").
 
-Edit beside a meaning that comes from this PC's database asks for the corrected wording and writes it to the database
+Edit beside a meaning that comes from the Acronym Database asks for the corrected wording and writes it to the database
 at once (acrdb.edit_meaning); the meaning shown changes with it. Where the open effort's list uses the old wording,
 alone or as one of two meanings kept in a row, the row is corrected too; other efforts are not touched. A customer's
 meaning has no Edit: it is the customer's. No AI; nothing leaves the PC."""
@@ -16,7 +16,7 @@ LIST_TOO = True             # his pick, card of 2026-12-09 12:00 MT: "Database a
 
 
 def editable(x):
-    """A suggestion that comes from this PC's database."""
+    """A suggestion that comes from the Acronym Database."""
     return x.get("source") == "This PC" and not x.get("customer")
 
 
@@ -35,7 +35,7 @@ def correct(page, term, old, new=None):
     s = page.session
     if new is None:
         from . import symbols as SYM
-        new, ok = SYM.ask_text(page, "Correct a meaning", f"{term} in my database (this PC). Correct the meaning:", old)
+        new, ok = SYM.ask_text(page, "Correct a meaning", f"{term} in the Acronym Database. Correct the meaning:", old)
         if not ok:
             return None
     try:
@@ -57,12 +57,12 @@ def correct(page, term, old, new=None):
         if s is not None:
             s.save()
         diag.activity("acronym_meaning_corrected", n=1)
-        page.host.toast(f"{term}: corrected in my database" + (" and in this effort's list." if also else "."))
+        page.host.toast(f"{term}: corrected in the Acronym Database" + (" and in this effort's list." if also else "."))
         keep = page.selected()
         page.fill()
         if keep and page.selected() != keep:
             page.select(keep)
         page.show_where()
     else:
-        page.host.status("Nothing to correct." if got == "same" else f"My database has no such meaning for {term}.")
+        page.host.status("Nothing to correct." if got == "same" else f"The Acronym Database has no such meaning for {term}.")
     return got

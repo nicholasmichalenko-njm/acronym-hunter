@@ -23,10 +23,10 @@ TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No 
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
-DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
+DBDIFF = "Meanings not in the Acronym Database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
 CUSTDIFF = "Meanings that differ from the customer's list"   # 4.167.4 (SF3): decided before the list was added
 CUSTUSE = "Differs from the customer's documents"           # 4.251.0 (AM6, C39): spelled out another way in their text
-NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
+NOTINDB = "Not in the Acronym Database"              # 4.154.0 (DB1): terms the database does not hold at all
 REVIEW = "Author review"                 # 4.168.3 (AR1): terms marked for the author to confirm
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 ROWFILL, ROWALPHA = {NODEF: (224, 168, 0), REVIEW: (124, 58, 237)}, 70   # 4.187.9: the Decide legend's yellow and purple
@@ -110,10 +110,10 @@ class EffortListPage(QWidget):
         self.f_found.currentIndexChanged.connect(lambda _i: self.fill())
         _one_show(self)                                     # 4.187.9 (his card, 14:36 MT): "One Show menu and Search"
         f.addWidget(self.f_status); f.addWidget(self.f_search, 1)
-        self.b_adddb = D.button("Add to my database", None, lambda: self.add_to_db(), "The selected terms, with the meaning "
-                                "in this list, into this PC's database (one by one: a customer's meaning is often right for "
+        self.b_adddb = D.button("Add to the Acronym Database", None, lambda: self.add_to_db(), "The selected terms, with the meaning "
+                                "in this list, into the Acronym Database (one by one: a customer's meaning is often right for "
                                 "that customer only)")
-        f.addWidget(self.b_adddb); self.b_adddb.setVisible(False)       # QF5: only while Show is Meanings not in my database
+        f.addWidget(self.b_adddb); self.b_adddb.setVisible(False)       # QF5: only while Show is Meanings not in the Acronym Database
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
@@ -186,7 +186,7 @@ class EffortListPage(QWidget):
             self.submit.refresh()
 
     def add_to_db(self):
-        """QF5 (4.149.0): Add to my database for the selected rows; never all at once."""
+        """QF5 (4.149.0): Add to the Acronym Database for the selected rows; never all at once."""
         terms = self.selected()
         if not terms:
             self.host.status("Select the terms to add to your database first.")
@@ -221,13 +221,13 @@ class EffortListPage(QWidget):
             st, flagged = FLAGGED, set(rev)
         elif st == NEWSCAN:
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
-        elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to my database on the row
+        elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to the Acronym Database on the row
             st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
         elif st == CUSTDIFF:                                # SF3: Use this beside the row takes the customer's meaning
             st, flagged = FLAGGED, set(__import__("acrcustlist").differs(self.session.results, rows)) if self.session else set()
         elif st == CUSTUSE:                                 # 4.251.0 (AM6): the customer's text spells it out another way
             st, flagged = FLAGGED, set(__import__("acrcustuse").differs(self.session.results, rows)) if self.session else set()
-        elif st == NOTINDB:                                 # 4.154.0 (DB1): never by itself; Add to my database on the selection
+        elif st == NOTINDB:                                 # 4.154.0 (DB1): never by itself; Add to the Acronym Database on the selection
             st, flagged = FLAGGED, set(MN.not_in_database(self.session, [t for t in rows if self.status_of(rows[t]) != "Not a term"])) if self.session else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
                       and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))

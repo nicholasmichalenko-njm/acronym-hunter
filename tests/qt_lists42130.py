@@ -110,7 +110,7 @@ check("the row's menu: Edit..., Change type..., Correct the term... (4.248.0, TF
 m = LB.build_menu(lp)
 sub = next((a.menu() for a in m.actions() if a.text() == "Add to database"), None)
 check("C21: Add to database opens a menu with a tick box for each database", sub is not None
-      and [(a.text(), a.isCheckable()) for a in sub.actions()] == [("My database (this PC)", True)],
+      and [(a.text(), a.isCheckable()) for a in sub.actions()] == [("Acronym Database", True)],
       [(a.text(), a.isCheckable()) for a in sub.actions()] if sub else None)
 lp.select(["KGS"]); app.processEvents()
 sub = next(a.menu() for a in LB.build_menu(lp).actions() if a.text() == "Add to database")

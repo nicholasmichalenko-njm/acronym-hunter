@@ -2,7 +2,7 @@
 "The Acronyms tabs, rethought by the steps of the job", his answers of 2026-12-09). LO1: Skip always reads Leave out
 always. NM1: a No meaning yet row, key 0, and Add says it adds with no meaning yet. TX1: a meaning the text spells out is
 on the card with its place. AR1: Author review (R) with a meaning picked adds the term with it and marks it for its
-author; with none it marks the find as 4.168.1 did. EM1 and ME1: Edit beside a meaning in the list or in my database.
+author; with none it marks the find as 4.168.1 did. EM1 and ME1: Edit beside a meaning in the list or in the Acronym Database.
 Invented terms, fictional file."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -144,13 +144,13 @@ show("SCOPE")
 b = pick("HZ27")
 ed = {r.meaning: r for r in b.mean_rows}
 check("EM1: a meaning in the list has Edit beside it", ed["Kestrel Hazard Zoen 27"].edit is not None and ed["Kestrel Hazard Zoen 27"].edit.text() == "Edit")
-check("ME1: so has a meaning from my database", ed["kestrel hazard plan"].edit is not None)
+check("ME1: so has a meaning from the Acronym Database", ed["kestrel hazard plan"].edit is not None)
 DD.edit(op, b, ed["Kestrel Hazard Zoen 27"], new="Kestrel Hazard Zone 27"); app.processEvents()
 check("the misspelling is corrected in the effort's list", rows()["HZ27"]["Definition"] == "Kestrel Hazard Zone 27", rows()["HZ27"])
 b = op.bar
 check("... and the card shows the corrected meaning", "Kestrel Hazard Zone 27" in [r.meaning for r in b.mean_rows], [r.meaning for r in b.mean_rows])
 DD.edit(op, b, next(r for r in b.mean_rows if r.meaning == "kestrel hazard plan"), new="Kestrel Hazard Plan"); app.processEvents()
-check("a database meaning is corrected in my database", [r[2] for r in A.read_db_rows() if r[0] == "HZ27"] == ["Kestrel Hazard Plan"], A.read_db_rows())
+check("a database meaning is corrected in the Acronym Database", [r[2] for r in A.read_db_rows() if r[0] == "HZ27"] == ["Kestrel Hazard Plan"], A.read_db_rows())
 check("... and on the card", "Kestrel Hazard Plan" in [r.meaning for r in op.bar.mean_rows], [r.meaning for r in op.bar.mean_rows])
 s.results["HZ27"].update(client_definitions=["Kestrel Hazard Zone"], client_sources=["Kestrel Acronym List.xlsx"])
 show("SCOPE"); b = pick("HZ27")
@@ -175,7 +175,7 @@ fails = []
 _hook, sys.excepthook = sys.excepthook, lambda *a: fails.append(a[1])     # what the app shows as the error
 next(r for r in b.mean_rows if r.meaning == "Kestrel Hazard Plan").edit.click(); app.processEvents()
 crash = fails[0] if fails else None
-check("Edit on a meaning from my database opens the box and does not fail", crash is None and len(asked) == 1, crash)
+check("Edit on a meaning from the Acronym Database opens the box and does not fail", crash is None and len(asked) == 1, crash)
 check("... the box belongs to the Acronyms page", bool(asked) and asked[-1] is not None, asked)
 check("... and the database takes the wording typed", "Kestrel Hazard Planning" in [r[2] for r in A.read_db_rows() if r[0] == "HZ27"], A.read_db_rows())
 b = op.bar

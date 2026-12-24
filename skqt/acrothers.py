@@ -38,7 +38,7 @@ def panel(page, term):
         tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.said(x))
         lines.append(f"<span style='color:{tone}'>{html.escape(x['definition'])} &nbsp;({html.escape(src)})"
                      f"</span> &nbsp;<a href='{i}'>Use this</a> &nbsp;<a href='both{i}'>Keep both</a>"
-                     + (f" &nbsp;<a href='edit{i}'>Edit</a>" if ME.editable(x) else ""))   # 4.168.3 (ME1): correct it in my database
+                     + (f" &nbsp;<a href='edit{i}'>Edit</a>" if ME.editable(x) else ""))   # 4.168.3 (ME1): correct it in the Acronym Database
     lab = D.label("<br>".join(lines), None)
     lab.setTextFormat(Qt.RichText)
     lab.setTextInteractionFlags(Qt.TextBrowserInteraction)

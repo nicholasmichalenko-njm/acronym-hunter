@@ -1,5 +1,5 @@
 """More of the acronym work on a session (3.51.0, brought back from the classic window): meaning from context, terms
-added by hand, adding to this PC's database and its Exclusion List, the customer definitions' sources, equations.
+added by hand, adding to the Acronym Database and its Exclusion List, the customer definitions' sources, equations.
 
 All functions take the AcronymSession. Rules only (No AI); nothing leaves the PC."""
 import os
@@ -71,7 +71,7 @@ def accept_context(s, terms=None):
 # ------------------------------------------------------------------ terms added by hand
 def add_manual(s, term, category="Acronym", definition="", document="", to=("results",)):
     """A term the scan did not find. to: any of "results" (listed with the scan's terms), "list" (this effort's acronym
-    list), "database" (this PC's database). Returns what was done, in words."""
+    list), "database" (the Acronym Database). Returns what was done, in words."""
     term, alt = written(term)
     if not term:
         return ""
@@ -117,7 +117,7 @@ def add_manual(s, term, category="Acronym", definition="", document="", to=("res
     if "database" in to and definition:
         import acrdb
         acrdb.add_terms([(term, category, definition)])
-        said.append("added to this PC's database")
+        said.append("added to the Acronym Database")
     s.save()
     diag.activity("acronym_added_by_hand", n=1)
     return f"{term}: " + ", ".join(said) if said else ""
@@ -134,9 +134,9 @@ def remove_manual(s, term):
     return True
 
 
-# ------------------------------------------------------------------ this PC's database
+# ------------------------------------------------------------------ the Acronym Database
 def add_to_database(s, terms):
-    """The terms' chosen meanings into this PC's database (apart from the effort list). Returns the counts."""
+    """The terms' chosen meanings into the Acronym Database (apart from the effort list). Returns the counts."""
     import acrdb
     items = []
     for t in terms:
@@ -192,7 +192,7 @@ def found_line(d):
         return cust[0], ", ".join(sources_of(d, cust[0])[:3]) or "the customer's documents"
     defs = [x for x in d.get("definitions") or [] if x and not x.startswith(("MULTIPLE", "["))]
     if len(defs) == 1 and defs[0] != d.get("selected_definition"):
-        return defs[0], "this PC's database"
+        return defs[0], "the Acronym Database"
     return None
 
 

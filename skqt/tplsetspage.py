@@ -269,8 +269,19 @@ class SetsPage(QWidget):
             self.host.status(why)
             return why
         diag.activity("template_set_renamed")
+        self.tell(GSS.used_by(cfg, self.host.efforts).get(sid or GSS.FIRST) or [])
         self.share(); self.refresh()
         return ""
+
+    def tell(self, names):
+        """The workbooks of the efforts that start from a renamed set say its new name: the macros find the set by it.
+        One that cannot be reached now is written when it next opens."""
+        import teamlib as T
+        for n in names:
+            ws, path = self._ws(n), (self.host.efforts.get(n) or {}).get("path")
+            if ws is not None and path and os.path.isfile(path):
+                with ES.as_effort(ws.root):
+                    T.effort_tick(ws, path, n)
 
     def remove(self, sid, sure=None):
         """Takes a Global set out after a question that says who started from it. Their own sets stay."""

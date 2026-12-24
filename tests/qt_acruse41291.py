@@ -55,7 +55,7 @@ AL.pick_count(ap, "To decide"); app.processEvents()
 todo = [t for t in ap.terms if P.passes(s.results[t], "To decide", AL.kind_of(s.results[t]))]
 t5 = todo[2]                             # past four known meanings: the rest under other possibilities
 s.results[t5].update({"in_db": True, "definitions": [f"Kestrel {t5} meaning {i}" for i in range(1, 7)]})
-for t in todo[:2]:                       # several known meanings, as the customer and this PC's database give them
+for t in todo[:2]:                       # several known meanings, as the customer and the Acronym Database give them
     s.results[t].update({"custdef_all": [{"definition": f"Kestrel {t} first meaning", "where": "RFP p. 4"}],
                          "customer_definitions": [f"Kestrel {t} first meaning"], "in_db": True,
                          "definitions": [f"Kestrel {t} first meaning", f"Kestrel {t} second meaning", f"Kestrel {t} third meaning"]})

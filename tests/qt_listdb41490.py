@@ -1,7 +1,7 @@
 """4.149.0 (QF5; Nicholas 2026-12-07 07:22 MT about "the number of meanings that are different from your database": "Unless
 we're showing a way to add these to the database, I'm not sure it's particularly important"): Acronyms > The list's Show
-has Meanings not in my database, and while it shows, Add to my database acts on the selected rows (never all at once).
-The row's own command reads Add to my database. Fictional content only."""
+has Meanings not in the Acronym Database, and while it shows, Add to the Acronym Database acts on the selected rows (never all at once).
+The row's own command reads Add to the Acronym Database. Fictional content only."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -43,12 +43,12 @@ w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 import acrsuggest as AS
 AS.differs_from_database = lambda results: {"KTV": ("Kestrel Test Vehicle", ["Kestrel Thermal Vacuum"])}   # the database's say
-check("the row's command reads Add to database, with My database (this PC) in it (4.213.0, AM4 C21)", "Add to database" in LB.ROW and LB.DATABASES[0][1] == "My database (this PC)")
-check("Add to my database is not shown before the Show choice", not lp.b_adddb.isVisible())
+check("the row's command reads Add to database, with Acronym Database in it (4.213.0, AM4 C21)", "Add to database" in LB.ROW and LB.DATABASES[0][1] == "Acronym Database")
+check("Add to the Acronym Database is not shown before the Show choice", not lp.b_adddb.isVisible())
 i = lp.f_status.findText(LP.DBDIFF)
-check("Show has Meanings not in my database", i >= 0)
+check("Show has Meanings not in the Acronym Database", i >= 0)
 lp.f_status.setCurrentIndex(i); app.processEvents()
-check("picked: only the terms whose meaning the database does not hold, and Add to my database shows", lp.terms == ["KTV"]
+check("picked: only the terms whose meaning the database does not hold, and Add to the Acronym Database shows", lp.terms == ["KTV"]
       and lp.b_adddb.isVisible(), lp.terms)
 said = []
 lp.host.status = lambda m: said.append(m)

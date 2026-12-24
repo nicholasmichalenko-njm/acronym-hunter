@@ -407,14 +407,14 @@ ACRONYMS, 4.168.2
   New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
   check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
 - 4.168.3: on Head start's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
-  Global Lists, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
-  the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
+  Words and Terms, the Acronym Database: Save a copy as... writes the whole database, with the terms added in
+  the app, to a CSV (UTF-8, read by Excel as it is). The Acronym Database itself is not changed.
 - 4.168.4: Head start's list opens on Term, Count and Definition. The definition is the one the term was decided
   with; a term not decided yet shows none. Right-click a heading for the other columns.
 - 4.169.0: the Acronyms tabs are Decide, List, Changes and First use. Decide holds every find still to decide, from
   the customer's documents and our drafts, with Showing (which files) and one Read again. List holds the effort's
   terms: Export the list..., Add a term, Open in Excel. First use has Save fixes for Word; a table is never a first
-  use. Customer's lists and My database are on a line across the top, each with Add a file. The type tags read Acro,
+  use. Customer's lists and the Acronym Database are on a line across the top, each with Add a file. The type tags read Acro,
   Abb, Unit and Sym, with a legend.
 - 4.169.1: the Acronym Finder's tab row always shows. At its far right: Document: the file's name, Not in an effort
   and Add to an effort (it was hidden until a Changes tab existed).
@@ -552,13 +552,13 @@ ACRONYMS: FIRST USE IN READING ORDER, ANSWERS KEPT (4.155.0)
   next draft. New: spelled out but never used again. Enter = Fix, L = Leave as it is, N = next.
 - The answers are written to Stationkeeper Data\first_use_fixes.json for the macros. The draft is never changed.
 
-ACRONYMS: NOT IN MY DATABASE (4.154.0)
-- The list > Show > Not in my database: the terms your database does not hold at all. Select rows and press Add to my
+ACRONYMS: NOT IN THE ACRONYM DATABASE (4.154.0)
+- The list > Show > Not in the Acronym Database: the terms your database does not hold at all. Select rows and press Add to my
   database; it carries each term's Type. Nothing is added by itself.
 
 UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
 - Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
-  Units... is on Global Lists' database card. A unit captured in Shred joins the effort's list as Type Unit.
+  Units... is on Words and Terms' database card. A unit captured in Shred joins the effort's list as Type Unit.
 - Make templates: each list fills its own table; one list puts the units in the Acronyms table.
 
 ACRONYMS: LISTS BY TYPE (4.152.0)
@@ -585,9 +585,9 @@ DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our
   Documents (past proposals, resumes) are not read as drafts.
 
-ACRONYMS: MEANINGS NOT IN MY DATABASE (4.149.0)
-- The list > Show > Meanings not in my database: the terms whose meaning your database does not hold. Select rows and
-  press Add to my database. The line that only counted them is gone from Head start and the Acronym Finder.
+ACRONYMS: MEANINGS NOT IN THE ACRONYM DATABASE (4.149.0)
+- The list > Show > Meanings not in the Acronym Database: the terms whose meaning your database does not hold. Select rows and
+  press Add to the Acronym Database. The line that only counted them is gone from Head start and the Acronym Finder.
 
 ACRONYMS: SKIPPED AND CORRECTED TERMS (4.148.0)
 - Show > Skipped and corrected terms... (was Finding rules...): terms skipped always, each with Take off, and Fixes
@@ -800,7 +800,7 @@ SHRED: GOES WITH, A REQUIREMENT AND ITS SUPPORTING TEXT (4.128.0)
 
 ACRONYMS: EVERY MEANING WE KNOW, AS SUGGESTIONS (4.127.0)
 - Acronyms > The list: select a term and every other meaning we know for it shows beside the list, in grey, with
-  where it comes from (the customer's documents, a client list, this PC's database) and Use this. Rest the pointer on
+  where it comes from (the customer's documents, a client list, the Acronym Database) and Use this. Rest the pointer on
   a definition to see them too. A term with no definition shows them in its cell, in grey.
 - A term's card on Head start lists every meaning, not only the first four. None is taken or added to a database on
   its own.
@@ -857,7 +857,7 @@ ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
 - Shred's menu no longer has the acronym marks. Drafts > Status > More > Acronyms in the drafts opens Our drafts.
 
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
-- Load your acronym database once: Global Lists > Load a database... A CSV keeps symbols and units (µm, Ω,
+- Load your acronym database once: Words and Terms > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
 - Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
   terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
@@ -1729,11 +1729,11 @@ TECHNICAL EDITING: CROSS-REFERENCES IN COPY REVIEW (4.253.0)
     with tracked changes on and lists each one with its page. The draft itself is never changed by the app.
   - Skip here and Skip in this effort work as for every Copy Review check.
 ACRONYMS: SEVERAL DATABASES, EACH TICKED ON OR OFF (4.252.0)
-  Settings has Acronym databases: My database (this PC) and any other acronym
+  Settings has Acronym databases: Acronym Database and any other acronym
   database files you add (Excel or CSV, the database's columns, or a two-column
   list). Add a database..., Remove and Remove all. Each has a tick: the scan runs
   only against the ticked ones. An added database is read where it is and never
-  changed; Add to database still writes to My database (this PC).
+  changed; Add to database still writes to Acronym Database.
   The line across the top of the Acronyms tabs says Customer's lists: N of M in
   use (this effort) and Databases: N of M in use (this PC). Each opens a list
   with a tick for each one, the same ticks as Settings. A customer's list
@@ -2062,7 +2062,7 @@ ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
     the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
   - A/C, C2/C4 and plurals (CDRL/CDRLs) stay one term. DEV (Dev) reads as before.
-  - Read this way in the effort list, the effort workbook, My database, customer lists and a volume's Acronyms table.
+  - Read this way in the effort list, the effort workbook, the Acronym Database, customer lists and a volume's Acronyms table.
 
 DOCUMENTS: A DRAFT'S VERSIONS ARE DRAFTS (4.203.0)
   - Each new version of one of your drafts reads Draft 1, Draft 2, Draft 3 ... (never Amendment).
@@ -3001,7 +3001,7 @@ THE EFFORT LIBRARY (3.78.0)
 FEWER CONTROLS PER SCREEN, PART TWO (3.77.0)
   - Settings is in sections, one shown at a time: This effort, You, The team, Review and responses, Our data and
     backups, Training, Updates and help. Pick a section in the list on the left.
-  - The custom dictionaries and this PC's acronym database have one home: Global Lists.
+  - The custom dictionaries and the Acronym Database have one home: Global Lists.
   - Production Standards has no door left in Settings. Its values live in Rules, Standards and Effort Profiles; Effort
     Formatting's Every setting... still opens its full editor on the effort's own values.
   - Matrix, Compare (Any two files) and Customer Q&A have one bar each: one main button, More, and every export in Export.
@@ -3012,7 +3012,7 @@ ACRONYM REVIEW WITHOUT APPROVAL (3.76.0)
     Needs author and Approved as In the list and Rejected as Not a term, and the approvers move into the term's history.
   - The term card: Add to effort list and Not a term. A find read from a picture adds The picture says something
     else...: Part of a longer term..., Misread letters..., Not text. More holds Plural of, A form of, Another way of
-    writing, Part of a longer term, Add to this PC's database and Remove from the list. Read here shows the line the
+    writing, Part of a longer term, Add to the Acronym Database and Remove from the list. Read here shows the line the
     term was read in; Use as the definition takes the words selected in the preview.
   - Omit and the Exclusion List are off the Acronyms page. A term omitted in an effort becomes Not a term in its list.
     The Exclusion List stays in Global Lists.
@@ -3384,9 +3384,9 @@ SPACES AND YOUR TOOLS (3.53.0)
     Pinned tools (a starting set by role; Edit pins... to change), recent files and your efforts sit beside it.
   - Working on (top right) says what every space works on: an effort, or Unfiled. Unfiled is always in the list; loose
     work is kept there until you file it to an effort.
-  - Team References gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
+  - Team References gathers the lists the team keeps: banned phrases (now editable here), the Acronym Database,
     the Exclusion List, fixes for misread text, the Global Wall of Truth and the custom dictionaries for Word.
-  - Global Lists gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
+  - Global Lists gathers the lists the team keeps: banned phrases (now editable here), the Acronym Database,
     the Exclusion List, fixes for misread text, the Global facts and the custom dictionaries for Word.
   - Acronyms: Paste a picture (Ctrl+V; a screenshot or copied figure, read with the files already scanned) and the
     Found in pictures filter.
@@ -3411,7 +3411,7 @@ EFFORT PROFILES AND TEMPLATES (3.52.0)
 THE ACRONYM TOOLSET IS BACK (3.51.0)
   - Omit leaves a term out of this effort's list and it stays out on every later scan; Bring back undoes it. The
     Exclusion List leaves a term out of every effort (Exclusion List... shows it; Take off the list gives a term back).
-  - Add to the database keeps a term and its meaning in this PC's acronym database, apart from the effort's list.
+  - Add to the database keeps a term and its meaning in the Acronym Database, apart from the effort's list.
     Add a term... adds one by hand: to the scan, the effort list, the database, or all three.
   - The card: the line a term was found in (Use takes its words), Meaning from context (the words around a term pick
     one of several meanings; Accept takes it), the customer documents that define it, the symbols in an equation, and
@@ -3421,7 +3421,7 @@ THE ACRONYM TOOLSET IS BACK (3.51.0)
   - Fixes for misread text...: when the reader misreads a word in a picture (KSF for KSE), add the fix; it is used
     every time a picture is read on this PC. Undo puts back the last change. (Training the reader is the Training app.)
   - Acronym List: Export... (columns, format, volumes), Every effort..., Import a volume's list...,
-    Volumes..., Activity, New in the last scan, Show in scan, Open in Excel, Reload, Add to this PC's database....
+    Volumes..., Activity, New in the last scan, Show in scan, Open in Excel, Reload, Add to the Acronym Database....
   - First use: entries in a table of contents never count. In First Use Check and in Submission Check (double-click a
     first use row) pick the place that counts: This place is the first use; Back to the first place it appears.
   - Acronym Finder keeps several lists: New list..., pick one in List, Rename..., Add files..., Clear no longer found.
@@ -5466,7 +5466,7 @@ SETUP BUILDER (2.13.0)
 
 EFFORT START, HOME AND VOLUMES (2.14.0)
 - Master database: the first step of Start an effort, or File > Load master database. CSV or Excel (Term, Category,
-  Definition, Action) or a plain acronym list, merged into this PC's database: rows added on this PC stay (no Origin),
+  Definition, Action) or a plain acronym list, merged into the Acronym Database: rows added on this PC stay (no Origin),
   rows from the previous master the new one dropped are removed, new rows get Origin "Master database". Each load is a
   numbered version (config\master_database.json: file, date, rows, SHA-256; a copy in config\master). The bottom line
   shows the version.
@@ -5868,8 +5868,8 @@ NOTES ACROSS THE APP (4.330.0)
     to send it are optional. It opens over the page and leaves the page as it was.
   - Overview > Notes lists every note of the effort, To Sort on top. Click one to read or change it. Filter by topic,
     person, date or place, or group by one of them. Find looks in the words.
-  - Topics... names and colors the topics. The Global ones start every effort ; an effort can add
-    its own. Taking a topic away never takes it off a note that has it.
+  - Topics... names and colors the topics. The Global ones start every effort; an effort can add its
+    own. Taking a topic away never takes it off a note that has it.
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
   - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from
     a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
@@ -5885,3 +5885,36 @@ SENDING A NOTE (4.331.0)
   - Each place says who added it and from which note. Under the note, Take Back takes it out of there, unless somebody has
     changed it since. Changed Since Sent means the note has other words now; Send Again sends them.
   - Deleting a sent note asks first. What was sent stays, with the note's name as its source.
+
+SEVERAL TEMPLATE SETS (4.332.0 to 4.335.0)
+  - A template set is the recipe for a Word template: its styles, formatting and Quick Parts. It is also what the checks
+    here and the macros in Word go by. There can be several Global sets. Efforts, Page-Limited Efforts and Programs are
+    there to start with. What you had before is Efforts, and nothing in it changed.
+  - You pick a Global set when you start an effort or a program. The effort then has a set of its own, and a change to a
+    Global set never changes an effort by itself.
+  - The menu: the open effort's own Styles, Formatting and Quick Parts are under its name. Page Layout is part of
+    Formatting, and Rules follows Technical Editing. Global, near the foot, holds Template Sets and Words and Terms.
+  - Words and Terms is what was called Global Lists, with the same lists. Topics for notes are changed from Notes > Topics...
+  - Template Sets lists every Global set and every effort's own. Open one to change it. Duplicate copies one. New Set starts
+    from another set or from a Word template you have. Make a Global Set from This, on an effort's card, keeps its values
+    for later work; what only that customer required is left out unless you say otherwise.
+  - Each formatting value is a dropdown: the other sets' values, and New Value. It says which set the value comes from. When
+    that set changes, the row says what it is now, with Take beside it. Styles and Quick Parts say the same when selected,
+    and More > Bring in from Another Set adds one this set lacks.
+  - Over a set's pages a line says whether its Word template is not made yet, up to date, or made before the set changed.
+    Make the Template makes it, and Make Again makes the next version. Click its name to open it. One made before stays.
+  - Each Global set besides Efforts has its own workbook beside Global Standards.xlsx, such as Programs Template Set.xlsx.
+    The lists stay in Global Standards.xlsx. An effort's workbook says which set it starts from on its Read me tab, and
+    Stationkeeper Macros 1.58.0 reads that set. Older macros read Global Standards.xlsx as before.
+
+WORDS AND TERMS ON ONE PAGE (4.336.0)
+  - The lists are at the left with how many each holds, in three groups: How We Write It (Banned Phrases, Wall of Truth,
+    Custom Dictionaries), Acronyms (Acronym Database, Exclusion Lists, Ordinary Words) and Reading Pictures (Misread Text
+    Fixes). Pick one, and it is in the table at the right.
+  - Every list has Search, Add, Remove, Undo, Open in Excel and More. Click a cell to change it. It is saved at once.
+  - Undo takes back the last change made on the page since it was opened, in any list.
+  - The line over the table names the file the list is kept in. While Excel has it open, the list can be read here but not
+    changed.
+  - What this app called My database or This PC's database is the Acronym Database.
+  - The Production Datum is now said as Global, with its version number. The top bar speaks only when a newer Global
+    version is ready to take. Settings > Where Global Comes From connects this PC to a folder or a file, as before.

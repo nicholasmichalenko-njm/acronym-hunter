@@ -326,7 +326,7 @@ def acr_counts(report):
 def plain_word(t):
     """WF5 (4.167.2; walk 1, item 4): an ordinary English word written in capitals (a heading's DESIGN, KEY, OF, SCOPE,
     THERMAL, WORK) is not sent back from a draft as a term to decide, as the scan of the customer's documents already
-    leaves such words out (app_gui.mark_heading_words). A word on this PC's database or the effort's list is not
+    leaves such words out (app_gui.mark_heading_words). A word on the Acronym Database or the effort's list is not
     unlisted, so it never reaches here."""
     import app_gui as A
     if not (t.isalpha() and t.isupper() and len(t) >= 2):

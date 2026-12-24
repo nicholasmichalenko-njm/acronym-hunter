@@ -9,7 +9,7 @@ from .navrail import ClickFrame
 
 TILES = (("rules", "Rules", "Every production rule in one list"),
          ("audit", "Check a Draft", "Check files against every standard that applies to them: read only"),
-         ("refs", "Words and Terms", "The Global lists: dictionaries, banned phrases, the acronym database"))
+         ("refs", "Words and Terms", "The words and terms every effort shares: banned phrases, dictionaries, acronyms"))
 
 
 class TeamPage(QWidget):

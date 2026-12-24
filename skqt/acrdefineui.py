@@ -86,11 +86,11 @@ def panel(page, term):
             b.setStyleSheet(f"color: {D.tokens()['cust']}; text-align: left;")
         else:
             b.setStyleSheet("text-align: left;")
-        if ME.editable(x):                              # 4.168.3 (ME1): correct it in my database, here
+        if ME.editable(x):                              # 4.168.3 (ME1): correct it in the Acronym Database, here
             row = QHBoxLayout(); row.setSpacing(D.SPACE["xs"])
             row.addWidget(b, 1)
             row.addWidget(D.button("Edit", "ghost", lambda _c=False, o=x["definition"]: ME.correct(page, term, o),
-                                   "Correct this meaning in my database (capitals, a misspelling)"))
+                                   "Correct this meaning in the Acronym Database (capitals, a misspelling)"))
             v.addLayout(row)
         else:
             v.addWidget(b)

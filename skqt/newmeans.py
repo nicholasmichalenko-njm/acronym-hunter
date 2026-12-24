@@ -14,7 +14,7 @@ MAX = 8
 
 
 def meanings(session, term):
-    """[(meaning, where)] for the term: this effort's suggestions first, else this PC's databases."""
+    """[(meaning, where)] for the term: this effort's suggestions first, else the acronym databases this PC reads."""
     import acrsuggest as AS
     term = " ".join(str(term or "").split())
     if not term:

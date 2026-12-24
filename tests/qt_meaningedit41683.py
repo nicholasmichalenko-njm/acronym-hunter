@@ -1,6 +1,6 @@
 """4.168.3 offscreen (ME1; Nicholas 2026-12-09 11:58 MT: "modify meaning options from the app and have it update the
 database. I'm seeing some inconsistent capitalization and I want to resolve these as I go"). On the list, a meaning
-from this PC's database has Edit beside it, in the define pass and among the suggestions; the correction is written to
+from the Acronym Database has Edit beside it, in the define pass and among the suggestions; the correction is written to
 the database at once, the meaning shown changes, and where this effort's list uses the old wording it is corrected
 too. A customer's meaning has no Edit (it is the customer's). Fictional content (Kestrel)."""
 import csv, os, sys, tempfile, time

@@ -391,7 +391,7 @@ TOPICS = [
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
   "At the start (the customer's documents), throughout (each new draft: file it on Documents, decide what is new), and at the end (first use, and the lists you submit).",
-  ["The line across the top of every tab: Customer's lists: N of M in use (this effort) and Databases: N of M in use (this PC). Each opens a list with a tick for each one: the scan runs only against the ticked ones. A customer's list comes in through Documents. Databases are added and removed in Settings, Acronym databases; Add to database writes to My database (this PC), and the others are read where they are and never changed. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
+  ["The line across the top of every tab: Customer's lists: N of M in use (this effort) and Databases: N of M in use (this PC). Each opens a list with a tick for each one: the scan runs only against the ticked ones. A customer's list comes in through Documents. Databases are added and removed in Settings, Acronym databases; Add to database writes to Acronym Database, and the others are read where they are and never changed. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
    "First use: pick a volume; its findings are grouped by kind, Missing first use first, each group in reading order, under To decide, Accepted and Denied. Accept or Deny, here or on the First Use form in Word: one set of answers, each kept at once for the other side. Undo the last decision takes back the last Accept, Deny or Accept all. Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every accepted fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
@@ -400,9 +400,9 @@ TOPICS = [
    "The Not a term choices are Choice Rows on the Decision Card, one Choice Button each (hover one to see what it does): Not a term here (This effort, This document, This page only, Part of a word...) and Never a term (Ordinary word, Exclusion list: this effort or every effort, Not text on a picture). Ordinary words go on the shared Ordinary Words list; the Exclusion Lists hold only what you put there on purpose. Highlight a find with the words around it (18 SDS) and the Decision Card offers Make one term: 18 SDS. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the Decision Card, in the Meanings Box, which scrolls. Edit the find...: type or highlight what it should be (a longer term such as 18 SDS, or what a misread should say), and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
-   "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
+   "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to the Acronym Database and Remove "
    "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Words and Terms.",
-   "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
+   "Add to the database keeps the term and its meaning in the Acronym Database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
    "The Decision Card: the definition, then two lines. Candidate is the term: fix it there if it was read wrong, and the list gets what you type. Definition: pick one, type one, or leave it empty. "
    "Add to effort list and Not a term each move to the next term to decide. More has Part of a longer term, Plural of, A form of and Add to the Wall of Truth. On the page, when a find is read right and only part of it is the term (PCU of PCU-28): Keep only PCU, or Pick letters... on the longer find's Decision Card; PCU-28 is then not offered again, and the same pattern is asked once. A form of has a box, Also show it in the list beside the term; left off, the variation is decided and stays out of the list and the term's cell.",
@@ -419,7 +419,7 @@ TOPICS = [
    "Other definitions for review). Export... picks the columns, format and volumes; Every "
    "effort... puts every effort's list in one workbook; Import a volume's list... brings a volume's own list in; "
    "Used in volumes is filled from the drafts that use each term when the drafts are read; Activity, New in the last scan, Show in scan, Open in Excel and "
-   "Reload help run the list; Add to my database (on the row) keeps chosen terms for every effort. Show > Meanings not in my database lists the terms whose meaning the database does not hold, with Add to my database for the selected rows.",
+   "Reload help run the list; Add to the Acronym Database (on the row) keeps chosen terms for every effort. Show > Meanings not in the Acronym Database lists the terms whose meaning the database does not hold, with Add to the Acronym Database for the selected rows.",
    "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it).", "In a program each document has its own list: pick the document right of the tabs (Document). A meaning decided in one is offered first in the next, naming its document; Not a term holds for the whole program."],
   ["The customer's own definitions win over the acronym database.",
    "The list is kept in the effort's Excel workbook, in the effort's folder."]),
@@ -654,14 +654,21 @@ TOPICS = [
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
  ("refs", "Team", "Words and Terms",
-  "Every Global list, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
-  "text, the Global Wall of Truth and the custom dictionaries for Word.",
-  "When a list needs a change that every effort and tool should use from then on.",
-  ["Each card says what the list is, how many it holds and which spaces read it. Open... shows it.",
-   "Banned phrases: Banned is always fixed, Avoid is checked by a person; Add a phrase, Remove, Save.",
-   "This PC's acronym database: Load a database... brings in a provided one; Open in Excel opens the file.",
-   "Custom dictionaries: the words Word should know, built here and exported for Word."],
-  ["The lists stay where they are kept; this page only gathers them."]),
+  "Every word and term that all efforts share, on one page: the lists at the left with how many each holds, and the one you "
+  "pick in a table at the right.",
+  "When a word or a term should count in every effort and tool from then on.",
+  ["How We Write It: Banned Phrases (Banned is always fixed, Avoid is checked by a person), the Global Wall of Truth (switch "
+   "between Terms and Facts) and the Custom Dictionaries Word should know (pick one above the table).",
+   "Acronyms: the Acronym Database, the Exclusion Lists and Ordinary Words, which are never offered as acronyms.",
+   "Reading Pictures: Misread Text Fixes, what the reader gets wrong in a picture and what it should say.",
+   "Every list works the same way: Search finds a row, Add puts in a new one, Remove takes the selected rows out. Click a "
+   "cell to change it; it is saved at once. Undo takes back the last change you made here.",
+   "Open in Excel opens the file the list is kept in. While Excel has it open, the list can be read here but not changed.",
+   "More holds what only one list has: Load a Database..., Save a Copy As... and Units... for the Acronym Database; New, Rename, "
+   "Remove, Import a .dic..., Export for Word... and Add the Effort's Acronyms for a dictionary."],
+  ["A change here reaches every effort, and everyone who shares your Global folder.",
+   "An effort's own wall, exclusions and note topics stay in the effort.",
+   "The top bar says when a newer Global version is ready. Settings > Where Global Comes From connects this PC to one."]),
  ("postsub", "Submission Check", "Checklist",
   "What the team does after the proposal goes in: owners, due dates and done.",
   "The proposal is submitted.",

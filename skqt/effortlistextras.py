@@ -8,7 +8,7 @@ activity           what was added, changed or approved, by whom and when (the li
 new_terms          the terms the latest scan added
 show_in_scan       the selected term on the Scan tab
 open_in_excel      the workbook in Excel; reload reads it again
-to_database        chosen terms (approved by default) into this PC's database, usually after submission
+to_database        chosen terms (approved by default) into the Acronym Database, usually after submission
 Rules only; nothing leaves the PC."""
 import csv
 import os
@@ -298,14 +298,14 @@ def reload(page):
 
 
 def to_database(page, terms=None, run=True):
-    """Chosen terms of the list (those in the list with a definition, by default) into this PC's database."""
+    """Chosen terms of the list (those in the list with a definition, by default) into the Acronym Database."""
     import acrmore as AM
     L = page.L
     if L is None:
         return None
     if terms is None:
         approved = [t for t in L.order if E.ready(L.rows[t])]
-        dlg = QDialog(page); dlg.setWindowTitle("Add to this PC's database"); dlg.resize(560, 520)
+        dlg = QDialog(page); dlg.setWindowTitle("Add to the Acronym Database"); dlg.resize(560, 520)
         v = QVBoxLayout(dlg)
         v.addWidget(QLabel("Usually after submission: the terms worth knowing in every effort. Untick any to leave out."))
         lw = QListWidget()
@@ -324,7 +324,7 @@ def to_database(page, terms=None, run=True):
         import app_gui as A
         page.host.status(A.DB_LOCKED_MSG)
         return None
-    page.host.toast(f"This PC's database: {got['added']} added, {got['updated']} updated, {got['same']} already there.")
+    page.host.toast(f"The Acronym Database: {got['added']} added, {got['updated']} updated, {got['same']} already there.")
     return got
 
 
@@ -338,5 +338,5 @@ def buttons(page):
             D.button("Show in scan", None, lambda: show_in_scan(page)),
             D.button("Open in Excel", "ghost", lambda: open_in_excel(page)),
             D.button("Reload", "ghost", lambda: reload(page), "Read the workbook again (after editing it in Excel)"),
-            D.button("Add to this PC's database...", None, lambda: to_database(page), "Usually after submission: chosen terms, "
+            D.button("Add to the Acronym Database...", None, lambda: to_database(page), "Usually after submission: chosen terms, "
                      "those with a definition by default, for every effort")]

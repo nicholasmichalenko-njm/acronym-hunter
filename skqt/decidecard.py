@@ -42,7 +42,7 @@ INLINE = 3                      # meanings shown on the card itself; the rest ar
 # ------------------------------------------------------------------ the meanings
 def meanings(s, t):
     """[{definition, src, decided, customer}]: the term's meanings in the effort's list first, then every other one known
-    (the customer's lists and documents, this PC's database), best first."""
+    (the customer's lists and documents, the Acronym Database), best first."""
     import acrfix as F
     import acrmeanings as MN
     row = (s.effort.rows.get(t) or {}) if getattr(s, "effort", None) is not None else {}
@@ -154,7 +154,7 @@ def edit(op, f, row, new=None):
     if not row.x.get("decided"):
         if new is None:          # 4.219.0: asked here, over the page; the helper below is no window to put a box on
             from . import symbols as SYM
-            new, yes = SYM.ask_text(op, "Correct a meaning", f"{t} in my database (this PC). Correct the meaning:", old)
+            new, yes = SYM.ask_text(op, "Correct a meaning", f"{t} in the Acronym Database. Correct the meaning:", old)
             if not yes:
                 return False
         got = ME.correct(_ListSide(op), t, old, new)
@@ -257,7 +257,7 @@ class Row(QFrame):
             self.edit = QPushButton("Edit"); self.edit.setCursor(Qt.PointingHandCursor); self.edit.setFlat(True)   # 4.168.3 (EM1, ME1)
             self.edit.setStyleSheet(f"QPushButton{{border:0;color:{t['accent']};font-size:8pt;padding:1px 4px}}")
             self.edit.setToolTip("Correct this meaning in this effort's list (a misspelling)" if x.get("decided")
-                                 else "Correct this meaning in my database (capitals, a misspelling)")
+                                 else "Correct this meaning in the Acronym Database (capitals, a misspelling)")
             self.edit.clicked.connect(lambda: edit(f.op, f, self))
             h.addWidget(self.edit, 0, Qt.AlignTop)
         self.setToolTip(f"{self.meaning} ({x['src']}). A click uses this meaning alone")
@@ -471,7 +471,7 @@ def _head(op, f, v, terms, mk):
 
 
 SEVERAL = "Several meanings known: check how it is used here"
-SEVERAL_TIP = ("This PC's database knows more than one meaning for it. What you pick holds for the whole effort; "
+SEVERAL_TIP = ("The Acronym Database knows more than one meaning for it. What you pick holds for the whole effort; "
                "+ Also keeps a second meaning when the effort uses both.")
 
 

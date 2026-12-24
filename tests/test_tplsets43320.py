@@ -200,6 +200,17 @@ line = lambda sh: next((r[1].value for r in sh.iter_rows() if r[0].value == "It 
 check("an effort's workbook says the set it starts from", line(eb) == "Page-Limited Efforts" and eb["B1"].value == "Effort Standards", [c.value for c in eb["A"]])
 T.write_effort_book(ws, LIST, "Kestrel", cfg)
 check("... once", [c.value for c in openpyxl.load_workbook(T.effort_book_path(LIST, "Kestrel", cfg))["Read me"]["A"]].count("It starts from") == 1)
+# 4.335.0 review: the name on that line is how the macros find the set's workbook, so it follows the set
+import app_gui as A
+A.CONFIG_DIR = cfg
+told = lambda: line(openpyxl.load_workbook(T.effort_book_path(LIST, "Kestrel", cfg))["Read me"])
+GSS.rename(cfg, "limited", "Short Efforts"); T.effort_tick(ws, LIST, "Kestrel")
+check("a set renamed: the effort's workbook says the new name, with nothing else changed", told() == "Short Efforts", told())
+at = os.stat(T.effort_book_path(LIST, "Kestrel", cfg)).st_mtime_ns; T.effort_tick(ws, LIST, "Kestrel")
+check("... written once, not on every look", os.stat(T.effort_book_path(LIST, "Kestrel", cfg)).st_mtime_ns == at)
+check("no other set can be called Global Standards, which means the first one", GSS.name_problem(cfg, "global  standards") != "" and GSS.name_problem(cfg, "Global Standards 2") == "")
+GSS.rename(cfg, "efforts", "Proposals")
+check("nor Efforts once the first one has another name", GSS.name_problem(cfg, "Efforts") != "" and GSS.name_problem(cfg, "Efforts", "efforts") == "")
 
 print(f"TEST TPLSETS43320 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 shutil.rmtree(tmp, ignore_errors=True)

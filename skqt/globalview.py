@@ -246,7 +246,7 @@ def _at_open(w):
         if not folder or not GF.ready(cfg, folder):
             return ""
         if GS.state(cfg)["version"] and GS.changed(cfg) and GF.can_update(folder):
-            said = ready_words(cfg, folder) + " Press it in the top bar to use it."
+            said = ready_words(cfg, folder) + " Click it in the top bar, then Use it now."
             w.status(said)
             return said
         said = _tell(w, GX.take(cfg, folder))

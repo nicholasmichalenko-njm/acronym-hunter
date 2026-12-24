@@ -79,13 +79,13 @@ b = picks(lp.others_view)[0]
 check("KGS: the meaning from the text is offered, with its place in sight",
       b.text() == "Kestrel Ground Station  (from the text, under 1. Ground Segment)", b.text())
 check("... the hover says the whole place", "Kestrel_text.docx" in b.toolTip() and b.toolTip().startswith("From the text"), b.toolTip())
-check("... a meaning that is only in the text has no Edit (it is not in my database)",
+check("... a meaning that is only in the text has no Edit (it is not in the Acronym Database)",
       not [x for x in lp.others_view.findChildren(QPushButton) if x.text() == "Edit"])
 lp.select(["KTV"]); app.processEvents()
 labs = [x.text() for x in picks(lp.others_view)]
 check("KTV: of the database's two, the one the text spells out is first, in the database's wording",
       labs[:2] == ["Kestrel Test Vehicle  (also in the text, under 1. Ground Segment)", "Kestrel Television"], labs)
-check("... both can still be corrected in my database", len([x for x in lp.others_view.findChildren(QPushButton) if x.text() == "Edit"]) == 2)
+check("... both can still be corrected in the Acronym Database", len([x for x in lp.others_view.findChildren(QPushButton) if x.text() == "Edit"]) == 2)
 lp.select(["KOC"]); app.processEvents()
 labs = [x.text() for x in picks(lp.others_view)]
 check("KOC: the text and the database differ: both are offered, the text's first",
