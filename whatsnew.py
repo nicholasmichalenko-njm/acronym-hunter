@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.346.0": ["Copy Review has a new kind, Fields. It lists a field that names a style the draft does not have, a missing bookmark or document "
+                "property, a link to an outside file, a date that changes each time the file opens, a file name or path the customer would see, "
+                "and a field that shows an error.",
+                "Headers, footers, notes and text boxes are read too. The same field in several headers is one finding.",
+                "It only reports: Accept puts a comment in the edited copy. Each of the six is a switch on Rules."],
     "4.345.0": ["Copy Review now checks ranges and lists of tables, figures, exhibits and sections, such as Tables 2-1 through 2-6. It lists one with "
                 "a number typed by hand, one that runs backwards or mixes kinds, and one that names a table that is not there.",
                 "Cross-reference ranges is a new rule on Rules: through (your pick of 2026-12-23), to, or an en dash.",
@@ -781,14 +786,6 @@ WHATS_NEW = {
                "them, and nothing is taken until you say so.",
                "A change made in an effort reaches the Global Standards only by name: See the changes... > Send to the Global "
                "Standards. With no effort open, the standards pages change the Global Standards as before."],
-    "4.31.0": ["Global Standards, step 2: Settings > Global Standards has Link a folder... (a SharePoint library synced to this PC, "
-               "or any folder). A PC takes a newer version when the app opens, or at once with Use it now. What the PC itself "
-               "had changed is kept in a dated backup and named once.",
-               "Someone who can write to that folder sees Update Global Standards...: the changes waiting on the PC, each "
-               "with the version's value and this PC's, Put back to drop one, a note, and Update to version N... It needs no "
-               "effort open.",
-               "One name: Company Standards (Default) is Global Standards on every page. The workbook is Global "
-               "Standards.xlsx; the one you have is renamed once."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

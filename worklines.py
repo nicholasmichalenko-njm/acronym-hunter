@@ -18,13 +18,13 @@ CHECKED = (
       "unit_numeral", "unit_mixed", "data_rate", "unit_power")),
     ("techedit", "headings", "Headings and lists follow Rules",
      ("list_punct", "list_caps", "list_lead", "list_parallel", "heading_case")),
-    ("techedit", "behind", "Nothing left behind", ("placeholders", "stale", "file_left")),
+    ("techedit", "behind", "Nothing left behind", ("placeholders", "stale", "file_left", "field_outside", "field_date", "field_name")),
     ("techedit", "plain", "Long sentences, passive voice and weak promises dealt with",
      ("long_sentence", "short_last", "passive", "voice_person", "voice_tense", "voice_weak", "wordy", "nominal", "shall",
       "claims", "captions", "banned")),
     ("formatting", "xrefs", "Cross-references work and show the current number",
      ("xref_broken", "xref_error", "xref_stale", "xref_mismatch", "xref_typed", "xref_range_ends",
-      "xref_range", "xref_range_word")))
+      "xref_range", "xref_range_word", "field_style", "field_missing", "field_error")))
 
 
 def counts(found, status, level, before=None):

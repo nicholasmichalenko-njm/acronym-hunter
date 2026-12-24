@@ -1,6 +1,14 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.30.8 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.31.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.31.0": ["Global Standards, step 2: Settings > Global Standards has Link a folder... (a SharePoint library synced to this PC, "
+               "or any folder). A PC takes a newer version when the app opens, or at once with Use it now. What the PC itself "
+               "had changed is kept in a dated backup and named once.",
+               "Someone who can write to that folder sees Update Global Standards...: the changes waiting on the PC, each "
+               "with the version's value and this PC's, Put back to drop one, a note, and Update to version N... It needs no "
+               "effort open.",
+               "One name: Company Standards (Default) is Global Standards on every page. The workbook is Global "
+               "Standards.xlsx; the one you have is renamed once."],
     "4.30.8": ["Acronyms: capital-letter terms written together with a slash, an ampersand, a hyphen, a period or an underscore "
                "are offered once: the joined term, or its pieces when each piece is a term of its own. Never both.",
                "More on the card: These are separate terms (on a joined term) and This is one term (on a piece). The answer is "

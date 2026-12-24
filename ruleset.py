@@ -19,6 +19,7 @@ from the Settings or Styles value it points at (effortformat.FIELDS). A writing 
 Written to the Rules tab of the Global Standards workbook (listsbook) and the effort's workbook (teamlib), and to the
 effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
 import diag
+import fieldcheck as FC
 
 WRITING, LOOK = "Writing", "Look"
 # 4.270.0 (his card 2026-12-20 20:35 MT, "Split Writing in two"): the sections Rules shows. A rule keeps its tab (Writing
@@ -202,7 +203,7 @@ WRITING_TEXT = {
     "xref_mismatch": "A cross-reference names the same kind as its target (a table, a figure, a section).",
     "xref_typed": "A reference to a heading, table or figure is a cross-reference, not typed by hand.",
     "xref_range_ends": "A range of tables or figures runs from first to last, and every one in it is there.",
-    "xref_range": "Every number in a range or list of tables or figures is a cross-reference.",
+    "xref_range": "Every number in a range or list of tables or figures is a cross-reference.", **FC.SAYS,      # 4.346.0 (RF-5): the field check
     # 4.262.0 (TE5): numbers and dashes
     "num_start": "A numeral never starts a sentence (a year may).",
     "num_category": "Numbers of one kind in a sentence are all numerals when one is 10 or more (8 to 12 sensors).",

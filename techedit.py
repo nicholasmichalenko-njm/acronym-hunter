@@ -9,6 +9,7 @@ hit inside that paragraph's text, so techeditdocx can write the accepted ones as
 read(path) / rules() / LEVELS / review(path or paras, level, sheet, refs) / section_stats(paras) / grade(text).
 Nothing leaves the PC."""
 import os, re, zipfile
+import fieldcheck as FC
 from counted import s as _pl
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -18,7 +19,7 @@ GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Voice"
 LEVELS = {"full": ("Full copy review", GROUPS),
           "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases",
                                                          "Cross-references")),
-          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references"))}
+          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references", "Fields"))}
 SENTENCE_MAX = 25                                   # decision 2; 4.271.0: STE 6.3 (his card 2026-12-20 22:37 MT)
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
@@ -57,7 +58,7 @@ NUMBERED_PART = re.compile(r"\b(Section|Volume|Figure|Table|Attachment|Appendix|
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
 # 4.262.0 to 4.264.0 (TE5 to TE7, "Later groups" of claude/stationkeeper-technical-editing-direction.md): more kinds to
 # filter by in Copy Review's list (the page's controls stay as they are)
-LATER_GROUPS = ("Numbers", "Punctuation", "Hyphens", "Units", "Lists", "Headings")
+LATER_GROUPS = ("Numbers", "Punctuation", "Hyphens", "Units", "Lists", "Headings", "Fields")
 GROUPS += LATER_GROUPS
 LEVELS["full"] = ("Full copy review", GROUPS)
 LEVELS["consistency"] = (LEVELS["consistency"][0], LEVELS["consistency"][1] + LATER_GROUPS)
@@ -272,7 +273,8 @@ def rules():
         # 4.345.0 (RF-1): ranges and lists (xrefrange.py)
         ("xref_range_ends", "Cross-references", "A range or list that runs backwards, mixes kinds or names a number that is not there", FIX, "Tables 2-6 through 2-1"),
         ("xref_range", "Cross-references", "A range or list with a number typed by hand, not linked", CHECK, "Tables 2-1 through 2-6"),
-        ("xref_range_word", "Cross-references", "A range or list worded another way than Rules says", CHECK, "Tables 2-1 to 2-6"))]
+        ("xref_range_word", "Cross-references", "A range or list worded another way than Rules says", CHECK, "Tables 2-1 to 2-6"),
+        *((i, "Fields", finds, level, ex) for i, finds, level, ex in FC.RULES))]      # 4.346.0 (RF-5): fieldcheck.py
 
 
 RULE = {r["id"]: r for r in rules()}
@@ -530,6 +532,12 @@ def review(source, level="full", sheet=None, refs=None, path=None):
         try:
             out += [f for f in XR.findings(xpath, refs.get("standard"), vals.get("xref_range_word") or XR.XG.THROUGH, on) if f["rule"] == "xref_ok" or on(f["rule"])]
         except Exception:  # noqa: BLE001  (a file the field reader refuses: the rest of the review stands)
+            import diag
+            diag.swallowed()
+    if xpath and "Fields" in groups:                       # 4.346.0 (RF-5): reports only
+        try:
+            out += FC.findings(xpath, on)
+        except Exception:  # noqa: BLE001  (as above)
             import diag
             diag.swallowed()
     import techvoice as TV                                     # 4.267.0 (V1): person, tense and promises

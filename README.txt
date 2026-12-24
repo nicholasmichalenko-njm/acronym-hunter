@@ -5998,3 +5998,11 @@ RANGES OF TABLES AND FIGURES (4.345.0)
   - Accept sends the range to Word with each number's target. The next Stationkeeper Macros release makes them live; until
     then Apply Cross-reference Fixes lists a range as skipped.
   - Fig. 2-1, Table A-1, and an appendix or volume that is one of the draft's own headings are found as typed references.
+
+THE FIELD CHECK (4.346.0)
+  - Technical Editing > Copy Review has a new kind, Fields. It lists a field that names a style the draft does not have, a
+    missing bookmark or document property, a link to an outside file, a date that changes each time the file opens, a file
+    name or path, and a field that shows an error.
+  - It reads the text, tables, text boxes, headers, footers and notes. The same field in several headers is one finding.
+  - It only reports. Accept puts a comment in the edited copy; you correct the field in Word.
+  - Each of the six is a switch on Rules, Technical Editing.
