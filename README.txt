@@ -5918,3 +5918,14 @@ WORDS AND TERMS ON ONE PAGE (4.336.0)
   - What this app called My database or This PC's database is the Acronym Database.
   - The Production Datum is now said as Global, with its version number. The top bar speaks only when a newer Global
     version is ready to take. Settings > Where Global Comes From connects this PC to a folder or a file, as before.
+
+ONE TECHNICAL EDIT, IN THE APP AND IN WORD (4.339.0 to 4.341.0)
+  - Quotation marks is a rule on Rules, Smart (curly) or Straight. Copy Review finds each mark that does not match it.
+    Feet and inch marks stay straight, and hidden text and field codes are never read.
+  - Stationkeeper Macros 1.59.0 has one window for the whole job: Technical Edit > Technical Edit Window. It lists every
+    kind of problem with its count, and Fix puts right what is ticked. Nothing is ticked at the start.
+  - What needs a person's judgment is under By Hand there: the open findings from the last Review in Copy Review.
+  - When Word fixes some, Complete means and the Overview say so, with who, when and how many are left. That never
+    completes a line. Run Review on the next draft, and Copy Review says what is done.
+  - Word and the app pass this through the effort's Stationkeeper Data folder. Word's report holds counts only, and never
+    text from the document.
