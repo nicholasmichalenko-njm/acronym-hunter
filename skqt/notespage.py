@@ -278,6 +278,9 @@ class NotesPage(QWidget):
             return False
         if not text.strip():                                # a note is never emptied by accident: Delete is the way
             text = was[1]
+            self.text.setPlainText(text)                    # shown again, or the page would say the note is empty
+            if name == was[2]:
+                return False
         self._loaded = (was[0], text, name)
         ok = NB.edit(self.rec, was[0], text=text, name=name, who=self._who())
         if ok:

@@ -141,6 +141,11 @@ acts = [a.text() for a in w.assign_page.focus_more.menu().actions() if a.isVisib
 check("a role that may not open Shred Accuracy or the Training Library is not offered them", "Themes" in acts and "Shred Accuracy" not in acts
       and not w.settings_page.train_btn.isVisibleTo(w.settings_page.tr), acts)
 RA.allowed = was
+kept = NB.add(rec(), "Bring two IDs to the gate.", name="Gate", who="R. Diaz", config_dir=cfg)
+w.go("notes"); pump(); p.select(kept["id"]); pump()
+p.text.setPlainText("  "); p.keep_changes()
+check("a note emptied by accident keeps its words, and the page shows them again", NB.get(rec(), kept["id"])["text"] == "Bring two IDs to the gate."
+      and p.text.toPlainText() == "Bring two IDs to the gate." and p.keep_changes() is False, p.text.toPlainText())
 if os.environ.get("SHOT_DIR"):
     for i, (t, nm, tp) in enumerate((("Gate 3 is closed on Fridays, so the site visit starts at Gate 1. Bring two IDs.", "Site visit call", ["customer", "risk"]),
                                      ("The customer called the KRI turnover the thing they lost sleep over last year.", "", ["customer"]),
