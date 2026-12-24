@@ -7,7 +7,7 @@ about the part and a document does not show (its name, category, menu, descripti
 part it came from. Before this, a part saved back came home without its styles and its lists.
 
 Only the parts the content reaches by its relationships travel. Nothing leaves the PC."""
-import copy, hashlib, os, posixpath, re, zipfile
+import copy, hashlib, os, posixpath, re, uuid, zipfile
 
 from lxml import etree
 
@@ -152,11 +152,37 @@ def same(a, b):
 
 
 def has_content(body):
-    return any(True for _e in body.iter(_q("t"), _q("drawing"), _q("pict"), _q("object"), _q("tbl"), _q("instrText"), _q("br"), _q("sdt")))
+    return any(True for b in ([body] if isinstance(body, etree._Element) else body) for _e in b.iter(_q("t"), _q("drawing"), _q("pict"), _q("object"), _q("tbl"), _q("instrText"), _q("br"), _q("sdt")))
 
 
 def back(got, saved, folder, label="part"):
     """What Word saved, as the part's new file: (path, "") or (None, "missing" or "empty"). got: the part it came from."""
+    return _as_part(saved, folder, label, copy.deepcopy(got[4].find("w:docPartPr", NS)))
+
+
+def fresh(saved, folder, name, category="", gallery=""):
+    """A Word file as a new Quick Part's file (QP-6: Save as a Quick Part in Word): the same answer as back(). gallery:
+    the Word menu's name in the file; "" puts a table in Tables and anything else in Quick Parts."""
+    r = read(saved)
+    if r is not None and not gallery:
+        first = [c for c in _xml(r[0][r[1]]).find("w:body", NS) if c.tag == _q("tbl") or (c.tag == _q("p") and has_content([c]))]
+        gallery = "tbls" if first and first[0].tag == _q("tbl") else "docParts"
+    pr = etree.Element(_q("docPartPr"), nsmap={"w": W})
+
+    def put(at, tag, val=None):
+        e = etree.SubElement(at, _q(tag))
+        if val is not None:
+            e.set(_q("val"), val)
+        return e
+    put(pr, "name", name)
+    cat = put(pr, "category")
+    put(cat, "name", category or "General"); put(cat, "gallery", gallery)
+    put(put(pr, "behaviors"), "behavior", "content")
+    put(pr, "guid", "{" + str(uuid.uuid4()).upper() + "}")
+    return _as_part(saved, folder, name, pr)
+
+
+def _as_part(saved, folder, label, pr):
     r = read(saved)
     if r is None:
         return None, "missing"
@@ -174,7 +200,7 @@ def back(got, saved, folder, label="part"):
     for a, v in doc.attrib.items():
         gd.set(a, v)
     dp = etree.SubElement(etree.SubElement(gd, _q("docParts")), _q("docPart"))
-    dp.append(copy.deepcopy(got[4].find("w:docPartPr", NS)))
+    dp.append(pr)
     pb = etree.SubElement(dp, _q("docPartBody"))
     for c in list(body):
         pb.append(c)
