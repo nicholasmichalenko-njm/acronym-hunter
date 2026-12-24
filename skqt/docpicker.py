@@ -218,6 +218,7 @@ class Window(QDialog):
             if not rows:
                 continue
             h = QListWidgetItem(head); h.setFlags(Qt.NoItemFlags); self.list.addItem(h); self.heads.append(head)
+            f = h.font(); f.setBold(True); h.setFont(f)
             for r in rows:
                 it = QListWidgetItem(DC.words(r)); it.setData(ROW, r); it.setToolTip(r.path)
                 if many:
