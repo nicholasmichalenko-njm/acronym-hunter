@@ -3,7 +3,7 @@ volume, next version, the volume on its cover) and the setup written into a docu
 styles, cover and section breaks stay, its sample pages go, the structure's headings and every placed sentence come in,
 each kind of reference text in its own style, hidden text as chosen; a style the template already has is used; the
 template is never written; Ready to make lists what is still open."""
-import os, re, sys, tempfile, zipfile, hashlib
+import os, re, shutil, sys, tempfile, zipfile, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ.setdefault("SK_DATA_DIR", tempfile.mkdtemp())
@@ -75,6 +75,22 @@ SN.add_ref(M, "1.1 Thermal Design", note="Use the eclipse numbers from the analy
 out3 = ST.make_all(M, os.path.join(d, "exports3"), cfg, effort_name="Kestrel")
 cm = SCM.comments_of(out3[0]["setup"])
 check("QP-2: its template is beside each setup too, where Word looks on another PC", all(os.path.isfile(os.path.join(os.path.dirname(x["setup"]), os.path.basename(x["template"]))) for x in out))
+# 4.347.0: another's file named like the copy is left alone, and a link that fails does not lose the setups
+_n = os.path.join(d, "nb"); os.makedirs(_n); _s = os.path.join(_n, "s.docx"); shutil.copyfile(out[0]["setup"], _s)
+_t = out[0]["template"]; _p = [_s + ".part", os.path.join(_n, os.path.basename(_t) + ".part")]
+for _x in _p:
+    open(_x, "w").write("someone's")
+check("QP-2: a file of another's ending in .part is left as it was", TK.link(_s, _t) and TK.beside(_s, _t)
+      and all(os.path.isfile(_x) and open(_x).read() == "someone's" for _x in _p) and len(os.listdir(_n)) == 4, os.listdir(_n))
+_l = TK.link
+def _bad(*a, **k): raise OSError("the disk went away")
+TK.link = _bad
+try:
+    _o = ST.make_all(M, os.path.join(d, "exports_l"), cfg, effort_name="Kestrel")
+except OSError as e:
+    _o = [str(e)]
+TK.link = _l
+check("QP-2: a link that fails still gives every setup back", len(_o) == len(out) and all(os.path.isfile(x["setup"]) for x in _o if isinstance(x, dict)) and isinstance(_o[0], dict), _o)
 check("QP-2: with comments in it, the setup is still attached to its template", TK.linked(out3[0]["setup"]) == os.path.abspath(out3[0]["template"]))
 check("Make the setup: each reference for authors is a Word comment on its heading", len(cm) == 2
       and ("Stationkeeper", "Reference: Kestrel Thermal Analysis.docx (section 3)") in cm, cm)

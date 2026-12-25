@@ -19,6 +19,28 @@ WHATS_NEW = {
                 "on your lists are not reopened.",
                 "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses.",
                 "A meaning such as Office of Personnel Management (OPM) is read whole. It was kept as \"of Personnel Management\"."],
+    "4.347.0": ["Rules > Field recipes has Field by What It Does...: a list in plain words, such as Page 3 of 12 for this volume, The heading this page is in, "
+                "First and last term on this page, and Table number by chapter.",
+                "Each one shows a sample and asks only what it needs. The code is written for you, and the button See the code shows it.",
+                "Add to Quick Parts puts it on the open effort's Quick Parts, or the Global ones, and on Field recipes so the checks know it.",
+                "Word has the same list: Insert Field Code, in Stationkeeper Macros 1.67.0. Cross-references have a tool of their own there, Insert Cross-reference: one table, figure or "
+                "exhibit, with or without its page, a first through a last, or a list.",
+                "Fix Numbers in Word is now Update Field Codes, the one update button: Safe Update All Fields is part of it. It still makes typed caption numbers live.",
+                "Lost cross-references can be put right. With Stationkeeper Macros 1.67.0, Update Field Codes in Word remembers what each one points to. When a caption is moved or typed again "
+                "with the same words, its references find it again. The last draft filed on Documents helps a file that has no memory yet.",
+                "Copy Review says what a broken cross-reference pointed to, and picks the caption or heading when only one has the same words.",
+                "Strip setup takes that memory out of the copy you send."],
+    "4.346.0": ["Copy Review has a new kind, Field codes. It lists a field that names a style the draft does not have, a missing bookmark or document "
+                "property, a link to an outside file, a date that changes each time the file opens, a file name or path the customer would see, "
+                "and a field that shows an error.",
+                "Headers, footers, notes and text boxes are read too. The same field in several headers is one finding.",
+                "It only reports: Accept puts a comment in the edited copy. Each of the six is a switch on Rules."],
+    "4.345.0": ["Copy Review now checks ranges and lists of tables, figures, exhibits and sections, such as Tables 2-1 through 2-6. It lists one with "
+                "a number typed by hand, one that runs backwards or mixes kinds, and one that names a table that is not there.",
+                "Cross-reference ranges is a new rule on Rules: through (your pick of 2026-12-23), to, or an en dash.",
+                "Accept sends the whole range to Word. Apply Cross-reference Fixes, in Stationkeeper Macros 1.67.0, makes every number in it live.",
+                "Typed references such as Fig. 2-1 and Table A-1 are found too, and an appendix or a volume when it is one of the draft's own headings.",
+                "Choose target... puts the caption that says what the sentence says ahead of the one with the old number."],
     "4.344.0": ["Quick Parts, one page: each row has its picture, name, category and the menu it has in Word. Rename changes the name in every template made from "
                 "then on. Edit in Word opens the part itself, and Save Back takes in what you saved with its styles, lists and pictures.",
                 "A Quick Part in a document remembers which one it is. When you change one, Word lists the documents' old ones and updates those you pick, only when "

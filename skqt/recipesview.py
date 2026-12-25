@@ -29,7 +29,8 @@ class RecipesView(QWidget):
         self.table.itemSelectionChanged.connect(self.show_one)
         tv.addWidget(self.table, 1)
         tb = QHBoxLayout(); tv.addLayout(tb)
-        tb.addWidget(D.button("+ Recipe", "primary", lambda: self.new()))
+        tb.addWidget(D.button("Field by What It Does...", "primary", lambda: self.by_need(), "Pick what you need in plain words; the code is written for you"))
+        tb.addWidget(D.button("+ Recipe", None, lambda: self.new(), "Type a field code yourself"))
         tb.addWidget(D.button("Remove", "danger", lambda: self.remove()))
         tb.addWidget(D.button("Put back the starters", "ghost", lambda: self.restore(), "Any starter you removed comes back; ones you changed stay"))
         tb.addStretch(1)
@@ -143,6 +144,15 @@ class RecipesView(QWidget):
         self.refresh(rid)
         self.e_name.setFocus(); self.e_name.selectAll()
         return rid
+
+    def by_need(self, run=True):
+        """4.347.0 (RF-4): a field picked by what it does, kept as a Quick Part and a recipe."""
+        from .fieldneed import FieldNeed
+        d = FieldNeed(self.host, self)
+        if run:
+            d.exec()
+            self.refresh()
+        return d
 
     def remove(self, rid=None):
         rid = rid or self.current_id()
