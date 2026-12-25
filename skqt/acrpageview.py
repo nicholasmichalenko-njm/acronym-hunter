@@ -758,7 +758,9 @@ class OnPage(QWidget):
         if not locs:
             return None
         held = [k for k in locs if DB.held(s, k, term)]   # 4.348.0: a term on the list with a doubtful place opens there
-        locs = held[:1] or locs
+        only = getattr(self.page, "showing_box", None) or self.doc_pick
+        mine = [k for k in locs if DB._doc(k) == only.currentData()]      # 4.350.0 (D48): with one document chosen, it stays there
+        locs = [k for k in mine if k in held][:1] or mine or held[:1] or locs
         self.go(locs[0])
         if self.state == "reading":
             self.wait()

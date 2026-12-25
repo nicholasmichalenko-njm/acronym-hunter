@@ -40,9 +40,9 @@ INLINE = 3                      # meanings shown on the card itself; the rest ar
 
 
 # ------------------------------------------------------------------ the meanings
-def meanings(s, t):
+def meanings(s, t, key=None):
     """[{definition, src, decided, customer}]: the term's meanings in the effort's list first, then every other one known
-    (the customer's lists and documents, the Acronym Database), best first."""
+    (the customer's lists and documents, the Acronym Database), best first; key: the place, whose document's own come first."""
     import acrfix as F
     import acrmeanings as MN
     row = (s.effort.rows.get(t) or {}) if getattr(s, "effort", None) is not None else {}
@@ -53,7 +53,7 @@ def meanings(s, t):
             seen.add(m.casefold())
             out.append({"definition": m, "src": "In your list", "decided": True, "customer": False})
     try:
-        others = MN.others(s, t, mine)
+        others = __import__("acrdoubt").here_first(s, t, key, MN.others(s, t, mine))      # 4.350.0 (D48)
     except Exception:  # noqa: BLE001  a meaning the database cannot give is no reason to lose the card
         diag.swallowed()
         others = []
@@ -377,7 +377,7 @@ def build(op, host, items):
     f.middle = QWidget(); m = QVBoxLayout(f.middle); m.setContentsMargins(0, 0, 0, 0); m.setSpacing(10)
     v.addWidget(f.middle)
     if one:
-        f.all_means = meanings(s, terms[0])
+        f.all_means = meanings(s, terms[0], op.key)
         f.sugs = f.all_means[:INLINE]
         dec = [x["definition"] for x in f.all_means if x["decided"]]
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])

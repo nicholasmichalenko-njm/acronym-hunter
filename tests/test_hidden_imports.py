@@ -43,5 +43,11 @@ except ImportError:
     hooks = {"notebook"}
 clash = sorted(hooks & ours)
 check("none of our modules has a name PyInstaller has a step of its own for", not clash, clash)
+# 4.347.0: fieldneeds wrote its Word file with python-docx, which the build leaves out: every test passed from source, and Add to
+# Quick Parts stopped in the built program
+tops = {m for m in left_out if "." not in m} - ours - {"PySide6", "shiboken6"}      # Qt: left out of the editions with no window of ours
+used = sorted({f"{os.path.relpath(f, ROOT)}: {m}" for f, t in text.items()
+               for m in re.findall(r"^[ \t]*(?:import|from)[ \t]+(\w+)", t, re.M) if m in tops})
+check("no program file imports a package the build leaves out", not used, used)
 print(f"HIDDEN IMPORTS {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)
