@@ -23,7 +23,9 @@ def f1(r):
         got = rows(ui)
         for f in files:
             stem = os.path.splitext(os.path.basename(f))[0]
-            r.same("Listed once: " + stem, sum(x == stem for x in got), 1, "Files")
+            named = [x for x in got if x == stem or x.startswith(stem + " (")]      # a kind can stand behind the name
+            others = [os.path.splitext(os.path.basename(z))[0] for z in files if z != f]
+            r.same("Listed once: " + stem, len([x for x in named if not any(x.startswith(o) for o in others if len(o) > len(stem))]), 1, "Files")
         r.same("Typed Customer Doc", sum(x == "Customer Doc" for x in got), len(files))
     with r.step("Overview says what comes next"):
         page(ui, "Overview")

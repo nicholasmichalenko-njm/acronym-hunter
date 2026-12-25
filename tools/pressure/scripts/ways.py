@@ -87,9 +87,16 @@ def w3(r):
     ui = r.ui
     with r.step("Draft 1 is read and some of it decided", must=True):
         read_draft_1(r)
-        some = [t for t in ("C2RS", "CRV", "FMEA", "GN&C", "GSN", "IMS", "LEO", "MOC", "NOIA", "PDR")]
-        for t in some:
-            decide(ui, t, "Test meaning of " + t)
+        # the draft's own meanings: a made-up one is rightly asked again beside the one the next draft spells out
+        some = {"C2RS": "Cislunar Cargo Resupply Services", "CRV": "Cargo Return Vehicle", "GN&C": "Guidance, Navigation and Control",
+                "IMS": "Integrated Master Schedule", "LEO": "Low Earth Orbit", "MOC": "Mission Operations Center",
+                "NOIA": "National Orbital Infrastructure Agency"}
+        for t, means in some.items():
+            to_row(ui, t)
+            ui.click(t, kind="row")
+            ui.settle()
+            r.check("The draft's own meaning is offered: " + t, ui.has(means, part=False), "No meaning yet", means)
+            decide(ui, t, means)
     with r.step("Draft 2 comes in with a section and a term that are new", must=True):
         p = os.path.join(r.folder, "A2614 Vol I Technical - Second.docx")
         what = DM.changed(r.f(VOL + "Author draft.docx"), p)
@@ -102,6 +109,12 @@ def w3(r):
         for t in ("CSD", "QXB"):
             r.check("The new term is asked: " + t, t in got, "missing", t)
         r.note("What Acronyms says of the new draft", r.read())
+        back = sorted(set(some) & got)
+        if back:
+            to_row(ui, back[0])
+            ui.click(back[0], kind="row")
+            ui.settle()
+            r.note("What the card says of a decided term on Decide: " + back[0], r.read())
 
 
 @scenario("W4", "Take a file out and put it back, three times", 900)
@@ -258,6 +271,12 @@ def w9b(r):
     with r.step("Continue on Technical Edit opens it where it stopped"):
         ui.click("Open" if ui.has("You stopped here") else "Continue", near="\u25b8 Technical Edit", kind="button")
         ui.settle()
+        r.shows("A2614 Vol I", "It opens the draft that was being edited", wait=3)
+    with r.step("The three answers are still there"):
+        now = next((t for k, t, _on in ui.screen() if k == "chooser" and "Section L" in t), None)
+        if now:
+            ui.choose(now, "A2614 Vol I", part=True)
+            ui.settle()
         r.shows("3 accepted", "The three answers are still there")
 
 

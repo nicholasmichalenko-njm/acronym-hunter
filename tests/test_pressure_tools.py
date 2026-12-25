@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as d:
     os.makedirs(other)
     open(os.path.join(other, "a.docx"), "w").close()
     ok("a folder with other files in it is refused", refused(lambda: run.own_folder(other, d)))
+    ok("a folder with other files is refused as the app's data", refused(lambda: drive.make_data(other)))
+    ok("and stays unmarked", os.listdir(other) == ["a.docx"])
     mine = run.own_folder(os.path.join(d, "mine"), d)
     ok("its own folder is taken again", run.own_folder(mine, d) == mine)
     pages = os.path.join(d, "pages")

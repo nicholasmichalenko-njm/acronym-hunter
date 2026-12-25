@@ -44,7 +44,10 @@ def guard(folder):
 
 
 def make_data(folder):
+    """The scenario's data folder. A folder that already holds something is taken only when this script marked it."""
     os.makedirs(folder, exist_ok=True)
+    if os.listdir(folder) and not os.path.isfile(os.path.join(folder, MARK)):
+        raise SystemExit("PRESSURE_TEST_REFUSED: the data folder is not one made for the test")
     with open(os.path.join(folder, MARK), "w", encoding="utf-8") as f:
         f.write("Made for the pressure test. Fictional files only.\n")
     return folder
@@ -271,9 +274,10 @@ class Ui:
         hits.sort(key=lambda h: h[:2])
         if near and hits:
             n = self._find(near, part=True, off=True)
-            if n:
-                a = n[1].mapToGlobal(n[2])
-                hits.sort(key=lambda h: (h[0], _apart(h[3].mapToGlobal(h[4]), a)))
+            if n is None:
+                return None                      # never the first of its name instead: that would press the wrong one
+            a = n[1].mapToGlobal(n[2])
+            hits.sort(key=lambda h: (h[0], _apart(h[3].mapToGlobal(h[4]), a)))
         return hits[nth][2:5] if len(hits) > nth else None
 
     def screen(self):
@@ -345,7 +349,8 @@ class Ui:
                 hit = self.ask(lambda: self._find(words, kind, nth, near, part))
                 if hit is None and time.time() > end:
                     off = self.ask(lambda: self._find(words, kind, nth, near, part, off=True))
-                    raise StepFailed(("it is there but turned off: " if off else "nothing on the screen says: ") + str(words))
+                    raise StepFailed(("it is there but turned off: " if off else "nothing on the screen says: ") + str(words)
+                                     + (" (near %s)" % near if near else ""))
                 if hit is None:
                     time.sleep(0.15)
             at = hit[2]
@@ -464,9 +469,10 @@ class Ui:
             c = [x for x in c if plain(x[0]) == plain(words)]
         if near and c:
             n = self._find(near, part=True, off=True)
-            if n:
-                a = n[1].mapToGlobal(n[2])
-                c.sort(key=lambda x: _apart(x[1].mapToGlobal(x[2]), a))
+            if n is None:
+                return None
+            a = n[1].mapToGlobal(n[2])
+            c.sort(key=lambda x: _apart(x[1].mapToGlobal(x[2]), a))
         return c[0][1] if c else None
 
     def type(self, text, field=None, near=None, enter=False, clear=True):
@@ -483,9 +489,10 @@ class Ui:
                         fields = [f for f in fields if plain(field) in plain(f[0])]
                     if near and fields:
                         n = self._find(near, kind="label", part=True, off=True) or self._find(near, part=True, off=True)
-                        if n:
-                            a = n[1].mapToGlobal(n[2])
-                            fields.sort(key=lambda f: _apart(f[1].mapToGlobal(f[2]), a))
+                        if n is None:
+                            return "nothing on the screen says: %s" % near
+                        a = n[1].mapToGlobal(n[2])
+                        fields.sort(key=lambda f: _apart(f[1].mapToGlobal(f[2]), a))
                     if not fields:
                         return "no field: %s" % (field or near)
                     w = fields[0][1]
