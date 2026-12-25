@@ -117,6 +117,7 @@ def shred(ui, name, limit=400):
 def _mark(ui, limit, asked):
     took = other = waits = 0
     stuck = {}
+    ui.wait_for("making a PDF copy", 600, gone=True)       # no piece can be selected before the page is there
     while took + other < limit:
         at = piece(ui)
         if at not in asked and ui.has("Leave it on its own", kind="button"):
