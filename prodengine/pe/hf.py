@@ -20,7 +20,7 @@ from lxml import etree
 from prodengine.engine.pkg import NS, W, R, PR
 from prodengine.engine.ordered import q, local, ensure, remove, insert_ordered
 from prodengine.engine.ops.word_ops import find_style, new_style
-from prodengine.pe import sections as S
+from prodengine.pe import pagenum as PN, sections as S
 
 HDR_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"
 FTR_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"
@@ -517,6 +517,8 @@ def _hf_build(pkg, std):
                 design = ((std.get("hf_designs") or {}).get(s.part) or {}).get(kind)
                 if design:                                   # 3.24.0: a design kept whole (its tables, tabs, pictures, fields)
                     root = etree.fromstring(design.encode("utf-8") if isinstance(design, str) else design)
+                    if (part_def.get("numbers") or {}).get("chapter_level") and any([PN.take_out(p) is not None for p in root.iter(q("p"))]):
+                        design = etree.tostring(root, encoding="unicode")     # 4.349.0: the section puts its number there itself
                     fl = [" ".join(i.split()) for i in re.findall(r"<w:instrText[^>]*>([^<]*)</w:instrText>", design)
                           if i.strip()] + re.findall(r'w:instr="([^"]+)"', design)
                     pkg.add_part(name, root, ct)

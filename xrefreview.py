@@ -350,7 +350,7 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
                                 "A cross-reference that was turned into plain text with its error. Choose what it should "
                                 "point to; Word puts a cross-reference in its place.", info))
         spans = [(fa, fb) for fa, fb, _i in fields]
-        for m in XG.mentions(text, have):             # 4.345.0 (RF-1)
+        for m in XG.mentions(text, have, join):             # 4.345.0 (RF-1)
             if any(fa <= m["start"] and m["end"] <= fb for fa, fb, _i in fields):
                 continue                             # words a reference shows (a caption with a range in its title)
             spans.append((m["start"], m["end"]))

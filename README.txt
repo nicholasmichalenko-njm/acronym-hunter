@@ -6065,6 +6065,24 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
   - Before a term is added, its card opens with the meaning its own document spells out, when it spells one out (4.350.0).
     With one document chosen above the list, a click on a term stays in that document.
 
+PAGE NUMBERS (4.349.0)
+  - Formatting > Page Numbers, beside Page Layout. Pick a part of the volume, then how its pages count, the section number in
+    front, the mark between them, where it starts again and the words before it. The sample pages and the contents lines show
+    the result, such as 4-39 or I-4.
+  - Add a part when some pages have numbers of their own. The page works for a Global set, and for one effort.
+  - Check a Draft lists each section: what it should read, what it reads and why. Fix Page Numbers in a Copy writes a copy with
+    them put right. The draft is not changed.
+  - A section number typed or put in the footer by hand is changed to Word's own setting, because the table of contents shows
+    only that.
+
+CROSS-REFERENCES IN WORD (4.349.0, with Stationkeeper Macros 1.68.0)
+  - Cross-references is one window: a list of every reference with its sentence and where it points. Those that are broken,
+    typed by hand or out of date come under To look at.
+  - Point It Elsewhere, Make It Live and Fix the Sure Ones repair them. Insert adds one: a number, a title, a page, a range or
+    a list. The joining word of a range can be changed for that range.
+  - The word a range starts with is Rules > Cross-reference ranges: through, to, an en dash or your own.
+  - Update Field Codes shows its list in a window. Choose Now opens Cross-references on the ones it could not place.
+
 SUGGEST MEANINGS (4.351.0)
   - Decide > Suggest Meanings, after a scan. It never runs by itself. It lists every term still to decide with the meaning
     it proposes. Nothing is added until you accept it.
@@ -6075,8 +6093,8 @@ SUGGEST MEANINGS (4.351.0)
   - A label in a picture counts when its first letters match the term and the reader was sure of it. A label on several
     lines is read as one. It is always under Check Each One unless your list has the same single meaning. The scan's own
     readings are used, so no picture is read again.
-  - Check Each One: only the first letters match, the words are in a picture, there are several meanings, or the sources disagree. The row says which.
-    Pick a meaning or correct it, then Accept. Skip leaves the term to decide, and the next run offers it again.
+  - Check Each One: only the first letters match, the words are in a picture, there are several meanings, or the sources
+    disagree. The row says which. Pick a meaning or correct it, then Accept. Skip leaves the term to decide, and the next run offers it again.
   - No Meaning Found: no list and no document has one. Type it, or leave the term to decide.
   - Each meaning names its document and place, or its list, and shows the sentence with the matching words marked. Click the
     place to open it in the Preview; Where It Is Used shows the acronym instead.

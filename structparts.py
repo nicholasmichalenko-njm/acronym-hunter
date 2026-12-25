@@ -28,7 +28,6 @@ _TAGS = {"cover": "cover", "title": "title", "title page": "title", "front": "fr
 TAG = {"cover": "Cover", "title": "Title page", "front": "Front matter", "appendix": "Appendix", "back": "Back cover"}
 FMT = {"decimal": "1, 2, 3", "lowerRoman": "i, ii, iii", "upperRoman": "I, II, III", "lowerLetter": "a, b, c",
        "upperLetter": "A, B, C"}
-SEP = {"hyphen": "-", "period": ".", "colon": ":", "enDash": "–", "emDash": "—"}
 
 
 def part_of(o):
@@ -122,13 +121,13 @@ def scheme_part(std, part):
     return None
 
 
-def numbers_text(n, part=""):
+def numbers_text(n, part="", heads=None):
     if not n:
         return "no page numbers"
     fmt = FMT.get(n.get("fmt"), n.get("fmt") or "1, 2, 3")
-    if n.get("chapter_level") and n.get("fmt") == "decimal":
-        s = SEP.get(n.get("separator") or "hyphen", "-")
-        return f"A{s}1, A{s}2 by appendix" if part == "appendix" else f"1{s}1, 1{s}2 by chapter"
+    if n.get("chapter_level"):
+        from prodengine.pe import pagenum as PN
+        return f"{PN.read(n, 1, 1, heads)}, {PN.read(n, 2, 1, heads)} by {'appendix' if part == 'appendix' else 'chapter'}"
     if n.get("restart") == "never":
         return fmt + ", continuing from the part before"
     return fmt + (", starting again here" if n.get("restart") == "part" else "")
@@ -145,7 +144,7 @@ def rules(std, part):
     head = p.get("header") or ""
     head = "none" if not head else head.replace("{volume_name}", "the volume name").replace("{", "").replace("}", "")
     via = "" if p.get("key") in SCHEME_KEYS.get(part, ())[:1] else p.get("name", "")
-    return {"found": True, "numbers": numbers_text(p.get("numbers"), part), "header": head,
+    return {"found": True, "numbers": numbers_text(p.get("numbers"), part, __import__("prodengine.pe.pagenum", fromlist=["x"]).heads(std)), "header": head,
             "marking": "the marking in the footer" if p.get("footer_marking") else "no marking in the footer",
             "starts": starts, "scheme": via}
 

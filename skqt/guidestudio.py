@@ -79,6 +79,11 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
     ("rules", "Fix a Copy's checks: graphics, Excel and PowerPoint, and the words Fix a Copy reports and fixes (they were in "
               "Formatting)."),
     ("formatstd", "Allowed styles...: the styles a finished document may use and the styles the rules read."),
+    ("formatstd", "Page Numbers (4.349.0): a button beside Page Layout. Pick a part of the volume, then how its pages count, the "
+                  "section number in front (4-39, I-4, A-1), the mark between and where it starts again at 1. The sample pages "
+                  "and the contents change as you pick. Add a Part gives cost notes or an annex numbers of their own. Check a "
+                  "Draft lists what each section should read and reads, and why; Fix Page Numbers in a Copy puts it right and "
+                  "leaves the draft as it was."),
     ("profiles", "Content map, fields and font rules...: every font rule, the content map and the fields, for the picked "
                  "profile in its effort type."),
     ("setups", "Bring in an outline... (3.73.0): drop or pick the team's outline Excel. What's in your workbook lists each "

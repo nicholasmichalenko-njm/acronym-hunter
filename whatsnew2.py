@@ -1,6 +1,22 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.36.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in 4.37.0 to 4.39.0 (moved in 4.350.0), the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.36.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.39.0": ["Template shows the selected template whole: five rows under the list, one for each component (styles, "
+               "Quick Parts, page layout, numbering, starting pages), with where it comes from, what it holds and "
+               "whether it fits the others, in color.",
+               "One line says the template is ready to make, or names the component to look at first.",
+               "Double-click a component to open the page that changes it."],
+    "4.38.0": ["Parts: a Quick Part set goes with a style set (More > This set goes with a style set...). With the set "
+               "picked, each Quick Part's styles show green when the style set has them and red when it does not, and a "
+               "line above the rows says how the set fits.",
+               "One button adds the styles you already have to that style set.",
+               "Bring in from a document offers the styles the Quick Parts use that you do not have, so parts and styles "
+               "arrive together, into the style set the part set goes with.",
+               "Make templates warns when a template uses a Quick Part set without the style set it goes with."],
+    "4.37.0": ["Parts: each Quick Part's row names the styles it uses. A style that is not among your styles shows in "
+               "red, and the selected part says what a template would do about it.",
+               "Make templates checks the Quick Parts against the style sets: it names each style a Quick Part uses that "
+               "the template's style sets lack. Until now such a style came in from the Quick Part's own file, unseen."],
     "4.36.0": ["Effort Formatting shows where the effort's standards differ from the Global Standards: each difference on "
                "its own row, in color, with this effort's value and the Global value side by side.",
                "The effort's own value is the one in use. Choose Global on a row to use the Global value there, and "

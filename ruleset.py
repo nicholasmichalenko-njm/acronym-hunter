@@ -20,6 +20,7 @@ Written to the Rules tab of the Global Standards workbook (listsbook) and the ef
 effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
 import diag
 import fieldcheck as FC
+import xrefrange as XR
 
 WRITING, LOOK = "Writing", "Look"
 # 4.270.0 (his card 2026-12-20 20:35 MT, "Split Writing in two"): the sections Rules shows. A rule keeps its tab (Writing
@@ -326,24 +327,20 @@ def readable(rid, v):
     for c in choices:
         if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
             return c
-    return None
+    return XR.own_word(t) if rid == "xref_range_word" else None
 
 
 def value_of(rid, vals):
     default, choices, _t = VALUES[rid]
     v = vals.get(rid, default)
     if rid == "long_sentence":
-        try:
-            v = int(v)
-        except (TypeError, ValueError):
-            return default
-        return v if 10 <= v <= 80 else default
-    return v if v in choices else default
+        return readable(rid, v) or default
+    return v if v in choices or (rid == "xref_range_word" and readable(rid, v) == v) else default
 
 
 def _text(rid, v):
     t = VALUES[rid][2]
-    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or PERSON_WORDS.get(v) or v)
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or PERSON_WORDS.get(v) or (XR.said(v) if rid == "xref_range_word" else v))
 
 
 def forms(v):
@@ -428,7 +425,7 @@ def writing(config_dir, ws=None):
     rows.sort(key=lambda x: order[x[1]])                     # 4.264.0: one group's rules together (a value row beside its check)
     for rid, group, finds, kind, cmos, kept, ex in rows:
         r = {"id": rid, "tab": WRITING, "group": group, "kind": kind, "chicago": cmos, "kept": kept, "example": ex,
-             "where": "Rules", "choices": (), "value": None, "on": True, "customer": "",
+             "where": "Rules", "choices": (), "value": None, "on": True, "customer": "", "own": rid == "xref_range_word",
              "source": "Chicago" if cmos else "Global Standards"}
         if kind == CHOICE:
             v = value_of(rid, gvals)

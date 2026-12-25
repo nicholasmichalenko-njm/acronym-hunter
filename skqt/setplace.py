@@ -14,12 +14,12 @@ import effortset as ES
 
 KINDS = (("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts"))     # the three pages of a set
 # a page -> the one of the three it is part of (Page Layout is part of Formatting, 4.333.0)
-PART_OF = {"styles": "styles", "prodstd": "prodstd", "setfmt": "prodstd", "effortfmt": "prodstd", "formatstd": "prodstd", "layoutstd": "prodstd",
+PART_OF = {"styles": "styles", "prodstd": "prodstd", "setfmt": "prodstd", "effortfmt": "prodstd", "formatstd": "prodstd", "layoutstd": "prodstd", "pagenums": "prodstd",
            "designs": "designs", "qpstd": "designs"}
 # the pages that make Word templates; reached from a set, never entries of the menu
 MAKING = ("templates", "tplprofiles", "profiles")
 NAMED = {"styles": "Styles", "prodstd": "Formatting Settings", "effortfmt": "Formatting", "formatstd": "Page Layout",
-         "layoutstd": "Page Layout", "setfmt": "Formatting", "designs": "Quick Parts", "qpstd": "Quick Parts", "rules": "Rules"}
+         "layoutstd": "Page Layout", "pagenums": "Page Numbers", "setfmt": "Formatting", "designs": "Quick Parts", "qpstd": "Quick Parts", "rules": "Rules"}
 
 
 def effort_open(host):
