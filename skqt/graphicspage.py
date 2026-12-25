@@ -79,7 +79,7 @@ class GraphicsPage(QWidget):
         ap = getattr(h, "acronym_page", None)
         s = ap.session if ap is not None else None
         try:
-            pages = AG.pages(s.results, AG.done_set(s.ws)) if s is not None and s.results else []
+            pages = __import__("acrdoubt").adjust_pages(s, AG.pages(s.results, AG.done_set(s.ws))) if s is not None and s.results else []
             scanned = ((s.last_scan or {}).get("paths") or []) if s is not None else []
         except Exception:  # noqa: BLE001
             diag.swallowed()

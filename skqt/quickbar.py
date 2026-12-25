@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QL
 from PySide6.QtGui import QColor, QPainter
 
 import diag
-from . import acrmargin as MG, acrpdfview as PD, cardicons as CI, cardtiles as CT, design as D, takenback as TB
+from . import acrmargin as MG, acrpdfview as PD, cardicons as CI, cardtiles as CT, design as D, heldcard as HC, takenback as TB
 
 GAP = 6
 LINE = 5
@@ -253,7 +253,8 @@ def _button(bar, key, icon, kind, fn, word):
                     + f"QToolButton[now=\"true\"]:disabled{{border:2px solid {fg};color:{fg}}}")
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
     bar.flow.addWidget(b)
-    bar.btns[key] = b
+    if key != "assign":                                    # 4.348.0: a held place's button is not his to pick (heldcard)
+        bar.btns[key] = b
     return b
 
 
@@ -301,6 +302,7 @@ class Bar(QFrame):
         self.flow = FlowLayout(self.inner, spacing=APART)                # 4.292.0: more buttons wrap onto a second line
         h.addWidget(self.inner)
         self.keys = chosen()
+        HC.bar_buttons(self, lambda key, word, kind: _button(self, key, "add", kind, lambda f: HC.bar_press(op, f, key), word))
         for key in self.keys:
             word, icon, kind, _how = CHOICES[key]
             _button(self, key, icon, kind, lambda f, key=key: _press_key(op, f, key), word)
@@ -425,8 +427,10 @@ def _fill(q, op, f):
     doubt = DD.several_known(op.session, t)
     meaning = DD.picked_text(f)
     q.line = f"{t}: " + ("several meanings known" if doubt else meaning or "no meaning yet")
+    held = HC.bar_fill(q, f)                               # 4.348.0 (HP-A): Assign, or Choose Meaning, in place of Add
     for key, b in q.btns.items():
         if key == "add":
+            b.setVisible(not held)
             b.setText(PICK if doubt else (CHECK if b.property("now") else "") + WORDS["add"])
             b.setEnabled(f.main.isEnabled())
             b.setToolTip(TB.FIRST.capitalize() if getattr(f, "b_back", None) is not None else (ADD_WAIT if doubt else
@@ -465,7 +469,7 @@ def _fit(q, op):
     pad = 3 * EDGE + GRIP
     room = MG.host(op).viewport().width() - 4
     one = q.flow.sizeHint().width()
-    w = max(min(max(one, LEAST), room - pad), max((b.sizeHint().width() for b in q.btns.values()), default=0))
+    w = max(min(max(one, LEAST), room - pad), max((b.sizeHint().width() for b in list(q.btns.values()) + list(q.held.values())), default=0))
     q.inner.setFixedSize(w, q.flow.heightForWidth(w))
     q.home.setVisible(free_at() is not None)
     chip = q.chip.sizeHint()

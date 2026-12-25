@@ -241,11 +241,18 @@ def read(path, say=None, keep=False):
     return out
 
 
+def _sure(text, unlisted, sure):
+    """sure: {term: (the reader's confidence, line)}, None once a figure has the term in its own words."""
+    for t, got in __import__("picsure").of(text, [u["term"] for u in unlisted]).items():
+        if t not in sure or sure[t] is not None and got[0] > sure[t][0]:
+            sure[t] = got
+
+
 def terms(figs, listed, reads=None):
     import acrfix as F
     import app_gui as A
     common = A.common_words()
-    use, unlisted, seen, where, unread, info = {}, [], set(), {}, [], {}
+    use, unlisted, seen, where, unread, info, sure = {}, [], set(), {}, [], {}, {}
     rxs = {t: F._term_rx(t) for t in listed}
     pictures = kept = 0
     for f in figs:
@@ -272,6 +279,13 @@ def terms(figs, listed, reads=None):
                 continue
             seen.add(t)
             unlisted.append({"term": t, "where": f"In {f['label']}" + (" (read from the picture)" if f["how"] == "picture" else "")})
+        if f["how"] == "picture":
+            _sure(text, unlisted, sure)
+        else:
+            sure.update({u["term"]: None for u in unlisted if u["term"] in text})
+    for u in unlisted:                                         # 4.348.0 (HP-B): how sure the reader was, its surest figure
+        if sure.get(u["term"]):
+            u["read"] = list(sure[u["term"]])
     return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where,
             "unread": unread, "info": info}
 

@@ -120,7 +120,7 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
 
     def one(path):
         ask()
-        rep = F.check(path, entries, reads, acronyms, job.get("start"), need=job.get("need"))    # 4.194.0 (FU2), FT-A
+        rep = F.check(path, __import__("acrdoubt").entries_for(entries, path, job.get("volume", "")), reads, acronyms, job.get("start"), need=job.get("need"))    # 4.194.0 (FU2), FT-A
         ask()
         return FG.add_to(rep, path, listed, reads, ask)
 

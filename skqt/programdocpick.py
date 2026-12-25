@@ -68,9 +68,11 @@ def stale(page):
 _LEFT = {}                                        # {a document's kept finds: (their time and size, left to decide)}
 
 
-def _left(results):
+def _left(results, s=None):
+    """The terms to decide; s, the document open now: with its terms on the list that have a place held (4.348.0)."""
     import acrpages as AG
-    return sum(1 for t, d in results.items() if AG._real(t, d) and AG.state_of(d) == "decide")
+    return sum(1 for t, d in results.items() if AG._real(t, d) and AG.state_of(d) == "decide") + (
+        __import__("acrdoubt").keep_count(s) if s is not None else 0)
 
 
 def was_read(ws, d, session=None):
@@ -92,11 +94,13 @@ def _kept(ws, d):
         st = os.stat(p)
     except OSError:
         return None
-    key = (st.st_mtime_ns, st.st_size)
+    mine = os.path.join(PD.folder(ws, d["id"]), "settings.json")
+    key = (st.st_mtime_ns, st.st_size, os.path.getmtime(mine) if os.path.isfile(mine) else 0)
     if _LEFT.get(p, (None,))[0] != key:
         got = W.read_json(p, {}) or {}
         res = got.get("results") or {}
-        _LEFT[p] = (key, (_left(res), bool(res) or bool((got.get("last_scan") or {}).get("paths"))))
+        held = (W.read_json(mine, {}) or {}).get(__import__("acrdoubt").COUNT, 0)     # 4.348.0: held when it was last open
+        _LEFT[p] = (key, (_left(res) + (held if isinstance(held, int) else 0), bool(res) or bool((got.get("last_scan") or {}).get("paths"))))
     return _LEFT[p][1]
 
 
@@ -105,7 +109,7 @@ def says(page, d):
     s = page.session if mine is not None and mine["id"] == d["id"] else None
     if not was_read(ws, d, s):
         return f"{d['name']} ({NOT_READ})"
-    n = _left(s.results) if s is not None else (_kept(ws, d) or (0,))[0]
+    n = _left(s.results, s) if s is not None else (_kept(ws, d) or (0,))[0]
     return f"{d['name']} ({n} to decide)" if n else d["name"]
 
 

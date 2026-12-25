@@ -49,6 +49,11 @@ def same_def(a, b):
     return bool(a) and bool(b) and norm_def(a) == norm_def(b)
 
 
+def one_of(written, want):
+    """Whether a written definition is one of the meanings the list holds (4.187.10; "A; B" too, 4.348.0)."""
+    return any(same_def(written, m) for m in (__import__("acrdoubt").listed(want) or [want]))
+
+
 def _placeholder(sd):
     """The app's stand-in texts ("[Not in Database ...]", "MULTIPLE ...") are not definitions."""
     s = (sd or "").lstrip("\u26a0\ufe0f ")
@@ -67,11 +72,12 @@ def _uses(d, vol, file_of):
 
 
 def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in_picture=None, vol_lists=None,
-          vol_banned=None):
+          vol_banned=None, meaning=None):
     """results: the app's scan results {term: data}. rows: EffortList.rows {term: {column: value}}.
     volumes: file names (as in location labels) in submission order. vol_defs: {volume: custdefs.extract() result}.
     vol_lists: {volume: custdefs.acronym_list() result}: each volume's own acronym list (2.25.0).
     vol_banned: {volume: banned.find() result}: banned word and phrase candidates (2.27.0).
+    meaning(term, volume): the one of a term's meanings that volume uses, or "" (acrdoubt.meaning_of).
     Returns a dict with the report parts (lists of dicts) and a summary."""
     vol_defs = vol_defs or {}
     file_of = file_of or (lambda loc: loc)
@@ -137,7 +143,7 @@ def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in
         if u["defined"] is True:
             if rule == "submission":
                 defined_in[term] = v
-            if want and lf and not same_def(lf, want):
+            if want and lf and not one_of(lf, want):
                 row["level"], row["state"] = WARN, "Defined, but the words differ from the effort list"
             elif not lf:
                 row["level"], row["state"] = WARN, "Written as (ACR), but the spelled-out words were not found right before it"
@@ -254,7 +260,7 @@ def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in
                 row.update(level=WARN, state="In the acronym list, but the effort list marks it Not a term")
             elif outside is not None and outside <= 0:
                 row.update(level=WARN, state="In the acronym list, but not used anywhere else in this volume")
-            elif want and not same_def(written, want):
+            elif want and not one_of(written, want):
                 row.update(level=WARN, state="The list's definition differs from the effort list")
             elif not want:
                 row.update(level=INFO, state="In the acronym list; not in the effort list yet")
@@ -291,7 +297,7 @@ def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in
         want = r.get("Definition", "")
         for v in vols:
             for h in (vol_defs.get(v) or {}).get(term, []):
-                if want and not any(same_def(h["definition"], m) for m in (__import__("acrsay").meanings(want) or [want])):   # 4.187.10
+                if want and not one_of(h["definition"], want):
                     differs.append(dict(base, volume=v, written=h["definition"], list_definition=want,
                                         loc=h.get("where", first_loc), sentence=h.get("sentence", "")))
 
@@ -324,7 +330,7 @@ def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in
                                                                               or (results.get(x) or {}).get("form_of")) == term), {}))
             r = rows.get(term)
             if r:
-                definition, st = r.get("Definition", ""), r["Status"]
+                definition, st = (meaning(term, v) if meaning else "") or r.get("Definition", ""), r["Status"]
                 alts = AF.parse_alts(AF.merge_alts(r.get("Alt forms", ""), sorted(alt_used.get(term, []))))
             else:
                 sd = d.get("selected_definition", "")

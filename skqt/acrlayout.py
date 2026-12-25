@@ -10,6 +10,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QAbstractButton, QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLineEdit, QPushButton,
                                QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
+import acrdoubt as DB
 import acrpage as P
 import app_gui as A
 import diag
@@ -157,12 +158,12 @@ def kind_of(d):
 def by_document(s):
     """{a document's name on Decide: [its terms still to decide, its terms]} (4.302.0, BD-C), for the board."""
     from . import acrdocpick as DP
-    out = {}
+    out, held = {}, DB.by_name(s)                          # 4.348.0 (HP-A): a term held in a document is to decide there
     for t, d in s.results.items():
         left = P.passes(d, "To decide", kind_of(d))
         for name in DP.docs_of(d):
             n = out.setdefault(name, [0, 0])
-            n[0] += bool(left); n[1] += 1
+            n[0] += bool(left or t in held.get(name, ())); n[1] += 1
     return out
 
 
@@ -171,6 +172,7 @@ def fill_counts(page):
     c = P.count_of(s.results, kind_of) if s else {k: 0 for k in P.COUNTS}
     import acrlater as LT                                  # 4.56.0: a term marked Later is not to decide; counted by reason
     mk = LT.marks(s) if s else {}
+    c["To decide"] += len(DB.terms(s)) if s else 0         # 4.348.0 (HP-A): on the list, with a place still to decide
     undecided = c["To decide"]                             # one marked Later is still not decided
     c["To decide"] -= sum(1 for t in mk if P.passes(s.results[t], "To decide", kind_of(s.results[t]))
                           and not (s.results[t].get("plural_of") or s.results[t].get("form_of") or s.results[t].get("part_of")))
@@ -302,9 +304,9 @@ def next_to_decide(page):
         pick_count(page, "To decide")
     cur = page.current()
     order = page.terms
-    k = order.index(cur) + 1 if cur in order else 0
+    k, held = order.index(cur) + 1 if cur in order else 0, DB.terms(s)
     for t in order[k:] + order[:k]:
-        if P.passes(s.results[t], "To decide", kind_of(s.results[t])):
+        if t in held or P.passes(s.results[t], "To decide", kind_of(s.results[t])):
             page.select(t)
             return t
     page.host.toast("Nothing left to decide.")
@@ -469,8 +471,8 @@ def use_whole(page, part, whole):
 
 
 def list_entries(s):
-    return [(t, _real(d.get("list_definition") or d.get("selected_definition"))) for t, d in s.results.items()
-            if d.get("effort") in ("In the list", "Written out")]      # 4.211.1 (UO-B): a written-out term is still looked for
+    return DB.entries(s, [(t, _real(d.get("list_definition") or d.get("selected_definition"))) for t, d in s.results.items()
+            if d.get("effort") in ("In the list", "Written out")])     # 4.348.0: DB.entries_for; 4.211.1 (UO-B): a written-out term is still looked for
 
 
 def first_use_terms(s):

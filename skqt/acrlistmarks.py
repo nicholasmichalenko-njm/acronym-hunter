@@ -28,7 +28,7 @@ def _reports(page):
             try:
                 import acrfix as F
                 from .acrlayout import list_entries, first_use_terms
-                r["report"] = F.check(r["file"], list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,
+                r["report"] = F.check(r["file"], __import__("acrdoubt").entries_for(list_entries(s), r["file"], r["volume"]) if s else [], __import__("acrkeep").reads(s) if s else None,
                                       first_use_terms(s) if s else None)
             except Exception:  # noqa: BLE001  not a Word file it can read
                 diag.swallowed()

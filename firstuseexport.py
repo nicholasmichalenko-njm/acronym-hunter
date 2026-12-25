@@ -63,7 +63,7 @@ def build(volumes, entries, types, answers_of=None):
     for volume, path, start, *more in volumes:          # FT-A: (volume, path, start, need)
         if not path:
             continue
-        rep = F.check(path, entries, None, acronyms, start, need=more[0] if more else None)
+        rep = F.check(path, __import__("acrdoubt").entries_for(entries, path, volume), None, acronyms, start, need=more[0] if more else None)
         lines = F.draft_text(path).split("\n")
         got = answers_of(volume) if answers_of else {}
         per = {}

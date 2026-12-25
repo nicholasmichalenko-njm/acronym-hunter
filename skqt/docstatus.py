@@ -90,12 +90,8 @@ def _acros(page, d):
         s = page.host.acronym_page.session
         if s is None or not s.results:
             return None
-        import acrpages as AG
         f = (d.get("versions") or [{}])[-1].get("file", "")
-        terms = {}
-        for p in AG.pages(s.results):
-            if p["name"] == f:
-                terms.update(p["terms"])
+        terms = __import__("acrdoubt").states(s).get(f)      # 4.348.0: a term held there is to decide there
         return (len(terms), sum(1 for v in terms.values() if v == "decide")) if terms else None
     except Exception:  # noqa: BLE001
         diag.swallowed()

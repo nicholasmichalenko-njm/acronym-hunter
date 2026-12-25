@@ -152,7 +152,7 @@ class DraftsCheck(QWidget):
         from .acrlayout import list_entries, first_use_terms
         read = stamp(path)                                     # 4.311.0 (WP-C): the pages must be of the text read here
         vol = self.volume or os.path.splitext(os.path.basename(path))[0]
-        args = (path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
+        args = (path, __import__("acrdoubt").entries_for(list_entries(s), path, vol) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
                 first_use_terms(s) if s else None,                                      # 4.150.0 (FU0): acronyms only
                 FS.get(self._ws(), vol))                                                # 4.194.0 (FU2)
         need = FS.need(self._ws(), vol)                                                 # FT-A
