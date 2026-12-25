@@ -140,6 +140,12 @@ def where(f):
     return "at this place" if f.held["id"] else "in this document"
 
 
+def named(f):
+    """The document answered for, by name: the line stays while the page moves on (4.350.0, D48)."""
+    from .acrdocpick import shown
+    return f"in {shown(DB._doc(f.op.key))}"
+
+
 def possible(f):
     """[(meaning, where it is from)]: the list's, then the one the document says, then every other one known."""
     s, t = f.op.session, f.terms[0]
@@ -240,7 +246,7 @@ def assign(op, f, mean=None):
         diag.activity("acronym_held_same")
     else:
         diag.activity("acronym_held_both")
-    return op.decided("", undo=undo, line=f"{t} means {mean} {where(f)}." + (" It is added to the effort list." if use == "both" else ""))
+    return op.decided("", undo=undo, line=f"{t} means {mean} {named(f)}." + (" It is added to the effort list." if use == "both" else ""))
 
 
 def review(op, f):

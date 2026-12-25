@@ -6062,3 +6062,5 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     a list before 4.348.0 are not reopened.
   - To take the hard ones first (4.350.0): Decide > Filter > Show > Doubtful. The list has only the terms with a place in
     doubt, the least sure picture readings at the top, and a Why column. Each answer goes on to the next one down.
+  - Before a term is added, its card opens with the meaning its own document spells out, when it spells one out (4.350.0).
+    With one document chosen above the list, a click on a term stays in that document.

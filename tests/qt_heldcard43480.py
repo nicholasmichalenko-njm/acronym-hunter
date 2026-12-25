@@ -198,7 +198,7 @@ b.keys["1"](); app.processEvents()
 check("its key picks it", picked(b) == [PRE] and DB.terms(s).get("PDR") == 1)
 b.keys["enter"](); app.processEvents()
 check("Enter then assigns it: the document is settled, the list as it was", not DB.terms(s).get("PDR") and DB._definition(s, "PDR") == PRE, DB.holds(s))
-check("... the line says so, and the next find is shown", f"PDR means {PRE} in this document" in op.undo_lab.text() and op.sel and op.items[op.sel[0]]["term"] == "KQV", op.undo_lab.text())
+check("... the line says so, and the next find is shown", f"PDR means {PRE} in Kestrel_" in op.undo_lab.text() and op.sel and op.items[op.sel[0]]["term"] == "KQV", op.undo_lab.text())
 undo()
 check("Undo holds it again, on its card", DB.terms(s).get("PDR") == 1 and op.bar is not None and getattr(op.bar, "held", None) is not None, DB.holds(s))
 
