@@ -115,9 +115,13 @@ def _picked(page):
 
 def next_to_decide(page):
     """The main button: the next find still to decide, on the page or in the list, whichever is open."""
+    from . import acrlayout as AL
+    if AL.doubts(page) is not None:                          # 4.350.0 (HP-D): by the Doubtful list's order
+        now = page.onpage.selected()
+        t = AL.next_doubt(page, now[0]["term"] if now else None)
+        return go_term(page, t) if t else None
     if page.tabs.currentIndex() == 0 or getattr(page, "one_view", False):
         return page.onpage.next_page()
-    from . import acrlayout as AL
     return AL.next_to_decide(page)
 
 
@@ -284,6 +288,7 @@ def install(page):
     page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
     from . import acrfilter as FI
     page.b_filter = bar.add("Filter", lambda: FI.open_menu(page), "Show another kind of term, or one document's terms")
+    __import__("skqt.suggestmeanings", fromlist=["x"]).install(page, bar)      # 4.351.0 (SM-A): a review list, when he asks
     __import__("skqt.acrkey", fromlist=["x"]).install(page, bar)      # 4.310.0: the color key, on a click
     page.decide_bar = bar
     head = page.head_w.layout()

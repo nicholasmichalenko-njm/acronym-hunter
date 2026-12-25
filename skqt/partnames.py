@@ -55,7 +55,7 @@ DECIDE = [
     ("Tab Row", "Decide (with its count), Lists, First Use."),
     ("Lists Line", "Right of the tabs: Customer's Lists, Databases, In: (the effort). Same on every Acronyms tab."),
     ("View Switch", "On the Page / Everything Found."),
-    ("Command Bar", "Scan Again; Next to Decide (the Main Button); the Include Comments Tick Box beside it."),
+    ("Command Bar", "Scan Again; Next to Decide (the Main Button); Filter; Suggest Meanings (every term still to decide with a proposed meaning, to review); Key."),
     ("Document Chooser", "Which document's finds to show: under Filter in an effort; in a program, right of the tabs, the one program document Decide, Lists and First Use are on."),
     ("Term List", "The terms to decide, left of the Preview. A click opens the term's first find with its Decision Card."),
     ("Filter Button", "On the Command Bar: another kind of term, or one document's terms; and the Include Comments, Show Not a Term and Keep My Zoom and Place ticks. While the Term List is narrowed, its words say to what."),

@@ -15,6 +15,14 @@
    }
   ]
  },
+ "acrpropose.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a customer meaning's record (custdefs)"
+   }
+  ]
+ },
  "acrrules.py": {
   "sentence": [
    {

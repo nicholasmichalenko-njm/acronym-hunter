@@ -6,6 +6,7 @@ read there: the one with the most of its lines in the passage.
 
 of(text, terms) -> {term: (confidence, line)} for the terms this passage has only in pictures: the surest line of each.
 A term in a typed line as well is sure, and is left out. {} when no pictures are kept (no effort open).
+pictures(text, typed) -> [the readings of each picture whose lines are in this passage and are not typed there] (4.351.0)
 Rules only (No AI); nothing leaves the PC."""
 import threading
 
@@ -75,3 +76,14 @@ def of(text, terms):
                 elif t not in out or c > out[t][0]:
                     out[t] = (c, line)
         return {t: v for t, v in out.items() if t not in typed}
+
+
+def pictures(text, typed=""):
+    if not PR.active():
+        return []
+    with _lock:
+        lines, at = _fresh()
+        have = {_line(x) for x in str(text or "").split("\n")} - {_line(x) for x in str(typed or "").split("\n")} - {""}
+        keys = dict.fromkeys(k for t in have for k in sorted(at.get(t, ())))
+        keys = [k for k in keys if sum(t in have for t in lines[k]) >= 0.8 * len(lines[k])]
+    return [r for r in map(PR.get, keys) if r]

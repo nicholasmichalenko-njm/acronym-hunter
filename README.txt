@@ -858,7 +858,7 @@ ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
 - Load your acronym database once: Words and Terms > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
-- Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
+- In the Acronym Finder (an effort has Suggest Meanings instead, 4.351.0), a line under the filters says "Add N with one meaning in your database" and names them: the
   terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
   (the customer's meaning wins) and that nothing else contradicts. One click adds each with that meaning.
 - The same line says "N meaning(s) differ from your database": terms whose meaning in the list (or the customer's
@@ -6060,6 +6060,10 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     place by place.
   - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on
     a list before 4.348.0 are not reopened.
+  - To take the hard ones first (4.350.0): Decide > Filter > Show > Doubtful. The list has only the terms with a place in
+    doubt, the least sure picture readings at the top, and a Why column. Each answer goes on to the next one down.
+  - Before a term is added, its card opens with the meaning its own document spells out, when it spells one out (4.350.0).
+    With one document chosen above the list, a click on a term stays in that document.
 
 PAGE NUMBERS (4.349.0)
   - Formatting > Page Numbers, beside Page Layout. Pick a part of the volume, then how its pages count, the section number in
@@ -6078,6 +6082,26 @@ CROSS-REFERENCES IN WORD (4.349.0, with Stationkeeper Macros 1.68.0)
     a list. The joining word of a range can be changed for that range.
   - The word a range starts with is Rules > Cross-reference ranges: through, to, an en dash or your own.
   - Update Field Codes shows its list in a window. Choose Now opens Cross-references on the ones it could not place.
+
+SUGGEST MEANINGS (4.351.0)
+  - Decide > Suggest Meanings, after a scan. It never runs by itself. It lists every term still to decide with the meaning
+    it proposes. Nothing is added until you accept it.
+  - It compares three sources: your Acronym Databases, the customer's lists, and the text of every document Acronyms reads
+    (a meaning written beside the term, then words in a row with the same first letters, then the labels in pictures).
+  - Strong: one meaning, on a list or written beside the term, and nothing disagrees. Accept All Strong adds them together,
+    and one Undo takes them all back.
+  - A label in a picture counts when its first letters match the term and the reader was sure of it. A label on several
+    lines is read as one. It is always under Check Each One unless your list has the same single meaning. The scan's own
+    readings are used, so no picture is read again.
+  - Check Each One: only the first letters match, the words are in a picture, there are several meanings, or the sources
+    disagree. The row says which. Pick a meaning or correct it, then Accept. Skip leaves the term to decide, and the next run offers it again.
+  - No Meaning Found: no list and no document has one. Type it, or leave the term to decide.
+  - Each meaning names its document and place, or its list, and shows the sentence with the matching words marked. Click the
+    place to open it in the Preview; Where It Is Used shows the acronym instead.
+  - Accept adds the term to the Effort List as any Add does, so a doubtful place stays To Decide. Terms of two letters are
+    not matched by first letters. A file that could not be read is named at the top.
+  - The lines on Decide that added every term with one database or customer meaning moved into this list. The Acronym Finder
+    keeps them.
 
 SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.0)
   - Make the Setup puts a hidden tag on each heading that says which section of our outline it is. Submission Check finds a

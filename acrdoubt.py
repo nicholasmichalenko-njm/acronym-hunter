@@ -177,6 +177,19 @@ def _spelled(d, doc, pages):
     return res
 
 
+def here_first(s, t, key, rows):
+    """4.350.0 (D48): a term's known meanings (rows with "definition" and "source") for the card at this place: one that
+    this document spells out itself comes before the rest of the text's and the database's, which may be another
+    document's. The list's, the program's and the customer's stay first."""
+    d = ((getattr(s, "results", None) or {}).get(t)) or {}
+    doc = _doc(key) if key else ""
+    here = {norm(m) for _i, m, _k in _spelled(d, doc, _places(d).get(doc, []))} if doc else set()
+    if not here:
+        return rows
+    return sorted(rows, key=lambda x: 2 if x.get("source") in ("Text", "This PC", "Unit") and norm(x["definition"]) not in here
+                  else 1 if x.get("source") in ("Text", "This PC", "Unit") else 0)
+
+
 def _phrases(d, doc):
     """[(meaning, place, whether it can hold the term)] the document says away from the term (acrphrase)."""
     return [(r["definition"], AG.place_of(r.get("where")), bool(r.get("sure"))) for r in d.get("phrases") or []
@@ -211,6 +224,12 @@ def _read(d, pages):
             n[line] = n.get(line, 0) + 1
             res.append((f"read:{line}#{n[line]}", line, k))
     return res
+
+
+def _sureness(d, key):
+    """How sure the reader was of the term on a page read there only in pictures: its best reading."""
+    conf = d.get("read_conf") or {}
+    return max((float(conf[x][0]) for x in d.get("locations") or [] if x in conf and AG.place_of(x) == key), default=1.0)
 
 
 def _family(s, doc):
@@ -264,7 +283,7 @@ def _unsure(s, t, d, doc, pages, means):
         return {}
     done = {i for r in recs for i in r.get("seen") or []} | {i for r in recs for i, a in (r.get("at") or {}).items() if _stands(a, mine)}
     return {k: {"term": t, "key": k, "doc": doc, "why": "read", "other": "", "line": READ, "tip": f"{READ}: {line}",
-                "listed": len(means) > 1, "id": i} for i, line, k in got if i not in done}
+                "listed": len(means) > 1, "id": i, "sure": _sureness(d, k)} for i, line, k in got if i not in done}
 
 
 def _meant(s, t, d, doc, pages, means):
@@ -357,6 +376,19 @@ def terms(s):
     out = {}
     for _k, t in holds(s):
         out[t] = out.get(t, 0) + 1
+    return out
+
+
+ORDER = ("read", "spelled", "phrase", "several")            # 4.350.0 (HP-D): the hardest first
+
+
+def hardest(s):
+    """{term: (its reason's place in ORDER, how sure the reading was, the reason in words)} for each term held; one with several
+    places held goes by its hardest."""
+    out = {}
+    for (_k, t), h in holds(s).items():
+        got = (ORDER.index(h["why"]), h.get("sure", 1.0), h["line"])
+        out[t] = min(out.get(t, got), got)
     return out
 
 

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QDialog, QGraphicsPixmapItem, QGraphicsRectItem, 
 
 import diag
 import acrpages as AG
-from . import design as D
+from . import design as D, viewcache as VC
 from .findtext import page_line, typed_html
 from .whereview import parse_loc
 from counted import s as _pl
@@ -29,7 +29,7 @@ PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "
 LEGEND = ("Yellow: the term (the one selected is filled). Green: the scan's other readings. Orange: typed text on a PDF page. "
           "Click a box to see what the scan read there. Drag to draw a box around text (Read this area again reads only "
           "that part); right-drag, or hold Space and drag, to move the picture.")
-_CACHE = {}               # (path, source label) -> (QImage, lines, typed hits); the session's pictures
+_CACHE = {}               # (path, source label) -> (QImage, lines, typed hits, note, the term); the session's pictures (viewcache)
 _SOURCES = {}             # path -> [(label, loader)]
 _ALIVE = []               # reading jobs until they finish (never dropped while running)
 
@@ -374,9 +374,7 @@ def prefetch(term, locs, path_of):
 
             def done(res, _key=key):
                 if isinstance(res, tuple):
-                    _CACHE[_key] = res
-                    if len(_CACHE) > 40:
-                        _CACHE.pop(next(iter(_CACHE)))
+                    VC.keep(_CACHE, _key, res, term)
 
             def gone(w=w):
                 w.wait(2000)
@@ -641,8 +639,9 @@ class FoundView(QWidget):
                 return self._controls()
             label, loader = srcs[idx]
             key = (path, label)
-            if key in _CACHE:
-                return self._paint(*_CACHE[key])
+            kept = VC.get(_CACHE, key, loc, self.term, READ_LOCK, pdf_hits)
+            if kept:
+                return self._paint(*kept)
             self.state = "reading"
             self.info.setText("Reading the picture...")
             self._start(key, loader, loc)
@@ -659,9 +658,7 @@ class FoundView(QWidget):
 
         def done(res, _want=want, _key=key):
             if isinstance(res, tuple):
-                _CACHE[_key] = res
-                if len(_CACHE) > 40:
-                    _CACHE.pop(next(iter(_CACHE)))
+                VC.keep(_CACHE, _key, res, term)
             try:
                 if (self.k, _key) == _want:
                     if isinstance(res, tuple):
@@ -718,9 +715,9 @@ class FoundView(QWidget):
             for k, e in (AG.spans(text, self.term) if ft else []):          # 4.141.1: whole words only (not ss in addressed)
                 finds.append(__import__("inkbox").tighten(gray, (x0, y0, x1, y1), text, k, e))
             others.append(((x0, y0, x1, y1), "low" if conf < cutoff else "line"))
+        finds = finds or (__import__("picmeaning").where(lines, self.term) if " " in self.term.strip() else [])     # 4.351.0: a label on two lines
         finds.sort(key=lambda b: (round(b[1] / 12), b[0]))
-        self.finds = finds
-        self.lines = list(lines)
+        self.finds, self.lines = finds, list(lines)
         if self.find_k < 0:
             self.find_k = len(finds) - 1
         self.find_k = max(0, min(self.find_k, len(finds) - 1)) if finds else 0

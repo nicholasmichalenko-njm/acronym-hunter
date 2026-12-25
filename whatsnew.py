@@ -6,6 +6,15 @@ WHATS_NEW = {
                 "A heading the draft changed is listed with ours beside it. Accept takes the draft's words or place into our outline, with Undo. Keep Ours leaves it as a heading to fix in the draft.",
                 "Strip setup takes Stationkeeper's hidden tags out of the copy you send, and Leftovers lists any still in a file.",
                 "In Word (Macros 1.69.0), Update Field Codes puts a lost tag back and tags the headings of older documents. Metadata Clean Copy takes the tags out."],
+    "4.351.0": ["Suggest Meanings on Decide: press it after the scan and it proposes a meaning for every term still to decide, from your databases, the "
+                "customer's lists, the documents' text and the labels in their pictures. Each shows where it was found, with the sentence, and opens the page there.",
+                "Three groups: Strong (Accept All Strong takes them together, with one Undo), Check Each One, and No Meaning Found. Nothing is added "
+                "until you accept it. The two lines on Decide that added several at once are gone; this list does their work."],
+    "4.350.0": ["Filter > Show > Doubtful on Decide lists only the terms with a place in doubt, the hardest first: picture readings (the least sure at "
+                "the top), then another meaning spelled out, a matching phrase, and several known meanings. The Why column says which.",
+                "While it is on, each answer and Next to Decide go on to the next one down that list. Back to every term to decide takes you out.",
+                "Fixed: before you add a term, its card opens with the meaning its own document spells out, not one from another document. With one "
+                "document chosen, a click on a term stays in that document, and the line after an answer names the document."],
     "4.349.0": ["Page Numbers is a new page, a button beside Page Layout in Formatting. For each part of the volume you pick how its pages count, the section number in front "
                 "(4-39 or I-4), the mark between and where it starts again. Sample pages and the contents lines show it as you change it.",
                 "Check a Draft on that page lists what each section should read, what it reads and why. Fix Page Numbers in a Copy puts it right and leaves the draft alone.",

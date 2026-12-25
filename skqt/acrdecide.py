@@ -268,7 +268,7 @@ def press(op, f, kind, reason=None, note=""):
         else:
             import acrsuggest as AS
             for t in terms:
-                sg = AS.suggestions(s.results.get(t) or {})
+                sg = __import__("acrdoubt").here_first(s, t, op.key, AS.suggestions(s.results.get(t) or {}))
                 s.add([t], sg[0]["definition"] if sg else "")
         diag.activity("acronym_page_added", n=len(terms))
         __import__("acrdoubt").added(s, terms, op.key)       # 4.348.0 (HP-A): it answers for the document he added it from

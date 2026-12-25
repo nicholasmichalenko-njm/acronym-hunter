@@ -248,6 +248,9 @@ class AcronymPage(QWidget):
             return []
         ftype, fstat, ffound = self.f_type.currentText(), __import__("skqt.acrwords", fromlist=["x"]).key(self.f_status.currentText()), self.f_found.currentText()
         held = DB.terms(s) if fstat == "To decide" else {}      # 4.348.0 (HP-A): on the list, with a place to decide
+        doubt = __import__("skqt.acrlayout", fromlist=["x"]).doubts(self)         # 4.350.0 (HP-D)
+        if doubt is not None:
+            self.only = set(doubt)
         q, out, mk = " ".join(self.f_search.text().split()), [], LT.marks(s)      # 4.168.3 (SR1): the term exactly as typed
         from . import acrdecidetab as DT
         for term, d in s.results.items():
@@ -295,18 +298,22 @@ class AcronymPage(QWidget):
             if b_:
                 fmap.setdefault(b_, []).append(t_)
         held = DB.terms(s) if s and not getattr(self, "tool", False) else {}
+        doubt = AL.doubts(self) or {}
+        AL.doubt_cols(self, AL.doubts(self) is not None)
         for i, t in enumerate(self.terms):
             d = s.results[t]
             kind = "excluded" if d.get("excluded") else A.status_kind(d.get("status", ""))
             from .acrextras import source_text
             vals = [t, d.get("category", ""), d.get("count", 0), AF.found_in(self, s, t, d), d.get("change", ""), SAY.decided(d, t in mk) + (f": {held[t]} place{'' if held[t] == 1 else 's'} to decide" if t in held else "") if not getattr(self, "tool", False) else SAY.shown(A.status_text(d.get("status", ""))) + ("  (for later)" if t in mk else ""),
                     (SAY.definition(d.get("selected_definition", "")) if getattr(self, "tool", False) else SAY.decided_definition(s, t, d)), s.known_cell(t, d), SAY.decision(d.get("effort", "")), source_text(d)]
+            if t in doubt:                                         # Doubtful: the reason in place of the count
+                vals[5] = doubt[t][2]
             if AF.same(self, i, (vals, kind, d.get("plural_of") or d.get("form_of"), fmap.get(t))):
                 continue
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(str(val))
                 if c == 5:
-                    it.setForeground(D.color(KIND_TONE.get(kind, "accent")))
+                    it.setForeground(D.color("warn" if t in doubt else KIND_TONE.get(kind, "accent"))); it.setToolTip(str(val) if t in doubt else "")
                 if c == 0 and d.get("excluded"):
                     it.setForeground(D.color("faint"))
                 if d.get("plural_of") or d.get("form_of"):       # 3.34.1: greyed and italic, tied to its term
@@ -497,6 +504,10 @@ class AcronymPage(QWidget):
         return AS.one_customer(s.results, lambda d: status_ok(d, "To decide", A.status_kind(d.get("status", ""))))
 
     def show_bulk(self):
+        """The Acronym Finder's; on Decide, Suggest Meanings is the one place to accept several (4.351.0, his call a)."""
+        if not self.tool:
+            self.bulk.setVisible(False)
+            return []
         terms = self.one_customer()
         names = ", ".join(terms[:6]) + (f" and {len(terms) - 6} more" if len(terms) > 6 else "")
         got = ([f"<a href='add'>Add {len(terms)} with one customer meaning: {names}</a>"     # 4.151.0 (CL1): their list too

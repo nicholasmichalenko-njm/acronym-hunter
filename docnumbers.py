@@ -160,6 +160,8 @@ def put_back(s, was):
 def says(n, letters, where):
     """The card's line (design 4)."""
     place = "in this effort" if where == "effort" else "in every effort"
+    if not n:                                                      # 4.350.0 (D48): none is found yet, the rule stands
+        return f"{letters} numbers will be left out {place}."
     return f"Left out {n} {letters} number{'' if n == 1 else 's'} {place}."
 
 
