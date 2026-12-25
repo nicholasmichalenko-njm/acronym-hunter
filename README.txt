@@ -6103,12 +6103,14 @@ SUGGEST MEANINGS (4.351.0)
   - The lines on Decide that added every term with one database or customer meaning moved into this list. The Acronym Finder
     keeps them.
 
-SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.0)
+SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.1)
   - Make the Setup puts a hidden tag on each heading that says which section of our outline it is. Submission Check finds a
     section by its tag first, then by its number and words as before.
   - A heading reworded or moved in the draft is listed under Outline, ours beside the draft's. Accept renames or moves it in
     our outline; Undo puts it back. Keep Ours leaves it on the list as a heading to fix in the draft. Your files are not
     changed by either.
+  - When a heading was reworded and a new one was typed in front of it, the tag covers both. The check then says it is not
+    sure which is ours and names both, with nothing to accept. Rename ours to the right one and check again.
   - Update Field Codes in Word puts a lost tag back when one heading alone has the section's words, and lists it. It also
     tags documents made before this version, where a heading matches our outline exactly.
   - Strip setup takes the tags and the template's name out of the copy you send. Leftovers lists the ones in a file that was

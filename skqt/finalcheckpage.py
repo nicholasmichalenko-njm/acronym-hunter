@@ -60,8 +60,8 @@ class FinalCheckPage(QWidget):
         for p in (self.p_fail, self.p_human, self.p_pdf, self.p_pass):
             top.addWidget(p)
         self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
-        self.hold = D.label("", "crit", wrap=False); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
-        top.addWidget(self.hold)                                     # 4.270.0 (RC-C): "Submit is held: N Required findings..." 
+        self.hold = D.label("", "crit"); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
+        v.addWidget(self.hold)                                       # its own line: beside the counts it made the page wider than the window. 4.270.0 (RC-C): "Submit is held: N Required findings..." 
         top.addStretch(1)
         self.bar = CommandBar(); top.addWidget(self.bar)
         self.b_keywords = self.bar.add("Keywords...", lambda: self.host.go("keywords"),   # MP1: was Submission Check's third tab
@@ -86,7 +86,7 @@ class FinalCheckPage(QWidget):
         v.addWidget(card)
         self.rcard = rc = D.Card("The report", "What is owed first, then what is not right yet. Double-click a line to open where it is fixed. Your files are not changed.")
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
-        self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250)
+        self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250); self._cols = (300, 250)
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
         rc.add(self.tree)
         self.note = rc.add(D.label("", "muted"))
@@ -99,7 +99,14 @@ class FinalCheckPage(QWidget):
         self.fit()
 
     def fit(self):
-        """Detail takes the room that is left; Where it is fixed (the last column) keeps 190 pixels and is never cut."""
+        """Detail takes the room that is left; Where it is fixed (the last column) keeps 190 pixels and is never cut. In a small
+        window Result and then Check give up some of theirs, unless the user has set them."""
+        now = (self.tree.columnWidth(0), self.tree.columnWidth(1))
+        if now == self._cols:
+            short = max(0, 940 - self.tree.viewport().width())
+            res = max(150, 250 - short)
+            self._cols = (max(200, 300 - (short - (250 - res))), res)
+            self.tree.setColumnWidth(0, self._cols[0]); self.tree.setColumnWidth(1, self._cols[1])
         self.tree.setColumnWidth(2, max(200, self.tree.viewport().width() - self.tree.columnWidth(0) - self.tree.columnWidth(1) - 190))
 
     # ------------------------------------------------------------ the volumes

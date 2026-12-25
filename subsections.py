@@ -173,10 +173,11 @@ def volume_for(name, names, n_volumes=1):
 
 def _headings(path):
     """[(level, text, tag)] the Word file's headings in order, the front matter's own (contents, acronyms) left out unless
-    one is tagged. tag: the outline heading it is (sectiontags), or ""."""
+    one is tagged. tag: the outline heading it is (sectiontags), or "". And {outline heading: [places]}, for a tag that covers
+    several of them, none with its words."""
     import setupread as SR_
     paras, _pages = SR_.paragraphs(path)
-    out = []
+    out, doubt = [], {}
     for p in paras:
         t = " ".join((p["text"] or "").split())
         s = (p["style"] or "")
@@ -192,8 +193,10 @@ def _headings(path):
             lvl = int(m.group(1))
         if lvl is None or _norm(t) in FRONT:
             continue
+        for oid in p["maybe"]:
+            doubt.setdefault(oid, []).append(len(out))
         out.append((lvl, t, ""))
-    return out
+    return out, doubt
 
 
 def _strip(t):
@@ -225,7 +228,7 @@ def outline_lines(volume, ctx):
     if not want:
         return [_line(S, CHECK, HUMAN, f"{key} has no heading in our outline yet.", "outline")]
     try:
-        have = _headings(docx)
+        have, doubt = _headings(docx)
     except Exception as e:  # noqa: BLE001
         return [_line(S, CHECK, HUMAN, f"The Word file's headings could not be read ({type(e).__name__}).")]
     deep = max(w[0] for w in want)
@@ -246,9 +249,17 @@ def outline_lines(volume, ctx):
             if _is(ht, lab, title):
                 at[i] = j; used.add(j)
                 break
+    unsure = []                                                      # a tag over several headings, none with its words: said, never guessed
+    for i, w in enumerate(want):
+        js = [j for j in doubt.get(w[4], []) if j not in used] if i not in at else []
+        if len(js) == 1:                                             # the others are sections of ours, or were no headings
+            at[i] = js[0]; tagged.add(i)
+        elif js:
+            unsure.append((i, js))
+        used.update(js)
     renamed = [(i, have[at[i]][1]) for i in sorted(tagged) if not _is(have[at[i]][1], want[i][1], want[i][3])]
     for i, (_l, lab, num, title, _oid) in enumerate(want):           # same number, or nearly the same words, under another name
-        if i in at:
+        if i in at or i in dict(unsure):
             continue
         for j, (_hl, ht, _tag) in enumerate(have):
             if j in used:
@@ -258,7 +269,7 @@ def outline_lines(volume, ctx):
             if same_num or difflib.SequenceMatcher(None, _norm(title), _strip(ht)).ratio() >= 0.75:
                 renamed.append((i, ht)); at[i] = j; used.add(j)
                 break
-    missing = [want[i][1] for i in range(len(want)) if i not in at]
+    missing = [want[i][1] for i in range(len(want)) if i not in at and i not in dict(unsure)]
     first = min(at.values()) if at else len(have)
     added = [ht for j, (hl, ht, _tag) in enumerate(have) if j not in used and j > first and hl <= deep]
     seq = sorted(at.items(), key=lambda x: x[1])                      # in the file's order: the outline places they hold
@@ -276,6 +287,8 @@ def outline_lines(volume, ctx):
     bits = []
     if missing:
         bits.append("Not in the volume: " + _few(missing))
+    if unsure:
+        bits.append("Not sure which heading is ours: " + _few([f"{want[i][1]} is " + " or ".join(f"“{have[j][1]}”" for j in js) for i, js in unsure]))
     if renamed:
         bits.append("Renamed: " + _few(renamed))
     if moved:

@@ -5,7 +5,7 @@ WHATS_NEW = {
     "4.353.0": ["Submission Check still knows a section after its heading is reworded or moved in the draft. Make the Setup puts a hidden tag on each heading, and nobody sees it.",
                 "A heading the draft changed is listed with ours beside it. Accept takes the draft's words or place into our outline, with Undo. Keep Ours leaves it as a heading to fix in the draft.",
                 "Strip setup takes Stationkeeper's hidden tags out of the copy you send, and Leftovers lists any still in a file.",
-                "In Word (Macros 1.69.0), Update Field Codes puts a lost tag back and tags the headings of older documents. Metadata Clean Copy takes the tags out."],
+                "In Word (Macros 1.69.1), Update Field Codes puts a lost tag back and tags the headings of older documents. Metadata Clean Copy takes the tags out."],
     "4.351.0": ["Suggest Meanings on Decide: press it after the scan and it proposes a meaning for every term still to decide, from your databases, the "
                 "customer's lists, the documents' text and the labels in their pictures. Each shows where it was found, with the sentence, and opens the page there.",
                 "Three groups: Strong (Accept All Strong takes them together, with one Undo), Check Each One, and No Meaning Found. Nothing is added "

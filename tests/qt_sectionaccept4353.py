@@ -85,6 +85,14 @@ check("each renamed section is a row with our heading and the draft's", set(r) =
 check("with Accept and Keep Ours on the row", all(set(x[2]) == {"Accept", "Keep Ours"} for x in r.values()), r)
 check("no undo of ours yet: a step from another page is not offered here", w.undo_text() == "" and w.undo_here() is None and w.review.undo_label() == "a step made on another page")
 shot("outline-rows.png")
+w.resize(1240, 760); app.processEvents(); app.processEvents()
+area = fp.parentWidget()                                    # what the window shows of the page
+edge = lambda b: b.mapTo(area, b.rect().topRight()).x()
+check("in a small window both buttons are in view without scrolling sideways", all(0 < edge(b) <= area.width() for x in rows().values() for b in x[2].values()),
+      ([edge(b) for x in rows().values() for b in x[2].values()], area.width(), fp.width()))
+shot("outline-small.png")
+w.resize(1500, 950); app.processEvents()
+check("... and in a wide one the columns are as they were", (fp.tree.columnWidth(0), fp.tree.columnWidth(1)) == (300, 250), (fp.tree.columnWidth(0), fp.tree.columnWidth(1)))
 fails = fp.totals()[FC.FAIL]
 r["2.1 Risk Management"][2]["Accept"].click(); app.processEvents()
 check("Accept: one click, and our outline has the draft's name", "2.1 Retiring Surprises" in titles() and "2.1 Risk Management" not in titles(), titles())

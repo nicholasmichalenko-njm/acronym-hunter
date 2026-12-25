@@ -117,8 +117,22 @@ def covering(name, inside):
 front, got = covering("front.docx", lambda p: heading("Overview") + p)
 check("Enter at a heading's start, and a new heading typed there: the tag is still the old one's", got == ["2.1 Risk Management"], got)
 check("... and the new one is the one we don't have", say(front, M)["detail"] == "Not in our outline: Overview.", say(front, M)["detail"])
-_p, got = covering("both.docx", lambda p: heading("Overview") + heading("Retiring Surprises"))
-check("neither has the words: the first one keeps it", got == ["Overview"], got)
+both, got = covering("both.docx", lambda p: heading("Management Overview") + heading("How We Retire Surprises"))
+ln = say(both, M)
+check("neither has the words: the tag is on neither, because it could be the wrong one", got == [], got)
+check("... the check says it is not sure, and names both", ln["detail"] == "Not sure which heading is ours: 2.1 Risk Management is \u201cManagement Overview\u201d or \u201cHow We Retire Surprises\u201d.", ln["detail"])
+check("... with nothing to accept", not ln.get("sections"), ln)
+near, _got = covering("near.docx", lambda p: heading("Risk Managements") + heading("2.1 Surprises"))
+check("... not guessed from nearly the same words or the number either", "Not sure which heading is ours" in say(near, M)["detail"] and not say(near, M).get("sections"), say(near, M)["detail"])
+M3 = matrix("Volume I Technical\n1 Technical Approach\n1.1 Thermal Design\n2 Management\n2.1 How We Retire Surprises\n2.2 Staffing")
+for a_, b_ in zip(M3.outline, M.outline):
+    a_["oid"] = b_["oid"]
+check("... and renaming ours to the right one settles it", say(both, M3)["detail"] == "Not in our outline: Management Overview.", say(both, M3)["detail"])
+plain = '<w:p><w:r><w:t>A line of the section above.</w:t></w:r></w:p>'
+line, _got = covering("line.docx", lambda p: plain + heading("Retiring Surprises"))
+check("a line of text typed in front is no heading: the heading keeps the tag", say(line, M)["detail"] == "Renamed: 2.1 Risk Management reads \u201cRetiring Surprises\u201d.", say(line, M)["detail"])
+theirs, _got = covering("theirs.docx", lambda p: heading("Heritage", "_SKHffffffff").replace('w:id="900"', 'w:id="901"') + heading("Retiring Surprises"))
+check("a heading that has a tag of its own is not a choice", "Renamed: 2.1 Risk Management reads \u201cRetiring Surprises\u201d" in say(theirs, M)["detail"], say(theirs, M)["detail"])
 _p, got = covering("gone.docx", lambda p: heading(""))
 check("a heading with its words taken out gives its tag to nothing", got == [], got)
 moved = rewrite(bare, "moved.docx", lambda x: before(x, "1 Technical Approach", heading("Risk Management").replace("<w:r>", "<w:moveTo w:id='5' w:author='Kestrel'><w:r>").replace("</w:r>", "</w:r></w:moveTo>")).replace(

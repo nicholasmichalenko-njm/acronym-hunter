@@ -7,7 +7,8 @@ Codes in Word.
   put(xml, oid)      a section's Word content with the tag on its heading ("" as it came when it has none)
   ids_now(M)         every heading has its ID before a setup is made
   finish(path, entries)  after a setup is written: each tag's own number in the file, and the memory. entries: its outline's
-  on(root, words)    {paragraph: oid}: the heading each tag is on. words: what the document remembers (kept)
+  on(root, words)    {paragraph: oid}: the heading each tag is on, and {paragraph: [oid]}: the places of a tag that covers several,
+                     none with its words. That one is not guessed. words: what the document remembers (kept)
   kept(path)         {oid: words}: what the document remembers
   strip(root)        takes the memory out of word/settings.xml (the tags themselves go with sktags)
 The tag covers the heading and its paragraph mark. Tried in Word on 2026-12-25: on the words alone it is lost when they are typed
@@ -167,13 +168,18 @@ def on(root, words=None):
             else:
                 walk(ch, ch if ch.tag == W + "p" else para)
     walk(root, None)
-    out = {}
-    for oid, over in tags.items():
-        if over:                                               # over several (Enter at its start, and a new heading typed there): the one with
-            text = lambda p: "".join(t.text or "" for t in p.iter(W + "t"))      # its words; else the first, as when a section is split
-            it = next((p for p in over if _reads(text(p), (words or {}).get(oid))), over[0]) if len(over) > 1 else over[0]
+    out, maybe = {}, {}
+    text = lambda p: "".join(t.text or "" for t in p.iter(W + "t"))
+    for oid, over in tags.items():                             # over several (Enter at its start, and a new heading typed there): the one with its words
+        it = over[0] if len(over) == 1 else next((p for p in over if _reads(text(p), (words or {}).get(oid))), None)
+        if it is not None:
             out.setdefault(it, oid)                            # two headings made one: the first one's
-    return out
+    for oid, over in tags.items():
+        if oid not in out.values() and len(over) > 1:          # reworded as well: the first can be the new one, the last can be the new one
+            for p in over:
+                if p not in out:
+                    maybe.setdefault(p, []).append(oid)
+    return out, maybe
 
 
 def kept(path):

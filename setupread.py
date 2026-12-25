@@ -62,7 +62,7 @@ def paragraphs(path):
     app = z.read("docProps/app.xml").decode("utf-8", "replace") if "docProps/app.xml" in z.namelist() else ""
     m = re.search(r"<Pages>(\d+)</Pages>", app)
     import sectiontags
-    tags = sectiontags.on(root, sectiontags.kept(z.filename) if z.filename else None)          # 4.353.0 (HT-2)
+    tags, maybe = sectiontags.on(root, sectiontags.kept(z.filename) if z.filename else None)          # 4.353.0 (HT-2)
     gone = {t for m_ in root.iter(W_ + "moveFrom") for t in m_.iter(W_ + "t")}                 # a tracked move is read where it went
     out = []
     for p in root.iter(W_ + "p"):
@@ -78,7 +78,7 @@ def paragraphs(path):
                 used.append(names.get(ts.get(W_ + "val"), ts.get(W_ + "val")))
         out.append({"text": "".join(t.text or "" for t in p.iter(W_ + "t") if t not in gone), "style": names.get(sid, sid) if sid else "Normal",
                     "outline": int(ol.get(W_ + "val")) if ol is not None else None, "styles_used": used,
-                    "tag": tags.get(p, "")})
+                    "tag": tags.get(p, ""), "maybe": maybe.get(p, [])})
     return out, (int(m.group(1)) if m else None)
 
 
