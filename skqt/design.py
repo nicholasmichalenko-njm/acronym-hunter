@@ -359,12 +359,20 @@ def _made_here(b, fn=None):
     return wired(made_here(b, 1), fn)
 
 
+def _no_tick(fn):
+    """4.353.1 (D53): a press hands what it runs the button's tick (False). Where the first thing fn takes is optional (a path,
+    a name, a loop's k=k), False was taken as the answer; such a fn is run with nothing. One that must have the tick gets it."""
+    code, bound = getattr(fn, "__code__", None), getattr(fn, "__self__", None) is not None
+    takes = code.co_argcount - bound if code else 0
+    return (lambda: fn()) if takes and len(fn.__defaults__ or ()) >= takes else fn
+
+
 def button(text, kind=None, on_click=None, tip=""):
     b = QPushButton(text)
     if kind:
         b.setProperty("kind", kind)
     if on_click:
-        b.clicked.connect(on_click)
+        b.clicked.connect(_no_tick(on_click))
     if tip:
         b.setToolTip(tip)
     if text.startswith("+ "):                  # 4.241.0 (LF2): the plus turns a quarter on hover
