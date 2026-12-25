@@ -284,7 +284,8 @@ def n8(r):
         with_section_l(r)
         draft(r, VOL + "Red team.docx")
         page(ui, "Readability")
-        ui.choose("Select a Document", "A2614 Vol I", part=True)
+        if ui.has("Select a Document", kind="chooser"):
+            ui.choose("Select a Document", "A2614 Vol I", part=True)
         ui.click("Read", kind="button")
         ui.settle()
         ui.wait_for("grade", 120)

@@ -177,3 +177,28 @@ def s29(r):
         ui.wait_for("Next to decide", 600)
         r.note("Seconds to read", round(time.time() - t))
     r.check("The window always answered", not [f for f in ui.freezes if f["step"]], [f for f in ui.freezes if f["step"]], "no wait over 5 seconds")
+
+
+@scenario("N9", "Every export of the matrix and the setup opens its window (D53)", 600)
+def n9(r):
+    ui = r.ui
+    with r.step("Section L is in and three pieces are marked", must=True):
+        new_effort(r, "C2RS")
+        add_documents(r, [r.f(RFP + L)], "Customer Doc")
+        shred(ui, L, limit=3)
+    for where, first, button, opens in (("Matrix", None, "Export to Excel...", "file"), ("Matrix", "Crosswalk", "Export the crosswalk...", "file"),
+                                        ("Setup", "Export", "Plain setup...", "file"),
+                                        ("Setup", "Export", "Changes for authors...", "file"),
+                                        ("Setup", "Export", "Changes only (one file)...", "file")):
+        with r.step("%s: %s" % (where, button)):
+            page(ui, where)
+            if first:
+                ui.click(first, kind="button")
+                ui.settle()
+            n = len(ui.errors)
+            ui.click(button)
+            ui.settle()
+            got = ui.ask(ui._file_window) is not None if opens == "file" else ui.has(opens)
+            r.check("Its window opens: " + button, got and len(ui.errors) == n, r.read(), "a window that asks where or what")
+            ui.key("Escape")
+            ui.settle()

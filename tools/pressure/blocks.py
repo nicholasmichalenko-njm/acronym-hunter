@@ -181,6 +181,8 @@ def scan(r, *names):
     ui.click("Select a", part=True, kind="button")
     for n in names:
         ui.click(n, part=True)
+        if not ui.ask(lambda: ui._find("Read", kind="button")):
+            ui.key("Space")                      # a click on the name only picks the row; the small box ticks it
     ui.click("Read")
     ui.wait_for("Next to decide", 240)
 

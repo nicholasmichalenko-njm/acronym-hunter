@@ -12,6 +12,9 @@ RFP = "01 Customer documents/RFP/"
 def terms(ui):
     """The terms on the list now open, each row's first cell with words that is not a count."""
     first = next((x for x in rows(ui) if len(x) > 1), None)
+    if first:
+        ui.wheel(-400, first)                    # the list can open part way down
+        first = next((x for x in rows(ui) if len(x) > 1), None)
     return set(every_row(ui, first)) if first else set()
 
 
