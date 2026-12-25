@@ -51,9 +51,9 @@ def make(name, heads):
 
 SOW = make("Kestrel_A_SOW.docx", [("1. SCOPE", "The Preliminary Design Review (PDR) is held first. The KTX runs."),
                                   ("2. PLAN", "The Kestrel Ground Station is staffed daily. The KQV and the KAX are read."), ("3. END", "The KXQ closes.")])
-from reportlab.pdfgen import canvas
+import pdfmini
 PDF = os.path.join(tmp, "Kestrel_C_Spec.pdf")
-c = canvas.Canvas(PDF); c.drawString(72, 700, "The Kestrel Mission Bus carries every signal."); c.drawString(72, 300, "Each KMB port is sealed."); c.showPage(); c.save()
+pdfmini.write(PDF, [["The Kestrel Mission Bus carries every signal.", "Each KMB port is sealed."]], top=700, lead=400)
 ICD = make("Kestrel_B_ICD.docx", [("1. BOX", "The PDR stores frames. The Payload Data Recorder (PDR) has two ports. The Kestrel Safety Office (KSO) signs."),
                                   ("2. PARTS", "The Kestrel Quality Vault is locked. The KGS listens, and the KXQ is stored.")])
 app = QApplication([]); D.apply(app)
