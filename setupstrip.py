@@ -5,9 +5,10 @@ setup style, the SK styles themselves once nothing uses them, and the Stationkee
 Bookmarks, comment anchors and section breaks inside a removed paragraph are kept (moved to the paragraph beside it),
 so the TOC's bookmarks and the page layout stay whole. The volume read is never changed: the result is a new file.
 
-strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n}
+strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n,
+                          "references": n}
 3.86.0: the references and notes for authors Make the setup put on the headings as Word comments (by Stationkeeper)
-come out too; a person's own comments stay."""
+come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory)."""
 import os, re, zipfile
 
 from lxml import etree
@@ -104,6 +105,13 @@ def strip(src, out=None):
         data["word/styles.xml"] = etree.tostring(styles_root, xml_declaration=True, encoding="UTF-8", standalone=True)
     import setupcomments as SCM                          # 3.86.0: the references for authors, as Word comments
     comments = SCM.strip_tree(data)
+    references = 0
+    if "word/settings.xml" in data:                      # 4.347.0 (RF-3): what Update Field Codes remembers of the references
+        import refmemory
+        sroot = etree.fromstring(data["word/settings.xml"], parser=_parser())
+        references = refmemory.strip(sroot)
+        if references:
+            data["word/settings.xml"] = etree.tostring(sroot, xml_declaration=True, encoding="UTF-8", standalone=True)
     props = 0
     if "docProps/custom.xml" in data:
         croot = etree.fromstring(data["docProps/custom.xml"], parser=_parser())
@@ -118,4 +126,5 @@ def strip(src, out=None):
         for n in names:
             zout.writestr(n, data[n])
     os.replace(tmp, out)
-    return {"out": out, "paragraphs": total, "styles": gone_styles, "properties": props, "by_style": counts, "comments": comments}
+    return {"out": out, "paragraphs": total, "styles": gone_styles, "properties": props, "by_style": counts, "comments": comments,
+            "references": references}

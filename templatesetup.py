@@ -538,8 +538,7 @@ def make(M, folder, config_dir, ws=None, effort_name="", info=None, when=None, c
         path = os.path.join(folder, f"{stem}_Response_Setup{part}_{tag}.docx")
         res = write(tpath, path, dm, da, df, opts, picks, {"StationkeeperMatrix": M.name or "", "StationkeeperSetupExported": stamp,
                                                           "StationkeeperSetupPart": vname, "SK Template": TK.name_of(tpath)})
-        TK.link(path, tpath)                           # QP-2: its author sees the template's Quick Parts in Word
-        TK.beside(path, tpath)                         # ... on another PC too
+        TK.attach(path, tpath)                         # QP-2: its author sees the template's Quick Parts in Word, on another PC too
         req = []
         skip = ST.skip_kinds(opts)
         if "rfp" not in skip:

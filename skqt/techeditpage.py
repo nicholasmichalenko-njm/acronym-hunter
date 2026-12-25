@@ -227,7 +227,8 @@ class TechEditPage(QWidget, Keeps):
             was = XC.earlier(getattr(self.host, "ws", None), path)
             if was is None:
                 return None
-            old = XR.findings(was["path"], self.standard())
+            sheet = TS.for_review(self.host.config_dir, self.host.ws)      # 4.345.0 (RF-1): ranges judged by the same rules
+            old = XR.findings(was["path"], self.standard(), *XR.range_rules(sheet, self.read_level))
             back = list(back)
             refs = sorted(refs + back, key=lambda f: (f["para"], f["start"]))
             cmp = XC.compare(refs, old, old_skips, XC.accepted_keys(self.fixes_folder(), was["path"]))
@@ -471,6 +472,8 @@ class TechEditPage(QWidget, Keeps):
         if not fs or not self.cur:
             return None
         f = fs[0]
+        if (f["xref"] or {}).get("do") == "range":               # 4.345.0 (RF-1): it has more than one target
+            return None
         if target is None:
             from PySide6.QtWidgets import QInputDialog
             try:
@@ -591,6 +594,9 @@ class TechEditPage(QWidget, Keeps):
 
     def mark(self, st, findings=None):
         fs = findings if findings is not None else self.selected()
+        if st == "Accepted" and len(fs) == 1 and (fs[0].get("xref") or {}).get("do") == "range" and XR.fix_of(fs[0]) is None:
+            self.host.status("Correct this one in Word, or Skip here: there is no one right way to write it.")
+            return 0
         if st == "Accepted" and findings is None and len(fs) == 1 and fs[0].get("xref") and XR.fix_of(fs[0]) is None:
             return 1 if self.choose_target(fs) else 0           # a broken one needs its target first
         if st == "Accepted":

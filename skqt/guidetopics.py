@@ -490,7 +490,7 @@ TOPICS = [
    "turns the rule off for the effort. Add to the style sheet makes a term the effort's own, or a word known.",
    "Make the edited copy writes the accepted findings into a dated copy beside the draft, as tracked changes with a comment "
    "naming the rule. Open it in Word and use Review > Accept.", "Every answer is saved as you make it; the line above the list says where a draft stands and, on a new draft, what is new.",
-   "Cross-references (pick that kind to see them all): where each is, what it points to, what it shows now and will show. Choose target... on the row; Word applies them (Apply Cross-reference Fixes). Compared with the earlier version of the draft on Documents: New since, Still there, Fixed since and OK, each with a count (click a heading to fold it).",
+   "Cross-references (pick that kind to see them all): where each is, what it points to, what it shows now and will show. Choose target... on the row; Word applies them (Apply Cross-reference Fixes). A range or list, such as Tables 2-1 through 2-6, is one row: Range, Range not linked or Range wording. Compared with the earlier version of the draft on Documents: New since, Still there, Fixed since and OK, each with a count (click a heading to fold it).", "Fields: a field that names a style the draft does not have, a missing bookmark or document property, a link to an outside file, a date that changes each time the file opens, a file name or path, and a field that shows an error. It only reports: correct the field in Word.",
    "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
    "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",
@@ -603,7 +603,7 @@ TOPICS = [
    "Fixed rules have no switch; an effort sets one aside only where the customer asks. Our choice: Use this value.",
    "Change it opens the page that holds a production rule's values (Formatting, the Acronym List).",
    "Add the rule adds one of your own (a checklist item). Phrase rules: a piece holding the phrase gets that suggestion.",
-   "Field recipes: your field codes, written and changed here (name, where used, the code one field per line, the text "
+   "Field recipes: Field by What It Does... lists fields in plain words (Page 3 of 12 for this volume); pick one, answer what it asks, and Add to Quick Parts writes the code for you. Your field codes are written and changed here too (name, where used, the code one field per line, the text "
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "
    "This effort's own code... sets a different one for the open effort only. Read a template... lists a file's fields "
    "against the recipes; Make a recipe from it adds one. The Submission Check's Structure section checks every field against them."],

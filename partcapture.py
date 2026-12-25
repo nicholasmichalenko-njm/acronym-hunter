@@ -65,12 +65,10 @@ def take(config_dir, data_dir, ws, company, a, label=""):
 
 
 def _take(config_dir, data_dir, ws, company, a, label, work):
-    import hashlib
     import partedit as PE
     import parthistory as PH
     import partmark as PM
     import partvariant as PV
-    import prodquickparts as QP
     import templatelib as TL
     name = " ".join(str(a.get("name") or "").split())[:80]
     fn = str(a.get("file") or "").replace("\\", "/").rsplit("/", 1)[-1]
@@ -100,19 +98,41 @@ def _take(config_dir, data_dir, ws, company, a, label, work):
         name, cat, gal = own["name"], own.get("category") or "", own.get("gallery") or ""
     else:
         name, cat, gal = _free(lib, company, name), " ".join(str(a.get("category") or "").split())[:80], GALLERY.get(str(a.get("kind") or ""), "")
-    src, _why = PE.fresh(path, work, name, cat, gal)
-    if not src:
+    item = _keep(lib, path, work, name, cat, gal, str(a.get("document") or ""), label)
+    if item is None:
         return ""
-    e = QP.read(src)[0]
-    with open(src, "rb") as f:
-        sha = hashlib.sha256(f.read()).hexdigest()[:10]
-    item, _st = lib.add("quickpart", name, {"entry": name, "category": e["category"] or "", "gallery": e["gallery"] or "", "source": lib.keep_file(src, os.path.basename(src)),
-                                            "source_sha": sha, "description": ""}, source=str(a.get("document") or ""), summary=(e["text"] or "")[:120])
-    item["label"] = label[:80]
-    lib.save()
     if own is not None:
         company["quick_parts"]["entries"] = [x for x in company["quick_parts"]["entries"] if x is not own]
         TL.use_in_standard(lib, item["id"], company)
     else:
         _use(config_dir, ws, lib, item, company)
+    return name
+
+
+def _keep(lib, path, work, name, category, gallery, source, label):
+    """A Word file as a new Quick Part in the library; None when it holds nothing."""
+    import hashlib
+    import partedit as PE
+    import prodquickparts as QP
+    src, _why = PE.fresh(path, work, name, category, gallery)
+    if not src:
+        return None
+    e = QP.read(src)[0]
+    with open(src, "rb") as f:
+        sha = hashlib.sha256(f.read()).hexdigest()[:10]
+    item, _st = lib.add("quickpart", name, {"entry": name, "category": e["category"] or "", "gallery": e["gallery"] or "", "source": lib.keep_file(src, os.path.basename(src)),
+                                            "source_sha": sha, "description": ""}, source=source, summary=(e["text"] or "")[:120])
+    item["label"] = label[:80]
+    lib.save()
+    return item
+
+
+def add_new(config_dir, ws, lib, company, path, work, name, category, gallery, source="", label=""):
+    """A Word file as a new Quick Part, where the open set's template finds it (4.347.0: fieldneeds). company: the standard
+    being changed; the caller saves it. Returns its name, numbered when the name is taken."""
+    name = _free(lib, company, name)
+    item = _keep(lib, path, work, name, category, gallery, source, label)
+    if item is None:
+        return ""
+    _use(config_dir, ws, lib, item, company)
     return name

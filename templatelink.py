@@ -11,10 +11,11 @@ Word is not told to update the document's styles when it opens (linkStyles stays
   target, path_of   the address Word writes for a path, and back
   link              attaches a template to a document
   beside            a copy of the template in the document's folder, where Word looks when the address is not there
+  attach            both, for a setup just written
   linked            the template a document is attached to
   name_in, name_of  the template name a document carries; the name a template goes by
 Nothing leaves the PC."""
-import filecmp, os, re, shutil, zipfile
+import filecmp, os, re, shutil, tempfile, zipfile
 from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape, unescape
 
@@ -108,6 +109,13 @@ def _attach(settings, rels, address):
     return [etree.tostring(t, xml_declaration=True, encoding="UTF-8", standalone=True) for t in (s, x)]
 
 
+def _spare(path):
+    """An empty file of ours beside this one, under a name nothing there has."""
+    fd, tmp = tempfile.mkstemp(".part", "~sk", os.path.dirname(os.path.abspath(path)))
+    os.close(fd)
+    return tmp
+
+
 def link(path, template, version=None):
     """Attaches the template to the document and puts its name in the file. False, with nothing written, when the
     template is not there or is not a Word template (Word attaches .dotx, .dotm and .dot only)."""
@@ -121,7 +129,7 @@ def link(path, template, version=None):
     if not ct or not settings:                         # not a Word file, or one with no settings part: left as it is
         return False
     new = dict(zip((SETTINGS, RELS), _attach(settings, rels, target(template))))
-    tmp = path + ".part"
+    tmp = _spare(path)
     try:
         with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
             for i in zin.infolist():
@@ -150,10 +158,11 @@ def beside(path, template):
     if os.path.splitext(template)[1].lower() not in TEMPLATES or not os.path.isfile(template):
         return ""                                      # a Word document is not attached, so a copy would do nothing
     to = os.path.join(os.path.dirname(os.path.abspath(path)), os.path.basename(template))
-    tmp = to + ".part"
+    tmp = ""
     try:
         if os.path.exists(to):
             return to if os.path.samefile(to, template) or filecmp.cmp(to, template, shallow=False) else ""
+        tmp = _spare(to)
         shutil.copyfile(template, tmp)
         os.replace(tmp, to)
         return to
@@ -162,5 +171,18 @@ def beside(path, template):
         diag.swallowed()
         return ""
     finally:
-        if os.path.exists(tmp):
+        if tmp and os.path.exists(tmp):
             os.remove(tmp)
+
+
+def attach(path, template, version=None):
+    """link and beside, for a setup just written. A link that fails leaves the setup whole and not attached; it does not
+    stop the run, which would lose the record of the setups already made."""
+    try:
+        done = link(path, template, version)
+    except Exception:  # noqa: BLE001
+        import diag
+        diag.swallowed()
+        done = False
+    beside(path, template)
+    return done
