@@ -67,6 +67,8 @@ check("every heading has one tag with its own ID", sorted(names) == sorted("_SK"
 check("the tag never holds the heading's words", not any("risk" in n.lower() for n in names))
 nums = re.findall(r'<w:bookmarkStart[^>]*w:id="(\d+)"', xml)
 check("each tag has a number of its own, and ends", len(set(nums)) == len(names) and sorted(nums) == sorted(re.findall(r'<w:bookmarkEnd w:id="(\d+)"', xml)), nums)
+check("the tag covers the heading's paragraph mark too, so typing over the words leaves it (tried in Word 2026-12-25)",
+      all(re.search(r'w:name="_SK' + i + r'"/>(?:(?!</w:p>).)*</w:p><w:bookmarkEnd ', xml, re.S) for i in ids.values()))
 check("the words are remembered", ST.kept(made).get(risk) == "Risk Management" and len(ST.kept(made)) == len(ids), ST.kept(made))
 check("the settings part is one Word finds", "/word/settings.xml" in part(made, "[Content_Types].xml") and "settings.xml" in part(made, "word/_rels/document.xml.rels"))
 check("the outline is saved with IDs it did not have before", M.pending)
@@ -100,6 +102,29 @@ empty = rewrite(made, "above.docx", lambda x: x.replace(f'<w:bookmarkStart w:id=
     '<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t xml:space="preserve">2.1 Risk'))
 got = [p["text"] for p in SR.paragraphs(empty)[0] if p["tag"] == risk]
 check("a tag that starts on an empty line above is the heading's", got == ["2.1 Risk Management"], got)
+
+
+def covering(name, inside):
+    """The volume as made, with risk's tag around these paragraphs."""
+    def change(x):
+        x = re.sub(r"<w:bookmark(?:Start|End)[^>]*/>", "", x)
+        at = x.rindex("<w:p>", 0, x.index("2.1 Risk Management")); end = x.index("</w:p>", at) + 6
+        return x[:at] + f'<w:bookmarkStart w:id="900" w:name="_SK{risk}"/>' + inside(x[at:end]) + x[end:].replace("<w:p>", '<w:p><w:bookmarkEnd w:id="900"/>', 1)
+    p = rewrite(made, name, change)
+    return p, [q["text"] for q in SR.paragraphs(p)[0] if q["tag"] == risk]
+
+
+front, got = covering("front.docx", lambda p: heading("Overview") + p)
+check("Enter at a heading's start, and a new heading typed there: the tag is still the old one's", got == ["2.1 Risk Management"], got)
+check("... and the new one is the one we don't have", say(front, M)["detail"] == "Not in our outline: Overview.", say(front, M)["detail"])
+_p, got = covering("both.docx", lambda p: heading("Overview") + heading("Retiring Surprises"))
+check("neither has the words: the first one keeps it", got == ["Overview"], got)
+_p, got = covering("gone.docx", lambda p: heading(""))
+check("a heading with its words taken out gives its tag to nothing", got == [], got)
+moved = rewrite(bare, "moved.docx", lambda x: before(x, "1 Technical Approach", heading("Risk Management").replace("<w:r>", "<w:moveTo w:id='5' w:author='Kestrel'><w:r>").replace("</w:r>", "</w:r></w:moveTo>")).replace(
+    '<w:r><w:t xml:space="preserve">2.1 Risk Management</w:t></w:r>', f'<w:bookmarkStart w:id="900" w:name="_SK{risk}"/><w:moveFrom w:id="6" w:author="Kestrel"><w:r><w:t>2.1 Risk Management</w:t></w:r></w:moveFrom><w:bookmarkEnd w:id="900"/>'))
+got = [p["tag"] for p in SR.paragraphs(moved)[0] if "Risk Management" in p["text"]]
+check("a tracked move: the heading is read once, where it went", got == [""], got)
 
 # ---- the delivery copy
 said = [i["text"] for i in LO.check(made)["items"] if i["kind"] == LO.PROPS]

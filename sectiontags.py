@@ -7,9 +7,11 @@ Codes in Word.
   put(xml, oid)      a section's Word content with the tag on its heading ("" as it came when it has none)
   ids_now(M)         every heading has its ID before a setup is made
   finish(path, entries)  after a setup is written: each tag's own number in the file, and the memory. entries: its outline's
-  on(root)           {paragraph: oid}: the heading each tag is on. A tag that starts on an empty line is the next line's
+  on(root, words)    {paragraph: oid}: the heading each tag is on. words: what the document remembers (kept)
   kept(path)         {oid: words}: what the document remembers
   strip(root)        takes the memory out of word/settings.xml (the tags themselves go with sktags)
+The tag covers the heading and its paragraph mark. Tried in Word on 2026-12-25: on the words alone it is lost when they are typed
+over, and an empty one ends up on the next heading when the section is moved.
 The macros' half is src/tools/SKW_Sections.bas. The app never changes a draft. Rules only; nothing leaves the PC."""
 import os
 import re
@@ -22,6 +24,7 @@ VAR = "SK Sections"
 NAME = re.compile(r"^_SK(H[0-9a-f]{8})(?:_\d+)?$", re.I)
 _START = re.compile(r'<w:p(?: [^>]*)?>(?:<w:pPr>.*?</w:pPr>)?', re.S)
 _HEAD = re.compile(r'<w:pStyle w:val="(?:Appendix)?Heading\d"/>|<w:pStyle w:val="TOCHeading"/>|<w:outlineLvl ')
+_LEAD = re.compile(r"(?:(?:(?:appendix|attachment|annex|section|volume|chapter|part) )?(?:[a-z]|[ivx]+|\d+)(?:[.\-][a-z\d]+)*[\s.:)\-\u2013]+)?")
 _OURS = 1999999999                                             # until finish() gives each tag its own number
 _MAX = 60000                                                   # Word holds 65,280 characters in one variable
 
@@ -43,6 +46,7 @@ def put(xml, oid):
     end = xml.find("</w:p>", at.end()) if at else -1
     if end < 0:
         return xml
+    end += len("</w:p>")
     return (xml[:at.end()] + f'<w:bookmarkStart w:id="{_OURS}" w:name="{name(oid)}"/>' + xml[at.end():end]
             + f'<w:bookmarkEnd w:id="{_OURS}"/>' + xml[end:])
 
@@ -131,26 +135,44 @@ def finish(path, entries):
     return len(keep)
 
 
-def on(root):
-    out, waiting, seen = {}, {}, set()                         # waiting: {number: oid} of the tags no words have come after yet
+def _plain(t):
+    return " ".join((t or "").split()).casefold()
+
+
+def _reads(text, words):
+    """Whether a heading reads as these words, a number typed in front of them aside."""
+    t, w = _plain(text), _plain(words)
+    return bool(w) and t.endswith(w) and _LEAD.fullmatch(t[:len(t) - len(w)]) is not None
+
+
+def on(root, words=None):
+    gone = {t for m in root.iter(W + "moveFrom") for t in m.iter(W + "t")}      # a tracked move: it is read where it went
+    tags, open_ = {}, {}                                       # tags: {oid: the paragraphs with words it covers}; open_: {number: (oid, its paragraph)}
 
     def walk(el, para):
         for ch in el:
             if ch.tag == W + "bookmarkStart":
                 oid = oid_of(ch.get(W + "name"))
-                if oid and oid not in seen:                    # Word keeps one of a name; the first is the one
-                    seen.add(oid); waiting[ch.get(W + "id")] = oid
-            elif ch.tag == W + "bookmarkEnd":                  # nothing inside it: it is on the line it stands in
-                oid = waiting.pop(ch.get(W + "id"), "")
-                if oid and para is not None and "".join(t.text or "" for t in para.iter(W + "t")).strip():
-                    out.setdefault(para, oid)
+                if oid and oid not in tags:                    # Word keeps one of a name; the first is the one
+                    tags[oid] = []; open_[ch.get(W + "id")] = (oid, para)
+            elif ch.tag == W + "bookmarkEnd":
+                oid, at = open_.pop(ch.get(W + "id"), ("", None))
+                if oid and not tags[oid] and at is not None and at is para and any((t.text or "").strip() for t in at.iter(W + "t") if t not in gone):
+                    tags[oid].append(at)                       # nothing inside it: it is on the line it stands in
             elif ch.tag == W + "t":
-                if waiting and para is not None and (ch.text or "").strip():
-                    out.setdefault(para, next(iter(waiting.values())))   # two headings made one: the first one's
-                    waiting.clear()
+                if open_ and para is not None and (ch.text or "").strip() and ch not in gone:
+                    for oid, _at in open_.values():
+                        if not tags[oid] or tags[oid][-1] is not para:
+                            tags[oid].append(para)
             else:
                 walk(ch, ch if ch.tag == W + "p" else para)
     walk(root, None)
+    out = {}
+    for oid, over in tags.items():
+        if over:                                               # over several (Enter at its start, and a new heading typed there): the one with
+            text = lambda p: "".join(t.text or "" for t in p.iter(W + "t"))      # its words; else the first, as when a section is split
+            it = next((p for p in over if _reads(text(p), (words or {}).get(oid))), over[0]) if len(over) > 1 else over[0]
+            out.setdefault(it, oid)                            # two headings made one: the first one's
     return out
 
 
