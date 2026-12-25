@@ -118,4 +118,4 @@ c = D.button("Show", None, pg.on); c.setCheckable(True); press(c); press(c)
 check("what has an optional answer gets none; what needs the tick still gets it", seen == [None, True, False], seen)
 
 print(f"QT PRESSED43531 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+import hangguard; hangguard.end(0 if all(checks) else 1)
