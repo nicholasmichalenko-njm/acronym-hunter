@@ -337,7 +337,8 @@ class Ui:
             time.sleep(0.2)
         raise StepFailed("%s after %d seconds: %s" % ("still shown" if gone else "not shown", seconds, words))
 
-    def click(self, words, kind=None, nth=0, near=None, part=False, right=False, double=False, seconds=5, count=True, keys=()):
+    def click(self, words, kind=None, nth=0, near=None, part=False, right=False, double=False, seconds=5, count=True, keys=(), box=False):
+        """box: press the small box at the left of a row, not its words."""
         def go():
             end, hit = time.time() + seconds, None
             while hit is None:
@@ -347,7 +348,11 @@ class Ui:
                     raise StepFailed(("it is there but turned off: " if off else "nothing on the screen says: ") + str(words))
                 if hit is None:
                     time.sleep(0.15)
-            self._press(hit[1], hit[2], right, double, keys)
+            at = hit[2]
+            if box:
+                from PySide6.QtCore import QPoint
+                at = QPoint(11, at.y())
+            self._press(hit[1], at, right, double, keys)
         self._step("right-click" if right else "double-click" if double else "click", str(words), go, count)
 
     def _press(self, w, p, right=False, double=False, keys=()):

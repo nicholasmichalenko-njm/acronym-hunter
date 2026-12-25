@@ -4,10 +4,10 @@ does the workflow review with hands.py: a script cannot say whether a person wou
 import os
 
 import drafts_made as DM
-from blocks import add_documents, decide, every_row, new_effort, new_versions, page, rows, to_row
+from blocks import add_documents, copy_review, decide, every_row, new_effort, new_versions, page, rows, to_row
 from drive import StepFailed
 from run import scenario
-from scripts.acronyms import draft, terms
+from scripts.acronyms import draft, on_list, terms
 from scripts.drafts import with_section_l
 
 VOL = "03 Proposal drafts/Volume I Technical/A2614 Vol I Technical - "
@@ -77,7 +77,7 @@ def w1(r):
         ui.settle()
     with r.step("Every decision came along"):
         page(ui, "Lists")
-        got = terms(ui)
+        got = on_list(ui)
         for t in done:
             r.check("On the effort's list: " + t, t in got, "missing", t)
 
@@ -127,7 +127,7 @@ def w4(r):
             r.same("Listed once", sum("A2614 Vol I Technical" in x for x in rows(ui)), 1)
     with r.step("The decisions are back and the counts agree"):
         page(ui, "Lists")
-        got = terms(ui)
+        got = on_list(ui)
         for t in ("C2RS", "CRV", "GN&C", "LEO", "MOC"):
             r.check("Still on the list: " + t, t in got, "missing", t)
         page(ui, "Decide")
@@ -145,12 +145,21 @@ def w5(r):
     with r.step("Fifty decisions with the card, one after the other", must=True):
         import time
         before, slow, n0 = len(terms(ui)), [], ui.n
-        for n in range(1, 51):
+        n = none = 0
+        while n < 50 and none < 40:
             t = time.time()
+            if ui.has("Too", kind="button"):
+                ui.click("Too", part=True, kind="button")      # Keep NOIA Too: part of a longer find
             if not ui.has("Add to effort list", kind="button"):
+                none += 1                        # a find with no card cannot be decided from here
                 ui.click("Next to decide")
+                ui.settle()
+                continue
+            n += 1
             ui.click("This document" if n % 5 == 0 else "Add to effort list", part=False, kind="button")
             slow.append(round(time.time() - t, 1))
+        r.same("Decisions made", n, 50)
+        r.note("Times Next to decide had to be pressed", none)
         r.note("Clicks for fifty decisions", ui.n - n0)
         r.note("Seconds each, slowest five", sorted(slow)[-5:])
         after = len(terms(ui))
@@ -167,7 +176,7 @@ def w6a(r):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.click("Tag: Author Review", kind="button")
-        for t in ("CHECKED", "INSPECT", "SURFACE", "SYSTEMS", "PARA"):
+        for t in ("GSN", "IMS", "PDR", "FMEA", "RCS"):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.click("This effort", kind="button")
@@ -183,14 +192,16 @@ def w6b(r):
         page(ui, "Lists")
         ui.settle()
         r.note("Lists on opening", r.read())
-        ui.click("for author review", part=True)
+        ui.choose("Added to effort list", "Author review")
+        ui.settle()
         got = terms(ui)
         for t in ("C2RS", "CRV", "GN&C", "LEO", "MOC"):
             r.check("Found: " + t, t in got, "not shown", t)
     with r.step("The five left out can be found together"):
-        ui.click("not a term", part=True)
+        ui.choose("Author review", "Not a term")
+        ui.settle()
         got = terms(ui)
-        for t in ("CHECKED", "INSPECT", "SURFACE", "SYSTEMS", "PARA"):
+        for t in ("GSN", "IMS", "PDR", "FMEA", "RCS"):
             r.check("Found: " + t, t in got, "not shown", t)
 
 
@@ -200,9 +211,7 @@ def w8(r):
     with r.step("Copy Review on draft 1, ten findings answered, the edited copy made", must=True):
         with_section_l(r)
         draft(r, VOL + "Author draft.docx")
-        page(ui, "Copy Review")
-        ui.click("Review", part=False, kind="button")
-        ui.wait_for("Not reviewed yet", 180, gone=True)
+        copy_review(r)
         for _ in range(10):
             ui.click("Accept", part=False, kind="button")
         ui.click("Make the edited copy")
@@ -231,9 +240,7 @@ def w9a(r):
         read_draft_1(r)
         for t in ("C2RS", "CRV", "LEO"):
             decide(ui, t, "Test meaning of " + t)
-        page(ui, "Copy Review")
-        ui.click("Review", part=False, kind="button")
-        ui.wait_for("Not reviewed yet", 180, gone=True)
+        copy_review(r)
         for _ in range(3):
             ui.click("Accept", part=False, kind="button")
         ui.wait_for("Saved", 20)
@@ -249,7 +256,7 @@ def w9b(r):
         for w in ("Acronyms", "Technical Edit", "Continue"):
             r.check("The board names " + w, w in got, got, w)
     with r.step("Continue on Technical Edit opens it where it stopped"):
-        ui.click("Continue", near="Technical Edit", kind="button")
+        ui.click("Open" if ui.has("You stopped here") else "Continue", near="\u25b8 Technical Edit", kind="button")
         ui.settle()
         r.shows("3 accepted", "The three answers are still there")
 

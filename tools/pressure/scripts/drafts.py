@@ -69,12 +69,7 @@ def s17(r):
     with r.step("Submission Check takes the newest draft"):
         page(ui, "Submission Check")
         r.note("The page", r.read())
-        if ui.has("Add volumes..."):
-            ui.click("Add volumes...")
-            r.note("What Add volumes offers", r.read())
-            ui.click("A2614 Vol I Technical", part=True)
-            ui.click("Add", kind="button")
-        ui.click("Check", part=True, kind="button")
+        ui.click("Check the newest drafts")
         ui.settle()
         got = r.read()
         r.note("What it found", got)

@@ -4,7 +4,7 @@ import os
 import drafts_made as DM
 from blocks import add_documents, decide, new_effort, new_versions, page, rows, shred, to_row
 from run import scenario
-from scripts.acronyms import draft, terms
+from scripts.acronyms import draft, on_list, terms
 from scripts.customer import L, RFP
 from scripts.ways import VOL, next_draft, read_draft_1
 
@@ -79,6 +79,7 @@ def c1a(r):
         ui.click("New effort...", kind="menu")
         ui.settle()
         ui.type("C2RS", near="Effort name")
+        ui.choose("Customer document", "One of our drafts")    # the window offers Customer document first
         ui.click("Choose...")
         where = os.path.join(r.folder, "Efforts")
         os.makedirs(where, exist_ok=True)
@@ -90,7 +91,7 @@ def c1a(r):
     with r.step("W5 and W6: one misread, one for the author"):
         page(ui, "Decide")
         ui.settle()
-        for t, b in (("CHECKED", "This effort"), ("MOC", "Tag: Author Review")):
+        for t, b in (("PDR", "This effort"), ("MOC", "Tag: Author Review")):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.click(b, kind="button")
@@ -106,7 +107,7 @@ def c1b(r):
     with r.step("W9: what is done and left can be said from the first screen", must=True):
         r.note("On opening", r.read())
         page(ui, "Lists")
-        got = terms(ui)
+        got = on_list(ui)
         for t in r.kept["done"]:
             r.check("Kept: " + t, t in got, "missing", t)
     with r.step("W3, W8, W11: a longer draft with new words arrives", must=True):
@@ -124,7 +125,7 @@ def c1b(r):
             ui.wait_for("to decide", 240)
             ui.settle()
         got = terms(ui)
-        for t in r.kept["done"] + ["CHECKED", "MOC"]:
+        for t in r.kept["done"] + ["PDR", "MOC"]:
             r.check("Not asked again: " + t, t not in got, "back on Decide", "held")
         for t in ("CSD", "QXB"):
             r.check("The new term is asked: " + t, t in got, "missing", t)
@@ -137,7 +138,7 @@ def c1b(r):
         ui.settle()
         add_documents(r, [b])
         page(ui, "Lists")
-        got = terms(ui)
+        got = on_list(ui)
         for t in r.kept["done"]:
             r.check("Still on the list: " + t, t in got, "missing", t)
     with r.step("The board tells the state of every tool"):

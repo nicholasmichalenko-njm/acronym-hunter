@@ -180,9 +180,7 @@ def scan(r, *names):
     page(ui, "Decide")
     ui.click("Select a", part=True, kind="button")
     for n in names:
-        ui.click(n, part=True)
-        if not ui.ask(lambda: ui._find("Read", kind="button")):
-            ui.key("Space")                      # a click on the name only picks the row; the small box ticks it
+        ui.click(n, part=True, kind="row", box=True)       # a click on the name does not tick it
     ui.click("Read")
     ui.wait_for("Next to decide", 240)
 
@@ -239,6 +237,21 @@ def decide(ui, term, meaning=None):
     """On Decide: pick the term, give its meaning, add it to the effort's list."""
     to_row(ui, term)
     ui.click(term, kind="row")
+    if ui.has("Keep %s Too" % term, kind="button"):          # part of a longer find here
+        ui.click("Keep %s Too" % term, kind="button")
+        ui.settle()
     if meaning and ui.has("No meaning found: type one", kind="field"):      # else the app found one, and it is kept
         ui.type(meaning, "No meaning found: type one")
     ui.click("Add to effort list")
+
+
+def copy_review(r, name="A2614 Vol I"):
+    """Copy Review's findings on a draft. The only draft is picked by itself, though not always at once."""
+    ui = r.ui
+    page(ui, "Copy Review")
+    ui.settle()
+    if ui.has("Select a Document", kind="chooser"):
+        ui.choose("Select a Document", name, part=True)
+    ui.click("Review", part=False, kind="button")
+    ui.wait_for("Not reviewed yet", 180, gone=True)
+    ui.settle()

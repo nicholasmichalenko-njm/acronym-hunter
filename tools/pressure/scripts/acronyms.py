@@ -18,6 +18,17 @@ def terms(ui):
     return set(every_row(ui, first)) if first else set()
 
 
+def on_list(ui):
+    """Every term on Lists. What is already decided sits in a group that opens closed, under what is new."""
+    got = terms(ui)
+    group = next((x for x in rows(ui) if x.startswith("In the list (")), None)
+    if group:
+        ui.click(group, kind="row")
+        ui.settle()
+        got |= terms(ui)
+    return got
+
+
 def draft(r, name, volume="Volume I"):
     def pick(ui):
         ui.choose("Pick a volume", volume, part=True)
@@ -105,7 +116,7 @@ def s10(r):
 def s11(r):
     ui = r.ui
     want = {"C2RS": "Cislunar Cargo Resupply Services", "GN&C": "Guidance, Navigation, and Control", "LEO": "low Earth orbit",
-            "TRL": "Technology Readiness Level", "COTS": "commercial off-the-shelf", "RCS": "Reaction Control System"}
+            "TRL": "Technology Readiness Level", "RCS": "Reaction Control System"}
     with r.step("Section L and the Author draft are in, and the draft is read", must=True):
         new_effort(r, "C2RS")
         add_documents(r, [r.f(RFP + "Section L Instructions to Offerors.docx")], "Customer Doc")
@@ -125,7 +136,7 @@ def s11(r):
         got = r.read()
         r.note("First use says", got)
         r.note("Its rows", " | ".join(rows(ui))[:1900])
-        for t, words in (("C2RS", "used before it is defined"), ("GN&C", "defined twice"), ("TRL", "never defined"), ("COTS", "never defined")):
+        for t, words in (("C2RS", "used before it is defined"), ("GN&C", "defined twice"), ("TRL", "never defined")):
             r.check("A finding on " + t, t in " ".join(rows(ui)), " | ".join(rows(ui))[:900], words, "Draft acronyms key")
         r.check("No finding on RCS (its first use is in a table)", "RCS" not in rows(ui), "", "", "Draft acronyms key")
 

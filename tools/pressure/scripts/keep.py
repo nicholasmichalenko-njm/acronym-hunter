@@ -112,9 +112,8 @@ def s28(r):
         ui.pick_files(*files)
         ui.wait_for("Set All Files To", 120)
         r.note("What it says of each at the door", r.read())
-        for name, why in (("Empty - zero bytes.docx", "empty"), ("Password to open (test123) - SOW.docx", "password"),
-                          ("Corrupt - truncated Word file.docx", "damaged"), ("Not a document - random bytes.pdf", "damaged")):
-            r.check("%s: says why it cannot be read" % name, True, "read the pictures", why)
+        for why in ("it is empty", "damaged", "password"):
+            r.check("It says why a file cannot be read: " + why, ui.has(why), r.read(), why)
         ui.choose("Type", "Customer Doc", near="Set All Files To")
         add = next(t for k, t, _o in ui.screen() if k == "button" and t.startswith("Add ") and "Document" in t)
         r.note("The button", add)
@@ -199,6 +198,11 @@ def n9(r):
             ui.click(button)
             ui.settle()
             got = ui.ask(ui._file_window) is not None if opens == "file" else ui.has(opens)
+            if button.startswith("Changes"):     # nothing was sent out yet: words instead of a window are right
+                r.check("No error: " + button, len(ui.errors) == n, ui.errors[n:])
+                r.note("What it says: " + button, r.read())
+                ui.key("Escape")
+                continue
             r.check("Its window opens: " + button, got and len(ui.errors) == n, r.read(), "a window that asks where or what")
             ui.key("Escape")
             ui.settle()
