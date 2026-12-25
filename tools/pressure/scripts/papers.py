@@ -87,7 +87,9 @@ def s07(r):
         new_effort(r, "C2RS")
         add_documents(r, [r.f(p) for p, _n in READ_ALL], "Customer Doc")
         for _p, name in READ_ALL:
-            r.note("Taken, marked Not a Requirement: " + name, shred(ui, name))
+            took = shred(ui, name)
+            r.note("Taken, marked Not a Requirement: " + name, took)
+            r.check("Suggestions are offered on " + name, took[0] > 0 or took == (0, 0), took, "each document opened, not only the first")
     page(ui, "Overview")
     ui.settle()
     with r.step("Scored against the key"):

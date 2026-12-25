@@ -514,7 +514,14 @@ class Ui:
                 raise StepFailed(why)
             if enter:
                 self._key("Return")
-        self._step("type", "%s = %s" % (field or near or "here", text[:80]), go)
+        secret = "password" in plain("%s %s" % (field or "", near or "")) or self.ask(self._hidden)
+        self._step("type", "%s = %s" % (field or near or "here", "(hidden)" if secret else text[:80]), go)
+
+    def _hidden(self):
+        """Whether what is typed into the field with the cursor shows as dots: its words are not written down."""
+        from PySide6.QtWidgets import QLineEdit
+        w = self.app.focusWidget()
+        return isinstance(w, QLineEdit) and w.echoMode() != QLineEdit.Normal
 
     def _key(self, name):
         from PySide6.QtCore import Qt
@@ -608,17 +615,21 @@ class Ui:
     def close_window(self, wait=60):
         """Close Stationkeeper with the X, as a person does. False: it asked something first (answer it, then again)."""
         self.n += 1
-        self.log.append({"n": self.n, "do": "close", "on": "Stationkeeper", "counts": True, "ok": True})
+        self.log.append({"n": self.n, "do": "close", "on": "Stationkeeper", "counts": True, "ok": False})
+        row = self.log[-1]
         self.tell(lambda: max((t for t in self.app.topLevelWidgets() if t.isVisible()),
                               key=lambda t: t.width() * t.height()).close())
         end = time.time() + wait
         while time.time() < end:
             if self.closed.wait(0.3):
+                row["ok"] = True
                 return True
             try:
                 if self.ask(lambda: self.app.activeModalWidget() is not None):
+                    row["why"] = "it asked something first"
                     return False
             except Stopped:
+                row["ok"] = True
                 return True
         raise StepFailed("Stationkeeper did not close in %d seconds" % wait)
 

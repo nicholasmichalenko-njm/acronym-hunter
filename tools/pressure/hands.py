@@ -7,6 +7,7 @@
 
 Each step prints what happened, the picture's name and any error or freeze it caused. The steps are the methods of
 drive.Ui; session.json keeps the count of clicks and the seconds each took. Development only; nothing here ships."""
+import ast
 import json
 import os
 import sys
@@ -20,6 +21,21 @@ STEPS = ("click", "click_at", "drag", "choose", "type", "key", "pick_files", "dr
          "kill", "picture", "has", "settle")
 
 
+def parse(line):
+    """("click", ["Documents"], {}) from "click('Documents')": one named step with plain values, and F('name') for a test
+    file. Nothing else is run, whatever is in the folder."""
+    def value(x):
+        if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id == "F" and len(x.args) == 1 and not x.keywords:
+            return files(ast.literal_eval(x.args[0]))
+        if isinstance(x, (ast.List, ast.Tuple)):
+            return [value(y) for y in x.elts]
+        return ast.literal_eval(x)
+    c = ast.parse(line.strip(), mode="eval").body
+    if not isinstance(c, ast.Call) or not isinstance(c.func, ast.Name) or c.func.id not in STEPS + ("words",) or any(k.arg is None for k in c.keywords):
+        raise ValueError("not a step: " + line.strip()[:80])
+    return c.func.id, [value(x) for x in c.args], {k.arg: value(k.value) for k in c.keywords}
+
+
 def serve(run, out):
     box = os.path.join(run, "ask")
     os.makedirs(box, exist_ok=True)
@@ -30,7 +46,7 @@ def serve(run, out):
 
     def script(ui):
         LIVE["ui"] = ui
-        names = {n: getattr(ui, n) for n in STEPS} | {"words": words, "ui": ui, "F": files}
+        names = {n: getattr(ui, n) for n in STEPS} | {"words": words}
         while True:
             todo = sorted(f for f in os.listdir(box) if f.endswith(".ask"))
             if not todo:
@@ -44,7 +60,8 @@ def serve(run, out):
             os.remove(p)
             e, z = len(ui.errors), len(ui.freezes)
             try:
-                v = eval(line, {"__builtins__": {"len": len, "range": range, "print": print}}, names)   # noqa: S307  our own steps
+                name, a, kw = parse(line)
+                v = names[name](*a, **kw)
                 said = "ok" if v is None else str(v)
             except drive.StepFailed as x:
                 said = "COULD NOT: " + str(x)

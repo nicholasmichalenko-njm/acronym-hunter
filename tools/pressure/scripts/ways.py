@@ -2,6 +2,7 @@
 W7 (someone new to the app is only told "do the technical edit") and the reading halves of W9 and W10 are for whoever
 does the workflow review with hands.py: a script cannot say whether a person would understand."""
 import os
+import re
 
 import drafts_made as DM
 from blocks import add_documents, copy_review, decide, every_row, new_effort, new_versions, page, rows, to_row
@@ -291,7 +292,7 @@ def w11(r):
     with r.step("The count against the limit is in view with no check run"):
         page(ui, "Overview")
         got = r.read()
-        r.check("Overview shows pages against the limit", "page" in got.lower() and "40" in got, got, "pages of 40")
+        r.check("Overview shows pages against the limit", re.search(r"(of|/) ?40\b(?! ?(terms|pieces))|\b40 pages?", got) is not None, got, "pages of 40")
         page(ui, "Drafts")
         r.note("Drafts", r.read())
     with r.step("The Page-limited rules say what may be done"):

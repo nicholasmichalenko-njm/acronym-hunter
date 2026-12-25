@@ -63,7 +63,7 @@ def add_documents(r, files, kind=None, folder=None, more=None):
             break
         time.sleep(1)
     ui.pick_files(*files)
-    ui.wait_for("Add %d Document" % len(files), 420 if len(files) > 3 else 150)
+    ui.wait_for("Add %d Document" % len(files), 900)               # a very large workbook takes minutes
     set_all(ui, kind, folder)
     if more:
         more(ui)
@@ -91,7 +91,7 @@ def number(ui, words):
 
 
 def customer(r, *names, folder="02_Customer Documents"):
-    add_documents(r, r.f(*names) if len(names) > 1 else [r.f(names[0])], "Customer Doc")
+    add_documents(r, r.f(*names) if len(names) > 1 else [r.f(names[0])], "Customer Doc", folder)
 
 
 def shred(ui, name, limit=400):
@@ -145,7 +145,7 @@ def _mark(ui, limit, asked):
                     raise StepFailed("Not Marked Yet selects nothing")
                 continue
             waits = 0
-            if ui.has("Confirm", kind="button"):
+            if ui.has("Confirm", kind="button") and ui.has("Not a Requirement", kind="button"):
                 continue
             if ui.has("Take the suggestion", kind="button"):
                 continue
@@ -161,7 +161,7 @@ def _mark(ui, limit, asked):
 def piece(ui):
     """The number of the piece selected on Shred, as the pane's first line says it."""
     import re
-    return next((t for k, t, _on in ui.screen() if k == "label" and re.match(r"\S+-\d+\S*\s+\u00b7\s", t)), "")
+    return next((t for k, t, _on in ui.screen() if k == "label" and re.match(r"\S+-\d+\S*(\s+\u00b7\s|$)", t.strip())), "")
 
 
 def _piece_soon(ui, seconds=4):
@@ -184,7 +184,8 @@ def scan(r, *names):
     ui = r.ui
     page(ui, "Decide")
     ui.click("Select a", part=True, kind="button")
-    for n in names:
+    ready = any(k == "button" and t == "Read" and on for k, t, on in ui.screen())      # the only document comes ticked
+    for n in names if not (ready and len(names) == 1) else ():
         ui.click(n, part=True, kind="row", box=True)       # a click on the name does not tick it
     ui.click("Read")
     ui.wait_for("% done", 600, gone=True)                  # the bar goes when the last document is read

@@ -81,13 +81,14 @@ def walk(r, steps, todo=None):
     add_documents(r, [r.f("RFP/Section L Instructions to Offerors.docx"), r.f("RFP/Attachment J-1 Statement of Work.docx")], "Customer Doc")
     ui.shots_on = False
     for n in range(len(todo) if todo else steps):
+        why = ""
         try:
             a = todo[n]["do"] if todo else choose(ui, r.rnd)
         except drive.StepFailed as e:
             a = ["key", "Escape"]
-            done.append({"do": a, "why": str(e)})
+            why = str(e)
         e, z = len(ui.errors), len(ui.freezes)
-        done.append({"do": a})
+        done.append({"do": a} | ({"why": why} if why else {}))
         R.write(p, done)
         try:
             act(r, a)

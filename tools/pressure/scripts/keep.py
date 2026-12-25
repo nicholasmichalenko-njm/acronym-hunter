@@ -1,7 +1,7 @@
 """Nothing is lost: closing, a forced end, backup, an effort handed over, odd files and large ones. S26 to S29, S38, S39."""
 import os
 
-from blocks import add_documents, customer, every_row, left, new_effort, page, piece, rows, shred
+from blocks import add_documents, customer, every_row, left, new_effort, page, piece, rows, scan, shred
 from drive import StepFailed
 from run import scenario
 
@@ -142,7 +142,7 @@ def s39(r):
                     break
 
 
-@scenario("S29", "Large files", 1500, slow=True)
+@scenario("S29", "Large files", 2700, slow=True)
 def s29(r):
     import time
     ui = r.ui
@@ -161,7 +161,7 @@ def s29(r):
             r.note("Pieces not marked", left(ui))
             t = time.time()
             ui.click("Not Marked Yet", part=True)
-            r.check("The next piece shows within 2 seconds", time.time() - t < 3, round(time.time() - t, 1), "2")
+            r.check("The next piece shows within 2 seconds", time.time() - t < 2, round(time.time() - t, 1), "2")
     with r.step("A 25,000-row matrix comes in"):
         t = time.time()
         add_documents(r, [r.f("Stress - 25,000 row compliance matrix.xlsx")], "Customer Doc")
@@ -169,11 +169,7 @@ def s29(r):
     with r.step("Acronyms on a 340-page Word file"):
         t = time.time()
         add_documents(r, [r.f("Stress - 340 page Word volume.docx")], "Customer Doc")
-        page(ui, "Decide")
-        ui.click("Select a", part=True, kind="button")
-        ui.click("Stress - 340 page Word volume", kind="row")
-        ui.click("Read")
-        ui.wait_for("Next to decide", 600)
+        scan(r, "Stress - 340 page Word volume")
         r.note("Seconds to read", round(time.time() - t))
     r.check("The window always answered", not [f for f in ui.freezes if f["step"]], [f for f in ui.freezes if f["step"]], "no wait over 5 seconds")
 

@@ -222,6 +222,8 @@ def own_folder(out, corpus):
     out = os.path.abspath(out)
     if any(x in out.lower() or x in os.path.abspath(corpus).lower() for x in drive.FORBIDDEN):
         raise SystemExit("PRESSURE_TEST_REFUSED: not a folder for the test")
+    if (os.path.realpath(corpus) + os.sep).startswith(os.path.realpath(out) + os.sep):
+        raise SystemExit("PRESSURE_TEST_REFUSED: the test files are inside --out, which is cleared")
     if os.path.isdir(out) and os.listdir(out) and not os.path.isfile(os.path.join(out, OURS)):
         raise SystemExit("PRESSURE_TEST_REFUSED: --out has files this script did not make")
     os.makedirs(out, exist_ok=True)
@@ -351,15 +353,21 @@ def main():
     if bad:
         raise SystemExit("no such scenario: " + ", ".join(bad))
     app_tar(out)
+    failed = []
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         jobs = {ex.submit(one, S[i], out, os.path.abspath(a.corpus)): i for i in ids}
         for j in concurrent.futures.as_completed(jobs):
-            v = j.result()
+            try:
+                v = j.result()
+            except Exception:                    # noqa: BLE001  one that cannot start does not stop the rest
+                print("%-5s could not be started\n%s" % (jobs[j], traceback.format_exc()), flush=True)
+                failed.append(jobs[j])
+                continue
             old[v["id"]] = v
             print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
             report(out, [old[i] for i in S if i in old])
-    print("results: " + os.path.join(out, "results.md"))
-    return 0
+    print("results: " + os.path.join(out, "results.md") + (". Not run: " + ", ".join(failed) if failed else ""))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
