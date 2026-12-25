@@ -18,6 +18,7 @@ def open_in_shred(ui, name):
     now = "Pick a document to shred" if ui.has("Pick a document to shred", kind="chooser") else next(
         t for k, t, _on in ui.screen() if k == "chooser")
     ui.choose(now, os.path.splitext(name)[0], part=True)
+    ui.wait_for("Extracting", 900, gone=True)              # a scan is read page by page
     ui.wait_for("Marked in this document", 240)
 
 

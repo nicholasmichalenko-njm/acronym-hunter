@@ -53,6 +53,10 @@ def add_documents(r, files, kind=None, folder=None, more=None):
     """Add files on Documents. kind and folder as the choosers say them. more(ui): what else to do before Add."""
     ui = r.ui
     page(ui, "Documents")
+    if ui.has("Reading 1 document"):                       # the app reads a file it saw in a watched folder: Add waits
+        t0 = time.time()
+        ui.wait_for("Reading 1 document", 900, gone=True)
+        r.note("Add Documents was off while the app read a file by itself, seconds", round(time.time() - t0))
     for go in (1, 2, 3):                         # the "Added" panel can push the button down as it is pressed
         ui.click("Add Documents...")
         if ui.ask(ui._file_window) is not None:
@@ -182,7 +186,9 @@ def scan(r, *names):
     for n in names:
         ui.click(n, part=True, kind="row", box=True)       # a click on the name does not tick it
     ui.click("Read")
-    ui.wait_for("Next to decide", 240)
+    ui.wait_for("% done", 600, gone=True)                  # the bar goes when the last document is read
+    ui.wait_for("to decide", 240, kind="label")
+    ui.settle()
 
 
 def new_versions(ui, *names):

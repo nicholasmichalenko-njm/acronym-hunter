@@ -4,7 +4,7 @@ import os
 import drafts_made as DM
 from blocks import add_documents, decide, new_effort, new_versions, page, rows, shred, to_row
 from run import scenario
-from scripts.acronyms import draft, on_list, terms
+from scripts.acronyms import on_list, terms
 from scripts.customer import L, RFP
 from scripts.ways import VOL, next_draft, read_draft_1
 
@@ -26,8 +26,13 @@ def w2(r):
             ui.settle()
         r.note("After it is used", r.read())
     with r.step("Two drafts are filed under two volumes"):
-        draft(r, VOL + "Red team.docx", "Volume I:")
-        draft(r, "A2614 Vol II Management - Red team.docx", "Volume II:")
+        for name, vol in ((VOL + "Red team.docx", "Volume I:"), ("A2614 Vol II Management - Red team.docx", "Volume II:")):
+            def pick(ui, vol=vol):
+                there = ui.has("Pick a volume", kind="chooser")
+                r.check("The draft can be filed under " + vol, there, r.read(), "a list of the five volumes")
+                if there:
+                    ui.choose("Pick a volume", vol, part=True)
+            add_documents(r, [r.f(name)], "Deliverable Draft", more=pick)
     with r.step("Nothing says the other three are late or missing"):
         page(ui, "Overview")
         got = r.read()
@@ -85,6 +90,9 @@ def c1a(r):
         os.makedirs(where, exist_ok=True)
         ui.pick_files(where)
         ui.click("Save", kind="button")
+        ui.wait_for("Add 1 Document", 60)                      # a draft goes through Add Documents, as any other
+        ui.click("Add 1 Document", kind="button")
+        ui.wait_for("Add 1 Document", 120, gone=True)
         ui.settle()
     with r.step("W2: the customer's Section L comes later", must=True):
         add_documents(r, [r.f(RFP + L)], "Customer Doc")
