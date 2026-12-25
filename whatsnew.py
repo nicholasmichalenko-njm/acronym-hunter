@@ -7,6 +7,15 @@ WHATS_NEW = {
                 "While it is on, each answer and Next to Decide go on to the next one down that list. Back to every term to decide takes you out.",
                 "Fixed: before you add a term, its card opens with the meaning its own document spells out, not one from another document. With one "
                 "document chosen, a click on a term stays in that document, and the line after an answer names the document."],
+    "4.349.0": ["Page Numbers is a new page, a button beside Page Layout in Formatting. For each part of the volume you pick how its pages count, the section number in front "
+                "(4-39 or I-4), the mark between and where it starts again. Sample pages and the contents lines show it as you change it.",
+                "Check a Draft on that page lists what each section should read, what it reads and why. Fix Page Numbers in a Copy puts it right and leaves the draft alone.",
+                "The page number checks see a section number that is there twice, one put in the footer by hand, and one that takes another heading's number.",
+                "Cross-reference ranges on Rules takes your own joining word or mark, beside through, to and the en dash.",
+                "Word has one Cross-references window, in Stationkeeper Macros 1.68.0: every reference, what it points to, and Point It Elsewhere, Make It Live, Fix the Sure Ones and "
+                "Insert.",
+                "Update Field Codes in Word shows its list in a window, with Choose Now for the references it could not place. It takes out a section number put in the footer by hand, so "
+                "the table of contents reads the same as the page."],
     "4.348.0": ["Adding an acronym settles every place that is surely right and holds the doubtful ones (your words of 2026-12-24: \"the issue is knowing "
                 "if all the found items for that acronym are accurate\"). A held place stays To Decide.",
                 "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
@@ -771,22 +780,6 @@ WHATS_NEW = {
                "Create another version... makes another Quick Part of the same name for the part sets you tick. The row "
                "then has one tab for each, named for its sets.",
                "A set left on an earlier version is named on Parts; More > Use the latest Quick Parts in every set moves it."],
-    "4.39.0": ["Template shows the selected template whole: five rows under the list, one for each component (styles, "
-               "Quick Parts, page layout, numbering, starting pages), with where it comes from, what it holds and "
-               "whether it fits the others, in color.",
-               "One line says the template is ready to make, or names the component to look at first.",
-               "Double-click a component to open the page that changes it."],
-    "4.38.0": ["Parts: a Quick Part set goes with a style set (More > This set goes with a style set...). With the set "
-               "picked, each Quick Part's styles show green when the style set has them and red when it does not, and a "
-               "line above the rows says how the set fits.",
-               "One button adds the styles you already have to that style set.",
-               "Bring in from a document offers the styles the Quick Parts use that you do not have, so parts and styles "
-               "arrive together, into the style set the part set goes with.",
-               "Make templates warns when a template uses a Quick Part set without the style set it goes with."],
-    "4.37.0": ["Parts: each Quick Part's row names the styles it uses. A style that is not among your styles shows in "
-               "red, and the selected part says what a template would do about it.",
-               "Make templates checks the Quick Parts against the style sets: it names each style a Quick Part uses that "
-               "the template's style sets lack. Until now such a style came in from the Quick Part's own file, unseen."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

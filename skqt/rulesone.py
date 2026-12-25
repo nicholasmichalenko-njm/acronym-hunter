@@ -423,11 +423,14 @@ class RulesView(QWidget):
                               lambda v: self.switch(v == "On"))
             else:
                 opts = list(r.get("choices") or r.get("options") or ())
+                if r.get("own") and r.get("value") not in opts:              # 4.349.0: a word of his own, among the choices
+                    opts.append(r["value"])
                 if opts:
                     self._choices(self.p_opts, self.opt_buttons, opts, r.get("value"), lambda v: self.use_value(RS._show(v)))
-                else:                                            # a value typed (a font name, a header's words)
+                if r.get("own") or not opts:                     # a value typed (a font name, a header's words, a joining word)
                     self.p_value.blockSignals(True); self.p_value.clear()
-                    self.p_value.setCurrentText(RS._show(r["value"])); self.p_value.blockSignals(False)
+                    self.p_value.lineEdit().setPlaceholderText("Or your own word or mark" if r.get("own") else "")
+                    self.p_value.setCurrentText("" if r.get("own") else RS._show(r["value"])); self.p_value.blockSignals(False)
                     self.p_value.setVisible(True); self.b_set.setVisible(True)
         if self.has_onoff(r):
             self.p_on_label.setText(f"On or off for {name}" if eff else "On or off for every effort")
@@ -582,6 +585,9 @@ class RulesView(QWidget):
             got = RS.set_look(self.host.config_dir, r["field"], v, self._ws())
         else:
             got = RS.set_value(self.host.config_dir, r["id"], v, self._ws())
+        if got is None and r.get("own"):                         # 4.349.0
+            self.host.status("Not used. Type a word such as up to, or one mark such as -. Numbers, commas, and and or are read as a list.")
+            return None
         self._done("value")
         return got
 

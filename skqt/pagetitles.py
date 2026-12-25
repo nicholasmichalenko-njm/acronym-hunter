@@ -27,6 +27,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "globalstd": ("Template Sets", "Every Global template set"),
           "tplsets": ("Template Sets", "The sets every effort and program starts from, and the set each one has of its own"),
           "setfmt": ("Formatting", "One Global set's formatting: each value, which set it comes from, and the values the other sets have"),
+          "pagenums": ("Page Numbers", "One look for each part of the volume"),
           "effortfmt": ("Formatting", "What the customer requires, beside what this effort uses; then the effort's own set of standards and its formatting on top of it"),
           "training": ("Training library", "The picture lines that teach the reader, from every effort on this PC and from none: see them, fix them, correct the least sure in a session, send them to the trainer"),
           "shredacc": ("Accuracy", "How well the shred finds requirements, on your own set of public RFPs with answer keys you labeled in Shred"),

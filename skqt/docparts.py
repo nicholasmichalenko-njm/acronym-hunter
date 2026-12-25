@@ -20,7 +20,7 @@ import diag
 import numtext as NT
 import prodrules as PRL
 from partdesigns import part_of, design_of, apply_design  # noqa: F401
-from prodengine.pe import rules as PR
+from prodengine.pe import pagenum as PN, rules as PR
 from . import design as D
 
 PARTS = [("part_cover", "cover", "Cover"), ("part_front", "front", "Front matter"), ("part_body", "body", "Response"),
@@ -29,32 +29,13 @@ PART_OF = {s: k for s, k, _t in PARTS}
 FMT = [("", "No page numbers"), ("decimal", "1, 2, 3"), ("lowerRoman", "i, ii, iii"), ("upperRoman", "I, II, III"),
        ("lowerLetter", "a, b, c"), ("upperLetter", "A, B, C")]
 RESTART = [("part", "At the start of this part"), ("each", "At each chapter"), ("never", "Continue from before")]
-ROMAN = [(10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")]
 SAMPLE = {"volume_name": "Volume I Technical", "solicitation": "Solicitation number", "company": "Company",
           "chapter": "Chapter title", "classification": "", "project": "Project"}
 
 
-def _roman(n):
-    out = ""
-    for v, s in ROMAN:
-        while n >= v:
-            out += s; n -= v
-    return out
-
-
-def page_number(numbers, n=1, chapter=1):
-    """How page n of a part reads: 'ii', '2-1', 'A-1' (the numbers of a pagination part)."""
-    if not numbers or not numbers.get("fmt"):
-        return ""
-    f = numbers["fmt"]
-    k = n + int(numbers.get("start_at") or 1) - 1
-    s = {"decimal": str(k), "lowerRoman": _roman(k), "upperRoman": _roman(k).upper(),
-         "lowerLetter": chr(96 + min(k, 26)), "upperLetter": chr(64 + min(k, 26))}.get(f, str(k))
-    if numbers.get("chapter_level"):
-        lvl = int(numbers["chapter_level"])
-        ch = chr(64 + chapter) if lvl >= 7 else str(chapter)
-        s = f"{ch}{PR.SEPARATORS.get(numbers.get('separator', 'hyphen'), '-')}{s}"
-    return s
+def page_number(numbers, n=1, chapter=1, heads=None):
+    """How page n of a part reads: 'ii', '2-1', 'I-4', 'A-1' (the numbers of a pagination part)."""
+    return PN.read(numbers, n, chapter, heads)
 
 
 def token_text(text, work, numbers=None):
@@ -64,7 +45,7 @@ def token_text(text, work, numbers=None):
     def one(m):
         k = m.group(1)
         if k == "page":
-            return page_number(numbers, 1) or "1"
+            return page_number(numbers, 1, heads=PN.heads(work)) or "1"
         if k == "pages":
             return "12"
         if v.get(k):
@@ -209,7 +190,7 @@ class PartPreview(QWidget):
                 if i > 6:
                     break
                 p.drawText(QRectF(inner.left() + (int(lv) - 1) * 12, inner.top() + 22 + i * 13, inner.width() - (int(lv) - 1) * 12, 12),
-                           Qt.AlignLeft, f"{st} ........................ {page_number(numbers, i + 1) or i + 1}")
+                           Qt.AlignLeft, f"{st} ........................ {page_number(numbers, i + 1, heads=PN.heads(work)) or i + 1}")
         else:
             hn = work.get("heading_numbering") or {}
             lv = hn.get("levels") or []
@@ -229,7 +210,7 @@ class PartPreview(QWidget):
                 n = (f"{ch}{cap.get('separator', '-')}1" if cap.get("chapter_level") else "1")
                 p.drawText(QRectF(inner.left(), inner.top() + 125, inner.width(), 12), Qt.AlignLeft, f"{cap.get('label', 'Table')} {n}. Caption")
         p.setFont(small); p.setPen(QColor(tk["muted"]))
-        pn = page_number(numbers, 1)
+        pn = page_number(numbers, 1, heads=PN.heads(work))
         p.drawText(QRectF(x0, page.bottom() - 14, page.width() - 4, 12), Qt.AlignRight, f"page reads: {pn}" if pn else "no page number")
         p.end()
 

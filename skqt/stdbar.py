@@ -74,8 +74,10 @@ class StdBar(QFrame):
                                "The page this one is part of")
         self.b_layout = D.button("Page Layout", None, lambda: self.host.go("formatstd"),
                                  "Page setups, page numbers, headers and footers, sections, the contents, lists, tables and captions")
+        self.b_nums = D.button("Page Numbers", None, lambda: self.host.go("pagenums"),
+                               "What each part of the volume reads at the foot of its pages, and a draft checked against it")
         self.b_every = D.button("Every Setting", None, lambda: self.host.go("prodstd"), "The full editor on this set: every value, table and part")
-        row.addWidget(self.b_back); row.addWidget(self.b_every); row.addWidget(self.b_layout)
+        row.addWidget(self.b_back); row.addWidget(self.b_every); row.addWidget(self.b_layout); row.addWidget(self.b_nums)
         row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
         self.b_refused.setToolTip("The cells of the workbook the app could not use, and what each accepts. No cell is changed.")
@@ -199,9 +201,10 @@ class StdBar(QFrame):
         self.b_add.setVisible(callable(self.actions.get("add")))
         self.b_add.setToolTip(self.actions.get("add_tip") or "A new one, or a copy of the one selected to change")
         self.b_bring.setVisible(callable(self.actions.get("bring")))
-        self.b_back.setVisible(self.step in ("formatstd", "layoutstd", "prodstd") and (in_set or own))
+        self.b_back.setVisible(self.step in ("formatstd", "layoutstd", "prodstd", "pagenums") and (in_set or own))
         self.b_every.setVisible(self.step == "setfmt")
         self.b_layout.setVisible(self.step in ("prodstd", "effortfmt", "setfmt"))
+        self.b_nums.setVisible(self.step in ("prodstd", "effortfmt", "setfmt"))
         tabs = self.actions.get("tabs") or ()
         self.b_excel.setVisible(bool(tabs) and self.actions.get("excel", True))
         self.b_excel.setToolTip(f"Opens {os.path.basename(self.book())}. This page's rows are on its "

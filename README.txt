@@ -6064,3 +6064,21 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     doubt, the least sure picture readings at the top, and a Why column. Each answer goes on to the next one down.
   - Before a term is added, its card opens with the meaning its own document spells out, when it spells one out (4.350.0).
     With one document chosen above the list, a click on a term stays in that document.
+
+PAGE NUMBERS (4.349.0)
+  - Formatting > Page Numbers, beside Page Layout. Pick a part of the volume, then how its pages count, the section number in
+    front, the mark between them, where it starts again and the words before it. The sample pages and the contents lines show
+    the result, such as 4-39 or I-4.
+  - Add a part when some pages have numbers of their own. The page works for a Global set, and for one effort.
+  - Check a Draft lists each section: what it should read, what it reads and why. Fix Page Numbers in a Copy writes a copy with
+    them put right. The draft is not changed.
+  - A section number typed or put in the footer by hand is changed to Word's own setting, because the table of contents shows
+    only that.
+
+CROSS-REFERENCES IN WORD (4.349.0, with Stationkeeper Macros 1.68.0)
+  - Cross-references is one window: a list of every reference with its sentence and where it points. Those that are broken,
+    typed by hand or out of date come under To look at.
+  - Point It Elsewhere, Make It Live and Fix the Sure Ones repair them. Insert adds one: a number, a title, a page, a range or
+    a list. The joining word of a range can be changed for that range.
+  - The word a range starts with is Rules > Cross-reference ranges: through, to, an en dash or your own.
+  - Update Field Codes shows its list in a window. Choose Now opens Cross-references on the ones it could not place.

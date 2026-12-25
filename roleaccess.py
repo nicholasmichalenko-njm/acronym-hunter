@@ -27,7 +27,7 @@ EVERY_TOOL = (ADMIN,)                                     # call a: Admin (decis
 ALWAYS = {"notes", "shredlist", "graphics", "overview", "tasks", "calendar", "schedule", "activity", "efforts", "mywork", "home", "evalcrit", "sort", "settings", "tools", "refs"}   # 3.63.0: Evaluation Criteria   # 3.53.0: Quick tools, Words and Terms
 TOOLS = {
     "Production": {"studio", "applyword", "shredacc", "techedit", "library", "ours", "requirements", "matrix", "setup", "setups", "acronyms", "acrlist", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit",
-                   "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "prodstd", "rules", "effortfmt", "setfmt", "tplsets", "postsub", "keywords", "exportall", "drafts", "training"},
+                   "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "prodstd", "rules", "effortfmt", "setfmt", "pagenums", "tplsets", "postsub", "keywords", "exportall", "drafts", "training"},
     "Author": {"techedit", "library", "ours", "compare", "requirements", "custqa", "assign", "setup", "setups", "storyboards", "truth", "acronyms",
                "acrlist", "keywords", "drafts"},
     "Reviewer": {"finalcheck", "techedit", "reviews", "library", "ours", "compare", "assign", "prove", "matrix", "truth", "checks", "audit"},
@@ -90,7 +90,7 @@ def profile_of(role_text):
 
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
-        "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "tplsets", "setfmt", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
+        "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
         "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU)                                   # 4.283.0: every tool by default; the team can change it
 

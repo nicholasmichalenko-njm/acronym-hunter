@@ -173,12 +173,24 @@ cfg = os.path.join(d, "cfg"); os.makedirs(cfg)
 r = RS.get(cfg, "xref_range_word")
 check("the Rules row: through, and Ours", r and r["value"] == "through" and r["shown"] == RS.OURS and "through" in r["text"] and r["kind"] == RS.CHOICE, r)
 check("... through, to or an en dash", RS.readable("xref_range_word", "To") == "to" and RS.readable("xref_range_word", "en dash") == "En dash"
-      and RS.readable("xref_range_word", "until") is None)
+      and RS.readable("xref_range_word", "\u2013") == "En dash")
+check("... or a word or mark of his own (4.349.0)", RS.readable("xref_range_word", " up to ") == "up to" and RS.readable("xref_range_word", "-") == "-"
+      and [RS.readable("xref_range_word", x) for x in ("and", "or", ",", "2", "to 6", "x" * 21, ";")] == [None] * 7)
+check("... said on the row", RS.set_value(cfg, "xref_range_word", "up to") == "up to" and "Tables 2-1 up to 2-6" in RS.get(cfg, "xref_range_word")["text"], RS.get(cfg, "xref_range_word")["text"])
+RS.set_value(cfg, "xref_range_word", "-")
+check("... a mark sits against the numbers", "Tables 2-1-2-6" in RS.get(cfg, "xref_range_word")["text"], RS.get(cfg, "xref_range_word")["text"])
+RS.set_value(cfg, "xref_range_word", "through")
 check("the two others have their sentence", all(RS.get(cfg, x)["text"] != T.RULE[x]["finds"] for x in ("xref_range", "xref_range_ends")))
 check("they count on the cross-references line", {"xref_range", "xref_range_ends", "xref_range_word"} <= set(next(x for x in WL.CHECKED if x[1] == "xrefs")[3]))
 p = draft(["See Tables ", (1, "2-1"), " to ", (6, "2-6"), "."])
 got = lambda s: [x["rule"] for x in T.review(p, "last", s, {}) if x["group"] == X.GROUP and x["level"] != "OK"]
 check("Copy Review reads the word from Rules", got({}) == ["xref_range_word"] and got({"values": {"xref_range_word": "to"}}) == [], (got({}), got({"values": {"xref_range_word": "to"}})))
+own = {"values": {"xref_range_word": "up to"}}
+q = draft(["See Tables ", (1, "2-1"), " up to ", (6, "2-6"), "."])
+check("a range joined with his own word is read as one, and right", got(own) == ["xref_range_word"] and
+      [x["rule"] for x in T.review(q, "last", own, {}) if x["group"] == X.GROUP and x["level"] != "OK"] == [], T.review(q, "last", own, {}))
+f = next(x for x in T.review(draft("See Tables 2-1 up to 2-6."), "last", own, {}) if x["rule"] == "xref_range")
+check("... typed, it is made live with that word", f["xref"]["will"] == "Tables 2-1 up to 2-6", f["xref"])
 p = draft("See Tables 2-1 to 2-6.")
 check("a rule turned off leaves the others", got({"off": ["xref_range"]}) == ["xref_range_word"] and got({"off": ["xref_range", "xref_range_word"]}) == [], got({"off": ["xref_range"]}))
 check("nothing else in Copy Review corrects the same words", [x["rule"] for x in T.review(p, "full", {}, {}) if x["hit"] and x["hit"] in "Tables 2-1 to 2-6"] == ["xref_range"],

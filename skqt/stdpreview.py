@@ -9,6 +9,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 from . import design as D
 from counted import s as _pl
+from prodengine.pe import pagenum as PN
 
 INK, MUTED, RULE, PAGE, MARGIN = "#1B2433", "#6B778A", "#B9C3D1", "#FFFFFF", "#E7EDF5"
 TOK = {"volume_name": "Volume I: Technical", "solicitation": "Solicitation number", "page": "1-1", "date": "Month Day, Year",
@@ -340,11 +341,7 @@ class Canvas(QWidget):
             pg, tx, s = self._page(p, box=box)
             nums = part.get("numbers") or {}
             if nums:
-                start = int(nums.get("start_at") or 1)
-                n_ = num_text(nums.get("fmt"), start)
-                if nums.get("chapter_level"):
-                    sep = {"hyphen": "-", "period": ".", "colon": ":", "emdash": "—", "endash": "–"}.get(nums.get("separator"), "-")
-                    n_ = ("A" if part.get("key") == "appendix" else "1") + sep + n_
+                n_ = PN.read(dict(nums, start_at=1), int(nums.get("start_at") or 1), 1, PN.heads(std))
             else:
                 n_ = "(no number)"
             self._text(p, QRectF(pg.x(), pg.bottom() - 16, pg.width(), 14), n_, _font("Segoe UI", 7.5), INK, Qt.AlignHCenter | Qt.AlignTop, False)

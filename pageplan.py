@@ -14,29 +14,11 @@ PART_KEY = {"cover": "cover", "title": "cover", "front": "front", "body": "body"
 SLOTS = ("left", "center", "right")
 
 
-def _roman(n):
-    out = ""
-    for v, s in ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"),
-                 (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
-        while n >= v:
-            out += s; n -= v
-    return out
-
-
-def number(numbers, n, chapter=1):
-    """How page n of a part reads ('ii', '3', '2-1', 'A-1'); '' with no page numbers."""
-    if not numbers or not numbers.get("fmt"):
-        return ""
-    f = numbers["fmt"]
-    k = n + int(numbers.get("start_at") or 1) - 1
-    s = {"decimal": str(k), "lowerRoman": _roman(k), "upperRoman": _roman(k).upper(),
-         "lowerLetter": chr(96 + min(max(k, 1), 26)), "upperLetter": chr(64 + min(max(k, 1), 26))}.get(f, str(k))
-    if numbers.get("chapter_level"):
-        lvl = int(numbers["chapter_level"])
-        ch = chr(64 + max(1, chapter)) if lvl >= 7 else str(chapter)
-        sep = {"hyphen": "-", "period": ".", "colon": ":", "enDash": "–", "emDash": "—"}.get(numbers.get("separator") or "hyphen", "-")
-        s = f"{ch}{sep}{s}"
-    return s
+def number(numbers, n, chapter=1, heads=None):
+    """How page n of a part reads ('ii', '3', '2-1', 'I-4', 'A-1'); '' with no page numbers. heads: how the headings are
+    numbered (pagenum.heads(std)), which is what the section part shows (4.349.0)."""
+    from prodengine.pe import pagenum as PN
+    return PN.read(numbers, n, chapter, heads)
 
 
 def _part_of(std, key):
@@ -108,6 +90,7 @@ def plan(M, volume, std=None, extras=None):
     import responseelements as RE
     import setupdoc as SD
     import structparts as SP
+    from prodengine.pe import pagenum as PN
     ex = extras or {}
     data = ex.get("data") or RE.builtins()
     heads = O.volume_heads(M)
@@ -115,6 +98,7 @@ def plan(M, volume, std=None, extras=None):
     entries = [o for o in M.outline if C.outline_label(o) in set(labs) and C.outline_label(o) not in heads]
     P = SD.placed_in(M)
     B = SD.by_id(M)
+    heads_as = PN.heads(std)
     pages = []
     counters, chapter = {}, {"body": 0, "appendix": 0}
     numbered = [(C.outline_label(o), O.heading_level(M, C.outline_label(o))) for o in entries
@@ -130,7 +114,7 @@ def plan(M, volume, std=None, extras=None):
             counters[key] = 0 if restart != "never" or not pages else max(counters.values() or [0])
         counters[key] += 1
         ch = chapter.get(part, 1)
-        num = "" if (nums or {}).get("chapter_level") and ch == 0 else number(nums, counters[key], max(1, ch))
+        num = "" if (nums or {}).get("chapter_level") and ch == 0 else number(nums, counters[key], max(1, ch), heads_as)
         hd, ft, mark = _hf(std, key, num)
         pg = {"part": part, "key": key, "label": C.outline_label(o) if o is not None else "", "kind": kind, "orient": orient,
               "num": num, "header": hd, "footer": ft, "marking": mark, "title": title, "lines": []}
