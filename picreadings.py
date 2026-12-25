@@ -9,7 +9,7 @@ effort's folder.
 
 use(folder)         the effort's working folder (the session sets it; None: nothing is kept)
 key_of(pil)         a picture's key from its pixels
-get(key) / put(key, readings) / flush()
+get(key) / put(key, readings) / rows() / flush()
 Rules only (No AI); nothing leaves the PC."""
 import hashlib, json, os, threading
 
@@ -78,6 +78,12 @@ def get(key):
     if r is None:
         return None
     return [((a[0], a[1], a[2], a[3]), a[4], float(a[5]), a[6] if len(a) > 6 else "read") for a in r]
+
+
+def rows():
+    """(the folder in use, [(picture key, its rows as kept)]) for picsure (4.348.0)."""
+    with _lock:
+        return _state["folder"], list(_load().items()) if _state["folder"] else []
 
 
 def put(key, readings):

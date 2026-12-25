@@ -175,6 +175,7 @@ def combine(op, f):
         unseek = __import__("acrsought").seek(s, whole)
     AG.set_type(s, [whole], typ)
     s.add([whole], dfn)
+    __import__("acrdoubt").added(s, [whole], op.key)         # 4.348.0 (HP-A)
     diag.activity("acronym_page_combined", n=len(parts))
 
     def back():

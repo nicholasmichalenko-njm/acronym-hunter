@@ -243,10 +243,7 @@ def term_counts(page):
         s = page.host.acronym_page.session
         if s is None or not s.results:
             return {}
-        import acrpages as AG
-        got = {}
-        for p in AG.pages(s.results):
-            got.setdefault(p["name"], {}).update(p["terms"])
+        got = __import__("acrdoubt").states(s)                # 4.348.0: a term held there is to decide there
         return {f: (len(t), sum(1 for v in t.values() if v == "decide")) for f, t in got.items()}
     except Exception:  # noqa: BLE001
         diag.swallowed()

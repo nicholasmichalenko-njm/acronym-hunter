@@ -12,6 +12,7 @@ After every press one line with Undo says what happened (both things after a fix
 that find again. Rules only (No AI); nothing leaves the PC."""
 import html
 
+import acrdoubt as DB
 import acrlater as LT
 import acrpages as AG
 import diag
@@ -61,8 +62,7 @@ def _open_here(op, i, later=False):
     x = op.items[i]
     if x.get("behind") or x.get("taken") or not op.visible(i) or not x.get("term"):
         return False
-    d = s.results.get(x["term"]) or {}
-    if AG.state_of(d) != "decide":
+    if not DB.open_at(s, op.key, x["term"]):               # 4.348.0 (HP-A): or a held place of a term on the list
         return False
     if (op.key, x["term"]) in skipped(op) or __import__("acrskiphere").has(s, op.key, x["term"]):
         return False

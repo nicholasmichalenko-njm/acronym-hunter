@@ -143,6 +143,7 @@ def note(findings, path, lists):
             d = findings.get(t)
             if d is None:
                 continue
+            TX.spell(d, dfn, where)
             mine = d.setdefault("text_defs", [])
             if len(mine) < TX.MOST and not any(TX._same(x["definition"], dfn) for x in mine):
                 mine.append({"definition": dfn, "where": where})

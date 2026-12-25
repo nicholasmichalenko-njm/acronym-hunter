@@ -35,12 +35,12 @@ def qa_collect(paths, eng, words, vc):
     return vc
 
 
-def qa_report(results, L, vc, eng, reg_rows=(), volumes=()):
+def qa_report(results, L, vc, eng, reg_rows=(), volumes=(), meaning=None):
     """2.65.1: the QA/QC report of a finished check (both programs)."""
     report = V.build({t: d for t, d in results.items() if not d.get("known")}, L.rows,   # known names stay off
                      vc["names"], L.first_use, vc["defs"],
                      file_of=eng._file_of, in_picture=lambda loc: bool(eng._OCR_LOC.search(loc)),
-                     vol_lists=vc.get("lists"), vol_banned=vc.get("banned"))
+                     vol_lists=vc.get("lists"), vol_banned=vc.get("banned"), meaning=meaning)
     report["paths"] = {os.path.basename(p): p for p in vc["paths"]}
     try:                                                # 2.39.0: against the page limits in the customer documents
         report["pages"] = subreq.page_check(report["paths"], reg_rows, volumes) if reg_rows else []

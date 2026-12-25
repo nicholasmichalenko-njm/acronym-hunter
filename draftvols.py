@@ -293,7 +293,7 @@ def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=N
     def one(path, volume=""):
         if say and volume:                                                    # 4.169.2: the file being read, by name
             say(f"{volume}: {os.path.basename(path)}")
-        rep = F.check(path, entries, reads, acronyms,                         # 4.150.0 (FU0): acronyms only
+        rep = F.check(path, __import__("acrdoubt").entries_for(entries, path, volume), reads, acronyms,                         # 4.150.0 (FU0): acronyms only
                       __import__("firstusestart").get(ws, volume) if volume else None,   # 4.194.0 (FU2)
                       need=__import__("firstusestart").need(ws, volume))              # FT-A (FT3)
         return FG.add_to(rep, path, listed, reads, (lambda m, v=volume: say(f"{v}: {m}")) if say and volume else None)
@@ -338,6 +338,14 @@ def plain_word(t):
 SEP = " | "
 
 
+class Places(dict):
+    """{term: [place]}, and .spelled {term: [{"definition", "where"}]}: the places that spell a meaning out (4.348.0)."""
+
+    def __init__(self):
+        super().__init__()
+        self.spelled, self.phrases = {}, {}                # 4.348.0 (HP-C): .phrases, those that match the term's letters
+
+
 def places(path, volume, terms):
     """4.187.7 (his words, 2026-12-14: "I need to be able to see the candidate on the page"): where each term is in the
     draft's typed text, as a scan keeps a customer's Word file (its section and paragraphs), so On the page shows the
@@ -347,7 +355,7 @@ def places(path, volume, terms):
     if not path or not terms or not os.path.isfile(path):
         return {}
     base = os.path.basename(path)
-    out = {}
+    out, said, TX = Places(), [], __import__("acrtextdef")
     try:
         chunks = A.typed_chunks(path)
     except Exception:  # noqa: BLE001  the volume's name alone, as before
@@ -357,9 +365,17 @@ def places(path, volume, terms):
     for lbl, text in chunks:
         lbl = str(lbl)
         inner = lbl[len(base):].strip()[1:-1] if lbl.startswith(base + " (") and lbl.endswith(")") else lbl
+        here = {}
         for t in terms:
             if t in text and rx[t].search(text):
                 out.setdefault(t, []).append(f"{FROM}: {volume}{SEP}{inner}")
+                here[t] = {}
+        TX.note(here, f"{FROM}: {volume}{SEP}{inner}", text)
+        for t, d in here.items():
+            if d.get("spelled"):
+                out.spelled.setdefault(t, []).extend(d["spelled"])
+        said.append((f"{FROM}: {volume}{SEP}{inner}", text))
+    out.phrases = __import__("acrphrase").of(said, {t: [] for t in out})
     return out
 
 
@@ -424,6 +440,14 @@ def send_unlisted(s, volume, report, path=None, where=None):
                     new = list(where.get(t) or [f"{FROM}: {volume}"])
                     if mine != new and (mine or not any(not str(x).startswith(FROM + ": ") for x in old)):
                         d["locations"] = [x for x in old if not _this_volume(x, volume)] + new
+                    d["spelled"] = [x for x in d.get("spelled") or [] if not _this_volume(x["where"], volume)] \
+                        + [dict(x) for x in getattr(where, "spelled", {}).get(t, [])]        # 4.348.0 (HP-A)
+                    d["phrases"] = [x for x in d.get("phrases") or [] if not _this_volume(x["where"], volume)] \
+                        + [dict(x) for x in getattr(where, "phrases", {}).get(t, [])]        # 4.348.0 (HP-C)
+                    sure = {k: v for k, v in (d.get("read_conf") or {}).items() if not _this_volume(k, volume)}
+                    if f.get("read") and not where.get(t):                     # 4.348.0 (HP-B): only in a figure's picture
+                        sure[f"{FROM}: {volume}"] = list(f["read"])
+                    d["read_conf"] = sure
                 if not any(not str(x).startswith(FROM + ": ") for x in d.get("locations") or []):
                     du = dict(d.get("draft_uses") or {})  # 4.187.7: a term found only in our drafts counts its uses there
                     du[volume] = int(uses.get(t) or 0) or len(where.get(t) or []) or 1

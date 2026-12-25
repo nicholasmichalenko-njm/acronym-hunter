@@ -24,6 +24,7 @@ from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtWidgets import (QGraphicsRectItem, QGraphicsSimpleTextItem, QHBoxLayout, QLabel,
                                QSpinBox, QToolButton, QWidget)
 
+import acrdoubt as DB
 import acrpages as AG
 import diag
 from . import acrpdfview as PD
@@ -302,7 +303,7 @@ def _none_boxed(op):
     passage shows as its text, so the move stops there and nothing is passed unseen)."""
     s = op.session
     marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
-    todo = {t for t in terms_at(op, op.key) if AG.state_of(s.results.get(t) or {}) == "decide"
+    todo = {t for t in terms_at(op, op.key) if DB.open_at(s, op.key, t)
             and t not in marks and not SH.has(s, op.key, t)}
     return bool(todo) and not (todo & {x.get("term") for x in op.items})
 
@@ -410,6 +411,7 @@ def draw(op):
         for f in _finds(op, k, here):
             st = AG.shown_state(res.get(f["term"]) or {})       # as acrpageview.kind: the colors of today
             st = "not" if f["term"] not in live else "list" if st == "tied" else st
+            st = "decide" if st == "list" and DB.held(s, k, f["term"]) else st      # 4.348.0 (HP-A)
             if st == "decide" and SH.has(s, k, f["term"]):
                 st = "skipped"
             elif st == "decide" and f["term"] in marks:
@@ -469,7 +471,7 @@ def _pictures(op, keys, at):
             continue
         pg, box = imgs[body.index(idx)]
         b = op.doc_view.to_scene(pg, box)
-        left = sum(1 for t in terms_at(op, k, at) if AG.state_of(op.session.results.get(t) or {}) == "decide")
+        left = sum(1 for t in terms_at(op, k, at) if DB.open_at(op.session, k, t))
         it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))
         pen = QPen(QColor(AG.COLORS["decide"] if left else AG.COLORS["list"])); pen.setWidthF(2); pen.setCosmetic(True)
         pen.setStyle(Qt.DashLine); it.setPen(pen); it.setZValue(2)
@@ -497,7 +499,7 @@ def _unboxed(op, keys, at):
             continue                                     # a picture: its marker, or the list beside the page
         fs = (lay.get("finds") or {}).get(k) if WP.SPAN.search(k) else None
         for t in terms_at(op, k, at):
-            if AG.state_of(s.results.get(t) or {}) != "decide" or t in marks or SH.has(s, k, t):
+            if not DB.open_at(s, k, t) or t in marks or SH.has(s, k, t):
                 continue
             n = (sum(1 for f in fs if f["term"] == t and not f.get("boxes")) + (0 if any(f["term"] == t for f in fs) else 1)) \
                 if fs is not None else 1

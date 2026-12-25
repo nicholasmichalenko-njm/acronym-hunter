@@ -9,12 +9,16 @@ The same rules read the customer's documents (custdefs, Schwartz and Hearst 2003
 letters. It is shown as a suggestion (acrsuggest), never taken on its own.
 
 note(findings, label, text) -> None: adds to the finds this passage spells out (at most MOST meanings a term)
+4.348.0 (HP-A): every place that spells a meaning out is kept too (d["spelled"]), so a document that uses another meaning
+than the list's is held for a look (acrdoubt).
+read(findings, label, text) -> None: the reader's confidence for the terms read from a picture here (note calls it)
 place(label) -> the place in short words: "p. 3", "slide 4", "under 1. SCOPE OF WORK", or the file
 why(label) -> "From the text, p. 3"
 Rules only (No AI); nothing leaves the PC."""
 import re
 
 MOST = 5
+PLACES = 200                                                    # 4.348.0: the places one term's meanings are kept for
 SOURCE = "Text"
 
 
@@ -22,7 +26,33 @@ def _same(a, b):
     return " ".join(str(a).split()).casefold() == " ".join(str(b).split()).casefold()
 
 
+def spell(d, definition, where):
+    """This place spells out this meaning for the term (each meaning once a place)."""
+    rows = d.setdefault("spelled", [])
+    if len(rows) < PLACES and not any(x["where"] == where and _same(x["definition"], definition) for x in rows):
+        rows.append({"definition": definition, "where": where})
+
+
+def read(findings, label, text):
+    """4.348.0 (HP-B): how sure the reader was of each term read from a picture here (d["read_conf"]: {place: [confidence,
+    line]}), so a doubtful reading of a term on the list is held for a look (acrdoubt)."""
+    import picreadings
+    if not picreadings.active():
+        return
+    here = [t for t, d in findings.items() if d.get("locations") and d["locations"][-1] == label]
+    try:
+        got = __import__("picsure").of(text, here)
+    except Exception:                                           # noqa: BLE001  no confidence known: the find stands as it did
+        __import__("diag").swallowed()
+        return
+    for t, (conf, line) in got.items():
+        mine = findings[t].setdefault("read_conf", {})
+        if label not in mine or conf > mine[label][0]:
+            mine[label] = [conf, line]
+
+
 def note(findings, label, text):
+    read(findings, label, text)
     if not findings or "(" not in text and "\t" not in text and "  " not in text and ":" not in text:
         return
     import custdefs
@@ -34,6 +64,8 @@ def note(findings, label, text):
         d = findings.get(sf)
         if d is None:
             continue
+        for h in hits:
+            spell(d, h["definition"], label)
         mine = d.setdefault("text_defs", [])
         for h in hits:
             if len(mine) >= MOST:

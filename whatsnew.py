@@ -15,6 +15,20 @@ WHATS_NEW = {
                 "Insert.",
                 "Update Field Codes in Word shows its list in a window, with Choose Now for the references it could not place. It takes out a section number put in the footer by hand, so "
                 "the table of contents reads the same as the page."],
+    "4.348.0": ["Adding an acronym settles every place that is surely right and holds the doubtful ones (your words of 2026-12-24: \"the issue is knowing "
+                "if all the found items for that acronym are accurate\"). A held place stays To Decide.",
+                "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
+                "when the term was read from a picture with low confidence.",
+                "The rest of the document is evidence too, for terms of three letters or more. Your list's meaning written anywhere in it clears the "
+                "document. A different phrase with the same first letters holds the term once there, and the card offers the phrase as a meaning, tagged with its place (Found in 2. PLAN). A "
+                "phrase counts when it is written with capitals, or at least twice in small letters.",
+                "A held place asks what the term means in that document. Pick one of the meanings it may have, each tagged with where it is from (In Effort "
+                "List in green), or type another. The button then says Assign to that meaning, or Add as Another Meaning when it is new. One answer settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered "
+                "place by place.",
+                "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "
+                "on your lists are not reopened.",
+                "When a term has two meanings, First Use and a volume's own acronym list use the meaning that document uses.",
+                "A meaning such as Office of Personnel Management (OPM) is read whole. It was kept as \"of Personnel Management\"."],
     "4.347.0": ["Rules > Field recipes has Field by What It Does...: a list in plain words, such as Page 3 of 12 for this volume, The heading this page is in, "
                 "First and last term on this page, and Table number by chapter.",
                 "Each one shows a sample and asks only what it needs. The code is written for you, and the button See the code shows it.",

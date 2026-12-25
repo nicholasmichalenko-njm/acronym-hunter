@@ -10,7 +10,7 @@ import copy, os
 
 TERM_KEYS = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts")     # kept by term
 PLACE_KEYS = ("pictures", "first_use_set")                                                    # kept by file or by term
-SETTINGS = ("acronym_later", "picked_definitions", "seen_terms")
+SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places")   # 4.348.0: acrdoubt.KEY
 READS, ACTS = "draft_reads", "acr_list_keeps"     # 4.230.0 (DL1): Keep on Lists (was acr_change_acts, Changes)
 
 
@@ -59,6 +59,12 @@ def part(s, ws, files, vol="", doc="", versions=None, whole=True):
             continue
         c = copy.deepcopy(d)
         c["locations"] = locs
+        if c.get("spelled"):                                    # 4.348.0 (HP-A)
+            c["spelled"] = [x for x in c["spelled"] if mine(x.get("where"))]
+        if c.get("phrases"):                                    # 4.348.0 (HP-C)
+            c["phrases"] = [x for x in c["phrases"] if mine(x.get("where"))]
+        if c.get("read_conf"):                                  # 4.348.0 (HP-B)
+            c["read_conf"] = {k: v for k, v in c["read_conf"].items() if mine(k)}
         if not d.get("manual") and len(locs) < len(d.get("locations") or []):   # 4.222.0: all its places, all its uses
             c["count"] = len(locs)
         if "from_drafts" in c:
@@ -237,5 +243,6 @@ def put(s, ws, p):
             got = _settings(ws, k)
             if AC.lay(got, rows):
                 ws.set(k, got)
+    __import__("acrdoubt").drop_cache(s)
     s.save()
     return n

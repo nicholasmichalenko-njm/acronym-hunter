@@ -6041,6 +6041,26 @@ REFERENCES THAT HOLD (4.347.0, with Stationkeeper Macros 1.67.0)
   - Technical Editing > Copy Review says what a broken cross-reference pointed to, and picks the target when only one fits.
   - Leftovers lists the memory, and Strip setup takes it out of the copy you send.
 
+DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
+  - Adding a term settles every place that is surely right, in documents scanned now and later. A doubtful place stays
+    To Decide, in its color and in the count, for one of these reasons:
+      Spelled out here as ...         the document gives the term another meaning than the list
+      Several meanings known          the Acronym Database has more than one, and the document does not say which
+      This document also says ...     another phrase in the document has the same first letters (terms of three letters
+                                      or more)
+      Read from a picture             the reader was not sure of the word
+  - The meaning on your list, written anywhere in the document, clears it. A meaning beside the term counts before any
+    phrase. A phrase counts when it is written with capitals, or at least twice in small letters.
+  - The card asks what the term means in that document. Pick one of the meanings it may have, or type another. A tag says
+    where each is from: In Effort List (green), Found in 2. PLAN (its place in the document), In Database.
+  - The main button follows your pick. For a meaning on your list it says Assign to that meaning, and the list stays as it
+    is. For a new one it says Add as Another Meaning, and adds it beside the ones there. With only one possible meaning,
+    nothing needs picking. Undo takes it back.
+  - One answer settles the whole document. A document that spells out both meanings, and a doubtful reading, are answered
+    place by place.
+  - Scan Again does not ask again. A new version of a document asks only if what it says about the term changed. Terms on
+    a list before 4.348.0 are not reopened.
+
 PAGE NUMBERS (4.349.0)
   - Formatting > Page Numbers, beside Page Layout. Pick a part of the volume, then how its pages count, the section number in
     front, the mark between them, where it starts again and the words before it. The sample pages and the contents lines show

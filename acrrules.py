@@ -307,6 +307,9 @@ class AcronymRules:
             except Exception:
                 diag.swallowed()
         added = updated = 0
+        new = [t for t in terms if (self.effort.rows.get(t) or {}).get("Status") != "In the list"]
+        if new:
+            __import__("acrdoubt").forget(self, new)          # 4.348.0 (HP-A): a new Add settles and holds afresh
         for t in terms:
             d = self.results[t]
             if d.get("file_error"):
@@ -505,7 +508,9 @@ class AcronymRules:
 
     @staticmethod
     def _pick_into(d, text):
+        d.pop("picked_new", None)
         if text not in d.get("definitions", []):
+            d["picked_new"] = True                      # 4.348.0: known only because it was typed here (acrdoubt)
             d["definitions"] = [text] + [x for x in d.get("definitions", []) if x]
         d["selected_definition"] = text
         d["status"] = "User Selected (from the document)"

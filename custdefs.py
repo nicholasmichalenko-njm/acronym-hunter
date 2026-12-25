@@ -31,6 +31,21 @@ def _is_sf(sf):
     return True
 
 
+def _whole(text, start, first):
+    """Where the long form begins. The walk stops at the nearest word with the first letter, which can be a small word inside
+    the meaning ("of" in Office of Personnel Management): then it goes back to the word before the small ones, when that
+    has the letter too. Any small word but "of" may begin a meaning (in accordance with), so there it takes a capital."""
+    word = text[start:].split(" ", 1)[0]
+    if word not in _STOP:
+        return start
+    before = text[:start].split()
+    while before and before[-1].lower() in _STOP:
+        before.pop()
+    if not before or before[-1][0].lower() != first or not (word == "of" or before[-1][0].isupper()) or before[-1][-1] in ",;:":
+        return start
+    return len(" ".join(before)) - len(before[-1])
+
+
 def _best_long_form(sf, words):
     """Schwartz-Hearst: walk the short form backwards through the candidate words."""
     s = [c.lower() for c in sf if c.isalnum()]
@@ -46,6 +61,7 @@ def _best_long_form(sf, words):
             return None
         si -= 1; li -= 1
     start = text.rfind(" ", 0, li + 1) + 1
+    start = _whole(text, start, s[0])
     lf = text[start:].strip(" ,;:-")
     if not lf or len(lf.split()) > len(s) + 5 or len(lf) <= len(sf):
         return None
