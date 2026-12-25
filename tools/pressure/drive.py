@@ -10,6 +10,8 @@ Used by run.py (scripted scenarios), monkey.py (random use) and hands.py (one co
 decides each step from the picture). Development only: nothing here ships (the build takes named modules, never tools/).
 
     SK_DATA_DIR must name a folder made for the test, with the file pressure-test.txt in it, or nothing starts."""
+import faulthandler
+import gc
 import os
 import re
 import sys
@@ -61,7 +63,7 @@ class Ui:
         self.out, self.shots_on = out, shots
         os.makedirs(out, exist_ok=True)
         self.log, self.errors, self.freezes, self.opened = [], [], [], []
-        self.n = 0
+        self.n, self.standins, self._held = 0, [], []
         self.app = self.poster = None
         self._beat = time.time()
         self.closed = threading.Event()
@@ -108,15 +110,32 @@ class Ui:
         if gap > FREEZE_S:
             self.freezes.append({"step": self.n, "seconds": round(gap, 1)})
         self._beat = now
+        self._own_garbage()
 
     # ------------------------------------------------------------------ between the threads
+    def _own_garbage(self):
+        """Window objects must be let go on the window's thread. Python's collector runs on whichever thread fills it, and
+        the script's thread is one the app does not have, so while a script runs the collector runs here only. The app
+        does the same for its own threads (bgwork.py)."""
+        n = gc.get_count()
+        if n[0] > 2000:
+            gc.collect(2 if n[2] > 10 else 1 if n[1] > 10 else 0)
+        now = time.time()
+        self._held = [x for x in self._held if now - x[0] < 30]
+
+    def _keep(self, v):
+        """What is handed to the script's thread stays held here a while, so that thread is never the last to let it go."""
+        if v is not None and not isinstance(v, (bool, int, str)):
+            self._held.append((time.time(), v))
+        return v
+
     def ask(self, fn, wait=600):
         """fn() run on the window's thread; its answer. A window that never answers is a failed step."""
         box, done = {}, threading.Event()
 
         def run():
             try:
-                box["v"] = fn()
+                box["v"] = self._keep(fn())
             except BaseException as e:           # noqa: BLE001  handed to the script's thread
                 box["e"] = e
             done.set()
@@ -254,7 +273,7 @@ class Ui:
             n = self._find(near, part=True, off=True)
             if n:
                 a = n[1].mapToGlobal(n[2])
-                hits.sort(key=lambda h: (h[0], (h[3].mapToGlobal(h[4]) - a).manhattanLength()))
+                hits.sort(key=lambda h: (h[0], _apart(h[3].mapToGlobal(h[4]), a)))
         return hits[nth][2:5] if len(hits) > nth else None
 
     def screen(self):
@@ -284,6 +303,7 @@ class Ui:
             self.log.append(row)
             if self.shots_on and not self.closed.is_set():
                 row["picture"] = self.picture()
+            self.save()                          # after every step: a crash still leaves what led to it
 
     def picture(self, name=None):
         """The main window and any pop-up over it, as one PNG."""
@@ -332,21 +352,25 @@ class Ui:
 
     def _press(self, w, p, right=False, double=False, keys=()):
         from PySide6.QtCore import Qt
-        from PySide6.QtTest import QTest
         b = Qt.RightButton if right else Qt.LeftButton
         mod = Qt.NoModifier
         for k in keys:
             mod |= {"ctrl": Qt.ControlModifier, "shift": Qt.ShiftModifier}[k]
 
         def run():
-            QTest.mouseMove(w, p)
-            if double:
-                QTest.mouseDClick(w, b, mod, p)
-            else:
-                QTest.mouseClick(w, b, mod, p)
-            if right and not self.app.activePopupWidget():       # QTest sends no context event; Windows does
-                from PySide6.QtGui import QContextMenuEvent
-                self.app.sendEvent(w, QContextMenuEvent(QContextMenuEvent.Mouse, p, w.mapToGlobal(p)))
+            # posted, not sent: Qt then opens a button's own menu from its loop, with Python free to go on beside it
+            from PySide6.QtCore import QEvent, QPointF
+            from PySide6.QtGui import QContextMenuEvent, QMouseEvent
+            at, up = QPointF(p), QPointF(w.mapToGlobal(p))
+
+            def put(kind, button, held):
+                self.app.postEvent(w, QMouseEvent(kind, at, up, button, held, mod))
+            put(QEvent.MouseMove, Qt.NoButton, Qt.NoButton)
+            for k in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick)[:2 if double else 1]:
+                put(k, b, b)
+                put(QEvent.MouseButtonRelease, b, Qt.NoButton)
+            if right:
+                self.app.postEvent(w, QContextMenuEvent(QContextMenuEvent.Mouse, p, w.mapToGlobal(p)))
         self.tell(run)
         time.sleep(0.05)
 
@@ -437,7 +461,7 @@ class Ui:
             n = self._find(near, part=True, off=True)
             if n:
                 a = n[1].mapToGlobal(n[2])
-                c.sort(key=lambda x: (x[1].mapToGlobal(x[2]) - a).manhattanLength())
+                c.sort(key=lambda x: _apart(x[1].mapToGlobal(x[2]), a))
         return c[0][1] if c else None
 
     def type(self, text, field=None, near=None, enter=False, clear=True):
@@ -588,7 +612,7 @@ class Ui:
 
     def save(self, more=None):
         import json
-        d = {"steps": self.log, "errors": self.errors, "freezes": self.freezes, "opened": self.opened}
+        d = {"steps": self.log, "errors": self.errors, "freezes": self.freezes, "opened": self.opened, "standins": self.standins}
         d.update(more or {})
         with open(os.path.join(self.out, "session.json"), "w", encoding="utf-8") as f:
             json.dump(d, f, indent=1)
@@ -597,6 +621,11 @@ class Ui:
 def _qt():
     from PySide6.QtCore import Qt
     return Qt
+
+
+def _apart(p, q):
+    """How far two places are to a reader: what sits on the same line is near, however wide the line."""
+    return abs(p.y() - q.y()) * 4 + abs(p.x() - q.x())
 
 
 def _pt(x, y):
@@ -621,11 +650,16 @@ def start(script, out, shots=True, size=(1500, 950)):
     standins.after()
     from PySide6.QtWidgets import QApplication
     ui, box = Ui(out, shots), {}
+    gc.collect()
+    gc.disable()
+    gc.enable = lambda: None                     # see Ui._own_garbage
+    ui.standins = standins.USED
     loop = QApplication.exec
 
     def exec_(*_a):
         app = QApplication.instance()
         ui.attach(app)
+        faulthandler.enable()                    # a hard crash writes where it was to the session's log
         win = max((t for t in app.topLevelWidgets() if t.isVisible()), key=lambda t: t.width() * t.height(), default=None)
         if win is not None and size:
             win.resize(*size)
@@ -643,6 +677,8 @@ def start(script, out, shots=True, size=(1500, 950)):
             ui.save({k: v for k, v in box.items() if k != "v"} | {"result": box.get("v")})
             if not ui.closed.is_set():
                 ui.tell(app.quit)
+                if not ui.closed.wait(10):       # a pop-up still open holds the app: its session is written, so end it
+                    os._exit(0)
         th = threading.Thread(target=run, daemon=True)
         th.start()
         code = loop()
