@@ -153,29 +153,26 @@ def sample(t):
 # ------------------------------------------------------------------ kept in the app
 def write_docx(path, t):
     """One paragraph holding it, each field a real one with its sample shown until Word updates it."""
-    import docx
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    d = docx.Document()
-    p = d.add_paragraph()
+    import docxw                                       # our own writer: the build leaves python-docx out
+    out = []
 
     def mark(kind):
-        el = OxmlElement("w:fldChar"); el.set(qn("w:fldCharType"), kind); p.add_run()._r.append(el)
+        out.append(f'<w:r><w:fldChar w:fldCharType="{kind}"/></w:r>')
 
     def field(piece, shown):
         mark("begin")
         for x in piece:
             if isinstance(x, str):
-                el = OxmlElement("w:instrText"); el.set(qn("xml:space"), "preserve"); el.text = f" {x} "; p.add_run()._r.append(el)
+                out.append(f'<w:r><w:instrText xml:space="preserve"> {docxw._x(x)} </w:instrText></w:r>')
             else:
                 field(x, "1")
-        mark("separate"); p.add_run(shown); mark("end")
+        mark("separate"); out.append(docxw._run(shown)); mark("end")
     for x in pieces(t):
         if isinstance(x, str):
-            p.add_run(x)
+            out.append(docxw._run(x))
         else:
             field(x, sample("{ " + code(x) + " }"))
-    d.save(path)
+    d = docxw.Doc(); d.body.append(f'<w:p>{"".join(out)}</w:p>'); d.save(path)
 
 
 def _recipe(r, t, name, got):
