@@ -468,7 +468,8 @@ class Ui:
         """Type into the field with these placeholder words, the one nearest `near`, or where the cursor is."""
         def go():
             def run():
-                from PySide6.QtCore import Qt
+                from PySide6.QtCore import QEvent, Qt
+                from PySide6.QtGui import QKeyEvent
                 from PySide6.QtTest import QTest
                 w = self.app.focusWidget()
                 if field or near:
@@ -479,7 +480,7 @@ class Ui:
                         n = self._find(near, kind="label", part=True, off=True) or self._find(near, part=True, off=True)
                         if n:
                             a = n[1].mapToGlobal(n[2])
-                            fields.sort(key=lambda f: (f[1].mapToGlobal(f[2]) - a).manhattanLength())
+                            fields.sort(key=lambda f: _apart(f[1].mapToGlobal(f[2]), a))
                     if not fields:
                         return "no field: %s" % (field or near)
                     w = fields[0][1]
@@ -489,7 +490,12 @@ class Ui:
                 if clear:
                     QTest.keyClick(w, Qt.Key_A, Qt.ControlModifier)
                     QTest.keyClick(w, Qt.Key_Delete)
-                QTest.keyClicks(w, text)
+                for c in text:                   # QTest stops the whole program on anything but plain letters
+                    if c.isascii() and c.isprintable():
+                        QTest.keyClick(w, c)
+                    else:
+                        for kind in (QEvent.KeyPress, QEvent.KeyRelease):
+                            self.app.sendEvent(w, QKeyEvent(kind, Qt.Key_Return if c == "\n" else 0, Qt.NoModifier, c))
                 return ""
             why = self.ask(run)
             if why:

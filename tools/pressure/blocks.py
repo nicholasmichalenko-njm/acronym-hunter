@@ -59,12 +59,16 @@ def add_documents(r, files, kind=None, folder=None, more=None):
             break
         time.sleep(1)
     ui.pick_files(*files)
-    ui.wait_for("Add %d Document" % len(files), 90)
+    ui.wait_for("Add %d Document" % len(files), 420 if len(files) > 3 else 150)
     set_all(ui, kind, folder)
     if more:
         more(ui)
     ui.click("Add %d Document" % len(files), part=True, seconds=20)
     ui.settle()
+    if ui.has("Done", part=False, kind="button") and not ui.has("New versions"):
+        r.note("What the app says after adding", r.read())       # a change notice, or attachments not here
+        ui.click("Done", kind="button")
+        ui.settle()
 
 
 def rows(ui):
@@ -108,6 +112,7 @@ def shred(ui, name, limit=400):
 
 def _mark(ui, limit, asked):
     took = other = waits = 0
+    stuck = {}
     while took + other < limit:
         at = piece(ui)
         if at not in asked and ui.has("Leave it on its own", kind="button"):
@@ -116,17 +121,26 @@ def _mark(ui, limit, asked):
         elif ui.has("Take the suggestion", kind="button"):
             ui.click("Take the suggestion")
             took += 1
+        elif ui.has("Confirm", kind="button") and ui.has("Not a Requirement", kind="button"):
+            ui.click("Confirm", kind="button")   # a formatting suggestion says Confirm
+            took += 1
+            if piece(ui) == at and piece(ui):
+                stuck[at] = stuck.get(at, 0) + 1
+                if stuck[at] > 3:
+                    raise StepFailed("Confirm is pressed and the piece stays: " + at)
         elif ui.has("Keep", kind="button") and any(k == "button" and t.startswith("Use ") for k, t, _on in ui.screen()):
             ui.click(next(t for k, t, _on in ui.screen() if k == "button" and t.startswith("Use ")))
             took += 1                            # the customer's size or font for this effort
         elif ui.has("Not Marked Yet"):
             was = left(ui)
             ui.click("Not Marked Yet", part=True)
-            if not piece(ui):                    # the page is still being made: a person looks, then presses again
+            if not _piece_soon(ui):              # the page is still being made: a person looks, then presses again
                 waits += 1
                 if waits > 20:
                     raise StepFailed("Not Marked Yet selects nothing")
-                time.sleep(3)
+                continue
+            waits = 0
+            if ui.has("Confirm", kind="button"):
                 continue
             if ui.has("Take the suggestion", kind="button"):
                 continue
@@ -142,7 +156,17 @@ def _mark(ui, limit, asked):
 def piece(ui):
     """The number of the piece selected on Shred, as the pane's first line says it."""
     import re
-    return next((t for k, t, _on in ui.screen() if k == "label" and re.match(r"\S+-\d+\S* \u00b7 ", t)), "")
+    return next((t for k, t, _on in ui.screen() if k == "label" and re.match(r"\S+-\d+\S*\s+\u00b7\s", t)), "")
+
+
+def _piece_soon(ui, seconds=4):
+    """The piece selected, once the pane beside the page has caught up."""
+    end = time.time() + seconds
+    while time.time() < end:
+        if piece(ui):
+            return piece(ui)
+        time.sleep(0.3)
+    return ""
 
 
 def left(ui):
@@ -213,6 +237,6 @@ def decide(ui, term, meaning=None):
     """On Decide: pick the term, give its meaning, add it to the effort's list."""
     to_row(ui, term)
     ui.click(term, kind="row")
-    if meaning:
+    if meaning and ui.has("No meaning found: type one", kind="field"):      # else the app found one, and it is kept
         ui.type(meaning, "No meaning found: type one")
     ui.click("Add to effort list")
