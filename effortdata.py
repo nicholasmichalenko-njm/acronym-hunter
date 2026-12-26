@@ -490,7 +490,11 @@ def tick(w):
             return None
         w._effdata_job = None                                  # the run ended: its state is saved here, on the window's thread
         if job.get("state") is not None:
-            job["ws"].set("effort_data", job["state"])
+            try:
+                job["ws"].set("effort_data", job["state"])
+            except OSError:                                    # 4.353.3 (E9): the folder refuses it: made again in a minute
+                diag.swallowed()
+                w._effdata_retry = time.time() + 60
         res = job.get("res")
         if job.get("error") or (res and res.get("pending")):
             w._effdata_retry = time.time() + 60                # the template again in a minute (Word may hold it)

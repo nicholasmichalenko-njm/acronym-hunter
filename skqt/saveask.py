@@ -149,6 +149,21 @@ def tick(win):
     return not away
 
 
+def by_timer(win, *jobs):
+    """What the window does by itself every few seconds or every minute, with an effort open. When the effort's folder
+    refuses it, that is no crash to report and nothing the person did: the next time tries again."""
+    for job in jobs:
+        if win.ws is None:
+            return
+        root = win.ws.root
+        try:
+            job()
+        except OSError as e:
+            diag.swallowed()
+            if not ST.folder_trouble(e, root) and not isinstance(e, (PermissionError, W.FolderGone)):
+                raise
+
+
 def _again(win):
     page = win.stack.currentWidget()
     try:

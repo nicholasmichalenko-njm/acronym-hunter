@@ -8,7 +8,7 @@ actor, type, strength, cross-references and a Keep / Drop / Review suggestion. T
 Items keep file, location, section and paragraph text, so every row cites its source. The matrix lives in one Excel
 workbook (atomic save, re-read on open, edits made in Excel count). Nothing leaves the PC.
 """
-import datetime, hashlib, json, os, re, tempfile
+import datetime, hashlib, json, os, re
 from counted import s as _pl
 
 # 2.50.0: characters a PDF can hand over that Excel and Word refuse (U+FFFE is PDFium's hyphen at a line break)
@@ -1412,7 +1412,7 @@ class Matrix:
                            "This workbook holds customer content: keep it on this PC or SharePoint."]):
             ab.append(r)
         ab.column_dimensions["A"].width = 18; ab.column_dimensions["B"].width = 90
-        fd, tmp = tempfile.mkstemp(prefix=".matrix_", suffix=".xlsx", dir=d)
+        fd, tmp = __import__("workspace").temp_file(d, ".matrix_", ".xlsx")
         os.close(fd)
         try:
             __import__("workspace").save_book(wb, tmp)

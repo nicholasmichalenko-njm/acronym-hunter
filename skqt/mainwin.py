@@ -317,15 +317,15 @@ class MainWindow(QMainWindow):
             __import__("skqt.notethis", fromlist=["x"]).install(self)    # 4.103.0: Note this (Ctrl+Shift+F); Ctrl+Shift+I lists the notes
         self.save_timer = QTimer(self, singleShot=True, interval=2000, timeout=lambda: __import__("skqt.matrixsave", fromlist=["x"]).soon(self))
         __import__("skqt.frame", fromlist=["x"]).simplify(self)         # 3.75.0: a smaller bar on every screen
-        self.lock_timer = QTimer(self, interval=60000, timeout=lambda: self.ws.refresh_lock() if self.ws else None)
+        self.lock_timer = QTimer(self, interval=60000, timeout=lambda: __import__("skqt.saveask", fromlist=["x"]).by_timer(self, lambda: self.ws.refresh_lock()))
         self.lock_timer.start()
         __import__("skqt.teamlibview", fromlist=["x"]).install(self)    # 4.7.0: the team library's files, both ways
         __import__("skqt.effortbookview", fromlist=["x"]).install(self)  # 4.177.0 (ER1): the effort's own workbook, both ways
         self._rd_seen = self._rd_done = None                   # 2.92.0: the readable copy, kept current
         self._rd_thread = None
         self.rd_written = ""
-        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: (self.watch_tick(),     # 4.234.0 (NR1): extracts and scans nothing
-                                                                  __import__("effortdata").tick(self)))     # 4.9.0: the macros' data
+        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: __import__("skqt.saveask", fromlist=["x"]).by_timer(self,    # 4.353.3: a folder
+            self.watch_tick, lambda: __import__("effortdata").tick(self)))     # that refuses is no crash. 4.234.0 (NR1): extracts and scans nothing. 4.9.0: the macros' data
         self.rd_timer.start()
         from .safety import Safety                 # 2.78.0: backups, recovery, where you were, the crash screen
         self.safety = Safety(self)

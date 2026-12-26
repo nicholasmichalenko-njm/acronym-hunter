@@ -14,6 +14,7 @@ import hangguard
 hangguard.arm("QT NOT SAVED 43533")
 import app_gui as A
 import compliance as C, effort as E, workspace as W
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as D
@@ -34,15 +35,24 @@ def wait(cond, secs=20):
 
 
 class Refuse:
-    """Every write in a folder fails with this error, as Windows gives it: a full disk (28) or no permission (13)."""
-    on = None
+    """Every write in a folder fails with this error, as Windows gives it: a full disk (28) or no permission (13). Python's
+    own mkstemp and mkdtemp try two billion names on Windows when a folder has no permission: here that is FROZEN."""
+    on, frozen = None, []
 
     def __init__(self):
-        self.open, self.mkstemp = builtins.open, tempfile.mkstemp
-        builtins.open, tempfile.mkstemp = self._open, self._mkstemp
+        self.open, self.os_open, self.mkdir = builtins.open, os.open, getattr(W, "_mkdir", os.mkdir)
+        self.mkstemp, self.mkdtemp = tempfile.mkstemp, tempfile.mkdtemp
+        builtins.open, os.open = self._open, self._os_open
+        tempfile.mkstemp = lambda *a, **k: self._endless(self.mkstemp, *a, **k)
+        tempfile.mkdtemp = lambda *a, **k: self._endless(self.mkdtemp, *a, **k)
+        if hasattr(W, "_mkdir"):
+            W._mkdir = self._mk
+
+    def _in(self, p):
+        return self.on is not None and isinstance(p, (str, bytes)) and os.path.abspath(os.fsdecode(p)).startswith(self.on[0])
 
     def _hit(self, p):
-        if self.on is not None and isinstance(p, (str, bytes)) and os.path.abspath(os.fsdecode(p)).startswith(self.on[0]):
+        if self._in(p):
             raise (PermissionError if self.on[1] == 13 else OSError)(self.on[1], "refused", p)
 
     def _open(self, p, mode="r", *a, **k):
@@ -50,10 +60,21 @@ class Refuse:
             self._hit(p)
         return self.open(p, mode, *a, **k)
 
-    def _mkstemp(self, *a, **k):
-        if k.get("dir"):
+    def _os_open(self, p, flags, *a, **k):
+        if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
+            self._hit(p)
+        return self.os_open(p, flags, *a, **k)
+
+    def _mk(self, p, *a, **k):
+        self._hit(p)
+        return self.mkdir(p, *a, **k)
+
+    def _endless(self, real, *a, **k):
+        if k.get("dir") and self._in(k["dir"]):
+            if self.on[1] == 13:
+                self.frozen.append(k["dir"]); time.sleep(1)
             self._hit(k["dir"])
-        return self.mkstemp(*a, **k)
+        return real(*a, **k)
 
 
 R = Refuse()
@@ -72,6 +93,16 @@ for name in ("Heron", "Osprey"):
 app = QApplication([]); D.apply(app)
 HOME = EDIR["Heron"]
 asked = []
+
+
+def by_itself(w):
+    """Every repeating timer of the window goes off once. Seconds taken on the window's thread."""
+    t = time.time()
+    for q in w.findChildren(QTimer):
+        if q.isActive() and not q.isSingleShot():
+            q.timeout.emit()
+    app.processEvents()
+    return time.time() - t
 
 
 WIN = []
@@ -154,6 +185,14 @@ w.safety.crashed = lambda *a: (crashes.append(a), real(*a))[1]
 hook = w.safety.install_crash_screen()
 w.go("overview"); app.processEvents()
 check("leaving the page raises nothing", crashes == [], crashes)
+os.environ["SK_EFFORTDATA_TEST"] = "1"
+took = by_itself(w); job = getattr(w, "_effdata_job", None)
+if job:
+    job["thread"].join(60); job["state"] = job.get("state") or {"x": 1}
+took += by_itself(w)
+check("what the window does by itself, every timer: no crash, and no long stop", crashes == [] and took < 3, (took, crashes))
+check("... and nothing tries names without end, as Python's own temporary files do on Windows", R.frozen == [], R.frozen)
+del os.environ["SK_EFFORTDATA_TEST"]
 sys.excepthook = sys.__excepthook__
 try:
     w.ws.set("client_lists_off", ["x"])
@@ -177,7 +216,16 @@ check("a moved folder: the line says it is not where it was", not w.save_strip.i
 for page in ("library", "overview", "assign", "settings", "acronyms"):
     w.go(page); app.processEvents()
 w.review.req([w.review.M.items[1]], "1.2 Schedule"); w.changed(); w.save_now(); w.safety.tick(); time.sleep(0.6); app.processEvents()
-check("... nothing is made at the old place", not os.path.exists(HOME), [os.path.join(r, f) for r, _d, fs in os.walk(HOME) for f in fs][:8])
+DRAFT = os.path.join(tmp, "Kestrel draft.docx"); open(DRAFT, "wb").write(b"x")
+import office_pdf as OP, wordpages as WP
+WP.make_copies([DRAFT], os.path.join(w.ws.root, "pages"), maker=lambda p, f: OP.make_many(p, f, runner=lambda *a: (0, b"", b"")))    # as Word's job does on Windows
+for make in (os.makedirs, lambda p: tempfile.mkdtemp(dir=os.path.dirname(p)), lambda p: __import__("pathlib").Path(p).mkdir(parents=True), lambda p: W.Workspace(w.ws.root)):
+    try:
+        make(os.path.join(w.ws.root, "new", "deep"))
+    except OSError:
+        pass
+by_itself(w)
+check("... nothing is made at the old place, not by the job that copies Word pages either", not os.path.exists(HOME), [os.path.join(r, f) for r, _d, fs in os.walk(HOME) for f in fs][:8])
 answers(w, "stay"); w.close(); app.processEvents()
 check("... closing asks", w.isVisible() and len(asked) == 1 and "not where it was" in asked[0], asked)
 os.rename(AWAY, HOME)
@@ -234,6 +282,11 @@ except W.FolderGone:
     made = False
 check("moved after it closed: a late job does not make the folder again", not made and not os.path.exists(b.root))
 a.release_lock()
+
+import glob, re
+own = [os.path.basename(p) for p in glob.glob(os.path.join(os.path.dirname(HERE), "*.py")) + glob.glob(os.path.join(os.path.dirname(HERE), "skqt", "*.py"))
+       if re.search(r"tempfile\.mk(stemp|dtemp)\([^)\n]*dir=", open(p, encoding="utf-8").read())]
+check("no page or module makes a temporary file in an effort's folder by Python's own way", set(own) <= {"graphicsreview_main.py", "skqt_main.py"}, own)
 
 n = sum(checks)
 print(f"QT NOT SAVED 43533 {'OK' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})", flush=True)

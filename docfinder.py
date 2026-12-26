@@ -8,7 +8,7 @@ holds(...) only reads. take_out(...) makes the job and changes nothing of the ef
 through its Trash (skqt/docfinderout.py), so Put back returns it and nothing is lost. A draft's readings on Changes
 have no home in the Finder; they stay with the document in the effort's Trash. Rules only (No AI); nothing leaves the
 PC. No Qt."""
-import os, shutil, tempfile
+import os, shutil
 
 import acrdocpart as P
 import docmove as MV
@@ -76,7 +76,7 @@ def take_out(root, ws, lib, s, d, source):
             AL.remove(root, job)
             return {"ok": False, "why": f"{name}'s files are not on this PC, so nothing was taken out."}
         files = {n: n for n in where}
-        tmp = tempfile.mkdtemp(prefix="taking-out-", dir=folder)
+        tmp = W.temp_folder(folder, "taking-out-")
         try:
             sess = {"results": p["results"], "last_scan": {"paths": []}}
             for k in P.TERM_KEYS + P.PLACE_KEYS:

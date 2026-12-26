@@ -15,7 +15,7 @@ Word is not told to update the document's styles when it opens (linkStyles stays
   linked            the template a document is attached to
   name_in, name_of  the template name a document carries; the name a template goes by
 Nothing leaves the PC."""
-import filecmp, os, re, shutil, tempfile, zipfile
+import filecmp, os, re, shutil, zipfile
 from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape, unescape
 
@@ -111,7 +111,7 @@ def _attach(settings, rels, address):
 
 def _spare(path):
     """An empty file of ours beside this one, under a name nothing there has."""
-    fd, tmp = tempfile.mkstemp(".part", "~sk", os.path.dirname(os.path.abspath(path)))
+    fd, tmp = __import__("workspace").temp_file(os.path.dirname(os.path.abspath(path)), "~sk", ".part")
     os.close(fd)
     return tmp
 

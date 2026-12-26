@@ -6,7 +6,6 @@ reason(kind, folder)  one or two sentences: what is wrong, and what to do about 
 Nothing is changed here but a small test file, made and removed at once. No network, no window."""
 import errno
 import os
-import tempfile
 
 import workspace as W
 
@@ -25,7 +24,7 @@ def probe(root):
         return W.FolderGone(2, "The effort's folder is not where it was", root)
     name = None
     try:
-        fd, name = tempfile.mkstemp(prefix=".sk_", suffix=".tmp", dir=W.long_path(root))
+        fd, name = W.temp_file(W.long_path(root), ".sk_", ".tmp")
         with os.fdopen(fd, "wb") as f:
             f.write(b"\0" * PROBE)
             f.flush()

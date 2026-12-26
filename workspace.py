@@ -84,6 +84,56 @@ def make_folder(folder):
     os.makedirs(folder, exist_ok=True)
 
 
+_mkdir = os.mkdir
+
+
+def _guarded_mkdir(path, *a, **k):
+    """Every folder this program makes goes through here (os.makedirs, tempfile and shutil use it): some 300 places make
+    one, and any of them (the job that copies Word pages did) could make a moved effort's folder again. 4.353.3 (E10)."""
+    if _HELD and not k.get("dir_fd") and gone(os.fsdecode(path)):
+        raise FolderGone(2, "The effort's folder is not where it was", path)
+    return _mkdir(path, *a, **k)
+
+
+os.mkdir = _guarded_mkdir
+
+
+def _new_name(folder, prefix, suffix, make):
+    for _i in range(100):
+        p = os.path.join(os.path.abspath(folder), prefix + os.urandom(6).hex() + suffix)
+        try:
+            return make(p), p
+        except FileExistsError:
+            continue
+    raise FileExistsError(17, "No free name for a file", folder)
+
+
+def temp_file(folder, prefix="", suffix=""):
+    """A new empty file in folder, open: (number, path), as tempfile.mkstemp. 4.353.3 (E9): on Windows that one tries
+    two billion names when the folder refuses writing, and the window stops for as long; here the refusal comes at once."""
+    flags = os.O_RDWR | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOINHERIT", 0)
+    return _new_name(folder, prefix, suffix, lambda p: os.open(p, flags, 0o600))
+
+
+def temp_folder(folder, prefix=""):
+    """A new folder in folder, as tempfile.mkdtemp, which has the same fault."""
+    return _new_name(folder, prefix, "", lambda p: os.mkdir(p, 0o700))[1]
+
+
+def refuses(folder):
+    """True when nothing can be written in the folder, not only in the one file."""
+    try:
+        fd, p = temp_file(folder, ".sk_", ".tmp")
+    except OSError:
+        return True
+    os.close(fd)
+    try:
+        os.remove(p)
+    except OSError:
+        pass
+    return False
+
+
 def save_book(wb, tmp):
     """A workbook written to tmp by way of memory (4.353.3, E8). Written straight to a full disk, openpyxl leaves the file
     open: Windows then refuses to remove it, the real reason is hidden, and each try leaves one more behind."""
@@ -118,14 +168,15 @@ def _write_json(path, data):
     path = long_path(path)
     folder = os.path.dirname(path)
     tmp = path + ".tmp"
+    new = not os.path.isdir(folder)
     for attempt in range(6):
         try:
             os.makedirs(folder, exist_ok=True)
             f = open(tmp, "w", encoding="utf-8")
             break
-        except (FileNotFoundError, PermissionError):
-            if attempt == 5:
-                raise
+        except (FileNotFoundError, PermissionError) as e:
+            if attempt == 5 or isinstance(e, FolderGone) or (not new and refuses(folder)):
+                raise                                  # 4.353.3 (E9): no waiting for a folder that takes nothing at all
             time.sleep(0.3)
     try:
         with f:
@@ -199,7 +250,10 @@ class Workspace:
         self.choices_file = choices_file or os.path.join(root, "choices.json")
         self.locked_by, self.lost, self.closed = None, False, False
         self._backup_times = {}
-        os.makedirs(root, exist_ok=True)
+        try:
+            os.makedirs(root, exist_ok=True)
+        except FolderGone:                                # the open effort's, moved: read as empty, never made again
+            pass
 
     def _put(self, path, data):
         """write_json for this effort. 4.353.3 (E10): a job that ends after an effort closed with its folder away writes

@@ -10,7 +10,7 @@ open, Windows refuses the replace: the app says so and keeps the change pending 
 
 The list holds customer content (terms, definitions, wording). It lives on this PC or a synced SharePoint folder only.
 """
-import datetime, json, os, re, tempfile
+import datetime, json, os, re
 import alt_forms as A
 
 COLUMNS = ["Term", "Type", "Definition", "Alt forms", "Source", "Customer document", "Customer wording", "Other definitions",
@@ -516,7 +516,7 @@ class EffortList:
                    "Edit Status (In the list or Not a term) and Notes here or in Stationkeeper. Keep the column headings."]):
             ab.append(r)
         ab.column_dimensions["A"].width = 12; ab.column_dimensions["B"].width = 80
-        fd, tmp = tempfile.mkstemp(prefix=".effort_", suffix=".xlsx", dir=d)
+        fd, tmp = __import__("workspace").temp_file(d, ".effort_", ".xlsx")
         os.close(fd)
         try:
             __import__("workspace").save_book(wb, tmp)

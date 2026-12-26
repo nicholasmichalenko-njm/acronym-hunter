@@ -12,7 +12,7 @@ file goes to the folder picked, or to a program's Program Documents; there the f
 document's own list (programdocs). Between an effort and a program the document takes the type picked, since their
 lists differ. The finds are laid in by the Acronym Finder's carry (acrcarry.lay_session): what the effort moved to has already
 decided stays. Rules only (No AI); nothing leaves the PC. No Qt."""
-import copy, os, shutil, tempfile
+import copy, os, shutil
 
 import acrdocpart as P
 from counted import s as _pl
@@ -248,7 +248,7 @@ def _finds(p, ddata, files, where, pics_to=None, tw=None):
     document's own workspace, whose folder ddata is, and where the program keeps its pictures' readings)."""
     import acrcarry as AC
     import workspace as W
-    tmp = tempfile.mkdtemp(prefix="moving-in-", dir=ddata)      # inside the effort's own data: nothing is left elsewhere
+    tmp = W.temp_folder(ddata, "moving-in-")      # inside the effort's own data: nothing is left elsewhere
     try:
         sess = {"results": p["results"], "last_scan": {"paths": []}}
         for k in P.TERM_KEYS + P.PLACE_KEYS:
