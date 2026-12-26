@@ -186,7 +186,7 @@ def reviewer_pdf(src, out, notes):
 
 
 def without(src, out, heading):
-    """src with one section taken out: its heading and everything up to the next heading of that level or above."""
+    """src with nothing left under this heading: each section that carries it goes, up to the next heading of its level or above."""
     d = docx.Document(src)
     level, gone, going = None, 0, False
     for x in list(d.iter_inner_content()):       # paragraphs and tables, in the order they stand

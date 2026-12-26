@@ -252,6 +252,7 @@ def app_tar(out):
 
 RUNNING = set()                                  # what this run has started and not yet seen end
 STOP = threading.Event()                         # Ctrl+C was pressed: no further session starts
+STARTING = threading.Lock()                      # a session is started and noted in one go, or Ctrl+C could miss it
 
 
 def end_all(p):
@@ -280,12 +281,13 @@ def one(s, out, corpus):
     shutil.copytree(corpus, files)
     t0, sessions = time.time(), []
     for n in range(len(s["sessions"])):
-        if STOP.is_set():
-            break
         a = [sys.executable, os.path.join(folder, "app", "tools", "pressure", "run.py"), "--session", s["id"], str(n), folder, files]
         with open(os.path.join(folder, "log%d.txt" % n), "w", encoding="utf-8") as log:
-            p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
-            RUNNING.add(p)
+            with STARTING:
+                if STOP.is_set():
+                    break
+                p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
+                RUNNING.add(p)
             try:
                 code = p.wait(s["limit"])
             except subprocess.TimeoutExpired:
@@ -395,7 +397,8 @@ def main():
                 print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
                 report(out, [old[i] for i in S if i in old])
         except KeyboardInterrupt:                # Ctrl+C: end what was started, and start nothing more
-            STOP.set()
+            with STARTING:
+                STOP.set()
             ex.shutdown(wait=False, cancel_futures=True)
             for p in list(RUNNING):
                 end_all(p)
