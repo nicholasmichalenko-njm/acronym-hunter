@@ -92,6 +92,15 @@ def forget(win, paths):
     return n
 
 
+def _waits(win):
+    """4.353.2 (open item D60): the watch adds nothing while documents are being added, a window waits for an answer, or
+    work runs under the cover. A second add started behind Add Documents closed the app or lost what was picked. What
+    it found is still there at the next check."""
+    from PySide6.QtWidgets import QApplication
+    from . import offthread as OT
+    return win.library_page.running() or QApplication.activeModalWidget() is not None or OT.busy(win)
+
+
 def came_in(win, found):
     """Add the files that came into the effort's folder, by themselves. Returns the paths it started on ([] when
     there are none, or the page is busy: the next check finds them again). A file tried once this session and not
@@ -109,7 +118,7 @@ def came_in(win, found):
     if not fresh:
         return []
     page = win.library_page
-    if page.lib is None or page.running():
+    if page.lib is None or _waits(win):
         return []
     import watch as WA
     prog = __import__("programs").holds(win.ws)          # 4.329.1: a program's folder holds its own documents, never the customer's
@@ -143,6 +152,8 @@ def follow(win, found):
         return []
     import watch as WA
     page = getattr(win, "library_page", None)
+    if page is not None and page.running():              # 4.353.2: the add writes the same list; the next check finds it again
+        return []
     try:
         lib, rec = win.watch_lib_rec()
         names = [d["name"] for p, d, _v, was in moved if WA.found_at(lib, rec, d["id"], p, was=was)]
@@ -154,6 +165,6 @@ def follow(win, found):
         win.status(f"{len(names)} document file{_pl(len(names))} moved, and the documents follow them: " + ", ".join(names[:4])
                    + ("..." if len(names) > 4 else ""))
         diag.activity("qt_watch_followed", n=len(names))
-        if page is not None and page.lib is not None and not page.running():
+        if page is not None and page.lib is not None:
             page.refresh()
     return names

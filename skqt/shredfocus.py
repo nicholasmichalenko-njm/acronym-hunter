@@ -130,9 +130,15 @@ def place_row(page):
     return True
 
 
+def _without(page):
+    """True when a piece not decided has never been through the suggestions (run_suggest keeps a record for each one)."""
+    return any(not it.get("decision") and it["id"] not in page.sg for it in page.M.items)
+
+
 def suggest_on(page):
-    """Suggestions always worked out, quietly (no strip): the pane shows the suggested type, Enter takes it."""
-    if page.R is None or page.cx is not None or page.sg_on:
+    """Suggestions always worked out, quietly (no strip): the pane shows the suggested type, Enter takes it.
+    4.353.2 (D59): pieces read since they were last worked out (a second document) get theirs too."""
+    if page.R is None or page.cx is not None or (page.sg_on and not _without(page)):
         return False
     try:
         page.sg_on = True

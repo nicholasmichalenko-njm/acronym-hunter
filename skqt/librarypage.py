@@ -53,6 +53,7 @@ class LibraryPage(QWidget):
         self.host = host
         self.lib = None
         self.worker = None
+        self._adding = False                         # 4.353.2 (D60): an add is between its jobs, with a window open
         self.cat = "all"
         self.folder = ""
         self.setObjectName("page")
@@ -839,7 +840,9 @@ class LibraryPage(QWidget):
 
     # ------------------------------------------------------------ bringing documents in
     def running(self):
-        return self.worker is not None
+        """An add is under way: its file window, the reading, the Add Documents window or the adding (4.353.2, D60: the
+        two windows count too, or the watch starts a second add behind them)."""
+        return self.worker is not None or self._adding
 
     def lock(self, busy):
         """While documents are read or added, nothing else changes the library (the job writes it)."""
@@ -883,7 +886,11 @@ class LibraryPage(QWidget):
                 self.host.status("Documents are being read: wait for it, or press Stop.")
             return None
         if paths is None:
-            paths, _ = QFileDialog.getOpenFileNames(self, "Add documents to the library", "", "Documents (*.docx *.pdf *.pptx *.xlsx *.txt *.doc *.xls *.ppt *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp);;Every file (*)")
+            self._adding = True
+            try:
+                paths, _ = QFileDialog.getOpenFileNames(self, "Add documents to the library", "", "Documents (*.docx *.pdf *.pptx *.xlsx *.txt *.doc *.xls *.ppt *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp);;Every file (*)")
+            finally:
+                self._adding = False
         if not paths:
             return None
         self.lib = DV.Library(self.lib.folder).load()     # 3.15.1: plan against the library as saved now, never a stale copy
@@ -904,7 +911,15 @@ class LibraryPage(QWidget):
         return self.worker
 
     def _planned(self, res):
+        """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
         self.worker = PR.let_go(self.worker)
+        self._adding = True
+        try:
+            self._ask_then_add(res)
+        finally:
+            self._adding = False
+
+    def _ask_then_add(self, res):
         if isinstance(res, DI.Spill):                   # 2.97.0: marked above CUI: stop, nothing copied
             self.lock(False)
             from .sensgate import spill_stop

@@ -7,7 +7,7 @@ Three routes, all from the same reading of the PDF:
 - a PDF's comments go into a Word file you already have (into_word): a dated copy of your file, never the file itself.
 A picture or a scanned PDF is read from its page copy with words (ocrpdf), made when it is missing.
 Rules only (No AI); nothing leaves the PC."""
-import datetime, json, os, shutil
+import datetime, json, os, re, shutil
 
 import redlinecopy as RC
 from counted import s as _pl
@@ -132,6 +132,35 @@ def _side_update(copy, **more):
     return side
 
 
+MADE_AS = "copy_sha256"        # on a sidecar: the prepared file as it was made, to tell one worked on since
+
+
+def _unused(out):
+    """out, or out with (2), (3)... when there is a file of that name."""
+    stem, ext = os.path.splitext(out)
+    n = 2
+    while os.path.exists(out):
+        out = f"{stem} ({n}){ext}"
+        n += 1
+    return out
+
+
+def _place(folder, name, **same):
+    """4.353.2 (open item D61): where a prepared file goes. A file there is never written over, so a second reviewer's
+    PDF, or work done in Word since, keeps its own: the new one gets (2). The one case made again in place is a file
+    nobody touched since it was made from the very same thing (same: what its sidecar must say)."""
+    first = os.path.join(folder, name)
+    stem = os.path.splitext(name)[0]
+    for c in RC.copies(folder):
+        b = os.path.splitext(os.path.basename(c))[0]
+        if b != stem and not re.fullmatch(re.escape(stem) + r" \(\d+\)", b):
+            continue
+        side = RC.sidecar(c) or {}
+        if side.get(MADE_AS) and all(side.get(k) == v for k, v in same.items()) and side[MADE_AS] == RC._sha(c):
+            return c
+    return _unused(first)
+
+
 def word_copy(path, folder):
     """4.228.0: a Word file marked To redline is redlined in a dated working copy in folder (the file itself is never
     changed), with the sidecar the checks read. Returns the same keys as redlinecopy.build."""
@@ -140,9 +169,7 @@ def word_copy(path, folder):
     out = os.path.join(folder, RC.copy_name(path))
     if os.path.abspath(out) == os.path.abspath(path):
         raise ValueError("This Word file is already today's working copy.")
-    n = 2
-    while os.path.exists(out):                     # a copy marked up today is never written over: Prepare again adds (2)
-        out = os.path.join(folder, RC.copy_name(path)[:-5] + f" ({n}).docx"); n += 1
+    out = _unused(out)                             # a copy marked up today is never written over: Prepare again adds (2)
     shutil.copyfile(path, out)
     paras = [p for p in CK.docx_paragraphs(out, reject=True) if p["text"].strip()]
     side = {"format": RC.FORMAT, "layout": "word", "source": os.path.basename(path), "source_sha256": RC._sha(path),
@@ -166,11 +193,9 @@ def prepare(path, folder, copies_folder="", layout=None, comments=True):
     pdf = page_form(path, copies_folder)
     if not pdf:
         raise ValueError("This picture has not been read yet.")
-    out = os.path.join(folder, RC.copy_name(path))
+    out = _place(folder, RC.copy_name(path), source_sha256=RC._sha(pdf))
     res = RC.build(pdf, out, name=os.path.basename(path), layout=layout, comments=comments)
-    more = _resource(path, pdf)
-    if more:
-        _side_update(out, **more)
+    _side_update(out, **_resource(path, pdf), **{MADE_AS: RC._sha(out)})
     return res
 
 
@@ -200,17 +225,18 @@ def into_word(path, docx, folder, copies_folder=""):
     doc = {"pages": d["pages"], "_out": ((set(d.get("skip") or ()) - set(force)) | set(extra))}
     pinned, stream = PC.pin(pdf, found, src, doc)
     os.makedirs(folder, exist_ok=True)
-    out = os.path.join(folder, into_name(docx))
-    if os.path.abspath(out) == os.path.abspath(docx):
+    into, sha = os.path.basename(docx), RC._sha(pdf)
+    out = _place(folder, into_name(docx), source_sha256=sha, into=into, into_sha256=RC._sha(docx))
+    if os.path.abspath(os.path.join(folder, into_name(docx))) == os.path.abspath(docx):
         raise ValueError("The Word file is already a prepared copy of today: pick the file it was made from.")
     clean = [p for p in CK.docx_paragraphs(docx, reject=True) if p["text"].strip()]
     shutil.copyfile(docx, out)
     recs = RM.apply(out, pinned, stream, src)
     have = {w for p in clean for w in p["text"].split()}
     words = [w for w in stream.words]
-    side = {"format": RC.FORMAT, "layout": "existing", "source": name, "source_sha256": RC._sha(pdf),
-            "made": datetime.datetime.now().isoformat(timespec="seconds"), "paragraphs": clean, "set_aside": [],
-            "comments": recs, "into": os.path.basename(docx)}
+    side = {"format": RC.FORMAT, "layout": "existing", "source": name, "source_sha256": sha,
+            "made": datetime.datetime.now().isoformat(timespec="microseconds"), "paragraphs": clean, "set_aside": [],
+            "comments": recs, "into": into, "into_sha256": RC._sha(docx), MADE_AS: RC._sha(out)}
     if os.path.abspath(pdf) != os.path.abspath(path):
         side["read_from"] = os.path.basename(pdf)
     with open(out + RC.SIDE, "w", encoding="utf-8") as f:
