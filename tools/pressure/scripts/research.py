@@ -7,11 +7,10 @@ import re
 import shutil
 import time
 
-import drafts_made as DM
 import papers_made as PM
-from blocks import add_documents, copy_review, decide, every_row, new_versions, page, rows, scan, shred, to_row
+from blocks import add_documents, copy_review, decide, every_row, new_versions, page, rows, scan
 from run import scenario
-from scripts.customer import L, RFP
+from scripts.customer import L
 from scripts.drafts import VOL, draft, with_section_l
 
 V2 = "A2614 Vol II Management - Red team.docx"
