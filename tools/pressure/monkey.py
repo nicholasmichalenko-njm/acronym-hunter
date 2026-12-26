@@ -1,6 +1,6 @@
 """Random use of the real app: buttons pressed out of order, in the middle of a task, with files a person could pick.
 
-    python tools/pressure/monkey.py --corpus FOLDER --out FOLDER --seeds 1-8 --steps 400 [--jobs 3] [--big 1100x700]
+    python tools/pressure/monkey.py --corpus FOLDER --out FOLDER --seeds 1-8 --steps 400 [--jobs 3]
     python tools/pressure/monkey.py --corpus FOLDER --out FOLDER --replay FOLDER/seed3/walk.json
 
 Every action is written down before it is done, so a crash, an error or a freeze can be played back from its walk. The
@@ -50,6 +50,10 @@ def choose(ui, rnd):
         return ["at", rnd.randint(250, 1450), rnd.randint(60, 900), rnd.random() < 0.3]
     kinds = sorted({k for k, _t in parts if k not in ("label", "status", "text")} or {"label"})
     k = rnd.choice(kinds + [z for z in kinds if z == "button"] * 2)
+    if k == "chooser":                           # the item is picked here, so the walk file has it and a replay takes the same
+        now = rnd.choice([t for z, t in parts if z == k])
+        items = ui.ask(lambda: [w.itemText(i) for w in [ui._combo(now, None)] if w is not None for i in range(w.count())])
+        return ["choose", now, rnd.choice(items)] if items else ["key", "Escape"]
     return ["click", k, rnd.choice([t for z, t in parts if z == k]), k == "row" and rnd.random() < 0.3, k == "row" and rnd.random() < 0.2]
 
 
@@ -65,10 +69,8 @@ def act(r, a):
         ui.type(a[2], a[1])
     elif a[0] == "at":
         ui.click_at(a[1], a[2], right=a[3])
-    elif a[1] == "chooser":
-        items = ui.ask(lambda: [w.itemText(i) for w in [ui._combo(a[2], None)] if w is not None for i in range(w.count())])
-        if items:
-            ui.choose(a[2], items[r.rnd.randrange(len(items))] if len(a) < 6 else a[5])
+    elif a[0] == "choose":
+        ui.choose(a[1], a[2])
     else:
         ui.click(a[2], kind=a[1], right=a[3], double=a[4], seconds=1)
 
@@ -125,12 +127,11 @@ def one(seed, a, out, corpus):
     cmd = [sys.executable, os.path.join(folder, "app", "tools", "pressure", "monkey.py"), "--session", folder, os.path.join(folder, "Test Files"),
            str(seed), str(a.steps), os.path.abspath(a.replay) if a.replay else ""]
     with open(os.path.join(folder, "log.txt"), "w", encoding="utf-8") as log:
-        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=folder)
+        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
         try:
             code = p.wait(a.steps * 6 + 120)
         except subprocess.TimeoutExpired:
-            p.kill()
-            p.wait()
+            R.end_all(p)
             code = "never finished"
     shutil.rmtree(os.path.join(folder, "app"), ignore_errors=True)
     shutil.rmtree(os.path.join(folder, "Test Files"), ignore_errors=True)
