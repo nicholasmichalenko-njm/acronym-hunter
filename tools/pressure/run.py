@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 import traceback
 
@@ -249,6 +250,10 @@ def app_tar(out):
     return p
 
 
+RUNNING = set()                                  # what this run has started and not yet seen end
+STOP = threading.Event()                         # Ctrl+C was pressed: no further session starts
+
+
 def end_all(p):
     """End the program started here and what it started itself (a page maker still at work), nothing else."""
     if os.name == "nt":
@@ -259,7 +264,10 @@ def end_all(p):
             os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-    p.wait()
+    try:
+        p.wait(30)
+    except subprocess.TimeoutExpired:            # Windows would not end the tree: the program itself, then go on without it
+        p.kill()
 
 
 def one(s, out, corpus):
@@ -272,14 +280,19 @@ def one(s, out, corpus):
     shutil.copytree(corpus, files)
     t0, sessions = time.time(), []
     for n in range(len(s["sessions"])):
+        if STOP.is_set():
+            break
         a = [sys.executable, os.path.join(folder, "app", "tools", "pressure", "run.py"), "--session", s["id"], str(n), folder, files]
         with open(os.path.join(folder, "log%d.txt" % n), "w", encoding="utf-8") as log:
             p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
+            RUNNING.add(p)
             try:
                 code = p.wait(s["limit"])
             except subprocess.TimeoutExpired:
                 end_all(p)
                 code = "over %d s" % s["limit"]
+            finally:
+                RUNNING.discard(p)
         end = read(os.path.join(folder, "end%d.json" % n), {})
         ses = read(os.path.join(folder, "session%d" % n, "session.json"), {})
         sessions.append({"code": code, "end": end, "killed": ses.get("killed", False), "errors": ses.get("errors", []),
@@ -369,17 +382,24 @@ def main():
     app_tar(out)
     failed = []
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
-        jobs = {ex.submit(one, S[i], out, os.path.abspath(a.corpus)): i for i in ids}
-        for j in concurrent.futures.as_completed(jobs):
-            try:
-                v = j.result()
-            except Exception:                    # noqa: BLE001  one that cannot start does not stop the rest
-                print("%-5s could not be started\n%s" % (jobs[j], traceback.format_exc()), flush=True)
-                failed.append(jobs[j])
-                continue
-            old[v["id"]] = v
-            print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
-            report(out, [old[i] for i in S if i in old])
+        try:
+            jobs = {ex.submit(one, S[i], out, os.path.abspath(a.corpus)): i for i in ids}
+            for j in concurrent.futures.as_completed(jobs):
+                try:
+                    v = j.result()
+                except Exception:                    # noqa: BLE001  one that cannot start does not stop the rest
+                    print("%-5s could not be started\n%s" % (jobs[j], traceback.format_exc()), flush=True)
+                    failed.append(jobs[j])
+                    continue
+                old[v["id"]] = v
+                print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
+                report(out, [old[i] for i in S if i in old])
+        except KeyboardInterrupt:                # Ctrl+C: end what was started, and start nothing more
+            STOP.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            for p in list(RUNNING):
+                end_all(p)
+            raise
     print("results: " + os.path.join(out, "results.md") + (". Not run: " + ", ".join(failed) if failed else ""))
     return 1 if failed else 0
 

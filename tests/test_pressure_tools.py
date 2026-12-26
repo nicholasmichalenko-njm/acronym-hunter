@@ -25,6 +25,10 @@ S = run.load()
 ok("every scenario script loads", len(S) >= 69)
 ok("the workbook's words have every script and a step that must hold", len(describe.scenarios()) == len(S)
    and all(any(st["must"] for st in s["steps"]) for s in describe.scenarios()))
+tree = describe.ast.parse("def a(r):\n    b(r)\ndef b(r):\n    r.check('x', 1)\ndef s(r):\n    a(r)\n    a(r)\n")
+fns = {f.name: f for f in tree.body}
+ok("a check inside a helper's helper is in the workbook, once", sum(isinstance(x, describe.ast.Call) and getattr(x.func, "attr", "") == "check"
+                                                                   for x in describe._all(fns["s"], fns)) == 1)
 ok("every scenario has a title and a session", all(s["title"] and s["sessions"] for s in S.values()))
 
 one = {"crash": False, "late": False, "errors": [], "freezes": [], "killed": False}

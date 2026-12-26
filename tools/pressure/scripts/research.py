@@ -8,7 +8,8 @@ import shutil
 import time
 
 import papers_made as PM
-from blocks import add_documents, copy_review, decide, every_row, new_versions, page, rows, scan
+from blocks import add_documents, copy_review, decide, every_row, new_versions, page, rows, scan, to_row
+from drive import StepFailed
 from run import scenario
 from scripts.customer import L
 from scripts.drafts import VOL, draft, with_section_l
@@ -39,6 +40,18 @@ def start(r, marked=False):
     matrix_in(r)
 
 
+def after(text, words):
+    """What follows the last place these words stand; nothing when they are not there."""
+    return text.rpartition(words)[2] if words in text else ""
+
+
+def beside(ui, words):
+    """The cell to the right of this one, read on the screen: every_row gives a repeated word once only."""
+    to_row(ui, words)
+    now = rows(ui)
+    return (now[now.index(words) + 1:] or [""])[0]
+
+
 def report(r):
     """Submission Check on the newest drafts, its report read to the end."""
     ui = r.ui
@@ -50,7 +63,9 @@ def report(r):
     got = " | ".join(every_row(ui, "The deliverables list"))         # the report alone, not the volumes above it
     for i in range(0, len(got), 3000):
         r.note("The report, part %d" % (i // 3000 + 1), got[i:i + 3000])
-    ui.wheel(-400, next(x for x in reversed(rows(ui)) if len(x) > 1))     # back to its top, for a click on a line
+    last = next((x for x in reversed(rows(ui)) if len(x) > 1), None)
+    if last:
+        ui.wheel(-400, last)                     # back to its top, for a click on a line
     return got
 
 
@@ -133,7 +148,7 @@ def w12(r):
         ui.settle()
         got = all_words(r).split("PDFs checked")[-1]
         r.note("What the package check says now", got)
-        r.check("The wrong name is said now", "NOIA-26-R-0042" in got.split(bad["wrong name"])[-1], got, "it lacks NOIA-26-R-0042")
+        r.check("The wrong name is said now", "NOIA-26-R-0042" in after(got, bad["wrong name"]), got, "it lacks NOIA-26-R-0042")
         r.check("The wrongly named file still counts as Volume III", "(missing)" not in got, got, "no volume said to be missing: Vol 3 is Volume III")
     with r.step("One screen says what is ready, what is wrong and how long is left"):
         got = report(r)
@@ -182,8 +197,8 @@ def w14(r):
         in_volume(r, three, "Volume III:")
     with r.step("Submission Check says where it was asked for"):
         got = report(r)
-        three_ = got.split("Vol III Past Performance - Gold team")[-1]
-        r.check("Volume II is said to lack Key Personnel", "Key Personnel" in got.split("Vol II Management - Red team")[-1].split("Vol III")[0], got,
+        three_ = after(got, "Vol III Past Performance - Gold team")
+        r.check("Volume II is said to lack Key Personnel", "Key Personnel" in after(got, "Vol II Management - Red team").split("Vol III")[0], got,
                 "L.6.2 Key Personnel not in the volume")
         r.check("Volume III's lines say Key Personnel belongs in Volume II", "Key Personnel" in three_ and "Volume II:" in three_, three_,
                 "Key Personnel is asked for in Volume II (L.6.2)")
@@ -501,7 +516,7 @@ def w22(r):
         got = " | ".join(every_row(ui, "Executive Summary")) if "Executive Summary" in rows(ui) else all_words(r)
         r.note("Status", got)
         for h in ("Night Shift Plan", "Hatch Plan"):
-            r.check("It is not called finished: " + h, h in got, got, h + ", under way")
+            r.check("It is not called finished: " + h, beside(ui, h) == "Under way", beside(ui, h), h + ", under way")
     with r.step("Submission Check finds the words left in"):
         got = report(r)
         says(r, "It counts the placeholders: the draft's own one and these two", ["3 placeholders"], "3 placeholders", got)
@@ -549,10 +564,9 @@ def by_itself(r, seconds=190):
         return " ".join(x.text() for w in ui.app.topLevelWidgets() if hasattr(w, "statusBar") for x in w.findChildren(QLabel) if x.isVisible())
     while time.time() < end:
         if re.search(r"(Reading|Adding) \d+ document", ui.ask(line)):
-            return True
+            return
         time.sleep(0.02)
-    r.note("The moment was missed: the app had read the files before the window opened, so this try says nothing")
-    return False
+    raise StepFailed("The moment was missed: the app had read the files before the window opened, so this try says nothing")
 
 
 def saved_beside(r):

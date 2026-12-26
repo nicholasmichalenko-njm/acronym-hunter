@@ -22,13 +22,15 @@ def words(n):
     return "(...)"
 
 
-def _all(node, here):
-    """Everything in this step, with what the script file's own helpers check when the step calls them."""
+def _all(node, here, seen=None):
+    """Everything in this step, with what the script file's own helpers check when the step calls them, each helper once."""
+    seen = set() if seen is None else seen
     for x in ast.walk(node):
         yield x
         fn = here.get(getattr(x.func, "id", "")) if isinstance(x, ast.Call) else None
-        if fn is not None and fn.name != "says":
-            yield from ast.walk(fn)
+        if fn is not None and fn.name != "says" and fn.name not in seen:
+            seen.add(fn.name)
+            yield from _all(fn, here, seen)
 
 
 def scenarios():
