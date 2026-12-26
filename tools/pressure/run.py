@@ -8,6 +8,8 @@ test files, so no scenario can spoil another and a rerun starts clean. A scenari
 is its own process, so a forced close is a real one. A session writes what it did after every step, so a crash still
 leaves its steps, and a session that ends on its own is reported as a crash.
 
+It needs the app's requirements, and python-docx, Pillow, openpyxl and pypdf for the test papers (pypdf is not in the app).
+
 FOLDER/results.json has every check: pass, differs, could not (the step cannot be done from the screen), crash, error,
 freeze. FOLDER/results.md is the same to read. --out must be new or a folder this script made. Development only."""
 import argparse
@@ -18,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 import traceback
 
@@ -194,8 +197,10 @@ def child(sid, n, folder, corpus):
             end["done"] = True
         except drive.StepFailed as e:
             end["stopped"] = str(e)
-        except drive.Stopped:
-            end["done"] = True
+        except drive.Stopped:                    # it closed: asked to, by the script's last step, or by itself
+            last = ui.log[-1] if ui.log else {}
+            end.update({"done": True} if last.get("do") == "close" else
+                       {"stopped": "Stationkeeper closed by itself after: %s %s" % (last.get("do", ""), last.get("on", ""))})
         except Exception:                        # noqa: BLE001  the script's own fault
             end["script"] = traceback.format_exc()
         write(os.path.join(folder, "end%d.json" % n), end)
@@ -247,6 +252,27 @@ def app_tar(out):
     return p
 
 
+RUNNING = set()                                  # what this run has started and not yet seen end
+STOP = threading.Event()                         # Ctrl+C was pressed: no further session starts
+STARTING = threading.Lock()                      # a session is started and noted in one go, or Ctrl+C could miss it
+
+
+def end_all(p):
+    """End the program started here and what it started itself (a page maker still at work), nothing else."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+    else:
+        import signal
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    try:
+        p.wait(30)
+    except subprocess.TimeoutExpired:            # Windows would not end the tree: the program itself, then go on without it
+        p.kill()
+
+
 def one(s, out, corpus):
     folder = os.path.join(out, s["id"])
     shutil.rmtree(folder, ignore_errors=True)
@@ -259,13 +285,18 @@ def one(s, out, corpus):
     for n in range(len(s["sessions"])):
         a = [sys.executable, os.path.join(folder, "app", "tools", "pressure", "run.py"), "--session", s["id"], str(n), folder, files]
         with open(os.path.join(folder, "log%d.txt" % n), "w", encoding="utf-8") as log:
-            p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder)
+            with STARTING:
+                if STOP.is_set():
+                    break
+                p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
+                RUNNING.add(p)
             try:
                 code = p.wait(s["limit"])
             except subprocess.TimeoutExpired:
-                p.kill()                         # only the program started here
-                p.wait()
+                end_all(p)
                 code = "over %d s" % s["limit"]
+            finally:
+                RUNNING.discard(p)
         end = read(os.path.join(folder, "end%d.json" % n), {})
         ses = read(os.path.join(folder, "session%d" % n, "session.json"), {})
         sessions.append({"code": code, "end": end, "killed": ses.get("killed", False), "errors": ses.get("errors", []),
@@ -292,7 +323,7 @@ def verdict(v):
         return "never finished"
     if any(x["errors"] for x in ses):
         return "error"
-    if any(x["end"].get("stopped") for x in ses):
+    if any(x["end"].get("stopped") or not x["end"] and not x["killed"] for x in ses):
         return "stopped"
     return next((k for k in ("could not", "differs") if k in c), "freeze" if any(f["step"] for x in ses for f in x["freezes"]) else "pass")
 
@@ -355,17 +386,25 @@ def main():
     app_tar(out)
     failed = []
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
-        jobs = {ex.submit(one, S[i], out, os.path.abspath(a.corpus)): i for i in ids}
-        for j in concurrent.futures.as_completed(jobs):
-            try:
-                v = j.result()
-            except Exception:                    # noqa: BLE001  one that cannot start does not stop the rest
-                print("%-5s could not be started\n%s" % (jobs[j], traceback.format_exc()), flush=True)
-                failed.append(jobs[j])
-                continue
-            old[v["id"]] = v
-            print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
-            report(out, [old[i] for i in S if i in old])
+        try:
+            jobs = {ex.submit(one, S[i], out, os.path.abspath(a.corpus)): i for i in ids}
+            for j in concurrent.futures.as_completed(jobs):
+                try:
+                    v = j.result()
+                except Exception:                    # noqa: BLE001  one that cannot start does not stop the rest
+                    print("%-5s could not be started\n%s" % (jobs[j], traceback.format_exc()), flush=True)
+                    failed.append(jobs[j])
+                    continue
+                old[v["id"]] = v
+                print("%-5s %-14s %4d s  %s" % (v["id"], verdict(v), v["seconds"], v["title"]), flush=True)
+                report(out, [old[i] for i in S if i in old])
+        except KeyboardInterrupt:                # Ctrl+C: end what was started, and start nothing more
+            with STARTING:
+                STOP.set()
+            ex.shutdown(wait=False, cancel_futures=True)
+            for p in list(RUNNING):
+                end_all(p)
+            raise
     print("results: " + os.path.join(out, "results.md") + (". Not run: " + ", ".join(failed) if failed else ""))
     return 1 if failed else 0
 

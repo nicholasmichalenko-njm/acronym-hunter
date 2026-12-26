@@ -221,6 +221,9 @@ def every_row(ui, on, stop=None, pages=200):
             return seen
         if now == was:
             return seen
+        new = [x for x in now if was is not None and x not in was and len(x) > 1 and now.count(x) == 1]
+        if new:                                          # a row that just came up is in the list being scrolled: stay with it
+            on = new[-1]
         was = now
         at = next((x for x in now if x == on), None) or next((x for x in now if len(x) > 1), None)
         if at is None:

@@ -67,6 +67,7 @@ class Ui:
         os.makedirs(out, exist_ok=True)
         self.log, self.errors, self.freezes, self.opened = [], [], [], []
         self.n, self.standins, self._held = 0, [], []
+        self._typed = None                           # the field last typed in
         self.app = self.poster = None
         self._beat = time.time()
         self.closed = threading.Event()
@@ -493,6 +494,7 @@ class Ui:
                     QTest.mouseClick(w.viewport() if hasattr(w, "viewport") else w, Qt.LeftButton)
                 if w is None:
                     return "the cursor is nowhere"
+                self._typed = w
                 if clear:
                     QTest.keyClick(w, Qt.Key_A, Qt.ControlModifier)
                     QTest.keyClick(w, Qt.Key_Delete)
@@ -527,10 +529,17 @@ class Ui:
         k = getattr(Qt, "Key_" + bits[-1])
 
         def run():
-            w = self.app.focusWidget() or self._top()
+            w = self.app.focusWidget()
+            if w is None or not w.isVisible():       # off screen, a chooser's closed list can still hold the focus
+                w = self._typed if self._typed_on() else self._top()
             QTest.keyClick(w, k, mod)
         self.tell(run)
         time.sleep(0.05)
+
+    def _typed_on(self):
+        """The field last typed in is still on the screen."""
+        import shiboken6
+        return self._typed is not None and shiboken6.isValid(self._typed) and self._typed.isVisible()
 
     def key(self, name):
         self._step("press", name, lambda: self._key(name))
