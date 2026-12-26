@@ -8,6 +8,8 @@ test files, so no scenario can spoil another and a rerun starts clean. A scenari
 is its own process, so a forced close is a real one. A session writes what it did after every step, so a crash still
 leaves its steps, and a session that ends on its own is reported as a crash.
 
+It needs the app's requirements, and python-docx, Pillow, openpyxl and pypdf for the test papers (pypdf is not in the app).
+
 FOLDER/results.json has every check: pass, differs, could not (the step cannot be done from the screen), crash, error,
 freeze. FOLDER/results.md is the same to read. --out must be new or a folder this script made. Development only."""
 import argparse

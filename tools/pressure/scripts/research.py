@@ -19,6 +19,7 @@ V3 = "A2614 Vol III Past Performance - Gold team.docx"
 V5 = "A2614 Vol V Contract Documentation - draft.docx"
 FINAL = "_VolI.pdf"
 WALL = "Wall of Truth"
+BESIDE = "Stress - 340 page"
 
 
 def all_words(r, on=None):
@@ -554,9 +555,10 @@ def set_pdf(r, path):
     ui.settle()
 
 
-def by_itself(r, seconds=190):
-    """Wait, with a window of the person's open, until the app starts to add a file by itself (its panel says so).
-    It looks when a page is opened and every 3 minutes."""
+def by_itself(r, seconds=200):
+    """Wait, with a window of the person's open, for the app to add a file by itself (its panel says so). It looks when a
+    page is opened and every 3 minutes. True: it started one behind the window. False: it held back the whole time, as it
+    should since 4.353.2 (D60); kept() then sees that the colleague's files come in afterwards, or the try proves nothing."""
     ui, end = r.ui, time.time() + seconds
 
     def line():
@@ -564,9 +566,11 @@ def by_itself(r, seconds=190):
         return " ".join(x.text() for w in ui.app.topLevelWidgets() if hasattr(w, "statusBar") for x in w.findChildren(QLabel) if x.isVisible())
     while time.time() < end:
         if re.search(r"(Reading|Adding) \d+ document", ui.ask(line)):
-            return
+            r.note("The app started to add a file behind the open window")
+            return True
         time.sleep(0.02)
-    raise StepFailed("The moment was missed: the app had read the files before the window opened, so this try says nothing")
+    r.note("The app started nothing by itself in %d seconds with the window open" % seconds)
+    return False
 
 
 def saved_beside(r):
@@ -576,9 +580,18 @@ def saved_beside(r):
         shutil.copy(r.f(n), into)
 
 
-def kept(r):
+def not_yet_in(r):
+    """The colleague's files are not in the list when the person's window opens: else the moment is gone."""
+    if r.ui.has(BESIDE, part=True):
+        raise StepFailed("The moment was missed: the app had read the files before the window opened, so this try says nothing")
+
+
+def kept(r, started):
     ui = r.ui
     page(ui, "Documents")
+    if not started:
+        ui.wait_for(BESIDE, 260, part=True)
+        r.check("What the app held back comes in once the window is closed", True, "listed on Documents", "the colleague's files")
     ui.wait_for("Reading 1 document", 90, gone=True)
     ui.settle()
     got = all_words(r)
@@ -588,7 +601,7 @@ def kept(r):
     r.check("Submission Check knows the draft", "Vol II Management" in r.read(), r.read(), "the volume listed")
 
 
-@scenario("N10", "The app adds a file by itself while the person picks one to add", 300)
+@scenario("N10", "The app adds a file by itself while the person picks one to add", 900)
 def n10(r):
     """Found while W19 was tried: the app closed. A fault to repeat, not one of the twelve."""
     ui = r.ui
@@ -596,8 +609,9 @@ def n10(r):
         with_section_l(r)
         saved_beside(r)
         page(ui, "Documents")
+        not_yet_in(r)
         ui.click("Add Documents...")
-        by_itself(r)
+        r.keep(started=by_itself(r))
         ui.pick_files(r.f(V2))
         ui.wait_for("Add 1 Document", 90)
         ui.choose("No Type", "Deliverable Draft", part=True)
@@ -605,10 +619,10 @@ def n10(r):
         ui.click("Add 1 Document", part=True, seconds=20)
         ui.settle()
     with r.step("The draft is there as it was filled in"):
-        kept(r)
+        kept(r, r.kept["started"])
 
 
-@scenario("N11", "The app adds a file by itself while the person fills in Add Documents", 300)
+@scenario("N11", "The app adds a file by itself while the person fills in Add Documents", 900)
 def n11(r):
     """Found while W13 and W14 were tried: the app closed once, and once the type, volume and folder were lost."""
     ui = r.ui
@@ -616,13 +630,14 @@ def n11(r):
         with_section_l(r)
         saved_beside(r)
         page(ui, "Documents")
+        not_yet_in(r)
         ui.click("Add Documents...")
         ui.pick_files(r.f(V2))
         ui.wait_for("Add 1 Document", 90)
         ui.choose("No Type", "Deliverable Draft", part=True)
         ui.choose("Pick a volume", "Volume II:", part=True)
-        by_itself(r)
+        r.keep(started=by_itself(r))
         ui.click("Add 1 Document", part=True, seconds=20)
         ui.settle()
     with r.step("The draft is there as it was filled in"):
-        kept(r)
+        kept(r, r.kept["started"])
