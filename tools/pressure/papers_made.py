@@ -6,6 +6,7 @@ import shutil
 
 import docx
 from docx.shared import Pt
+from docx.text.paragraph import Paragraph
 
 BODY = ("The crew loads, weighs and seals each pallet before the hatch closes, and the lead signs the record the same day so "
         "that the next shift can start without a question.")
@@ -188,15 +189,15 @@ def without(src, out, heading):
     """src with one section taken out: its heading and everything up to the next heading of that level or above."""
     d = docx.Document(src)
     level, gone, going = None, 0, False
-    for p in list(d.paragraphs):
-        if p.style.name.startswith("Heading"):
-            n = int(p.style.name.split()[-1])
-            if p.text.strip() == heading:
+    for x in list(d.iter_inner_content()):       # paragraphs and tables, in the order they stand
+        if isinstance(x, Paragraph) and x.style.name.startswith("Heading"):
+            n = int(x.style.name.split()[-1])
+            if x.text.strip() == heading:
                 level, going = n, True
             elif going and n <= level:
                 going = False
         if going:
-            p._element.getparent().remove(p._element)
+            x._element.getparent().remove(x._element)
             gone += 1
     if not gone:
         raise ValueError("no heading: " + heading)

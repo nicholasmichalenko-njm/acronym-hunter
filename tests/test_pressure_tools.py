@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "pressure"))
 import describe
 import drive
 import monkey
+import papers_made
 import hands
 import run
 import slotcheck
@@ -54,6 +55,17 @@ ok("a random walk writes down the item it picks, for the replay", any(p[0] == "c
    and not any(p[:2] == ["click", "chooser"] for p in picks))
 
 with tempfile.TemporaryDirectory() as d:
+    w = papers_made.docx.Document()
+    w.add_heading("One", 1)
+    w.add_table(1, 1).cell(0, 0).text = "goes"
+    w.add_heading("Two", 1)
+    w.add_table(1, 1).cell(0, 0).text = "stays"
+    w.save(os.path.join(d, "w.docx"))
+    papers_made.without(os.path.join(d, "w.docx"), os.path.join(d, "x.docx"), "One")
+    w = papers_made.docx.Document(os.path.join(d, "x.docx"))
+    ok("a section taken out takes its tables too", [t.cell(0, 0).text for t in w.tables] == ["stays"] and [p.text for p in w.paragraphs] == ["Two"])
+    os.remove(os.path.join(d, "w.docx"))
+    os.remove(os.path.join(d, "x.docx"))
     def refused(fn):
         try:
             fn()
