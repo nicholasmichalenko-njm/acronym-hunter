@@ -5,7 +5,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools", "pressure"))
+import describe
 import drive
+import monkey
 import hands
 import run
 import slotcheck
@@ -20,8 +22,32 @@ def ok(name, cond):
 
 
 S = run.load()
-ok("every scenario script loads", len(S) >= 45)
+ok("every scenario script loads", len(S) >= 69)
+ok("the workbook's words have every script and a step that must hold", len(describe.scenarios()) == len(S)
+   and all(any(st["must"] for st in s["steps"]) for s in describe.scenarios()))
 ok("every scenario has a title and a session", all(s["title"] and s["sessions"] for s in S.values()))
+
+one = {"crash": False, "late": False, "errors": [], "freezes": [], "killed": False}
+ok("a session that wrote no end is not a pass", run.verdict({"checks": [], "sessions": [dict(one, end={})]}) == "stopped")
+ok("a session ended on purpose is a pass", run.verdict({"checks": [], "sessions": [dict(one, end={}, killed=True)]}) == "pass")
+ok("an app that closed by itself is not a pass", run.verdict({"checks": [], "sessions": [dict(one, end={"stopped": "closed by itself"})]}) == "stopped")
+
+
+class Chooser:
+    """A screen with one chooser on it."""
+    def ask(self, fn):
+        return None if fn == self._file_window else ["First", "Second"]
+
+    def _file_window(self):
+        return None
+
+    def screen(self):
+        return [("chooser", "Every type", True)]
+
+
+picks = [monkey.choose(Chooser(), monkey.random.Random(n)) for n in range(60)]
+ok("a random walk writes down the item it picks, for the replay", any(p[0] == "choose" and p[2] in ("First", "Second") for p in picks)
+   and not any(p[:2] == ["click", "chooser"] for p in picks))
 
 with tempfile.TemporaryDirectory() as d:
     def refused(fn):

@@ -153,3 +153,66 @@ def package(src, folder, offeror="Meridian Orbital Systems"):
     big = good % "II"
     w.write(os.path.join(folder, big))
     return {"wrong name": wrong, "too large": big}
+
+
+def reviewer_pdf(src, out, notes):
+    """The PDF src with one reviewer's notes alone, over the words they mark: [(who, the words, the note)]."""
+    import pypdfium2 as P
+    from pypdf.annotations import Highlight
+    from pypdf.generic import ArrayObject, FloatObject, NameObject, TextStringObject
+    d = P.PdfDocument(src)
+    r, w = _pdf(src)
+    w.append(r)
+    w.remove_annotations(None)
+    for who, words, note in notes:
+        for i in range(len(d)):
+            tp = d[i].get_textpage()
+            hit = tp.search(words).get_next()
+            if hit is None:
+                continue
+            boxes = [tp.get_rect(n) for n in range(tp.count_rects(*hit))]
+            quads = ArrayObject([FloatObject(v) for x1, y1, x2, y2 in boxes for v in (x1, y2, x2, y2, x1, y1, x2, y1)])
+            a = Highlight(rect=(min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)),
+                          quad_points=quads)
+            a[NameObject("/Contents")], a[NameObject("/T")] = TextStringObject(note), TextStringObject(who)
+            w.add_annotation(page_number=i, annotation=a)
+            break
+        else:
+            raise ValueError("not in the PDF: " + words)
+    d.close()
+    w.write(out)
+    return out
+
+
+def without(src, out, heading):
+    """src with one section taken out: its heading and everything up to the next heading of that level or above."""
+    d = docx.Document(src)
+    level, gone, going = None, 0, False
+    for p in list(d.paragraphs):
+        if p.style.name.startswith("Heading"):
+            n = int(p.style.name.split()[-1])
+            if p.text.strip() == heading:
+                level, going = n, True
+            elif going and n <= level:
+                going = False
+        if going:
+            p._element.getparent().remove(p._element)
+            gone += 1
+    if not gone:
+        raise ValueError("no heading: " + heading)
+    d.save(out)
+    return gone
+
+
+def commenters(folder):
+    """{Word file: the names its comments and tracked changes carry} for every redline copy under folder."""
+    import re
+    import zipfile
+    out = {}
+    for d, _dirs, names in os.walk(folder):
+        for n in names:
+            if n.endswith(".docx") and "redline" in n.lower():
+                with zipfile.ZipFile(os.path.join(d, n)) as z:
+                    t = "".join(z.read(x).decode("utf-8", "replace") for x in z.namelist() if x in ("word/comments.xml", "word/document.xml"))
+                out[n] = sorted(set(re.findall(r'w:author="([^"]*)"', t)))
+    return out

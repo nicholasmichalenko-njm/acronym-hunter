@@ -194,8 +194,10 @@ def child(sid, n, folder, corpus):
             end["done"] = True
         except drive.StepFailed as e:
             end["stopped"] = str(e)
-        except drive.Stopped:
-            end["done"] = True
+        except drive.Stopped:                    # it closed: asked to, by the script's last step, or by itself
+            last = ui.log[-1] if ui.log else {}
+            end.update({"done": True} if last.get("do") == "close" else
+                       {"stopped": "Stationkeeper closed by itself after: %s %s" % (last.get("do", ""), last.get("on", ""))})
         except Exception:                        # noqa: BLE001  the script's own fault
             end["script"] = traceback.format_exc()
         write(os.path.join(folder, "end%d.json" % n), end)
@@ -247,6 +249,19 @@ def app_tar(out):
     return p
 
 
+def end_all(p):
+    """End the program started here and what it started itself (a page maker still at work), nothing else."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+    else:
+        import signal
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    p.wait()
+
+
 def one(s, out, corpus):
     folder = os.path.join(out, s["id"])
     shutil.rmtree(folder, ignore_errors=True)
@@ -259,12 +274,11 @@ def one(s, out, corpus):
     for n in range(len(s["sessions"])):
         a = [sys.executable, os.path.join(folder, "app", "tools", "pressure", "run.py"), "--session", s["id"], str(n), folder, files]
         with open(os.path.join(folder, "log%d.txt" % n), "w", encoding="utf-8") as log:
-            p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder)
+            p = subprocess.Popen(a, stdout=log, stderr=subprocess.STDOUT, cwd=folder, start_new_session=True)
             try:
                 code = p.wait(s["limit"])
             except subprocess.TimeoutExpired:
-                p.kill()                         # only the program started here
-                p.wait()
+                end_all(p)
                 code = "over %d s" % s["limit"]
         end = read(os.path.join(folder, "end%d.json" % n), {})
         ses = read(os.path.join(folder, "session%d" % n, "session.json"), {})
@@ -292,7 +306,7 @@ def verdict(v):
         return "never finished"
     if any(x["errors"] for x in ses):
         return "error"
-    if any(x["end"].get("stopped") for x in ses):
+    if any(x["end"].get("stopped") or not x["end"] and not x["killed"] for x in ses):
         return "stopped"
     return next((k for k in ("could not", "differs") if k in c), "freeze" if any(f["step"] for x in ses for f in x["freezes"]) else "pass")
 

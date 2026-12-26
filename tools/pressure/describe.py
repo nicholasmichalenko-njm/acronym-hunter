@@ -22,6 +22,15 @@ def words(n):
     return "(...)"
 
 
+def _all(node, here):
+    """Everything in this step, with what the script file's own helpers check when the step calls them."""
+    for x in ast.walk(node):
+        yield x
+        fn = here.get(getattr(x.func, "id", "")) if isinstance(x, ast.Call) else None
+        if fn is not None and fn.name != "says":
+            yield from ast.walk(fn)
+
+
 def scenarios():
     out = {}
     for f in sorted(os.listdir(os.path.join(HERE, "scripts"))):
@@ -33,6 +42,7 @@ def scenarios():
             deco = next((d for d in getattr(fn, "decorator_list", []) if isinstance(d, ast.Call) and getattr(d.func, "id", "") == "scenario"), None)
             if deco is None:
                 continue
+            here = {x.name: x for x in tree.body if isinstance(x, ast.FunctionDef) and not x.decorator_list}
             sid, title = words(deco.args[0]), words(deco.args[1])
             s = out.setdefault(sid, {"id": sid, "title": title, "script": "tools/pressure/scripts/" + f, "sessions": 0, "steps": []})
             s["sessions"] += 1
@@ -45,7 +55,9 @@ def scenarios():
                 if not (isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "step"):
                     continue
                 must, keys = [], []
-                for x in ast.walk(w):
+                for x in _all(w, here):
+                    if isinstance(x, ast.Call) and getattr(x.func, "id", "") == "says" and len(x.args) > 1:
+                        must.append(words(x.args[1]))            # research.py's own short form
                     if isinstance(x, ast.Call) and getattr(x.func, "attr", "") in ("check", "same", "shows", "note") \
                             and getattr(x.func.value, "id", "") == "r":
                         kind, a = x.func.attr, x.args

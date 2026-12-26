@@ -36,7 +36,7 @@ def pairs(folder):
             wired = name == "connect" and isinstance(fn.value, ast.Attribute) and fn.value.attr in ("clicked", "triggered")
             if not wired and name not in MAKERS:
                 continue
-            for x in c.args:
+            for x in c.args + [k.value for k in c.keywords]:
                 if isinstance(x, ast.Attribute) and isinstance(x.value, ast.Name) and x.value.id == "self" and (f, x.attr) in takes:
                     yield f, c.lineno, x.attr, takes[f, x.attr]
 
