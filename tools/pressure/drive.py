@@ -73,15 +73,9 @@ class Ui:
 
     # ------------------------------------------------------------------ on the window's thread
     def attach(self, app):
-        from PySide6.QtCore import QObject, Qt, QTimer, Signal, Slot, QUrl
+        from PySide6.QtCore import Qt, QTimer, QUrl
         from PySide6.QtGui import QDesktopServices
-
-        class Poster(QObject):
-            go = Signal(object)
-
-            @Slot(object)
-            def run(self, fn):
-                fn()
+        from poster import Poster
         self.app = app
         self.poster = Poster()
         self.poster.go.connect(self.poster.run, Qt.QueuedConnection)
