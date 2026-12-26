@@ -70,11 +70,11 @@ def gone(path):
     is written then must not make the folder again at its old place: that hid the move and lost what was decided."""
     p = path.replace("\\\\?\\UNC\\", "\\\\", 1) if path.startswith("\\\\?\\UNC\\") else path.replace("\\\\?\\", "", 1)     # long_path's form
     p = os.path.normcase(os.path.abspath(p))
-    for root in list(_HELD):
-        home = os.path.dirname(root)
-        if (p == home or p.startswith(home.rstrip(os.sep) + os.sep)) and not os.path.isdir(long_path(root)):
-            return True
-    return False
+    inside = lambda folder: p == folder or p.startswith(folder.rstrip(os.sep) + os.sep)
+    held = {root: os.path.isdir(long_path(root)) for root in list(_HELD) if inside(os.path.dirname(root))}
+    if any(inside(root) and not there for root, there in held.items()):
+        return True
+    return bool(held) and not any(held.values())         # two efforts kept in one folder: one that is there says the folder is
 
 
 def make_folder(folder):
@@ -197,14 +197,14 @@ class Workspace:
         self.root = root
         self.name = name
         self.choices_file = choices_file or os.path.join(root, "choices.json")
-        self.locked_by, self.lost = None, False
+        self.locked_by, self.lost, self.closed = None, False, False
         self._backup_times = {}
         os.makedirs(root, exist_ok=True)
 
     def _put(self, path, data):
         """write_json for this effort. 4.353.3 (E10): a job that ends after an effort closed with its folder away writes
         nothing, so it does not make the folder again."""
-        if self.lost:
+        if self.lost or (self.closed and not os.path.isdir(long_path(self.root))):
             raise FolderGone(2, "The effort's folder is not where it was", path)
         return write_json(path, data)
 
@@ -289,7 +289,7 @@ class Workspace:
                 if not same_pc or (info.get("pid") != me["pid"] and _pid_alive(info.get("pid", 0))):
                     self.locked_by = info
                     return False
-        self.locked_by, self.lost = None, False
+        self.locked_by, self.lost, self.closed = None, False, False
         _HELD.add(os.path.normcase(os.path.abspath(self.root)))     # 4.353.3: open here until release_lock
         self._put(self.p("lock.json"), dict(self._me(), time=datetime.datetime.now().isoformat(timespec="seconds")))
         return True
@@ -301,7 +301,7 @@ class Workspace:
             self._put(self.p("lock.json"), dict(me, time=datetime.datetime.now().isoformat(timespec="seconds")))
 
     def release_lock(self):
-        self.lost = not os.path.isdir(long_path(self.root))
+        self.lost, self.closed = not os.path.isdir(long_path(self.root)), True
         _HELD.discard(os.path.normcase(os.path.abspath(self.root)))
         info = read_json(self.p("lock.json"), None) or {}
         me = self._me()

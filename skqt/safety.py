@@ -682,9 +682,12 @@ class Safety:
         try:
             saved = not SA.waiting(h)                 # 4.353.3 (E9): "saved" only when it is
             self.snapshot()
-            refused = SA.last_change(h, error)
         except Exception:
             saved = False
+        try:
+            refused = SA.last_change(h, error)        # said also when the snapshot itself could not be made
+        except Exception:
+            diag.swallowed()
         try:
             diag.activity("qt_crash_screen")
         except Exception:

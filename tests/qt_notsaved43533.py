@@ -208,6 +208,33 @@ w = window()
 check("... and the decision is back when the effort opens", (w.acronym_page.session.effort.rows.get("KMC") or {}).get("Definition") == "Kestrel Mission Control")
 answers(w); w.close()
 
+# ---- from the code review: what the list's save says, a neighbor's folder, a job after closing, the crash screen
+w = window(); s = w.acronym_page.session
+E.EffortList.save = locked
+s.effort.pending = s.list_unsaved = True
+check("a list Excel holds is not told as written", s.flush() is False and s.list_unsaved)
+E.EffortList.save = real_save; s.flush()
+R.on = (HOME, 28); snap = w.safety.snapshot
+w.safety.snapshot = lambda *a, **k: 1 / 0
+w.safety._last_crash = 0; w.safety.crash_answer = "keep"
+w.safety.crashed(OSError, None, OSError(28, "refused", HOME))
+check("the crash screen says why also when no snapshot can be made", "full" in w.safety.refused_text, w.safety.refused_text)
+w.safety.snapshot = snap; R.on = None; w.safety.tick()
+answers(w); w.close(); app.processEvents()
+
+two = os.path.join(tmp, "Two"); a, b = (W.Workspace(os.path.join(two, f"{x} - app data"), x) for x in ("A", "B"))
+a.acquire_lock(); b.acquire_lock()
+os.rename(a.root, a.root + " away")
+b.set("k", 1)
+check("two efforts in one folder: one gone does not stop the other's saves", b.get("k") == 1 and W.gone(a.p("x.json")) and not W.gone(b.p("x.json")))
+b.release_lock(); os.rename(b.root, b.root + " away")
+try:
+    b.set("k", 2); made = True
+except W.FolderGone:
+    made = False
+check("moved after it closed: a late job does not make the folder again", not made and not os.path.exists(b.root))
+a.release_lock()
+
 n = sum(checks)
 print(f"QT NOT SAVED 43533 {'OK' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})", flush=True)
 hangguard.end(0 if n == len(checks) else 1)

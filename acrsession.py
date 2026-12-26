@@ -256,8 +256,7 @@ class AcronymSession(AcronymRules):
         """Write now if anything is waiting (the session, the effort list). Returns True when it wrote."""
         wrote, self.save_error = False, None
         if getattr(self, "list_unsaved", False) and self.effort is not None:
-            self._save_list_now(self.effort)
-            wrote = True
+            wrote = self._save_list_now(self.effort)
         if getattr(self, "unsaved", False):
             wrote = self.save_now() or wrote
         return wrote
