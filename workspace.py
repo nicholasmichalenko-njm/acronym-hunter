@@ -84,6 +84,16 @@ def make_folder(folder):
     os.makedirs(folder, exist_ok=True)
 
 
+def save_book(wb, tmp):
+    """A workbook written to tmp by way of memory (4.353.3, E8). Written straight to a full disk, openpyxl leaves the file
+    open: Windows then refuses to remove it, the real reason is hidden, and each try leaves one more behind."""
+    import io
+    held = io.BytesIO()
+    wb.save(held)
+    with open(tmp, "wb") as f:
+        f.write(held.getbuffer())
+
+
 _SAVING, _SAVING_LOCK = {}, threading.Lock()
 
 

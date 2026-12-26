@@ -1415,7 +1415,7 @@ class Matrix:
         fd, tmp = tempfile.mkstemp(prefix=".matrix_", suffix=".xlsx", dir=d)
         os.close(fd)
         try:
-            wb.save(tmp)
+            __import__("workspace").save_book(wb, tmp)
             try:
                 import workspace as _W                  # 2.80.0: a sync tool holding the file for a moment is waited out
                 _W.replace_retry(tmp, self.path)

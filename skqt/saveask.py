@@ -11,6 +11,7 @@ last_change(win, e)  the crash screen's words when the effort's folder refused a
 Work that a recovery copy holds is not asked about: it comes back when the effort opens. Offline; rules only (No AI)."""
 import os
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QWidget
 
 import diag
@@ -165,7 +166,7 @@ class SaveStrip(QWidget):
     def __init__(self, host):
         super().__init__()
         self.host, self.away = host, False
-        self.setObjectName("saveStrip")
+        self.setObjectName("saveStrip"); self.setAttribute(Qt.WA_StyledBackground)      # else its color is not drawn
         h = QHBoxLayout(self); h.setContentsMargins(D.SPACE["xl"], 6, D.SPACE["xl"], 6); h.setSpacing(D.SPACE["s"])
         self.text = QLabel(""); self.text.setWordWrap(True); h.addWidget(self.text, 1)
         self.again = D.button("Try Again", None, lambda: try_again(host), "Save now what could not be saved before")
