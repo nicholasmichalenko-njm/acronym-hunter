@@ -12,7 +12,7 @@ Folder (next to the Effort List, or config\\no_effort when no effort is open):
 Nothing here is shared between efforts. The folder holds customer content: keep it on this PC or SharePoint.
 Pure Python, no network.
 """
-import datetime, getpass, hashlib, json, os, platform, shutil, time
+import datetime, getpass, hashlib, json, os, platform, shutil, threading, time
 
 DATA_SUFFIX = " - app data"
 LOCK_STALE_HOURS = 12
@@ -58,9 +58,25 @@ def long_path(path):
     return "\\\\?\\UNC\\" + p[2:] if p.startswith("\\\\") else "\\\\?\\" + p
 
 
+_SAVING, _SAVING_LOCK = {}, threading.Lock()
+
+
+def saving(path):
+    """4.353.2: one save of a file at a time. The file for the macros is written on its own thread and saves settings
+    too; a page saving at that moment used the same temporary file, and one of the two failed or was lost."""
+    key = os.path.normcase(os.path.abspath(path))
+    with _SAVING_LOCK:
+        return _SAVING.setdefault(key, threading.RLock())
+
+
 def write_json(path, data):
     """Atomic write (temp file, then replace); retries while OneDrive holds the file for an upload, or has not
     finished creating a new folder (2.36.0)."""
+    with saving(path):
+        return _write_json(path, data)
+
+
+def _write_json(path, data):
     path = long_path(path)
     folder = os.path.dirname(path)
     tmp = path + ".tmp"
@@ -152,9 +168,10 @@ class Workspace:
         return self.settings().get(key, default)
 
     def set(self, key, value):
-        d = self.settings()
-        d[key] = value
-        write_json(self.p("settings.json"), d)
+        with saving(self.p("settings.json")):         # read and written as one step: another thread's setting is kept
+            d = self.settings()
+            d[key] = value
+            write_json(self.p("settings.json"), d)
 
     # ------------------------------------------------------------ choices
     def load_choices(self):

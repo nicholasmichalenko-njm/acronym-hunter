@@ -6,7 +6,8 @@ WHATS_NEW = {
                 "at the next check.",
                 "Reviewer markups keeps every reviewer's Word file. A second reviewer's PDF put into the same draft on the same day gets a file of its own, with (2) in its name. A Word file you "
                 "have worked on is never written over, here or on Redlining.",
-                "Shred suggests a type for the pieces of every document, not only the first one you open."],
+                "Shred suggests a type for the pieces of every document, not only the first one you open.",
+                "Two saves of an effort's settings at the same moment no longer end in an error or lose one of them."],
     "4.353.1": ["Export to Excel on Matrix works again: it asks where to save, then writes the workbook. Six more buttons had the same fault and work now: Export the crosswalk, Export the setup, "
                 "Export changes only, Word outline, Add a column on Matrix, and Add a line when you build a header or footer.",
                 "The date button on a stage opens its calendar again. By document in Whose Jobs, the links in a document's Details, and Show the styles that follow it when you bring in styles "
