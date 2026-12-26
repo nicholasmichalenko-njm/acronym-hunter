@@ -8,8 +8,8 @@ WHATS_NEW = {
                 "have worked on is never written over, here or on Redlining.",
                 "Shred suggests a type for the pieces of every document, not only the first one you open.",
                 "Two saves of an effort's settings at the same moment no longer end in an error or lose one of them."],
-    "4.353.1": ["Export to Excel on Matrix works again: it asks where to save, then writes the workbook. Six more buttons had the same fault and work now: Export the crosswalk, Export the setup, "
-                "Export changes only, Word outline, Add a column on Matrix, and Add a line when you build a header or footer.",
+    "4.353.1": ["Export to Excel on Matrix works again: it asks where to save, then writes the workbook. Four more buttons had the same fault and work now: Export the crosswalk, "
+                "Word outline, Add a column on Matrix, and Add a line when you build a header or footer.",
                 "The date button on a stage opens its calendar again. By document in Whose Jobs, the links in a document's Details, and Show the styles that follow it when you bring in styles "
                 "work again too."],
     "4.353.0": ["Submission Check still knows a section after its heading is reworded or moved in the draft. Make the Setup puts a hidden tag on each heading, and nobody sees it.",
