@@ -137,7 +137,7 @@ check("yours beside the file's, with what would change", any("Size: 14 pt to 16 
 check("the answer-all box and the two ways show now", dlg.all_choice.isVisibleTo(dlg) and dlg.mode_row.isVisibleTo(dlg)
       and [dlg.all_choice.itemText(i) for i in range(4)] == [SI.ALL_FIRST, "Keep mine", "Take the file's, as a new version", "Keep both"])
 btn = dlg.table.findChildren(QPushButton, "followersButton")
-check("the followers can be opened", len(btn) == 1 and btn[0].text() == "Show the 1 that follow it" and dlg.toggle_followers("Osprey Head") is True
+check("the followers can be opened", len(btn) == 1 and btn[0].text() == "Show the 1 that follow it" and (btn[0].click(), "Osprey Head" in dlg.open_followers)[1]
       and sub in dlg.shown and "Follows Osprey Head" in sub["words"], [b.text() for b in btn])
 check("the identical ones the document uses are ticked; the foot says two differ and stay yours", base["keep"] and base["state"] == "same"
       and "2 differ and stay yours" in dlg.n_lab.text(), dlg.n_lab.text())

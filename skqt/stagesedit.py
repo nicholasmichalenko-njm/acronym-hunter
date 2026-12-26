@@ -76,7 +76,7 @@ class WhenCell(QWidget):
         h = QHBoxLayout(self); h.setContentsMargins(2, 1, 2, 1); h.setSpacing(4)
         self.btn = QPushButton(); self.btn.setCursor(Qt.PointingHandCursor)
         self.btn.setToolTip("Pick the date from a calendar")
-        self.btn.clicked.connect(self.pick)
+        self.btn.clicked.connect(lambda: self.pick())               # 4.353.1: not the button's tick, which kept the calendar shut
         h.addWidget(self.btn, 3)
         self.time = QComboBox(); self.time.setEditable(True); self.time.addItems(times())
         self.time.setToolTip("Optional: when on that day the stage " + ("ends" if end else "starts") +

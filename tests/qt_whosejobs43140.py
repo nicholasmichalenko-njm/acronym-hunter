@@ -78,6 +78,11 @@ check("every job has a picker, with its roles when nobody is named", [k for k in
 check("the effort's people are offered", [dlg.picks["techedit"].itemData(i) for i in range(dlg.picks["techedit"].count())][:3] == ["", "Dana Reed", "Lee Park"])
 check("a job with a document given on its own opens to them", t2 in dlg.picks and not any(k.startswith("acronyms|") for k in dlg.picks))
 
+from PySide6.QtWidgets import QPushButton
+was = set(dlg.opened); b = next(x for x in dlg.findChildren(QPushButton) if x.text() == "By document" and x.accessibleName()); b.click(); app.processEvents()
+job = [k for k in dlg.opened if k not in was]                    # 4.353.1: pressed, it opens that job
+check("By document opens its job's documents", len(job) == 1 and any(k.startswith(f"{job[0]}|") for k in dlg.picks), job)
+dlg.open_job(job[0], False); app.processEvents()
 p = dlg.picks
 check("... a document says it follows its job", p[t1].currentData() == "" and p[t2].currentData() == "Lee Park" and p[t1].currentText() == "Same as the job", p[t1].currentText())
 p["techedit"].setCurrentIndex(p["techedit"].findData("Dana Reed")); p["techedit"].activated.emit(p["techedit"].currentIndex()); app.processEvents()
