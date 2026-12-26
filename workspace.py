@@ -58,6 +58,32 @@ def long_path(path):
     return "\\\\?\\UNC\\" + p[2:] if p.startswith("\\\\") else "\\\\?\\" + p
 
 
+class FolderGone(FileNotFoundError):
+    """The open effort's folder is not where it was: moved, renamed, or its drive is offline (4.353.3)."""
+
+
+_HELD = set()                 # the app data folders of the efforts open in this program
+
+
+def gone(path):
+    """4.353.3 (E10): True when path is in the folder of an open effort whose app data folder is not there any more. What
+    is written then must not make the folder again at its old place: that hid the move and lost what was decided."""
+    p = path.replace("\\\\?\\UNC\\", "\\\\", 1) if path.startswith("\\\\?\\UNC\\") else path.replace("\\\\?\\", "", 1)     # long_path's form
+    p = os.path.normcase(os.path.abspath(p))
+    for root in list(_HELD):
+        home = os.path.dirname(root)
+        if (p == home or p.startswith(home.rstrip(os.sep) + os.sep)) and not os.path.isdir(long_path(root)):
+            return True
+    return False
+
+
+def make_folder(folder):
+    """os.makedirs for a folder in an effort: never makes a moved effort's folder again (raises FolderGone)."""
+    if gone(folder):
+        raise FolderGone(2, "The effort's folder is not where it was", folder)
+    os.makedirs(folder, exist_ok=True)
+
+
 _SAVING, _SAVING_LOCK = {}, threading.Lock()
 
 
@@ -77,6 +103,8 @@ def write_json(path, data):
 
 
 def _write_json(path, data):
+    if gone(path):
+        raise FolderGone(2, "The effort's folder is not where it was", path)
     path = long_path(path)
     folder = os.path.dirname(path)
     tmp = path + ".tmp"
@@ -89,13 +117,20 @@ def _write_json(path, data):
             if attempt == 5:
                 raise
             time.sleep(0.3)
-    with f:
-        json.dump(data, f, ensure_ascii=False, default=_default, separators=(",", ":"))
-        f.flush()
+    try:
+        with f:
+            json.dump(data, f, ensure_ascii=False, default=_default, separators=(",", ":"))
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+    except OSError:                                    # 4.353.3 (E8): a full disk leaves no half-written copy behind
         try:
-            os.fsync(f.fileno())
+            os.remove(tmp)
         except OSError:
             pass
+        raise
     for attempt in range(6):
         try:
             os.replace(tmp, path)
@@ -152,9 +187,16 @@ class Workspace:
         self.root = root
         self.name = name
         self.choices_file = choices_file or os.path.join(root, "choices.json")
-        self.locked_by = None
+        self.locked_by, self.lost = None, False
         self._backup_times = {}
         os.makedirs(root, exist_ok=True)
+
+    def _put(self, path, data):
+        """write_json for this effort. 4.353.3 (E10): a job that ends after an effort closed with its folder away writes
+        nothing, so it does not make the folder again."""
+        if self.lost:
+            raise FolderGone(2, "The effort's folder is not where it was", path)
+        return write_json(path, data)
 
     def p(self, *parts):
         return os.path.join(self.root, *parts)
@@ -171,7 +213,7 @@ class Workspace:
         with saving(self.p("settings.json")):         # read and written as one step: another thread's setting is kept
             d = self.settings()
             d[key] = value
-            write_json(self.p("settings.json"), d)
+            self._put(self.p("settings.json"), d)
 
     # ------------------------------------------------------------ choices
     def load_choices(self):
@@ -181,7 +223,7 @@ class Workspace:
     def save_choice(self, term, choice):
         d = self.load_choices()
         d[term] = choice
-        write_json(self.choices_file, d)
+        self._put(self.choices_file, d)
 
     # ------------------------------------------------------------ excluded instances (2.13.0)
     def instance_excludes(self):
@@ -190,12 +232,12 @@ class Workspace:
         return {k: list(v) for k, v in d.items() if isinstance(v, list)} if isinstance(d, dict) else {}
 
     def save_instance_excludes(self, data):
-        write_json(self.p("excluded_instances.json"), {k: v for k, v in data.items() if v})
+        self._put(self.p("excluded_instances.json"), {k: v for k, v in data.items() if v})
 
     # ------------------------------------------------------------ session and resume
     def save_session(self, data):
         data = dict(data, saved_at=datetime.datetime.now().isoformat(timespec="seconds"))
-        write_json(self.p("session.json"), data)
+        self._put(self.p("session.json"), data)
 
     def load_session(self):
         d = read_json(self.p("session.json"), None)
@@ -203,7 +245,7 @@ class Workspace:
 
     def save_resume(self, data):
         data = dict(data, saved_at=datetime.datetime.now().isoformat(timespec="seconds"))
-        write_json(self.p("resume.json"), data)
+        self._put(self.p("resume.json"), data)
 
     def load_resume(self):
         d = read_json(self.p("resume.json"), {})
@@ -237,17 +279,20 @@ class Workspace:
                 if not same_pc or (info.get("pid") != me["pid"] and _pid_alive(info.get("pid", 0))):
                     self.locked_by = info
                     return False
-        self.locked_by = None
-        write_json(self.p("lock.json"), dict(self._me(), time=datetime.datetime.now().isoformat(timespec="seconds")))
+        self.locked_by, self.lost = None, False
+        _HELD.add(os.path.normcase(os.path.abspath(self.root)))     # 4.353.3: open here until release_lock
+        self._put(self.p("lock.json"), dict(self._me(), time=datetime.datetime.now().isoformat(timespec="seconds")))
         return True
 
     def refresh_lock(self):
         info = read_json(self.p("lock.json"), None) or {}
         me = self._me()
         if (info.get("user"), info.get("computer"), info.get("pid")) == (me["user"], me["computer"], me["pid"]):
-            write_json(self.p("lock.json"), dict(me, time=datetime.datetime.now().isoformat(timespec="seconds")))
+            self._put(self.p("lock.json"), dict(me, time=datetime.datetime.now().isoformat(timespec="seconds")))
 
     def release_lock(self):
+        self.lost = not os.path.isdir(long_path(self.root))
+        _HELD.discard(os.path.normcase(os.path.abspath(self.root)))
         info = read_json(self.p("lock.json"), None) or {}
         me = self._me()
         if (info.get("user"), info.get("computer"), info.get("pid")) == (me["user"], me["computer"], me["pid"]):
@@ -258,7 +303,7 @@ class Workspace:
 
     # ------------------------------------------------------------ recovery (unsaved work)
     def write_recovery(self, kind, path, state):
-        write_json(self.p("recovery", f"{kind}_{_key(path)}.json"),
+        self._put(self.p("recovery", f"{kind}_{_key(path)}.json"),
                    {"kind": kind, "path": os.path.abspath(path), "time": datetime.datetime.now().isoformat(timespec="seconds"),
                     "stamp": time.time(), "state": state})
 
@@ -300,7 +345,7 @@ class Workspace:
         dest = os.path.join(d, f"{kind}__{stem}__{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}.xlsx")
         for i in range(BACKUP_TRIES):
             try:
-                os.makedirs(long_path(d), exist_ok=True)
+                make_folder(long_path(d))
                 shutil.copy2(long_path(path), long_path(dest))
                 break
             except (FileNotFoundError, PermissionError):

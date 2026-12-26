@@ -226,6 +226,8 @@ class AcronymPage(QWidget):
             self.session = None
         if PDP.stale(self):                                  # 4.295.0 (PB-B): another document picked, or a new version of it
             __import__("skqt.acrfast", fromlist=["x"]).flush(self)
+            if self.session.save_error is not None:          # 4.353.3: the document's decisions could not be saved
+                __import__("skqt.saveask", fromlist=["x"]).may_leave(h, closing=False, can_stay=False)
             self.session = None
         if self.session is None and h.ws is not None and self.worker is None:
             self.load()

@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
+                "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
+                "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
+                "Changing the colors, or light and dark, takes about a quarter of the time it did when many pages are open."],
     "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in "
                 "at the next check.",
                 "Reviewer markups keeps every reviewer's Word file. A second reviewer's PDF put into the same draft on the same day gets a file of its own, with (2) in its name. A Word file you "

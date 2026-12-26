@@ -29,7 +29,7 @@ def read(data_dir):
 
 
 def _write(data_dir, d):
-    os.makedirs(data_dir, exist_ok=True)
+    __import__("workspace").make_folder(data_dir)
     tmp = _path(data_dir) + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=1)

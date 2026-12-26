@@ -24,7 +24,7 @@ class _Saver(QThread):
     (a bare function would run on the writing thread and touch the window from it)."""
     def __init__(self, win, clone):
         super().__init__(win)
-        self.win, self.clone, self.result = win, clone, "error"
+        self.win, self.clone, self.result, self.error = win, clone, "error", None
         ws = getattr(win, "ws", None)
         self.data = ws.root if ws is not None else None      # the effort's app data folder as it is now, not when the write ends
         self.finished.connect(self.after, Qt.QueuedConnection)
@@ -42,11 +42,8 @@ class _Saver(QThread):
                     __import__("matrixlive").keep_base(self.data, self.clone)
                 except Exception:  # noqa: BLE001
                     diag.swallowed()
-        except PermissionError:
-            self.result = "locked"
-        except Exception:  # noqa: BLE001
-            diag.swallowed()
-            self.result = "error"
+        except Exception as e:  # noqa: BLE001
+            self.result, self.error = "error", e
 
 
 def _blob(M):
@@ -104,6 +101,31 @@ def soon(win):
     return t
 
 
+def saved(win):
+    """A save went through: the line that said otherwise goes."""
+    if getattr(win, "matrix_error", None) is not None:
+        win.matrix_error = None
+        win.save_strip.refresh()
+
+
+def refused(win, error):
+    """A save of the matrix did not go through (4.353.3): said by its true reason. A workbook open in Excel is tried again
+    in two seconds, as before; a folder that cannot take it by safety.tick. The matrix stays "not saved yet"."""
+    import savetrouble as ST
+    ws = getattr(win, "ws", None)
+    k = ST.kind(error, ws.root) if ws is not None else ("open" if isinstance(error, PermissionError) else "other")
+    if k == "open":
+        win.status("The matrix is open in Excel: close it there, and it is saved again in two seconds.")
+        win.save_timer.start()
+        return k
+    diag.event("matrix", "The matrix could not be saved", why=k)
+    win.matrix_error = error
+    win.status("The matrix could not be saved.")
+    if getattr(win, "save_strip", None) is not None:
+        win.save_strip.refresh()
+    return k
+
+
 def _done(win, t):
     global DONE_ON
     DONE_ON = QThread.currentThread() is QCoreApplication.instance().thread()                    # tests: True on the window's thread
@@ -115,6 +137,8 @@ def _done(win, t):
     if t.result == "ok":
         try:
             M.pending = _blob(M) != t.blob               # saved, unless it changed while it was written
+            if same:
+                saved(win)
             if same and not M.pending:
                 win.safety.saved(M.path)                 # clears the recovery copy; a dated copy now and then
             elif same:
@@ -132,10 +156,7 @@ def _done(win, t):
     else:
         M.pending = True
         if same:
-            win.status("The matrix is open in Excel: close it there, and it is saved again in two seconds."
-                       if t.result == "locked" else "The matrix could not be saved.")
-            if t.result == "locked":
-                win.save_timer.start()
+            refused(win, t.error)
     if same:
         if M.pending and t.result == "ok":
             win.save_timer.start()

@@ -153,6 +153,8 @@ class MainWindow(QMainWindow):
         self.marking = MarkingStrip(); cv.addWidget(self.marking)            # 2.88.0: CUI or proprietary, on every page
         from .unfiledview import UnfiledStrip
         self.unfiled_strip = UnfiledStrip(self); cv.addWidget(self.unfiled_strip)   # 2.91.0: work not filed yet
+        from .saveask import SaveStrip
+        self.save_strip = SaveStrip(self); cv.addWidget(self.save_strip)            # 4.353.3: what is not saved, and why
         from .watchview import WatchStrip
         self.watch_strip = WatchStrip(self); cv.addWidget(self.watch_strip)         # 2.94.0: new, changed, missing files
         self.watch_found, self._wa_thread, self._wa_result, self._wa_last = None, None, None, 0.0
@@ -429,7 +431,10 @@ class MainWindow(QMainWindow):
         from .modes import warn_open                # 2.79.0 Connected mode: someone else has it open
         if not warn_open(self, name, self.presence_answer):
             return False
-        self.close_effort()
+        if not __import__("skqt.saveask", fromlist=["x"]).may_leave(self, closing=False):   # 4.353.3: work that could not be saved
+            self.fill_efforts()
+            return False
+        self.close_effort(asked=True)
         ws = W.Workspace(W.data_dir_for(info["path"]), name)
         if not ws.acquire_lock(force=force):
             who = ws.locked_by or {}
@@ -630,7 +635,7 @@ class MainWindow(QMainWindow):
         import bgwork
         import time
         import watch as WA
-        if self.ws is None or (not force and not self._watch_on()) or (self._wa_thread is not None and self._wa_thread.is_alive()):
+        if self.ws is None or W.gone(self.ws.root) or (not force and not self._watch_on()) or (self._wa_thread is not None and self._wa_thread.is_alive()):
             return None
         root, cust, docs, name = self.ws.root, self.watch_customer_dir(), self.ws.p("documents"), self.effort_name
         more = _WAU().where(self)
@@ -650,7 +655,7 @@ class MainWindow(QMainWindow):
         if self._wa_result is not None and (self._wa_thread is None or not self._wa_thread.is_alive()):
             name, found = self._wa_result
             self._wa_result = None
-            if self.ws is not None and name == self.effort_name:
+            if self.ws is not None and name == self.effort_name and not W.gone(self.ws.root):
                 self.watch_show(found)
             return True
         if self.ws is not None and self._watch_on() and time.monotonic() - self._wa_last > self.WATCH_EVERY_S:
@@ -791,7 +796,9 @@ class MainWindow(QMainWindow):
         diag.activity("qt_readable_opened")
         return d
 
-    def close_effort(self):
+    def close_effort(self, asked=False):
+        if not asked:                                # 4.353.3 (E8 to E10): never closed over work that is not saved
+            __import__("skqt.saveask", fromlist=["x"]).may_leave(self, closing=False, can_stay=False)
         self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self)   # 4.176.0 (DC1): a draft being read keeps nothing
         if self.ws is not None and self._readable_on():         # 2.92.0: the readable copy, with the overview, as it closes
             try:
@@ -969,12 +976,9 @@ class MainWindow(QMainWindow):
                 except Exception:
                     diag.swallowed()
                 self.fill_search()
-            except PermissionError:
-                self.status("The matrix is open in Excel: close it there, and it is saved again in two seconds.")
-                self.save_timer.start()
-            except Exception:
-                diag.swallowed()
-                self.status("The matrix could not be saved.")
+                __import__("skqt.matrixsave", fromlist=["x"]).saved(self)
+            except Exception as e:                   # 4.353.3: said by its true reason, kept, and tried again
+                __import__("skqt.matrixsave", fromlist=["x"]).refused(self, e)
         self.title()
 
     # ------------------------------------------------------------ the rest
@@ -1203,7 +1207,7 @@ class MainWindow(QMainWindow):
             except Exception:
                 diag.swallowed()
         if hasattr(self, "saved"):
-            self.saved.setText("Saving..." if dirty else ("Saved" if self.review is not None else "No matrix"))
+            self.saved.setText(("Not saved" if getattr(self, "matrix_error", None) else "Saving...") if dirty else ("Saved" if self.review is not None else "No matrix"))
             self.saved.set_tone("warn" if dirty else ("ok" if self.review is not None else "head"))
 
     def warm_up(self, wait=False):
@@ -1292,7 +1296,10 @@ class MainWindow(QMainWindow):
             return
         self.keep_window()                            # 4.205.0 (WS1): opens as it was closed, on this PC
         self.assign_page.save_notes()
-        self.close_effort()
+        if not __import__("skqt.saveask", fromlist=["x"]).may_leave(self):   # 4.353.3 (E8 to E10): asks before work is lost
+            e.ignore()
+            return
+        self.close_effort(asked=True)
         from .readpage import _ORPHANS
         if _ORPHANS:                                  # stopped reads end after their current file; wait so none is cut off
             self.hide()

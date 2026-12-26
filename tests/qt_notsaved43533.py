@@ -1,0 +1,213 @@
+"""4.353.3 offscreen (faults E8, E9 and E10 of the pressure test): a decision that cannot be saved is never lost without a
+question. The disk is full, the effort's folder cannot be written in, or it is moved while the effort is open: the line
+under the header says what is not saved and why, closing (or opening another effort) asks, the save goes through by
+itself once it can, and a moved folder is never made again at its old place. Fictional content."""
+import builtins, os, sys, tempfile, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+tmp = tempfile.mkdtemp()
+os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
+hangguard.arm("QT NOT SAVED 43533")
+import app_gui as A
+import compliance as C, effort as E, workspace as W
+from PySide6.QtWidgets import QApplication, QMessageBox
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+from skqt import design as D
+from skqt.mainwin import MainWindow
+
+checks = []
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info, flush=True)
+
+
+def wait(cond, secs=20):
+    t = time.time()
+    while time.time() - t < secs and not cond():
+        app.processEvents(); time.sleep(0.02)
+    return bool(cond())
+
+
+class Refuse:
+    """Every write in a folder fails with this error, as Windows gives it: a full disk (28) or no permission (13)."""
+    on = None
+
+    def __init__(self):
+        self.open, self.mkstemp = builtins.open, tempfile.mkstemp
+        builtins.open, tempfile.mkstemp = self._open, self._mkstemp
+
+    def _hit(self, p):
+        if self.on is not None and isinstance(p, (str, bytes)) and os.path.abspath(os.fsdecode(p)).startswith(self.on[0]):
+            raise (PermissionError if self.on[1] == 13 else OSError)(self.on[1], "refused", p)
+
+    def _open(self, p, mode="r", *a, **k):
+        if any(x in mode for x in "wax+"):
+            self._hit(p)
+        return self.open(p, mode, *a, **k)
+
+    def _mkstemp(self, *a, **k):
+        if k.get("dir"):
+            self._hit(k["dir"])
+        return self.mkstemp(*a, **k)
+
+
+R = Refuse()
+cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+reg = E.Registry(os.path.join(cfg, "efforts.json"))
+EDIR = {}
+for name in ("Heron", "Osprey"):
+    d = EDIR[name] = os.path.join(tmp, "Efforts", name); os.makedirs(d)
+    p = os.path.join(d, f"{name}_Effort_List.xlsx")
+    L = E.EffortList(p, name); L.pending = True; L.save()
+    M = C.Matrix(os.path.join(d, f"{name}_Compliance_Matrix.xlsx"), name)
+    M.items = C.extract([("Section L.docx", [("Page 1", "L.4 Technical. The Offeror shall describe the thermal design. The Offeror shall provide the schedule.")])])
+    M.outline = C.parse_outline("1.1 Technical Approach\n1.2 Schedule"); M.save()
+    W.Workspace(W.data_dir_for(p), name).set("compliance_path", M.path)
+    reg.put(name, path=p)
+app = QApplication([]); D.apply(app)
+HOME = EDIR["Heron"]
+asked = []
+
+
+WIN = []
+
+
+def window(effort="Heron"):
+    """The window as it opens again: one window, shown again with nothing kept in it (a new one each time takes 12 s)."""
+    if not WIN:
+        WIN.append(MainWindow(app, cfg, A.APP_VERSION)); WIN[0].resize(1500, 950)
+    w = WIN[0]; w.show(); w.acronym_page.session = None
+    w.open_effort(effort); w.go("acronyms"); app.processEvents()
+    return w
+
+
+def answers(w, *say):
+    """The question's answers in turn; each is kept with what the question said. "again" can be a function to run first."""
+    say = list(say)
+
+    def one(text):
+        a = say.pop(0) if say else "leave"
+        asked.append(text)
+        if callable(a):
+            a(); return "again"
+        return a
+    w.save_answer = one
+    asked.clear()
+
+
+def decide(w, term, meaning):
+    s = w.acronym_page.session
+    s.results.setdefault(term, {"category": "Acronym", "status": "Needs Review", "locations": ["Draft.docx, page 1"], "count": 1, "definitions": []})
+    s.add([term], meaning); s.save(); app.processEvents()
+
+
+def settled(w):
+    pg = w.acronym_page
+    return not pg._save_timer.isActive() and not (getattr(pg, "_saver", None) is not None and pg._saver.isRunning())
+
+
+def on_disk(term, effort="Heron"):
+    p = os.path.join(EDIR[effort], f"{effort}_Effort_List.xlsx")
+    row = E.EffortList(p, effort).load().rows.get(term) or {}
+    got = ((W.read_json(os.path.join(W.data_dir_for(p), "session.json"), {}) or {}).get("results") or {}).get(term) or {}
+    return row.get("Definition"), bool(got)
+
+
+# ---- E8: the disk is full
+w = window()
+R.on = (HOME, 28)
+decide(w, "KGS", "Kestrel Ground Station"); wait(lambda: settled(w)); wait(lambda: not w.save_strip.isHidden(), 5)
+text = w.save_strip.text.text()
+check("full disk: the line under the header says what is not saved and that the disk is full", not w.save_strip.isHidden() and "acronym decisions" in text and "full" in text, text)
+check("... and does not say another program has the file", "another program" not in text + w.acronym_page.progress.text(), w.acronym_page.progress.text())
+check("... no half-written copy is left", not [f for r, _d, fs in os.walk(HOME) for f in fs if f.endswith(".tmp")])
+answers(w, "stay"); w.close(); app.processEvents()
+check("closing asks, and Keep Working keeps the window and the effort open", w.isVisible() and w.ws is not None and len(asked) == 1 and "full" in asked[0], asked)
+answers(w, "stay")
+check("opening another effort asks too, and stays", w.open_effort("Osprey") is False and w.effort_name == "Heron" and len(asked) == 1, (w.effort_name, asked))
+R.on = None
+w.safety.tick(); app.processEvents()
+check("space again: it is saved by itself and the line goes", on_disk("KGS") == ("Kestrel Ground Station", True) and w.save_strip.isHidden(), (on_disk("KGS"), w.save_strip.text.text()))
+answers(w); w.close(); app.processEvents()
+check("nothing is asked when all is saved", not asked and not w.isVisible(), asked)
+
+# ---- closing at once, while the write that will fail is still waiting or running
+w = window()
+R.on = (HOME, 28)
+decide(w, "KTM", "Kestrel Test Model"); w.acronym_page._save_timer.setInterval(0); w.acronym_page._save_timer.start(); app.processEvents()
+answers(w, lambda: setattr(R, "on", None)); w.close(); app.processEvents()
+check("closed while the write was under way: asked, and Try Again saves it once there is space", len(asked) == 1 and on_disk("KTM") == ("Kestrel Test Model", True) and not w.isVisible(), (asked, on_disk("KTM")))
+
+# ---- E9: the folder cannot be written in
+w = window()
+R.on = (HOME, 13)
+decide(w, "KRP", "Kestrel Range Plan"); wait(lambda: settled(w)); wait(lambda: not w.save_strip.isHidden(), 5)
+check("a folder that cannot be written in: the line says so", "read-only" in w.save_strip.text.text() and not w.save_strip.isHidden(), w.save_strip.text.text())
+w.safety.crash_answer = "keep"; crashes = []
+real = w.safety.crashed
+w.safety.crashed = lambda *a: (crashes.append(a), real(*a))[1]
+hook = w.safety.install_crash_screen()
+w.go("overview"); app.processEvents()
+check("leaving the page raises nothing", crashes == [], crashes)
+sys.excepthook = sys.__excepthook__
+try:
+    w.ws.set("client_lists_off", ["x"])
+except OSError as e:
+    w.safety._last_crash = 0; real(type(e), None, e)
+check("a change refused outright is said not to be saved, never \"Your work is saved\"", "was not saved" in w.safety.refused_text and "read-only" in w.safety.refused_text, w.safety.refused_text)
+w.review.req([w.review.M.items[0]], "1.1 Technical Approach"); w.changed(); w.save_now(); app.processEvents()
+check("the matrix: Not saved, not Saving, and the line names it", "Not saved" in w.saved.text() and "compliance matrix" in w.save_strip.text.text(), (w.saved.text(), w.save_strip.text.text()))
+answers(w, "again", lambda: setattr(R, "on", None)); w.close(); app.processEvents()
+got = C.Matrix(os.path.join(HOME, "Heron_Compliance_Matrix.xlsx")).load()
+check("closing asks until it is saved: both are named, and both are kept", len(asked) == 2 and "acronym decisions" in asked[0] and "compliance matrix" in asked[0]
+      and on_disk("KRP") == ("Kestrel Range Plan", True) and got.items[0]["decision"] == "Keep" and not w.isVisible(), (asked, on_disk("KRP")))
+
+# ---- E10: the folder is moved while the effort is open
+w = window()
+AWAY = HOME + " moved"
+os.rename(HOME, AWAY)
+decide(w, "KLV", "Kestrel Launch Vehicle"); wait(lambda: settled(w)); w.safety.tick(); app.processEvents()
+text = w.save_strip.text.text()
+check("a moved folder: the line says it is not where it was", not w.save_strip.isHidden() and "not where it was" in text and HOME in text, text)
+for page in ("library", "overview", "assign", "settings", "acronyms"):
+    w.go(page); app.processEvents()
+w.review.req([w.review.M.items[1]], "1.2 Schedule"); w.changed(); w.save_now(); w.safety.tick(); time.sleep(0.6); app.processEvents()
+check("... nothing is made at the old place", not os.path.exists(HOME), [os.path.join(r, f) for r, _d, fs in os.walk(HOME) for f in fs][:8])
+answers(w, "stay"); w.close(); app.processEvents()
+check("... closing asks", w.isVisible() and len(asked) == 1 and "not where it was" in asked[0], asked)
+os.rename(AWAY, HOME)
+w.safety.tick(); wait(lambda: not w.review.M.pending); w.safety.tick(); app.processEvents()
+check("put back: everything is saved by itself and the line goes", on_disk("KLV") == ("Kestrel Launch Vehicle", True) and not w.review.M.pending and w.save_strip.isHidden(),
+      (on_disk("KLV"), w.review.M.pending, w.save_strip.text.text()))
+os.rename(HOME, AWAY)
+decide(w, "KAA", "Kestrel Antenna Array")
+answers(w, "leave"); w.close(); app.processEvents(); time.sleep(0.3); app.processEvents()
+check("left without saving: closed, and nothing is made at the old place", not w.isVisible() and len(asked) == 1 and not os.path.exists(HOME), (asked, os.path.exists(HOME)))
+os.rename(AWAY, HOME)
+check("... what was there before the move is intact", on_disk("KLV") == ("Kestrel Launch Vehicle", True) and on_disk("KAA") == (None, False))
+
+# ---- the list open in Excel: its recovery copy holds the decision, so nothing is asked, as before
+w = window()
+real_save = E.EffortList.save
+
+
+def locked(self):
+    raise E.ListLocked(self.path)
+
+
+E.EffortList.save = locked
+decide(w, "KMC", "Kestrel Mission Control"); answers(w); w.close(); app.processEvents()
+E.EffortList.save = real_save
+check("the list open in Excel: closing does not ask", not asked and not w.isVisible(), asked)
+w = window()
+check("... and the decision is back when the effort opens", (w.acronym_page.session.effort.rows.get("KMC") or {}).get("Definition") == "Kestrel Mission Control")
+answers(w); w.close()
+
+n = sum(checks)
+print(f"QT NOT SAVED 43533 {'OK' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})", flush=True)
+hangguard.end(0 if n == len(checks) else 1)

@@ -202,7 +202,7 @@ class Safety:
         if self.thread is not None and not self.thread.is_alive():
             self.noted()
         h = self.host
-        if h.ws is None:
+        if not __import__("skqt.saveask", fromlist=["x"]).tick(h) or h.ws is None:    # 4.353.3: what was refused is saved again
             return False
         self.list_copy()
         self.save_view()
@@ -637,7 +637,7 @@ class Safety:
                 prev(t, e, tb)                    # the content-free log entry (diag) comes first
             except Exception:
                 pass
-            self.crashed(t, tb)
+            self.crashed(t, tb, e)
         sys.excepthook = hook
         return hook
 
@@ -668,7 +668,7 @@ class Safety:
         from .helpcenter import make_support_file
         return make_support_file(self.host, path, extra={"problem.json": moment})
 
-    def crashed(self, exc_type=None, tb=None):
+    def crashed(self, exc_type=None, tb=None, error=None):
         """Save first, then say the work is safe. Returns what the person chose ('keep', 'report' or 'restart'); a
         report saves the support file with exactly what happened, then work goes on."""
         now = time.time()
@@ -677,9 +677,12 @@ class Safety:
         self._last_crash = now
         h = self.host
         saved = True
+        from . import saveask as SA
+        refused = ""
         try:
-            h.save_now()
+            saved = not SA.waiting(h)                 # 4.353.3 (E9): "saved" only when it is
             self.snapshot()
+            refused = SA.last_change(h, error)
         except Exception:
             saved = False
         try:
@@ -688,10 +691,15 @@ class Safety:
             pass
         self.last_moment = self.moment(exc_type, tb)
         ans = self.crash_answer
+        self.refused_text = refused                   # tests read it
+        if refused:                                   # the effort's folder would not take it: not a fault to report
+            if ans is None:
+                QMessageBox.warning(h, "Not saved", refused)
+            return "keep"
         if ans is None:
             box = QMessageBox(h); box.setWindowTitle("Stationkeeper hit a problem")
             box.setIcon(QMessageBox.Warning)
-            box.setText(("Your work is saved. " if saved else "Your recent changes are kept in the recovery copy. ")
+            box.setText(("Your work is saved. " if saved else "Your latest changes are not saved yet. ")
                         + "Something unexpected went wrong in Stationkeeper (it is recorded in the logs, without any "
                           "document content). You can keep working. If it happens again, restart Stationkeeper: it "
                           "opens where you were.")

@@ -302,7 +302,7 @@ def _read(path):
 
 def _write(path, data):
     """Write bytes under <name>.tmp beside the target, flushed and closed, then rename."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    __import__("workspace").make_folder(os.path.dirname(path))
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
         f.write(data)

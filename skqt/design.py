@@ -280,9 +280,15 @@ def head_like(table, cols, align):
 def apply(app, choice=None):
     """Light or dark: the person's choice (Settings > Appearance, 3.91.0), else Windows; the palette and the style for
     the whole app. SK_THEME (tests, support) wins over both. Returns True for dark."""
-    from .motion import style as _style     # 4.241.0 (LF2): Fusion, with tooltips that wait half a second
-    app._sk_style = _style()
-    app.setStyle(app._sk_style)
+    # 4.353.3 (D58): a change of colors with every page built stopped the window for 20 seconds and more. Putting one style
+    # sheet in place of another makes Qt work each widget out again once for every widget it sits in; taking the old one off
+    # first makes it once each, about a quarter of the time. The style itself never changes, so it is set once.
+    if app.styleSheet():
+        app.setStyleSheet("")
+    if getattr(app, "_sk_style", None) is None:
+        from .motion import style as _style     # 4.241.0 (LF2): Fusion, with tooltips that wait half a second
+        app._sk_style = _style()
+        app.setStyle(app._sk_style)
     import os
     want = os.environ.get("SK_THEME", "").lower() or str(choice or "").lower()    # light or dark by choice; else Windows decides
     dark = False
@@ -317,8 +323,8 @@ def apply(app, choice=None):
         UI_FONT = FONTS[-1]
     f = QFont(UI_FONT, TYPE["body"])
     app.setFont(f)
+    retheme()                                        # 4.27.3: every widget's own style follows (with the app's off: quicker)
     app.setStyleSheet(qss(t))
-    retheme()                                        # 4.27.3: every widget's own style follows
     if not getattr(app, "_sk_tuner", None):         # 2.86.0: compact tables, resizable columns, scrolling left and right
         from .adaptive import install
         install(app)

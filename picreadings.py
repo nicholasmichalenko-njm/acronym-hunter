@@ -108,7 +108,7 @@ def flush():
         p = os.path.join(_state["folder"], FILE)
         tmp = p + ".tmp"
         try:
-            os.makedirs(_state["folder"], exist_ok=True)
+            __import__("workspace").make_folder(_state["folder"])
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump({"format": FORMAT, "pictures": _state["rows"]}, f)
             os.replace(tmp, p)

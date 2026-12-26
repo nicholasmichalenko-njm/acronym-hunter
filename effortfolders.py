@@ -62,7 +62,7 @@ def fields_of(effort_path):
 
 def _make(p, fallback):
     try:
-        os.makedirs(p, exist_ok=True)
+        __import__("workspace").make_folder(p)
         return p
     except OSError:
         return fallback

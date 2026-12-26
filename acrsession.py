@@ -97,6 +97,8 @@ class AcronymSession(AcronymRules):
         self.sort_col, self.sort_desc = "term", False
         self.effort = E.EffortList(effort_path, getattr(ws, "name", "") or "").load() if effort_path else None
         self.list_failed = False                             # 4.56.1: the last write of the list was refused
+        self.save_error = None                               # 4.353.3: why the last write did not go through; None when it did
+        self.list_kept = False                               # ... and whether the list's recovery copy took what it could not
         self.list_recovered = self._recover_list()
         self.tree, self.entry_def, self.status = _Tree(), _Entry(), _Status()
         self._last_approver = ""
@@ -174,9 +176,10 @@ class AcronymSession(AcronymRules):
 
     def _save_list_now(self, L, backup=True):
         if L is self.effort:
-            self.list_unsaved = False
+            self.list_unsaved = self.list_kept = False
         try:
             self.ws.write_recovery("effort", L.path, {"rows": L.rows, "order": L.order, "history": L.history, "keywords": L.keywords})
+            self.list_kept = True
         except Exception:
             diag.swallowed()
         try:
@@ -190,8 +193,9 @@ class AcronymSession(AcronymRules):
                 except OSError:
                     diag.swallowed()
             return True
-        except (E.ListLocked, OSError):
+        except (E.ListLocked, OSError) as e:
             diag.swallowed()
+            self.save_error = e
             if L is self.effort:                             # 4.56.1: still waiting; tried again at the next save
                 self.list_unsaved = self.list_failed = True
             return False
@@ -251,14 +255,23 @@ class AcronymSession(AcronymRules):
 
     def flush(self):
         """Write now if anything is waiting (the session, the effort list). Returns True when it wrote."""
-        wrote = False
+        wrote, self.save_error = False, None
         if getattr(self, "list_unsaved", False) and self.effort is not None:
             self._save_list_now(self.effort)
             wrote = True
         if getattr(self, "unsaved", False):
-            self.save_now()
-            wrote = True
+            wrote = self.save_now() or wrote
         return wrote
+
+    def at_risk(self):
+        """4.353.3 (E8 to E10): True when closing now would lose a decision: the results are not on disk, or the list is
+        neither in its workbook nor in its recovery copy (a copy is taken back when the effort opens again)."""
+        return bool(getattr(self, "unsaved", False) or (getattr(self, "list_unsaved", False) and not self.list_kept))
+
+    def drop(self):
+        """The person chose to leave without saving: nothing waits any more, so nothing is written later on."""
+        self.unsaved = self.list_unsaved = False
+        self.save_error = None
 
     def snapshot(self):
         """What is waiting, as it stands now, for write_snapshot on another thread; None when nothing is. The waiting
@@ -292,6 +305,7 @@ class AcronymSession(AcronymRules):
             clone.rows, clone.order, clone.history, clone.keywords = st["rows"], st["order"], st["history"], st["keywords"]
             try:
                 ws.write_recovery("effort", clone.path, st)
+                snap["kept"] = True
             except Exception:
                 diag.swallowed()
             try:
@@ -302,27 +316,39 @@ class AcronymSession(AcronymRules):
                 except OSError:
                     diag.swallowed()
                 did_l = True
-            except (E.ListLocked, OSError):
+            except (E.ListLocked, OSError) as e:
                 diag.swallowed()
-                did_l = False
+                did_l, snap["error"] = False, e
         if snap["session"] is not None:
             state = pickle.loads(snap["session"])
             d = ws.load_session() or {}
             if state.get("last_scan") is None:
                 state["last_scan"] = d.get("last_scan")
             d.update(state)
-            ws.save_session(d)
-            did_s = True
+            try:
+                ws.save_session(d)
+                did_s = True
+            except OSError as e:                             # 4.353.3: said and tried again by the window, never lost
+                diag.swallowed()
+                snap["error"] = e
         return did_s, did_l
 
     def save_now(self):
-        """Write the results back where the classic window keeps them, so either program resumes them."""
-        self.unsaved = False
+        """Write the results back where the classic window keeps them, so either program resumes them. 4.353.3 (E8 to E10):
+        False when the folder did not take them; they wait (unsaved) and save_error says why. They were marked saved
+        before the write, so a refused write lost them."""
         import picreadings as PR
         PR.flush()
         s = self.ws.load_session() or {}
         s.update(self._session_state(s.get("last_scan")))
-        self.ws.save_session(s)
+        try:
+            self.ws.save_session(s)
+        except OSError as e:
+            diag.swallowed()
+            self.unsaved, self.save_error = True, e
+            return False
+        self.unsaved = False
+        return True
 
     def _session_state(self, last_scan):
         """What the session file keeps (last_scan: what the file has, for a session that has not scanned)."""

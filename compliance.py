@@ -1323,7 +1323,7 @@ class Matrix:
         from openpyxl.styles import Font, PatternFill, Alignment
         from openpyxl.worksheet.datavalidation import DataValidation
         d = os.path.dirname(os.path.abspath(self.path))
-        os.makedirs(d, exist_ok=True)
+        __import__("workspace").make_folder(d)       # 4.353.3 (E10): never a moved effort's folder again
         wb = Workbook()
         ws = wb.active; ws.title = "Compliance Matrix"
         import matrixlive as ML

@@ -71,10 +71,14 @@ class _Saver(QThread):
     def __init__(self, page, session, snap):
         super().__init__(page)
         self.page, self.session, self.snap, self.result, self.error = page, session, snap, (False, None), False
+        self.told = False                                           # what follows the write was done (after, or flush)
         self.finished.connect(self.after, Qt.QueuedConnection)      # this object lives on the window's thread: it runs there
 
     @Slot()
     def after(self):
+        if self.told:
+            return
+        self.told = True
         _done(self.page, self.session, self.snap, self.result, self.error)
 
     def run(self):
@@ -132,18 +136,36 @@ def _done(page, s, snap, result, error):
         elif not did_l:
             s.list_unsaved = True
         s.list_failed = did_l is False
+        s.list_kept = bool(snap.get("kept"))
+    s.save_error = snap.get("error")
     import datetime
-    if snap["list"] is not None and did_l is False and not error:
-        say(page, "The acronym list file is open in another program and could not be saved yet. Your decisions are kept "
-                  "and saved again when you decide or close.")
+    if s.save_error is not None:                            # 4.353.3: the true reason; it was always "open in another program"
+        failed(page, s)
     elif error:
         say(page, "Your decisions are kept here; writing them will be tried again.")
     else:
         say(page, f"Decisions saved {datetime.datetime.now().strftime('%H:%M:%S')}")
+        went(page)
     if (s.unsaved if hasattr(s, "unsaved") else False) or getattr(s, "list_unsaved", False):
-        if not (snap["list"] is not None and did_l is False):   # Excel holding the list is not tried every second
+        if s.save_error is None:                            # a refused write is not tried every second (safety.tick does)
             page._waiting = s
             page._save_timer.start()
+
+
+def went(page):
+    """Saved: the line under the header goes when it was there."""
+    strip = getattr(getattr(page, "host", None), "save_strip", None)
+    if strip is not None and not strip.isHidden():
+        strip.refresh()
+
+
+def failed(page, s):
+    """4.353.3: a write was refused. Said beside the tabs, and in the line under the header until it goes through."""
+    import savetrouble as ST
+    say(page, "Not saved yet. " + ST.reason(ST.kind(s.save_error, s.ws.root), s.ws.root) + " Your decisions are kept here and saved again.")
+    host = getattr(page, "host", None)
+    if getattr(host, "save_strip", None) is not None:
+        host.save_strip.refresh()
 
 
 def flush(page):
@@ -154,9 +176,17 @@ def flush(page):
     old = getattr(page, "_saver", None)
     if old is not None and old.isRunning():
         old.wait()                                          # a write under way finishes first, so the newest is last
+    if old is not None and not old.told:                    # 4.353.3: and what it could not write waits again before we look
+        old.after()
+        t.stop() if t is not None else None
     s = getattr(page, "_waiting", None) or page.session
     page._waiting = None
-    return bool(s is not None and s.flush())
+    got = bool(s is not None and s.flush())
+    if s is not None and s.save_error is not None:
+        failed(page, s)
+    elif got:
+        went(page)
+    return got
 
 
 def light(page):

@@ -454,7 +454,7 @@ class EffortList:
         from openpyxl.worksheet.datavalidation import DataValidation
         at = store(self.path)                            # 4.183.0 (ER3): the app's copy once the list is carried over
         d = os.path.dirname(os.path.abspath(at))
-        os.makedirs(d, exist_ok=True)
+        __import__("workspace").make_folder(d)           # 4.353.3 (E10): never a moved effort's folder again
         wb = Workbook()
         ws = wb.active; ws.title = SHEET
         ws.append(COLUMNS)
