@@ -26,6 +26,12 @@ def _session(win):
     return getattr(getattr(win, "acronym_page", None), "session", None)
 
 
+def _at_risk(s):
+    """Closing now would lose a decision: the results are not on disk, or the list is neither in its workbook nor in its
+    recovery copy (a copy is taken back when the effort opens again)."""
+    return bool(getattr(s, "unsaved", False) or (getattr(s, "list_unsaved", False) and not s.list_kept))
+
+
 def _errors(win):
     """The saves that were refused and still wait: [(what, error)]."""
     out, s, r = [], _session(win), getattr(win, "review", None)
@@ -50,7 +56,7 @@ def waiting(win):
     _save(win)
     if win.ws is None:                                    # the save itself opened a newer copy instead (safety.before_save)
         return []
-    out = [(what, e) for what, e in _errors(win) if what != TERMS or _session(win).at_risk()]
+    out = [(what, e) for what, e in _errors(win) if what != TERMS or _at_risk(_session(win))]
     r = win.review
     if r is not None and r.M.pending and not win.safety.snapshot():      # a recovery copy keeps it: nothing to ask
         if not any(what == MATRIX for what, _e in out):
@@ -71,7 +77,8 @@ def _drop(win):
     """Leave without saving: nothing waits, so nothing is written afterwards at a place the folder has left."""
     s, page = _session(win), getattr(win, "acronym_page", None)
     if s is not None:
-        s.drop()
+        s.unsaved = s.list_unsaved = False
+        s.save_error = None
         page._waiting = page.session = None               # read again from what is on disk, if the effort opens again
     if win.review is not None:
         win.review.M.pending = False

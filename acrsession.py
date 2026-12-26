@@ -97,8 +97,7 @@ class AcronymSession(AcronymRules):
         self.sort_col, self.sort_desc = "term", False
         self.effort = E.EffortList(effort_path, getattr(ws, "name", "") or "").load() if effort_path else None
         self.list_failed = False                             # 4.56.1: the last write of the list was refused
-        self.save_error = None                               # 4.353.3: why the last write did not go through; None when it did
-        self.list_kept = False                               # ... and whether the list's recovery copy took what it could not
+        self.save_error, self.list_kept = None, False        # 4.353.3: why the last write was refused; the list is in its recovery copy
         self.list_recovered = self._recover_list()
         self.tree, self.entry_def, self.status = _Tree(), _Entry(), _Status()
         self._last_approver = ""
@@ -263,16 +262,6 @@ class AcronymSession(AcronymRules):
             wrote = self.save_now() or wrote
         return wrote
 
-    def at_risk(self):
-        """4.353.3 (E8 to E10): True when closing now would lose a decision: the results are not on disk, or the list is
-        neither in its workbook nor in its recovery copy (a copy is taken back when the effort opens again)."""
-        return bool(getattr(self, "unsaved", False) or (getattr(self, "list_unsaved", False) and not self.list_kept))
-
-    def drop(self):
-        """The person chose to leave without saving: nothing waits any more, so nothing is written later on."""
-        self.unsaved = self.list_unsaved = False
-        self.save_error = None
-
     def snapshot(self):
         """What is waiting, as it stands now, for write_snapshot on another thread; None when nothing is. The waiting
         marks are cleared here: a decision made after this is a new wait."""
@@ -335,8 +324,7 @@ class AcronymSession(AcronymRules):
 
     def save_now(self):
         """Write the results back where the classic window keeps them, so either program resumes them. 4.353.3 (E8 to E10):
-        False when the folder did not take them; they wait (unsaved) and save_error says why. They were marked saved
-        before the write, so a refused write lost them."""
+        False when the folder did not take them: marked saved only after the write; they wait, and save_error says why."""
         import picreadings as PR
         PR.flush()
         s = self.ws.load_session() or {}

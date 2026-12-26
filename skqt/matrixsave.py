@@ -118,7 +118,7 @@ def refused(win, error):
         win.status("The matrix is open in Excel: close it there, and it is saved again in two seconds.")
         win.save_timer.start()
         return k
-    diag.event("matrix", "The matrix could not be saved", why=k)
+    diag.event("matrix", "The matrix could not be saved", type=k)
     win.matrix_error = error
     win.status("The matrix could not be saved.")
     if getattr(win, "save_strip", None) is not None:
