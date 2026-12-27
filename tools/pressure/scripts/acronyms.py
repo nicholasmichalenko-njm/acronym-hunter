@@ -61,6 +61,9 @@ def s09(r):
             try:
                 if t in got:
                     ui.click(t, kind="row", seconds=1) if t in rows(ui) else decide_row(ui, t)
+                    if ui.has("Keep %s Too" % t, kind="button"):       # part of a longer find here: the card asks that first
+                        ui.click("Keep %s Too" % t, kind="button")
+                        ui.settle()
                     r.check("Meaning of " + t, str(k["Definition given"]) in r.read(), r.read()[-600:], k["Definition given"], "Acronyms key")
                 else:
                     r.check("Found: " + t, False, "not on Decide", "found, or already held by the customer's list", "Acronyms key")
@@ -167,7 +170,7 @@ def s11(r):
 # letters have a rule (4.275.0), a placeholder is a term's shape like any other, and small letters with periods are not an acronym.
 LISTED = {"RTX-5070", "NASA-STD-5009", "TBD"}
 NOT_LISTED = {"p.m."}
-EITHER = {"3U", "PDRs / CDRs", "TT-C"}    # a digit first counts beside a describing word only; a plural comes in as its singular
+EITHER = {"3U", "PDRs / CDRs", "TT-C", "p.m.", "Isp, g0 (in a Word equation)"}    # p.m. is listed from 4.356.0 (D57); an equation gives I_sp and g_0; a digit first counts beside a describing word only; a plural comes in as its singular
 
 
 @scenario("S12", "One loose file with no effort open", 600)
