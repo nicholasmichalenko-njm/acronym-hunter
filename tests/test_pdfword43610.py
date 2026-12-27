@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
 import docxw   # noqa: E402
 import finalcheck as FC   # noqa: E402
-import pdfword as PW   # noqa: E402
+import finalpdf as PW   # noqa: E402
 from pdfmake import make_pdf   # noqa: E402
 from pypdf import PdfReader, PdfWriter   # noqa: E402
 from pypdf.annotations import Text   # noqa: E402

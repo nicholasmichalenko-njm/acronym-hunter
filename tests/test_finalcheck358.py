@@ -30,7 +30,7 @@ n, out = FC.count_pages(P["texts"], [])
 check("every page counts until one is ticked out", n == 7 and out == {})
 n, out = FC.count_pages(P["texts"], ["cover", "toc", "acronyms"])
 check("ticked out: cover, TOC, acronym list", n == 4 and set(out) == {"cover", "toc", "acronyms"}, (n, out))
-import pdfword as PW   # noqa: E402
+import finalpdf as PW   # noqa: E402
 mm = [x["say"] for x in PW.alone(pdf)["contents"]]                    # 4.361.0 (PW-1): read by pdfword, with chapter page numbers
 check("a TOC line whose heading is on another printed page", mm == ["Contents says 9 for 1.2 Ground Contacts; it is on 3."], mm)
 

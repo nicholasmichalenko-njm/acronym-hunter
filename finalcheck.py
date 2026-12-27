@@ -1,7 +1,7 @@
 """The Submission Check's report (3.58.0 as Final Check, claude/stationkeeper-final-check-decisions-2026-11-05.md; 4.91.0:
 the entry opens on it, claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md): one report per volume,
 on its Word file and its PDF together. Nine sections, each line Pass, Fail or Needs a person, with where and what to
-do: Compliance, Page limits, Format rules, Structure, PDF against Word (4.361.0, pdfword.py), Acronyms, Leftovers, Markings, Files. Every page counts against a
+do: Compliance, Page limits, Format rules, Structure, PDF against Word (4.361.0, finalpdf.py), Acronyms, Leftovers, Markings, Files. Every page counts against a
 page limit until it is ticked out (the cover, the TOC, the acronym list, resumes, dividers). The markings checked are the
 proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)). Reads only; nothing is changed.
 Rules only; nothing leaves the PC.
@@ -311,7 +311,7 @@ def run(volume, ctx=None):
             lines.append(_line("Structure", "The required structure", HUMAN, f"Not checked ({type(e).__name__})."))
 
     # the PDF against its Word file (4.361.0, PW-1): and what the PDF alone can tell, the contents' page numbers with it
-    import pdfword as PW
+    import finalpdf as PW
     lines += PW.lines(docx if has_docx else "", pdf if has_pdf else "", _line, ctx.get("marking") or "", not one)
 
     # 5 acronyms
