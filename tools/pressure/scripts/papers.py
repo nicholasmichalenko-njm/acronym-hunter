@@ -112,8 +112,13 @@ def score(r, name):
     while time.time() < end and time.time() - os.path.getmtime(p) < 6:       # the last marks are saved a few seconds after they are made
         r.ui.settle()
         time.sleep(1)
-    rows_ = list(openpyxl.load_workbook(p, read_only=True)["Compliance Matrix"].iter_rows(values_only=True))
-    c = {h: i for i, h in enumerate(rows_[0])}
+    while True:                                   # and the last document's rows a little after the others'
+        rows_ = list(openpyxl.load_workbook(p, read_only=True)["Compliance Matrix"].iter_rows(values_only=True))
+        c = {h: i for i, h in enumerate(rows_[0])}
+        if time.time() > end or any(x[c["Source file"]] == name for x in rows_[1:]):
+            break
+        r.ui.settle()
+        time.sleep(1)
     kept = [plain(x[c["Requirement"]]) for x in rows_[1:] if x[c["Source file"]] == name and (scan or x[c["Decision"]] == "Keep")]
     # A scan is scored on what was read: the app asks about a doubtful reading (Review), and this script marks those Not a Requirement.
     want = [x for x in r.key("Shred answer key", Document=name) if x["Label"] in KEEP and x["Effort"] == "Effort A"]
