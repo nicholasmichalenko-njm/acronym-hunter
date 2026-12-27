@@ -216,6 +216,7 @@ class ReadPage(QWidget):
             pass
         _ORPHANS.append(wk)
         wk.finished.connect(lambda wk=wk: _ORPHANS.remove(wk) if wk in _ORPHANS else None)
+        wk.cut()                                   # 4.354.1: ends now, so it slows nothing that is saved next
         self.worker = None; self._busy = False
         self.panel.stopped("Reading stopped", "The effort closed while it read. Nothing was written to the matrix.",
                            "Open the effort and pick the document in Shred again.")

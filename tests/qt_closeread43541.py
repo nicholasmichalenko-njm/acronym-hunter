@@ -36,7 +36,8 @@ def wait(cond, secs=30):
 app = QApplication([]); D.apply(app); app.setQuitOnLastWindowClosed(False)
 opened = []
 QDialog.exec = lambda self, *a, **k: (opened.append(type(self).__name__), QDialog.Rejected)[1]
-LONG = 12                                                 # how long the big file takes when nothing stops it
+LONG = 120                                                # how long the big file takes when nothing stops it: never done by itself first
+AT_ONCE = 6                                               # seconds a close may take
 inside, state = threading.Event(), {}
 
 
@@ -55,7 +56,7 @@ def fresh(name):
     cfg = os.path.join(tmp, "config " + name); os.makedirs(cfg)
     w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show()
     w.settings_page.new_effort({"name": name, "path": os.path.join(tmp, "Efforts", name, f"{name}_Effort_List.xlsx"), "first_use": "volume"})
-    app.processEvents()
+    wait(lambda: False, 1.0)                              # what a new window still does is over before the reading starts
     inside.clear(); state.clear(); opened.clear()
     return w
 
@@ -82,7 +83,7 @@ w.go("library"); w.library_page.focus = True
 job = w.library_page.add([paper("Heron matrix.txt")])
 check("the file is being read", wait(inside.is_set) and job.isRunning())
 took = closed_in(w)
-check("closing the window ends the reading at once, not after the file", took < LONG / 2 and not state.get("finished"), (took, state))
+check("closing the window ends the reading at once, not after the file", took < AT_ONCE and not state.get("finished"), (took, state))
 check("... and the job is over, so the program ends", not job.isRunning())
 check("... no Add Documents window opens by itself", opened == [], opened)
 check("... and nothing was half added", DV.Library(docs).load().all == [])
@@ -98,7 +99,7 @@ wk = RP.ReadWorker([paper("Osprey SOW.txt")], slow_words)
 rp.worker = wk; wk.start()
 check("Shred reads a document", wait(inside.is_set))
 took = closed_in(w)
-check("closing ends that reading at once too", took < LONG / 2 and not state.get("finished") and not wk.isRunning(), (took, state))
+check("closing ends that reading at once too", took < AT_ONCE and not state.get("finished") and not wk.isRunning(), (took, state))
 
 # ---- a job that writes is never cut off, and the close is on record while it ends
 w = fresh("Kestrel")
@@ -117,8 +118,9 @@ def writes(_prog, _stop):
 
 
 wr = JobWorker(writes); wr.start(); wait(inside.is_set)
-closed_in(w)
-check("a job that writes finishes before the program ends", state.get("written") is True, state)
+w.close()
+check("a job that writes finishes before the program ends", state.get("written") is True and not wr.isRunning(), state)   # looked at at once
+wait(lambda: False, 1.0)
 check("... while it does, a second start is not taken for one after a fault", state.get("clean") is True, state)
 mine = SF._read(A.SANDBOX_DIR)
 
@@ -128,6 +130,49 @@ other = dict(SF._read(A.SANDBOX_DIR), began=mine["began"] + 5, clean=False)
 SF._write(A.SANDBOX_DIR, other)
 SF.ended(A.SANDBOX_DIR)
 check("the end of one program is not written over another's start", SF._read(A.SANDBOX_DIR)["clean"] is False)
+
+# ---- one that started while the app's own objects were set aside from garbage collection is waited for too
+import gc
+from skqt import closing as CL
+state.clear(); inside.clear()
+wr = JobWorker(writes); wr.start(); wait(inside.is_set); gc.freeze()
+n = CL.finish(w)
+check("a job under a freeze (offthread.run) is waited for", n >= 1 and state.get("written") is True and not wr.isRunning(), (n, state))
+gc.unfreeze(); w.closed_for_good = False
+
+# ---- the reading ends while the question about closing is up: the Add Documents window waits for the answer
+from skqt import closing as CL
+w = fresh("Merlin")
+w.go("library")
+page = w.library_page
+gate = threading.Event()
+DI.read = lambda p: (inside.set(), gate.wait(60), DV.snapshot(os.path.basename(p), [("p.1", "The contractor shall report.")]))[-1]
+page.add([paper("Merlin note.txt")]); wait(inside.is_set)
+seen = {}
+
+
+def no():
+    gate.set(); wait(lambda: False, 2.0)                  # the reading ends now, with the question on the screen
+    seen["over it"] = list(opened)
+    return False
+
+
+check("No keeps the window open", CL.may_stop_adding(w, ask=no) is False)
+check("nothing opens over the question", seen["over it"] == [], seen)
+check("after No the Add Documents window comes, once", wait(lambda: opened, 10) and len(opened) == 1, opened)
+DI.read = read
+
+# ---- one big sheet: the lines after each line are not gone through again for every line of it
+import compliance as C
+
+
+def rows(n):
+    text = "\n".join(f"3.{i % 40 + 1} The contractor shall keep ground station {i} on the air." for i in range(n))
+    t = time.process_time(); got = C.read_items([("Sheet1", text)], "Kestrel matrix.xlsx"); return time.process_time() - t, len(got)
+
+
+(t1, _n1), (t2, n2) = rows(15000), rows(60000)
+check("four times the rows take about four times as long, not sixteen", n2 >= 60000 and t2 < 8 * t1, (round(t1, 2), round(t2, 2), n2))
 
 # ---- Stop, and a read that ends by itself, as before
 res = []
