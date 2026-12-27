@@ -42,6 +42,7 @@ STAGE_KINDS = tuple(k for _n, k in STAGES)
 REL = "rel:"
 _AMD = re.compile(r"(?<![a-z])(?:amend(?:ment)?|amd)[\s_.-]*(?:no\.?\s*)?(\d{1,4})(?![0-9])", re.I)
 _DRAFT = re.compile(r"(?<![a-z])(?:draft(?:[\s_.-]*(?:rfp|solicitation))?|drfp)[\s_.-]*(\d{0,2})(?![0-9])", re.I)
+_DRAFT_RFP = re.compile(r"(?<![a-z])(?:draft[\s_.-]*(?:rfp|solicitation)|drfp)", re.I)
 _QA = re.compile(r"(?<![a-z])(?:q\s*&\s*a|q\s*and\s*a|questions[\s_.-]*and[\s_.-]*answers)(?:[\s_.-]*(?:set)?[\s_.-]*(\d{1,2}))?(?![0-9])", re.I)
 
 
@@ -159,7 +160,8 @@ def guess(lib, names):
     if m:
         return part if part != PACKAGES[1] else _open(lib, PACKAGES[0]), "Amendment", int(m.group(1)) or next_number(lib, part, "Amendment")
     m = _DRAFT.search(text)
-    if m:
+    said = sum(1 for x in names or [] if _DRAFT.search(x))    # 4.356.0 (D58): a draft DD 254 among the final files is one alone
+    if m and (_DRAFT_RFP.search(text) or 2 * said >= len(names)):
         p0 = _open(lib, PACKAGES[0])
         return p0, "Draft RFP", int(m.group(1)) if m.group(1) else next_number(lib, p0, "Draft RFP")
     m = _QA.search(text)
@@ -169,7 +171,7 @@ def guess(lib, names):
         return part, ("Industry Day" if "industry" in low else "RFI"), None
     if part == PACKAGES[2]:
         return part, ("FPR request" if "fpr" in low or "revision" in low else "Evaluation Notices"), None
-    if any(r["part"] == part for r in rs) or (part == PACKAGES[0] and amendments(lib)):
+    if any(r["part"] == part and kind_of_name(r["name"])[0] != "Draft RFP" for r in rs) or (part == PACKAGES[0] and amendments(lib)):
         return part, "Amendment", next_number(lib, part, "Amendment")
     return part, "Final RFP", None
 
