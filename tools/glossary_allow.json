@@ -1456,5 +1456,13 @@
     "why": "menu entry that compares two redline versions (verb)"
    }
   ]
+ },
+ "skqt/incomingwin.py": {
+  "compare-page": [
+   {
+    "s": "Open Compare",
+    "why": "button that opens the two drafts side by side, his design of 2026-12-27 (verb)"
+   }
+  ]
  }
 }

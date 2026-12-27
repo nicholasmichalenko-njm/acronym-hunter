@@ -281,9 +281,9 @@ def edit_lines(e, label):
     """(what the earlier draft did, what this one says) for one edit; the second may be empty."""
     q = "\u201c{}\u201d".format
     if e["state"] == DL.BOTH:
-        now = f"{label} changed it to: {q(e['now'])}" if e["now"] else f"{label} no longer has the sentence."
+        now = f"{label} changed it to: {q(e['now'])}" if e["now"] else f"{label} no longer has it."
         did = f"{e['from']} cut: {q(e['old'])}" if e["kind"] == DL.CUT else f"{e['from']} changed it to: {q(e['new'])}"
-        return f"Both drafts changed this sentence. {did}", f"{now} The Word copy keeps {label}'s words and shows both in a comment."
+        return f"Both drafts changed this. {did}", f"{now} The Word copy keeps {label}'s words and shows both in a comment."
     if e["kind"] == DL.CUT:
         return f"{e['from']} cut: {q(e['old'])}", f"It is back in {label}."
     if e["kind"] == DL.ADDED:

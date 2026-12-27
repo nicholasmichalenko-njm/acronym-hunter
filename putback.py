@@ -73,15 +73,15 @@ def _said(e, names, new):
     them, us = names[e["draft"]], names[new]
     if e["state"] == DL.BOTH:
         if e["kind"] == DL.CUT:
-            return f"{them} cut this sentence and {us} changed it. Keep it or cut it.\nIt read: \u201c{e['old']}\u201d"
+            return f"{them} cut this and {us} changed it. Keep it or cut it.\nIt read: \u201c{e['old']}\u201d"
         if e["n"] is None:
-            return f"{them} changed a sentence here that {us} no longer has.\n{them}: \u201c{e['new']}\u201d"
+            return f"{them} changed words here that {us} no longer has.\n{them}: \u201c{e['new']}\u201d"
         return (f"Both drafts changed this. This copy keeps {us}'s words.\n{them}: \u201c{e['new']}\u201d\n{us}: \u201c{e['now']}\u201d"
                 + (f"\nBefore both: \u201c{e['old']}\u201d" if e["old"] else ""))
     if e["kind"] == DL.ADDED:
         return f"{them} added this near here, and {us} does not have it. It could not be put back by itself.\n{them}: \u201c{e['new']}\u201d"
     if e["kind"] == DL.CUT:
-        return f"{them} cut this sentence, and it is back in {us}. It holds a live reference, so it was not cut here.\n\u201c{e['old']}\u201d"
+        return f"{them} cut this, and it is back in {us}. It holds a live reference, so it was not cut here.\n\u201c{e['old']}\u201d"
     return f"{them}'s edit is not in {us}. It changes a live reference, so it was not put back by itself.\n{them}: \u201c{e['new']}\u201d"
 
 
