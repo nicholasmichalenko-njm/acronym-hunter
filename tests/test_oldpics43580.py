@@ -56,6 +56,14 @@ def found(p):
 p2 = with_pictures(tmp, "two.docx", [V2])
 check("W19: the picture is version 2 and version 3 is approved", found(p2) == [("Figure 3-1", "2", "3")], found(p2))
 check("the approved one is not said", found(with_pictures(tmp, "three.docx", [V3])) == [])
+import finalcheck as FC                                       # 4.361.0 (W19): Submission Check says it too
+line = lambda path, **c: next((x for x in FC.run({"name": "Volume II", "docx": path}, dict({"graphics_review": folder}, **c))["lines"] if x["check"] == FC.OLD_PICTURES), None)
+ln = line(p2)
+check("Submission Check names the old picture and the approved version", ln and ln["status"] == FC.FAIL and "Figure 3-1 is version 2. Version 3 is approved." in ln["detail"], ln)
+check("... nothing to say, no line", line(with_pictures(tmp, "three.docx", [V3])) is None and line(p2, graphics_review="") is None)
+import incoming as IN
+key = IN._pic_key(OP.old(p2, folder)[0])
+check("... a picture somebody said is fine as it is is left alone", line(p2, pictures_settled={key}) is None)
 for k, q in ((1, 90), (.5, 75), (.35, 60)):
     f = with_pictures(tmp, "small.docx", [shrunk(V2, k, q), shrunk(V3, k, q), shrunk(V1, k, q)])
     check(f"... also when Word made it smaller ({k}, quality {q})", found(f) == [("Figure 3-1", "2", "3"), ("Figure 3-3", "1", "3")], found(f))

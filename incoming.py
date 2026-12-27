@@ -265,6 +265,17 @@ def row_words(ws, d):
     return ", ".join(bits + (["in a Word copy"] if copy_of(ws, d) else []))
 
 
+def settled_pictures(ws):
+    """The pictures somebody said are fine as they are, in any draft (4.361.0: Submission Check leaves them alone)."""
+    return {k for st in (ws.get(KEY, {}) or {}).values() for k in (st.get("settled") or {}) if k.startswith("picture ")} if ws is not None else set()
+
+
+def old_pictures(path, folder, settled=()):
+    """The lines of the pictures in a Word file older than the approved ones; none when there is no Graphics Review."""
+    import oldpics
+    return [picture_line(q) for q in oldpics.old(path, folder) if _pic_key(q) not in settled] if folder else []
+
+
 def picture_line(q):
     return f"{q['name']} is version {q['is']}. Version {q['approved']} is approved."
 

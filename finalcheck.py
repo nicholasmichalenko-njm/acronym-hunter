@@ -34,8 +34,9 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup",
+         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup", "graphicsreview": "Graphics Review",
          "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
+OLD_PICTURES = "Pictures against Graphics Review"
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
@@ -305,6 +306,13 @@ def run(volume, ctx=None):
                                else "Figures and tables in order, every reference resolves.", "checks"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Structure", "Numbering and cross-references", HUMAN, f"Not read ({type(e).__name__})."))
+        try:                                                             # 4.361.0 (W19): an older picture than the approved one
+            import incoming as IN
+            old = IN.old_pictures(docx, ctx.get("graphics_review") or "", ctx.get("pictures_settled") or ())
+            if old:
+                lines.append(_line("Structure", OLD_PICTURES, FAIL, " ".join(old[:6]) + (" ..." if len(old) > 6 else ""), "graphicsreview"))
+        except Exception as e:  # noqa: BLE001
+            lines.append(_line("Structure", OLD_PICTURES, HUMAN, f"Not checked ({type(e).__name__})."))
         if ctx.get("recipes"):                                           # 3.66.0: the team's field recipes
             import fieldrecipes as FR
             rows = FR.check(FR.read_fields(docx), ctx["recipes"])

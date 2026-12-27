@@ -295,6 +295,12 @@ class FinalCheckPage(QWidget):
             ctx["cui"] = h.ws is not None and RG.is_cui(h.ws) and RG.cui_rule(h.config_dir, h.ws).get("on", True) is not False
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        try:                                                         # 4.361.0 (W19): pictures older than the approved ones
+            import incoming as IN
+            if h.ws is not None and not ctx.get("one_file"):
+                ctx["graphics_review"], ctx["pictures_settled"] = h.ws.p("graphics_review"), IN.settled_pictures(h.ws)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         ctx["outline_kept"] = SR.kept(self)                          # 4.353.0 (HT-3)
         ctx["volumes"] = [{"name": v["name"], "docx": v["docx"]} for v in vols]    # 4.361.0 (G2)
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
