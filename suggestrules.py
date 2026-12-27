@@ -123,6 +123,36 @@ def rule_for(text, rules):
     return max(hits, key=lambda r: len(norm(r["phrase"]))) if hits else None
 
 
+# ------------------------------------------------------------------ parts of a list and Section M's own statements
+# 4.356.0 (E12): "Mission Architecture: provide a concept..." and "(a) verify mass properties of each cargo item"
+_DO = ("describe|provide|identify|demonstrate|discuss|explain|include|address|propose|deliver|furnish|specify|list|present|show|"
+       "ensure|maintain|comply|state|define|outline|summarize|prepare|document|submit|"
+       "verify|perform|record|conduct|develop|update|monitor|coordinate|notify|support|install|test|inspect|track|report|manage|"
+       "integrate|control|analyze|assess|protect|operate|retain|store|transport|remove|replace|train|establish|implement")
+_PART = re.compile(r"^(?:[A-Z][^.:;]{2,60}:\s+)?(?:" + _DO + r")\s+(?:[a-z0-9]|[A-Z]{2})")     # lower case: "Record drawings" is a title
+_WEIGHS = re.compile(r"\b(?:more|less|equally|as|most|least)\s+(?:significant|important)\b|\bin (?:descending|decreasing) order of importance\b|"
+                     r"\bimportance\b.*\b(?:factors?|subfactors?|price|cost)\b|\b(?:evaluated|total) (?:evaluated )?(?:price|cost) (?:is|includes?|equals|consists)\b", re.I)
+
+
+def part_of(M, it, inherited=None):
+    """(category, why) for a line with no actor of its own: a part of a list that starts with what to do (Section L: an
+    instruction; a statement of work: work), or how Section M weighs its factors and price. ("", "") for a heading."""
+    import setupdoc as SD
+    t = " ".join(str(it.get("text", "")).split())
+    if it.get("type") == "Heading" or len(t.split()) < 3:
+        return "", ""
+    lm, why = SD.lm_why(M, it, inherited)
+    if lm == "M":
+        return ("M", "how the factors or the price are weighed, " + why) if _WEIGHS.search(t) else ("", "")
+    if not _PART.match(t):
+        return "", ""
+    if lm == "L":
+        return "L", "a part of a list that says what to write, " + why
+    if (SD.docs_of(M).get(it.get("file", "")) or {}).get("type", "") in ("SOW", "PWS", "SOO"):
+        return "SOW", "a part of a list of the work to do"
+    return "", ""
+
+
 # ------------------------------------------------------------------ the suggestion for one sentence
 def suggest(M, it, rules=(), inherited=None, rfi=False):
     """{"cat": L|M|SOW|ctx|cust|ignore|I or None, "why": text, "clear": bool, "rule": phrase or ""}. rfi (3.28.0): an RFI
@@ -149,6 +179,9 @@ def suggest(M, it, rules=(), inherited=None, rfi=False):
     sec = it.get("section", "")
     where = f"Section {sec}" if sec else (f"under {it.get('section_title')}" if it.get("section_title") else "")
     if typ == "Context" and not actor and not strength:        # a heading or a lead-in line, not a sentence with a verb
+        cat, why = part_of(M, it, inherited)
+        if cat:
+            return {"cat": cat, "why": why, "clear": False, "rule": ""}
         return {"cat": None, "why": "a heading or a line without a verb: your call", "clear": False, "rule": ""}
     if sug == "Drop":
         if actor == "Government":

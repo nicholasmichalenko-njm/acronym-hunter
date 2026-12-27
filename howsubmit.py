@@ -84,3 +84,28 @@ def to_file(sentence, rows=(), sid=""):
 
 def _sid(row):
     return row.get("sid") or (row.get("source") or {}).get("sid", "")
+
+
+# 4.356.0 (D62 5): a customer heading whose whole title is about handing the proposal in is no section of ours
+_HEAD = re.compile(r"^(?:general (?:instructions?|submission instructions?)|"
+                   r"(?:proposal|offer|quote|quotation|response) (?:submission|submittal|delivery|format(?:ting)?)(?: (?:instructions?|requirements?))?|"
+                   r"(?:electronic )?submission(?: (?:instructions?|requirements?|of proposals|of offers|method|format))?|"
+                   r"page (?:format(?:ting)?|limits?|limitations?|size|count)(?: (?:instructions?|requirements?))?|"
+                   r"format(?:ting)?(?: (?:instructions?|requirements?))?|questions?(?: and answers)?|submission of questions)$", re.I)
+
+
+def heading(title):
+    """The heading only says how to hand the proposal in."""
+    return bool(_HEAD.match(" ".join((title or "").split()).strip(" .:;-")))
+
+
+def left_out(outline):
+    """An outline the app made from the customer's headings, without those that only say how to submit. One with a
+    section of ours under it stays; nothing left, the outline is as it was."""
+    keep = []
+    for i, o in enumerate(outline):
+        num = o.get("num", "")
+        below = [x for x in outline[i + 1:] if num and x.get("num", "").startswith(num + ".")]
+        if not heading(o.get("title", "")) or any(not heading(x.get("title", "")) for x in below):
+            keep.append(o)
+    return keep or outline

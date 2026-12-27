@@ -18,6 +18,7 @@ from . import shredfocus as SF
 import diag
 import effortrec as R_
 import pagemarks as PM
+import keydatemark as KDM
 import pagebudget as PB
 import structparts as SP
 import compliance as C
@@ -1468,7 +1469,7 @@ class AssignPage(QWidget):
             rec = self.sg.get(iid) if self.sg_on and not nr else None          # 3.18.0: a suggestion still waiting shows on the page
             box.sg = rec["cat"] if rec and rec.get("cat") and rec.get("state") == "shown" and not dec else ""
             box.lm = (it.get("lm") or "" if dec == "Keep" else _first_piece(it) if _first_piece(it) in D.PAGE_PIECE else "")   # 4.1.0
-            kinds = self.marks.get(iid) or []
+            kinds = self.marks.get(iid) or (["keydate"] if KDM.of_piece(self.M, it) is not None else [])     # 4.356.0 (E25): a Key Date says DATE
             box.mark = bool(kinds)
             box.style(dec if dec in D.PAGE_DEC else "", iid == self.cur)
             tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or ("not a requirement" if nr else D.decision(dec)[2])      # 4.1.0: a Rule or a Date says so
