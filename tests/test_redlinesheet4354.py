@@ -131,6 +131,24 @@ for name, blob in (("old.xls", b"\xd0\xcf\x11\xe0junk"), ("bad.xlsx", b"nothing"
         said = str(ex)
     check(f"a file that is not one it can read says so ({name})", said.startswith("This"), said)
 
+# comments that were in the customer's file stay in the copy, so the copy must say it holds them
+from openpyxl.comments import Comment
+wb = openpyxl.Workbook(); w = wb.active; w.title = "Items"; w["A1"] = "Monthly"; w["B1"] = "steady"
+w["B1"].comment = Comment("Check this one", "Morgan Reyes")
+f = os.path.join(d, "noted.xlsx"); wb.save(f)
+mk = {"kind": "Replace", "sheet": "Items", "cell": "A1", "s": 0, "e": 7, "words": "Monthly", "new": "Weekly", "note": "", "author": "", "date": ""}
+res = RS.plain(f, [mk], os.path.join(d, "noted out.xlsx"))
+check("a copy that holds the file's own comments says so, and the name on them", (res["made"], res["left"]) == (1, ["comments", "a person's name"]), res)
+PEOPLE = '<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments">%s</personList>'
+for who, want in (("", []), ('<person displayName="Morgan Reyes" id="{1}"/>', ["a person's name"])):
+    f = os.path.join(d, "people.xlsx")
+    with zipfile.ZipFile(os.path.join(d, "noted out.xlsx")) as a, zipfile.ZipFile(f, "w") as b:
+        for n in a.namelist():
+            if "comment" not in n.lower():
+                b.writestr(n, a.read(n))
+        b.writestr("xl/persons/person.xml", PEOPLE % who)
+    check("Excel's list of people counts only when it names one", RS.left(f) == want, (who, RS.left(f)))
+
 ok = all(checks)
 print(f"REDLINESHEET4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)

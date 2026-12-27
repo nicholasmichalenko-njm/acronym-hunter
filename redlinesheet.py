@@ -479,10 +479,16 @@ def _value(book, name, ref):
 
 
 def left(path):
+    """What a copy to send still holds that a person should know of: the customer's own comments, a person's name. They
+    were in the customer's file and stay as they were."""
     with zipfile.ZipFile(path) as z:
-        props = " ".join(z.read(n).decode("utf-8", "replace") for n in z.namelist() if n.startswith("docProps/") and n.endswith(".xml"))
+        xml = lambda start: " ".join(z.read(n).decode("utf-8", "replace") for n in z.namelist() if n.startswith(start) and n.endswith(".xml"))   # noqa: E731
+        props, notes, people = xml("docProps/"), xml("xl/comments") + xml("xl/threadedComments"), xml("xl/persons")
     who = re.findall(r"<(?:\w+:)?(?:creator|lastModifiedBy|Manager)(?: [^>]*)?>([^<]+)</", props)
-    return ["a person's name"] if any(w.strip() for w in who) else []
+    who += [x for x in re.findall(r"<(?:\w+:)?author(?: [^>]*)?>([^<]+)</", notes) if not x.startswith("tc=")]     # tc=: Excel's own mark, not a name
+    who += re.findall(r'<(?:\w+:)?person [^>]*displayName="([^"]+)"', people)
+    has = re.search(r"<(?:\w+:)?(?:comment|threadedComment)[ >]", notes)
+    return (["comments"] if has else []) + (["a person's name"] if any(w.strip() for w in who) else [])
 
 
 # ------------------------------------------------------------------ a copy that came back
