@@ -247,11 +247,9 @@ def write(path, out, reads, edits, names, pics=()):
         tail[host] = p
     if pics:
         import oldpics as OP
-        for q in pics:
-            at = OP.swap(root, parts, q, ids, AUTHOR, when)
-            if at is not None:
-                did["pictures"] += bool(at[1])
-                says.append((at[0], OP.said(q, at[1])))
+        for p, done, q in OP.swap(root, parts, pics, ids, AUTHOR, when):
+            did["pictures"] += done
+            says.append((p, OP.said(q, done)))
     parts["word/document.xml"] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     index = {p: i for i, p in enumerate(F._paras(root))}
     by = {}

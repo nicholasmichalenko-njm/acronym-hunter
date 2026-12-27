@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QButtonGroup, QGraphicsItem, QGraphicsRectItem, QHBoxLayout, QPushButton, QWidget
 
 import grmodel as M
+import grnum
 
 from . import grstyle as S
 
@@ -193,7 +194,9 @@ class Compare(QObject):
         if not pair:
             return
         v, before = pair
-        self.btns["cur"].setText("v%d" % v["n"]); self.btns["prev"].setText("v%d" % before["n"])
+        p = M.picture(w.st, w.pid)
+        now, was = grnum.word(p, v["n"]), grnum.word(p, before["n"])      # 4.358.0: the number in the file's name
+        self.btns["cur"].setText(now); self.btns["prev"].setText(was)
         self.btns["cur"].setToolTip("The version shown"); self.btns["prev"].setToolTip("The version before it")
         cv = w.canvas
         if self.mode == "cur" or cv.pixmap_item is None:
@@ -205,11 +208,11 @@ class Compare(QObject):
             for x, y, bw, bh in self.found[1][0]:
                 it = QGraphicsRectItem(QRectF(x - 4, y - 4, bw + 8, bh + 8))
                 pen = QPen(OUTLINE, 3, Qt.DashLine); pen.setCosmetic(True); it.setPen(pen); it.setBrush(Qt.NoBrush)
-                it.setZValue(490); it.setAcceptedMouseButtons(Qt.NoButton); it.setToolTip("Changed since v%d" % before["n"])
+                it.setZValue(490); it.setAcceptedMouseButtons(Qt.NoButton); it.setToolTip("Changed since " + was)
                 self.items.append(it)
         else:
             pm = QPixmap(); pm.loadFromData(w.data(before["file"]))
-            it = _Over(pm, rect, ("v%d" % before["n"], "v%d" % v["n"]))
+            it = _Over(pm, rect, (was, now))
             it.at = self.at if self.mode == "slide" else None
             self.items.append(it)
             for m in cv.items.values():

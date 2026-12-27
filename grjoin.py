@@ -12,6 +12,7 @@ went back to."""
 import re
 
 import grmodel as g
+import grnum
 
 
 # ------------------------------------------------------------------------------------------------ older files
@@ -83,6 +84,12 @@ def number_of(p, vid):
     return next((v["n"] for v in p["versions"] if v.get("id") == vid), None)
 
 
+def shown_of(p, vid):
+    """The number that version is shown by (4.358.0), or None."""
+    n = number_of(p, vid)
+    return grnum.no(p, n) if n else None
+
+
 def last_answer(m):
     return g.last_answer(m)
 
@@ -126,9 +133,9 @@ def closed_word(p, m):
     """'Resolved on v1' or 'Fixed on v2'."""
     a = last_answer(m)
     if a and a["fixed"] and not (m.get("resolved") and m["resolved"]["at"] > a["at"]):
-        n = number_of(p, a["on"])
+        n = shown_of(p, a["on"])
         return "Fixed on v%d" % n if n else "Fixed"
-    return "Resolved on v%d" % home_of(p, m["id"])["n"]
+    return "Resolved on " + grnum.word(p, home_of(p, m["id"])["n"])
 
 
 def scaled(p, m):
@@ -375,14 +382,14 @@ def news(old, new, src=None):
         fresh = [v for v in p["versions"] if v["id"] not in ov]
         apart = bool(fresh) and src is not None and any(i not in theirs.get(p["id"], set()) for i in ov)
         for v in fresh:
-            said.append("v%d %sfrom %s" % (v["n"], "also " if apart else "", v["by"]))
-        said += ["v%d from %s is now v%d" % (ov[v["id"]]["n"], v["by"], v["n"]) for v in p["versions"]
-                 if v["id"] in ov and ov[v["id"]]["n"] != v["n"]]
+            said.append("%s %sfrom %s" % (grnum.word(p, v["n"]), "also " if apart else "", v["by"]))
+        said += ["%s from %s is now %s" % (grnum.word(o, ov[v["id"]]["n"]), v["by"], grnum.word(p, v["n"])) for v in p["versions"]
+                 if v["id"] in ov and grnum.no(o, ov[v["id"]]["n"]) != grnum.no(p, v["n"])]
         if any(i not in {v["id"] for v in p["versions"]} for i in ov):
-            said.append("went back to v%d" % cur["n"])
+            said.append("went back to " + grnum.word(p, cur["n"]))
         answers = closed = 0
         for v in p["versions"]:
-            late, where = ("late ", " on v%d" % v["n"]) if v is not cur and v["id"] in ov else ("", "")
+            late, where = ("late ", " on " + grnum.word(p, v["n"])) if v is not cur and v["id"] in ov else ("", "")
             marks = [m for m in v["marks"] if m["id"] not in om]
             have = {c["id"] for m in v["marks"] if m["id"] in om for c in om[m["id"]]["comments"]}
             comments = [c for m in v["marks"] if m["id"] in om for c in m["comments"] if c["id"] not in have]
