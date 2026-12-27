@@ -24,6 +24,12 @@ def _clean(t, n=80):
     return " ".join(str(t or "").split())[:n]
 
 
+def shown():
+    """4.355.0 (LU-5): Themes is out of sight, and so is what an effort tagged with it; the tags stay in its record."""
+    import menufocus as MF
+    return "sort" not in MF.OFF
+
+
 def topics(rec):
     return [t for t in rec.data.get("topics", []) if isinstance(t, dict) and t.get("id") and t.get("name")]
 

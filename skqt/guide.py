@@ -81,10 +81,7 @@ class GuideWindow(QDialog):
         self.list.clear()
         words = words.lower().split()
         group = None
-        import menufocus as MF
-        for t in TOPICS:
-            if t[0] in MF.OFF:                       # 3.89.0: a page turned off has no topic in the Guide
-                continue
+        for t in topics():
             if t[0] == "training" and getattr(self.host, "pages", {}).get("training") is None:
                 continue                             # TL1 (4.272.0): not in the SCIF build
             if words and not all(w in " ".join([t[2], t[3], t[4], *t[5], *t[6]]).lower() for w in words):
@@ -115,22 +112,28 @@ class GuideWindow(QDialog):
                 return
 
     def show_topic(self, key):
-        self.key = key
+        order = [t[0] for t in topics()]
+        self.key = key = key if key in order else "start"
         self.view.setHtml(topic_html(key))
         self._select(key)
         pages = getattr(self.host, "pages", {}) or {}
         self.go_btn.setVisible(key in pages)
-        order = [t[0] for t in TOPICS]
         i = order.index(key)
         self.prev.setEnabled(i > 0); self.next.setEnabled(i < len(order) - 1)
 
     def _step(self, d):
-        order = [t[0] for t in TOPICS]
+        order = [t[0] for t in topics()]
         self.show_topic(order[max(0, min(len(order) - 1, order.index(self.key) + d))])
 
     def _go(self):
         if self.key in getattr(self.host, "pages", {}):
             self.host.go(self.key)
+
+
+def topics():
+    """The Guide's topics now: a page turned off has none (3.89.0; 4.355.0: nor does Next, a link or F1 reach it)."""
+    import menufocus as MF
+    return [t for t in TOPICS if t[0] not in MF.OFF]
 
 
 def current_key(host):

@@ -1,11 +1,12 @@
 """Export all in Qt (2.66.0): every feature's outputs for the open effort in one dated folder: effort status,
 deliverables, submission requirements, customer document versions, the compliance matrix, coverage and Response Setup,
-the acronym lists, the QA/QC report and the keyword list. Tick what to include (everything available starts ticked).
+the acronym lists and the QA/QC report (the keyword list is off with its page, 4.355.0, menufocus.OFF). Tick what to include (everything available starts ticked).
 Nothing leaves the PC."""
 import datetime, os, re
 from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QVBoxLayout, QWidget
 import diag
 import effortfolders as EF
+import menufocus as MF
 from . import design as D
 from counted import s as _pl
 
@@ -17,6 +18,7 @@ class XA:                                                    # 3.14.0: was the c
              ("setup", "Response Setup (Word)"),
              ("acronyms", "Acronym lists (Word and Excel)"), ("qaqc", "QA/QC report (Excel) and its acronym lists"),
              ("keywords", "Keyword list (Excel)"))
+    PARTS = tuple(p for p in PARTS if p[0] not in MF.OFF)
 
     @staticmethod
     def _safe(s):
@@ -66,7 +68,7 @@ class ExportAllPage(QWidget):
             "acronyms": (L is not None and bool(L.order or __import__("programdocs").merged(h.effort_path).order), "the effort list is empty"),
             "qaqc": (bool(s is not None and s.volume_report), "QA/QC has not checked the drafts yet"),
             "keywords": (bool(kws), "no keywords marked Keep")})
-        return out
+        return {k: v for k, v in out.items() if k in self.boxes}
 
     def refresh(self):
         h = self.host

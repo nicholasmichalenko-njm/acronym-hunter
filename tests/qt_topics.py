@@ -63,7 +63,7 @@ from PySide6.QtGui import QShortcut
 rec = lambda: RR.Record(w.ws.root)
 
 
-import topics as TP
+import menufocus as MF, topics as TP
 check("the topic bar sits over the page, Sort mode off", pg.topic_bar.isVisible() and not pg.sort_on and "No topics yet" in pg.topic_cov.text())
 check("keys 1 to 9 and Ctrl+T are there", {"1", "9", "Ctrl+T"} <= {s.key().toString() for s in pg.findChildren(QShortcut)})
 t1 = pg.new_topic("Technical approach"); t2 = pg.new_topic("Risk")
@@ -74,7 +74,11 @@ a = by("The Offeror shall describe its technical approach")
 pg.select(a["id"]); app.processEvents()
 on = pg.tag_topic(0)
 check("1 puts the selected sentence in the first topic", on and [t["id"] for t in TP.of(rec(), a["id"])] == [t1])
-check("the page marks it on the right", any(l.text() == "1" for l in pg.labels))
+check("a tag kept in the effort is not shown while Themes is out of sight (4.355.0, LU-5)", not any(l.text() == "1" for l in pg.labels))
+_off = MF.OFF.pop("sort")
+pg.tag_topic(0); pg.tag_topic(0)                          # off and on: the page draws its marks again
+check("... with it back, the page marks it on the right", any(l.text() == "1" for l in pg.labels))
+MF.OFF["sort"] = _off
 pg.tag_topic(1)
 check("a sentence can carry several topics", {t["id"] for t in TP.of(rec(), a["id"])} == {t1, t2})
 pg.tag_topic(1)

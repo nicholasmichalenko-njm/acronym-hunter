@@ -12,6 +12,7 @@ PAGES = {                      # page: the menu line, then the tab
     "Setup": ("Shred", "Setup"), "Decide": ("Acronyms", "Decide"), "Lists": ("Acronyms", "Lists"),
     "First use": ("Acronyms", "First use"), "Copy Review": ("Technical Editing", "Copy Review"),
     "Style Sheet": ("Technical Editing", "Style Sheet"), "Readability": ("Technical Editing", "Readability"),
+    "Facts and Numbers": ("Technical Editing", "Facts and Numbers"),
     "Rules": ("Rules",), "Graphics Review": ("Graphics Review",), "Drafts": ("Drafts",), "Redlining": ("Redlining",),
     "Deliverables": ("Submit", "Deliverables"), "Submission Check": ("Submit", "Submission Check"),
     "After Submission": ("Submit", "After Submission"), "Styles": ("Styles",), "Formatting": ("Formatting",),
