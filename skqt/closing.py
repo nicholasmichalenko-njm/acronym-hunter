@@ -6,11 +6,15 @@ Jobs are of two kinds. One that only reads (Reads; JobWorker(fn, reads=True)) is
 thrown away anyway, and every file it makes on the way is written beside its name first, then put in place. One that
 writes is asked to stop and waited for, as before (3.14.3), so nothing is cut off halfway through a file.
 
+While one reads, the window gets its turn quickly (_quick), and a Yes to the question about closing ends the reading
+before anything else is saved.
+
 finish(win) ends them; done(win) says the window has closed, for an answer that arrives after. Rules only (No AI);
 nothing leaves the PC."""
 import ctypes
 import gc
 import os
+import sys
 import threading
 
 from PySide6.QtCore import QThread, QTimer
@@ -22,6 +26,37 @@ class Cut(BaseException):
     """Ends a reading job. BaseException, so a reader's own error handling (except Exception) lets it through."""
 
 
+TURN = 0.001                                               # seconds the window waits for its turn while something reads
+_quick_on, _quick_lock, _quick_was = [], threading.Lock(), []
+
+
+def _timer(on):
+    """Windows wakes a waiting thread on its own clock's tick, 16 ms apart, unless a program asks for 1 ms."""
+    if os.name == "nt":
+        getattr(ctypes.windll.winmm, "timeBeginPeriod" if on else "timeEndPeriod")(1)
+
+
+def _quick(who, on):
+    """While anything reads, Python hands the turn to the window within TURN. Each call the window makes into Qt gives
+    the turn away and waits for it again, and a question on the screen takes hundreds of them: at Windows' own 16 ms
+    each, 25,000 rows being read kept the question about closing away for 7 to 20 s on the build PC. Garbage collection
+    leaves what the app already holds alone meanwhile (as offthread.run): it stops the window's thread too."""
+    with _quick_lock:
+        if on:
+            _quick_on.append(who)
+            if len(_quick_on) == 1:
+                _quick_was[:] = [sys.getswitchinterval()]
+                sys.setswitchinterval(min(TURN, _quick_was[0]))
+                gc.freeze()
+                _timer(True)
+        elif who in _quick_on:
+            _quick_on.remove(who)
+            if not _quick_on:
+                sys.setswitchinterval(_quick_was[0])
+                gc.unfreeze()
+                _timer(False)
+
+
 class Reads:
     """For a QThread that only reads: run its work inside reading(self.fn). cut() from the window's thread ends it at the
     next step of its Python code; a call into a reader's own library (a page, a picture) ends first."""
@@ -30,8 +65,9 @@ class Reads:
     def reading(self, fn):
         """(True, what fn returned), or (False, None) when it was cut off. What fn raises is raised."""
         self._gate = threading.Lock()
-        self._at = threading.get_ident()
+        _quick(self, True)
         try:
+            self._at = threading.get_ident()
             try:
                 return True, fn()
             finally:
@@ -40,6 +76,8 @@ class Reads:
         except Cut:
             self._at = None
             return False, None
+        finally:
+            _quick(self, False)
 
     def cut(self):
         gate = getattr(self, "_gate", None)
@@ -63,16 +101,21 @@ def may_stop_adding(win, ask=None):
     if w is None or not getattr(w, "reads", False) or not w.isRunning() or getattr(page, "_land_auto", False):
         return True                                       # nothing is read, or the watch found it: it finds it again
     if ask is None:
-        if os.environ.get("AH_TEST"):
-            return True
-        ask = lambda: _ask_adding(win)  # noqa: E731
+        ask = (lambda: True) if os.environ.get("AH_TEST") else (lambda: _ask_adding(win))
     win.close_held = held = []                            # a reading that ends now waits, so no window opens over the question
+    yes = False
     try:
-        return bool(ask())
+        yes = bool(ask())
     finally:
         win.close_held = None
-        for go_on in held:                                # after a Yes too: once the window has closed it does nothing (done)
-            QTimer.singleShot(0, go_on)
+        if yes:                                           # ended now, before the close saves anything: a reading still
+            w.stop_asked = True                           # going would slow that, or end under a question about it
+            w.cut()
+            page.drop_read()
+        else:
+            for go_on in held:
+                QTimer.singleShot(0, go_on)
+    return yes
 
 
 def _ask_adding(win):

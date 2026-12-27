@@ -911,9 +911,14 @@ class LibraryPage(QWidget):
         self.worker.start()
         return self.worker
 
+    def drop_read(self):
+        """4.354.1: Yes to closing while documents are read: what was read is thrown away."""
+        self.worker = PR.let_go(self.worker); self.lock(False)
+        self.panel.stopped("Nothing added", "Stationkeeper was closing.", "Add them again when you are ready.")
+
     def _planned(self, res):
         """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
-        if hold(self.host, lambda: self._planned(res)):   # 4.354.1: the question about closing is on the screen
+        if self.worker is None or hold(self.host, lambda: self._planned(res)):   # 4.354.1: dropped, or the question is up
             return
         self.worker = PR.let_go(self.worker)
         if done(self.host):                               # 4.354.1 (error E20): the window has closed: nothing opens
