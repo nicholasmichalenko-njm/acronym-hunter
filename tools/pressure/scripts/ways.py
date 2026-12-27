@@ -96,7 +96,8 @@ def w3(r):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.settle()
-            r.check("The draft's own meaning is offered: " + t, ui.has(means, part=False), "No meaning yet", means)
+            if not ui.has(t + " is part of "):                  # the card first asks which of the two terms it is (NOIA)
+                r.check("The draft's own meaning is offered: " + t, ui.has(means), "No meaning yet", means)
             decide(ui, t, means)
     with r.step("Draft 2 comes in with a section and a term that are new", must=True):
         p = os.path.join(r.folder, "A2614 Vol I Technical - Second.docx")
@@ -177,7 +178,7 @@ def w5(r):
         r.note("Clicks for fifty decisions", ui.n - n0)
         r.note("Seconds each, slowest five", sorted(slow)[-5:])
         after = len(terms(ui))
-        r.same("Fifty fewer to decide", before - after, 50)
+        r.check("Fifty fewer to decide, or more where one decision settles two forms", before - after >= 50, before - after, "50 or more")
 
 
 @scenario("W6", "Cannot decide yet: ask the author, find it again tomorrow", 900)
