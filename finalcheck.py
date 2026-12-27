@@ -407,10 +407,12 @@ def run(volume, ctx=None):
         lines.append(dict(no_pdf, section="Files", check="The PDF as the portal takes it"))
     else:
         import pkgcheck as PK
-        r = PK.check([pdf], [], ctx.get("size_mb"), ctx.get("must_contain") or (), (), tuple(ctx.get("allowed_sizes") or ("Letter",)))
+        import filerule as NR
+        r = PK.check([pdf], [x for x in (NR.rule(ctx.get("rows")),) if x], ctx.get("size_mb"), ctx.get("must_contain") or (), (),
+                     tuple(ctx.get("allowed_sizes") or ("Letter",)), ctx.get("solicitation") or "")
         f = r["files"][0]
         probs = [p for p in f["problems"] if "page size" not in p]
-        lines.append(_line("Files", "The PDF as the portal takes it", FAIL if probs else PASS,
+        lines.append(_line("Files", "The PDF as the portal takes it", FAIL if probs else HUMAN if r["names"] else PASS,
                            "; ".join(probs) if probs else f"{f['pages']} pages, {f['mb']:.1f} MB, fonts embedded, searchable text"
                            + (f"; {'; '.join(f['notes'])}" if f["notes"] else "") + "."))
     if ctx.get("datum_line"):                               # 4.47.1 (decision 36): what the checks above worked from
@@ -482,10 +484,12 @@ def whole(ctx=None):
         if pk is None:
             lines.append(_line("Files", "The package folder", HUMAN, "No package folder chosen yet: the folder with the PDFs you will upload.", "checks"))
         else:
-            n, miss = pk.get("problems", 0), list(pk.get("missing") or [])
-            lines.append(_line("Files", "The package folder", FAIL if n or miss else PASS,
+            n, miss, named = pk.get("problems", 0), list(pk.get("missing") or []), list(pk.get("names") or [])
+            asks = (f" The customer's file name rule, not confirmed yet, does not fit {', '.join(named[:4])}{' ...' if len(named) > 4 else ''}: Use These Words there "
+                    "holds every name to it.") if named else ""          # 4.361.0 (G10)
+            lines.append(_line("Files", "The package folder", FAIL if n or miss else HUMAN if named else PASS,
                                (f"{n} problem{_pl(n)} in {len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}" + (". No file for: " + ", ".join(miss[:6]) if miss else "") + ".")
-                               if n or miss else f"{len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}, each as the portal takes it; every required file is there.",
+                               + asks if n or miss else asks.strip() or f"{len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}, each as the portal takes it; every required file is there.",
                                "checks"))
     return {"volume": WHOLE, "docx": "", "pdf": "", "whole": True, "lines": lines, "counts": _counts(lines)}
 

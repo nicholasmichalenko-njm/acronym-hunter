@@ -270,7 +270,7 @@ class FinalCheckPage(QWidget):
             ctx["rows"] = h.checks_page._rows()
             ctx["allowed_sizes"] = ("Letter", "A4") if h.checks_page.size.currentText() == "Letter or A4" else (h.checks_page.size.currentText(),)
             ctx["size_mb"] = h.checks_page.mb.value() or None
-            ctx["must_contain"] = [w.strip() for w in h.checks_page.contain.text().split(",") if w.strip()]
+            ctx["must_contain"], ctx["solicitation"] = h.checks_page.names(), h.checks_page.solicitation()
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
@@ -397,7 +397,7 @@ class FinalCheckPage(QWidget):
                 out["package"] = PK.check([os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")],
                                           ctx.get("rows") or (), ctx.get("size_mb"),
                                           ctx.get("must_contain") or (), [x.strip() for x in cp.required.toPlainText().splitlines() if x.strip()],
-                                          tuple(ctx.get("allowed_sizes") or ("Letter",)))
+                                          tuple(ctx.get("allowed_sizes") or ("Letter",)), ctx.get("solicitation") or "")
         except Exception:  # noqa: BLE001
             diag.swallowed()
         return out
