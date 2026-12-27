@@ -39,7 +39,7 @@ before = hashlib.sha256(open(draft, "rb").read()).hexdigest()
 from skqt import mainwin as MW
 te = MW.TABS["techedit"]   # MP1: one Effort entry, Technical Editing, its three pages tabs
 check("4.229.0 (TE1): Copy review, Style sheet and Readability are Technical Editing's (MP1: its tabs), not a Drafts tab",
-      te == [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")]
+      te == [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability"), ("truth", "Facts and Numbers")]   # 4.355.0 (LU-1)
       and "techedit" not in [k for k, _t in MW.TABS["drafts"]] and ("techedit", "Technical Editing") in dict(MW.RAIL)["Effort"], te)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 w.rail_go("techedit"); app.processEvents()

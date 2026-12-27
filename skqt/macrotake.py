@@ -23,4 +23,7 @@ def run(win):
         win.toast(MC.says(added))
         if pg is not None and win.stack.currentWidget() is pg:
             pg.refresh()
+        st = getattr(win, "styles_page", None)               # 4.354.1: a captured style shows there at once too
+        if st is not None and win.stack.currentWidget() is st and any(k == "styles" for k, _n in added):
+            st.refresh()
     return added

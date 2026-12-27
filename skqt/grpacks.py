@@ -49,7 +49,7 @@ class Packs:
             if not d.exec():
                 return []
             eids = d.picked()
-        if not eids:
+        if not eids or not self.settle("Export", eids=eids):
             return []
         folder = folder or QFileDialog.getExistingDirectory(self, "Where to save the Review Packs",
                                                             os.path.expanduser("~"))

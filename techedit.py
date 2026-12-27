@@ -10,6 +10,7 @@ read(path) / rules() / LEVELS / review(path or paras, level, sheet, refs) / sect
 Nothing leaves the PC."""
 import os, re, zipfile
 import fieldcheck as FC
+import techcover as TCV
 from counted import s as _pl
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -395,6 +396,8 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                 w = m.group(0)
                 if len(w) < 4 or w.isupper() or w[0].isupper() or freq.get(w.lower(), 0) >= 3:
                     continue
+                if any(m.start() < g < m.end() for g in p.get("gaps") or ()):     # 4.356.0 (E15): two lines, not one word
+                    continue
                 if not _known(w, words, extra):
                     _f(out, "spelling", p, m.start(), m.end(), "Check the spelling, or add it to a dictionary",
                        "Not in the word list or the Global dictionaries.", section=sec)
@@ -456,7 +459,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                    + (f"the way Rules says ({pct_way})" if pct_way in ("%", "percent") else "the way it uses more") + " (CMOS 9.20: % in technical copy).", section=sec)
         # plain language
         if not p["heading"] and not p["table"]:
-            for a, b in sentences(t):
+            for a, b in TCV.lines(t, p.get("gaps"), sentences(t)):       # 4.356.0 (E15): a title page is set out in lines
                 n = len(t[a:b].split())
                 if n > most and on("long_sentence"):
                     _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {most}.", hit=t[a:b], section=sec)
@@ -546,7 +549,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)
         _f(out, "file_left", paras[0], 0, 0, "Accept or remove them before the copy goes out", what + " still in the file.", hit="")
-    return [f for f in _no_overlap(out) if f["key"] not in skips]
+    return [f for f in _no_overlap(TCV.without(out, paras)) if f["key"] not in skips]
 
 
 def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):

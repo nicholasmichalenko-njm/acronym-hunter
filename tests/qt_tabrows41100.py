@@ -204,9 +204,16 @@ check("who made a change is the Windows user name, as the macros stamp it",
       SR._who() == (os.environ.get("USERNAME") or __import__("getpass").getuser()))
 import effortset as ES
 ES.view_global(False)                          # 4.333.0: with nothing open the page was on the first Global set
-ES._ACTIVE.update(dir=os.path.join(tmp, "effort"), config=os.path.abspath(w.config_dir))
-check("while an effort's own set is in use, nothing is joined", SR.apply(w.config_dir, lib) == {"effort": True})
-ES._ACTIVE.clear()
+ES.enter(w.config_dir, os.path.join(tmp, "effort"))
+import templatelib as TL
+elib = TL.Library(w.config_dir)
+elib.add("style", "Osprey Effort Only", {"type": "paragraph", "font": "Arial", "size": 9}, source="test", summary="")
+SR.apply(w.config_dir, elib)
+check("with an effort open, its own styles are joined to its own set (4.354.1, error E21)",
+      "Osprey Effort Only" in PRL.load(w.config_dir)["company"]["style_defs"])
+with ES.as_global():
+    check("... and never to the Global Standards", "Osprey Effort Only" not in PRL.load(w.config_dir)["company"]["style_defs"])
+ES.leave()
 
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

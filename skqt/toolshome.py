@@ -48,7 +48,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "assign": ("Shred", "Every piece of the customer's documents, on the page", "page"), "matrix": ("Matrix", "The compliance matrix", "page"),
          "library": ("Documents", "The customer's documents", "page"), "compare": ("What changed", "Two versions of a document", "page"),
          "structure": ("Setup", "The sections and each author's starting draft", "page"), "storyboards": ("Storyboards", "One sheet per section", "page"),
-         "drafts": ("Draft Status", "A draft read back", "page"), "truth": ("Wall of Truth", "One approved way to state each fact", "page"),
+         "drafts": ("Draft Status", "A draft read back", "page"), "truth": ("Facts and Numbers", "The drafts checked against the Wall of Truth", "page"),
          "reviews": ("Color Reviews", "Review packets and comments", "page"), "qa": ("Submission Check", "A Word file you will submit, checked before it goes. No effort needed", "file"),   # 4.108.0
          "checks": ("Checks in detail", "The PDF package, cross-references", "page"), "templates": ("Templates", "Every template the profiles make", "page"),
          "profiles": ("Effort Profiles", "Profiles built by picking", "page"), "fixcopy": ("Fix a Copy", "Fixes into a dated copy", "page"),

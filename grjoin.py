@@ -235,13 +235,18 @@ def _join_marks(dp, dv, sv, own, sender_role, gone, n):
 def _join_decisions(dv, sv, own):
     have = {(r["by"], r["at"], r["d"]) for r in dv["dlog"]}
     dv["dlog"].extend(g.clone(r) for r in sv["dlog"] if (r["by"], r["at"], r["d"]) not in have)
-    dv["dlog"].sort(key=lambda r: r["at"])
-    for k, d in sv["decisions"].items():
-        if k not in dv["decisions"] or own(k):
+    dv["dlog"].sort(key=lambda r: (r["at"], r["d"] == g.UNDONE))
+    last = {r["by"]: r["d"] for r in dv["dlog"]}         # 4.356.0 (E31): what each person said last, on either side
+    for k, d in last.items():
+        if k in dv["decisions"] and not own(k):
+            continue                                     # theirs to change: it waits for their own pack
+        if d == g.UNDONE:
+            dv["decisions"].pop(k, None)
+        else:
             dv["decisions"][k] = g.renamed(d)
-    for k in [k for k in dv["decisions"] if own(k) and k not in sv["decisions"]]:
-        if any(r["by"] == k and r["d"] == g.UNDONE for r in sv["dlog"]):
-            del dv["decisions"][k]
+    for k, d in sv["decisions"].items():                 # one with no line in the log (an older file)
+        if k not in last and (k not in dv["decisions"] or own(k)):
+            dv["decisions"][k] = g.renamed(d)
 
 
 def _join_version(dv, sv, own, sender_role):
@@ -358,6 +363,19 @@ def _some(k, one, many=None):
     return ["%d %s" % (k, one if k == 1 else many or one + "s")] if k else []
 
 
+def _decided(p, v, was, late_from):
+    """What changed among a version's decisions: which, whose, and any withdrawn. Late: made after the next version came."""
+    said = {r["by"]: r["at"] for r in v["dlog"]}
+    fresh = [(k, d) for k, d in v["decisions"].items() if was.get(k) != d]
+    where = " on v%d" % v["n"] if len(p["versions"]) > 1 else ""
+    out = []
+    for late in ("", "late "):
+        some = [(k, d) for k, d in fresh if bool(late_from and said.get(k, "") >= late_from) == bool(late)]
+        out += [x + where + " (%s)" % "; ".join("%s, %s" % (d, k) for k, d in some) for x in _some(len(some), late + "decision")]
+    back = [k for k in was if k not in v["decisions"]]
+    return out + [x + " withdrawn" + where + " (%s)" % ", ".join(back) for x in _some(len(back), "decision")]
+
+
 def news(old, new, src=None):
     """What a join brought in, one line for each picture it changed: 'Flight Path: v2 from Jordan Pike, 1 late decision
     on v1'. src: the state that came in, to say when two people uploaded a version apart."""
@@ -382,14 +400,16 @@ def news(old, new, src=None):
             said.append("went back to v%d" % cur["n"])
         answers = closed = 0
         for v in p["versions"]:
-            late, where = ("late ", " on v%d" % v["n"]) if v is not cur and v["id"] in ov else ("", "")
+            where = " on v%d" % v["n"] if v is not cur and v["id"] in ov else ""
+            after = next((x["at"] for x in p["versions"] if x["n"] > v["n"]), "") if where else ""   # 4.356.0 (E34): late only when said after it
             marks = [m for m in v["marks"] if m["id"] not in om]
             have = {c["id"] for m in v["marks"] if m["id"] in om for c in om[m["id"]]["comments"]}
             comments = [c for m in v["marks"] if m["id"] in om for c in m["comments"] if c["id"] not in have]
             new_say = [c for c in comments if c.get("on") == cur["id"]]            # a reply given on the newest version
-            decisions = [k for k, d in v["decisions"].items() if ov.get(v["id"], {}).get("decisions", {}).get(k) != d]
-            said += [x + where for x in _some(len(marks), late + "mark") +
-                     _some(len(comments) - len(new_say), late + "comment") + _some(len(decisions), late + "decision")]
+            for things, word in ((marks, "mark"), ([c for c in comments if c.get("on") != cur["id"]], "comment")):
+                k = sum(1 for x in things if after and x["at"] >= after)
+                said += [x + where for x in _some(len(things) - k, word) + _some(k, "late " + word)]
+            said += _decided(p, v, ov.get(v["id"], {}).get("decisions", {}), after)
             said += _some(len(new_say), "reply", "replies")
             for m in v["marks"]:
                 if m["id"] in om:

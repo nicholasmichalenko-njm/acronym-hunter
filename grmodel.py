@@ -254,15 +254,26 @@ def need_live(st, pid, n, me):
         raise Locked("You have decided on this version. Undo Decision to change it.")
 
 
-def _talk(st, pid, n, me):
+def may_reply(st, m, on_newest=False):
+    """May a reply be posted in this thread? On the newest version, also by someone who has decided on it (4.356.0, GR-Q1,
+    his card 2026-12-27: "Yes, replies only": the decision stands). on_newest: an earlier version's thread shown on it."""
+    p = next((p for p in st["pics"] if any(m is x for v in p["versions"] for x in v["marks"])), None)
+    if p is None or is_resolved(m):
+        return False
+    home = next(v for v in p["versions"] if any(m is x for x in v["marks"]))
+    return not home.get("deleted") and (home is newest(p) or on_newest)
+
+
+def _talk(st, pid, n, me, reply=False):
     """May this person add to a thread of version n? As on any live version; and an earlier version's threads take
     replies on the newest one (4.323.0). Returns the newest version's id then, else None."""
     p = picture(st, pid)
     v, cur = version(st, pid, n), newest(p)
+    need = (lambda k: None if reply and not locked(st, pid, k) else need_live(st, pid, k, me))
     if v is cur or v.get("deleted"):
-        need_live(st, pid, n, me)
+        need(n)
         return None
-    need_live(st, pid, cur["n"], me)
+    need(cur["n"])
     return cur["id"]
 
 
@@ -456,7 +467,7 @@ def _comment(by, text, at=None):
 
 
 def add_comment(st, pid, n, mid, by, text, at=None):
-    on = _talk(st, pid, n, by)
+    on = _talk(st, pid, n, by, reply=True)
     m = mark(st, pid, n, mid)
     if is_resolved(m):
         raise Locked("This thread is resolved.")

@@ -154,4 +154,4 @@ def said(ws, m, rows=None, finds=None, skip=None):
     lead = f"{name(m)} read {when(m.get('at'))}"
     what = against(ws, m.get("volume", ""), rows, skip)
     return lead + (f": {what}, on Lists." if what else ": it agrees with the effort's list.") + (
-        f" {finds} find{'' if finds == 1 else 's'} to decide {'is' if finds == 1 else 'are'} on Decide." if finds else "")
+        f" {finds} of its finds {'is' if finds == 1 else 'are'} to decide on Decide." if finds else "")

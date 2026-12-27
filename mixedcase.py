@@ -11,6 +11,9 @@ the and for but not you are was has had his her its our can all one any she him 
 use get own off too few did per via yet nor
 """.split())
 NAME_PIECES = frozenset("Mc Mac De Di Da Du Del La Le Lo Van Von Ten Ter St".split())
+MIXED = re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b')            # DoD, DoE, IoT, MoU, PhD, DoDAF
+# 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, FedRAMP (PowerPoint, JavaScript: a piece too long)
+CAMEL = re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4}|(?:[A-Z][a-z]{1,3}){1,3}[A-Z]{2,6})(?![\w-])')
 _FIRST = re.compile(r'[A-Z][a-z]*')
 
 

@@ -87,6 +87,9 @@ def _drop(win):
 
 
 def may_leave(win, closing=True, can_stay=True):
+    page = getattr(win, "graphicsreview_page", None)
+    if can_stay and page is not None and not page.may_leave():   # 4.356.0 (E33): a comment typed and not posted
+        return False
     while True:
         rows = waiting(win)
         if not rows:
@@ -164,9 +167,21 @@ def by_timer(win, *jobs):
                 raise
 
 
+def away_words(page):
+    """What Decide says in place of a page while the effort's folder is away; "" when it is there."""
+    ws = getattr(getattr(page, "host", None), "ws", None)
+    if ws is None or not W.gone(ws.root):
+        return ""
+    return ("The effort's folder is away, so its pages cannot be shown. This page opens again when "
+            "the folder is back.")
+
+
 def _again(win):
     page = win.stack.currentWidget()
     try:
+        op = getattr(getattr(win, "acronym_page", None), "onpage", None)
+        if op is not None and op.state == "missing" and op.key and op.session is not None:   # 4.356.0 (D66): Decide's page
+            __import__("skqt.acrmove", fromlist=["x"]).go_then(op, op.key, stay=True)
         if page is not getattr(win, "acronym_page", None) and hasattr(page, "refresh"):
             page.refresh()
     except Exception:  # noqa: BLE001  a page that cannot draw again now does when it is opened

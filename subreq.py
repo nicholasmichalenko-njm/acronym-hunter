@@ -39,6 +39,11 @@ DELIVERY = re.compile(r"\b(?:submitted|delivered|sent|uploaded|e-?mailed)\s+(?:e
                       r"\b(?:submit|upload|send|deliver)\s+(?:[\w-]+\s+){1,5}?(?:via|through|by|using)\s+([^.;]{3,80})", re.I)   # 4.312.0 (G6)
 REFUSED = re.compile(r"\b(?:will|shall|may|can|is|are)\s+not\s+(?:be\s+)?(?:accepted|acceptable|considered|permitted|allowed)\b|\bnot\s+accept", re.I)
 ATTACH = re.compile(r"\b(?:Attachment|Exhibit|Enclosure|Annex)\s+[A-Z]?-?\d{1,3}[a-z]?\b(?:\s*,?\s*(?:the\s+)?((?:[A-Z][a-z]+\s?){1,4}))?")
+REFERS = re.compile(r"\b(?:paragraphs?|requirements?|provisions?|terms|criteria|instructions?|definitions?)\s+(?:of|in|from)\b[^.;:]{0,60}$|"
+                    r"\b(?:in\s+accordance\s+with|according\s+to|pursuant\s+to|(?:described|specified|defined|listed|identified|stated)\s+(?:in|at|by))"
+                    r"\s+(?:the\s+)?$", re.I)
+ASKING = re.compile(r"\b(?:submit|send|provide|e-?mail)\w*\s+(?:\w+\s+){0,3}?(?:questions|clarifications|inquiries)\b|"
+                    r"\b(?:questions|clarifications|inquiries)\s+(?:\w+\s+){0,6}?(?:shall|must|may|should|will|are\s+to)\s+be\b", re.I)   # 4.356.0: a form for questions
 FORMS = re.compile(r"\b(?:SF|DD|Standard Form)\s?-?\s?\d{2,4}\b|\bRepresentations and Certifications\b|\bSmall Business Subcontracting Plan\b|"
                    r"\bCover (?:letter|page)\b", re.I)
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
@@ -105,10 +110,13 @@ def find(sentence):
         way = m.group(1) or m.group(2)
         how = re.split(r"\s+(?:to the|to|at|no later than|not later than|by|on or before)\s+", _clean(way), maxsplit=1)[0]
         out.append(("Delivery", "Delivery", (how or _clean(way))[:80]))
-    if SUBMIT.search(s):
+    if SUBMIT.search(s) and not ASKING.search(s):
         for m in ATTACH.finditer(s):
+            if REFERS.search(s[:m.start()]):           # 4.356.0 (D56): named to be followed or mapped to, not handed in
+                continue
             name = re.match(r"\w+\s+[A-Z]?-?\d{1,3}[a-z]?", m.group(0)).group(0)
-            what = re.search(r"\b(?:provide|submit|include|complete|deliver|furnish|sign)\s+(?:an?\s+|the\s+)?(.{3,90}?)\s+(?:as|in|using)\s+"
+            what = re.search(r"\b(?:provide|submit|include|complete|deliver|furnish|sign)\s+(?:an?\s+|the\s+)?(.{3,90}?),?\s+(?:as|in|using)\s+"
+                             r"(?:the\s+(?:format|form|template)\s+(?:of|at|in)\s+)?"
                              + re.escape(name), s, re.I)
             desc = what.group(1) if what else (m.group(1) or "").strip()
             out.append(("Deliverable", name, f"{name}: {desc}" if desc else name))
@@ -133,7 +141,7 @@ def key_of(kind, subject):
 
 
 # ------------------------------------------------------------------ the register
-RULES = 5                      # 5: 4.312.0, limits in tables, questions set nothing; 4: 4.305.0, one volume's formatting apart; 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
+RULES = 6                      # 6: 4.356.0, the volumes of a table or headings, attachments only referred to left out; 5: 4.312.0, limits in tables, questions set nothing; 4: 4.305.0, one volume's formatting apart; 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
 _MOVED = {}                    # the same key -> ({old key: new key}, {old key: its row}), where a newer reader gave a sentence another subject
 GATED = ("Page limit", "Format", "File")   # SF-1, his card of 2026-12-22 19:37 MT, "Show it, but hold nothing": until confirmed
@@ -161,10 +169,13 @@ def _found_for(lib, v):
         for s in sents:
             for kind, subj, val in find(s["x"]):
                 k = key_of(kind, subj)
-                if k not in found:
+                if k not in found or kind == "Deliverable" and found[k][2] == subj != val:   # 4.356.0: what it is, over a bare mention
                     found[k] = (kind, subj, val, s["x"], s.get("l", ""))
         for kind, subj, val, words, loc in __import__("tablelimits").find(sents):   # 4.312.0 (G2): Table L-1's page limits
             found.setdefault(key_of(kind, subj), (kind, subj, val, words, loc))
+        for kind, subj, val, words, loc in __import__("tablelimits").volumes(sents):   # 4.356.0 (D56): every volume, by its title
+            k = key_of(kind, subj)
+            found[k] = (kind, subj, val, *(found[k][3:] if k in found else (words, loc)))
         if kept:
             moved = _moved(d["found"], found)
             lost = {k: list(d["found"][k]) for k, n in moved.items() if not n and k not in found}

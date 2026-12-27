@@ -25,8 +25,8 @@ def show(page, draft=None, run=True, drafts=None):
     dlg.reports = reps
     v = QVBoxLayout(dlg)
     if not reps:
-        v.addWidget(D.label(f"No dated copies beside {'any of the drafts' if many else 'this draft'}. Apply in Word's Make the copy with tracked changes, or Fix a "
-                            "Copy, makes one; then come back here as the author writes.", "muted"))
+        v.addWidget(D.label(f"No dated copies beside {'any of the drafts' if many else 'this draft'}. Fix a "
+                            "Copy makes one; then come back here as the author writes.", "muted"))
     t = QTableWidget(len(reps), 6); t.setHorizontalHeaderLabels(["Copy", "Made", "Taken up", "Still to take", "The passage changed", "Advice"])
     t.verticalHeader().setVisible(False); t.setEditTriggers(QTableWidget.NoEditTriggers)
     t.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch); t.setColumnWidth(0, 320)

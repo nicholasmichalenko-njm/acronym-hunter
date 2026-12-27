@@ -4,6 +4,7 @@ supporting text selected goes with a lead: the menu names the lead before anythi
 the one lead together. An Evaluation Criterion (M) just marked is offered the instruction (L) above it the same way
 (decision 172); Esc leaves it a criterion on its own. Goes with pressed on pieces that already go with a lead takes
 them off it (the menu's toggle). The rules are goeswith.py. Rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel
 
 import diag
@@ -56,6 +57,9 @@ def take(page, lead_id=None):
     lead = page.R.item(lead_id)
     diag.activity("shred_goes_with", n=n)
     page.after(f"{_who(rows)}: goes with {GW.describe(M, lead)}" if n else "Nothing changed")
+    SM = __import__("skqt.shredmenu", fromlist=["x"])
+    if SM.active(page):
+        SM.refresh(page)                                     # 4.356.0 (D58 1): the question goes once it is answered
     page.view.setFocus()
     return n
 
@@ -83,7 +87,10 @@ def buttons(page, f, col):
     for x in others:
         if x is None:
             continue
-        b = SM._btn(GW.describe(M, x), "The selected pieces go with this requirement instead", lambda _c=False, i=x["id"]: take(page, i))
+        says = GW.describe(M, x)
+        b = SM._btn(says, "The selected pieces go with this requirement instead: " + says, lambda _c=False, i=x["id"]: take(page, i))
+        # 4.356.0 (E30): a button does not wrap, and a long one pushed the menu past its width
+        b.setText(b.fontMetrics().elidedText(b.text(), Qt.ElideRight, SM.WIDTH - 100))
         col.addWidget(b); f.goes_other.append(b)
     f.goes_pick = SM._btn("Pick up and place it", "For a requirement not on screen or in another document: click it next",
                           lambda: __import__("skqt.shredlinks", fromlist=["x"]).pick_up(page, [x for x in (page.R.item(i) for i in a["ids"]) if x]))

@@ -16,7 +16,7 @@ STUDIO = \
    "its plan (page numbers, restart, chapter style, orientation, paper), the fields against the field recipes and "
    "Heading 7 against Heading 1's list. Word draws each section shows the first page of each section as Word lays it out.",
    "A Customer form part is the customer's own form, kept as it is: name its file and the marking its pages carry. Fix a "
-   "Copy and Apply in Word leave it alone; the Submission Check finds its pages and checks its marking.",
+   "Copy leaves it alone; the Submission Check finds its pages and checks its marking.",
    "Save the part asks where it goes: this effort, every effort of this effort type, or every effort, with how many "
    "efforts would follow it. An effort follows a shared plan until it changes its own.",
    "Field recipes opens Rules > Field recipes: your field codes, which the checks read."],

@@ -7,15 +7,28 @@ from . import foundview as FV
 
 
 def _none_here(view):
-    """4.187.7: why a place has no page to show, in words: a draft's figures are named."""
+    """4.187.7: why a place has no page to show, in words. 4.356.0 (open item D55): with the finds themselves, each under the
+    figure it was read in, so each has its card as on any page: (the words, True when finds are listed)."""
     DV = __import__("draftvols")                 # a draft's name alone: finds outside its sections
     vol = view.key[len(DV.FROM) + 2:] if (view.key or "").startswith(DV.FROM + ": ") and DV.SEP not in view.key else None
-    figs = sorted({str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
-                   for t in view.terms_here()} - {""}) if vol else []
-    if figs:
-        return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
-    return ("These finds are in the draft's figures, text boxes, headers or footers, not its sections. As a list shows each find."
-            if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
+    if not vol:
+        return "This place cannot be shown here. As a list shows each find and where it was found.", False
+    by = {}
+    for t in view.terms_here():
+        fig = str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
+        by.setdefault(fig, []).append(t)
+    why = ("These finds are in the draft's figures, not its text." if by and "" not in by
+           else "These finds are in the draft's figures, text boxes, headers or footers, not its sections.")
+    if not by:
+        return why, False
+    rows = ["\n".join([fig or "Elsewhere in the draft"] + sorted(by[fig])) for fig in sorted(by, key=lambda f: (not f, _in_order(f)))]
+    return why + " Click one to decide it.\n\n" + "\n\n".join(rows), True
+
+
+def _in_order(name):
+    """Figure 2 before Figure 10."""
+    import re
+    return [(1, int(p), "") if p.isdigit() else (0, 0, p) for p in re.split(r"(\d+)", name)]
 
 
 def _typed(path, key):

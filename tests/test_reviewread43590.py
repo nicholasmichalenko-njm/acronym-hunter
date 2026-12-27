@@ -57,6 +57,14 @@ two = docx(os.path.join(tmp, "two.docx"), p('<w:commentRangeStart w:id="1"/>', r
 one = RR.read(two)["items"]
 check("a comment over two paragraphs is one comment", len(one) == 1 and one[0]["words"] == "First one.\nSecond one.", one)
 
+torn = os.path.join(tmp, "damaged copy.pdf")
+with open(torn, "wb") as fh:
+    fh.write(b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\ncut short")
+try:
+    RR.read(torn); why = ""
+except Exception as e:  # noqa: BLE001
+    why = f"{type(e).__name__}: {e}"
+check("a damaged PDF is named, with the reason (as Redlining does, 4.354.1)", why.startswith("Unreadable: damaged copy.pdf can't be used"), why)
 for name, path, says in (("a file that is neither", os.path.join(tmp, "x.xlsx"), "Word file or a PDF"),):
     try:
         RR.read(path); check(name, False)

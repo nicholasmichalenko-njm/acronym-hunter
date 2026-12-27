@@ -63,6 +63,12 @@ def rows_now(M):
     return out, secs
 
 
+def _volumes(M):
+    """{section label: its volume} when the outline's volumes are headings of their own, else {}."""
+    import setupdoc as SD
+    return SD.volume_of_sections(M) if SD.volumes_of(M)[2] else {}
+
+
 def _look_for(prof, header, kind):
     for look, k in ((prof.get("rules") or {}).get(header) or {}).items():
         if k == kind:
@@ -80,6 +86,7 @@ def write_back(M, out, config_dir, effort_path):
     """See the module text. Returns {"path", "rows", "changes"}."""
     from openpyxl import load_workbook
     from openpyxl.cell.rich_text import CellRichText, TextBlock
+    import compliance as C
     last, src = _kept(M, effort_path)
     book = OX.read(src, known=OL.known_names(config_dir))
     prof = OL.profile(config_dir, book)
@@ -98,6 +105,11 @@ def write_back(M, out, config_dir, effort_path):
         ws.delete_rows(hr + 1, ws.max_row - hr)
     rows, secs = rows_now(M)
     h_of = {r: heads[c - 1] for r, c in role_col.items()}
+    vols = _volumes(M) if "volume" in role_col else {}
+    if vols:                                                    # 4.356.0 (D54): a Volume column, not a row for each volume
+        rows = [r for r in rows if vols.get(r["section"]) != r["section"] or r["req"] or r["guidance"] or r["customer"] or r["support"]]
+    refs = {C.outline_label(o): [x for x in (o.get("ref") or "").split("; ") if x] for o in M.outline}
+    levels = {f"{s['num']} {s['title']}".strip(): s["level"] - bool(vols) for s in secs}
     for n, r in enumerate(rows, start=hr + 1):
         for c in range(1, len(heads) + 1):
             ws.cell(row=n, column=c)._style = copy.copy(pattern[c])
@@ -109,6 +121,9 @@ def write_back(M, out, config_dir, effort_path):
                 ws.cell(row=n, column=role_col[role]).value = val
         put("section_number", r["num"]); put("section_name", r["title"])
         put("reference", r["ref"])
+        for role in ("reference_l", "reference_m"):
+            put(role, "; ".join(x for x in refs.get(r["section"], []) if x.startswith(role[-1].upper())))
+        put("volume", vols.get(r["section"], "")); put("level", levels.get(r["section"], ""))
         if r["first"]:
             put("authors", "; ".join(r["authors"]))
         if "requirement" in role_col and r["req"]:

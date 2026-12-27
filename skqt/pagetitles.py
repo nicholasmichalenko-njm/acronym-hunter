@@ -37,7 +37,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "rcheck": ("Check a Copy", "A Word copy against its PDF, word for word; a returned redline's edits made with Track Changes off"),
           "finalcheck": ("Submission Check", "What is owed and what is not right yet: the deliverables, the whole effort, then each volume on its Word file and its PDF"),
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
-          "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
+          "truth": ("Facts and Numbers", "The effort's Wall of Truth: the one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
           "draftacr": (ACR_TITLE, "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),

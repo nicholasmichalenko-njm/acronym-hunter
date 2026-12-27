@@ -379,7 +379,7 @@ class HomePage(QWidget):
         """Show or hide a pinned strip; remembered for this person and this effort on this PC."""
         import menufocus as MF                                          # 3.61.0: set-aside strips stay hidden
         from .modes import settings as _st
-        if {"themes": "winthemes", "truth": "truth"}.get(key) in MF.hidden(_st()):
+        if {"themes": "winthemes", "truth": "truthstrip"}.get(key) in MF.hidden(_st()):
             on, save = False, False
         on = bool(on)
         self.strip_state[key] = on
@@ -413,7 +413,7 @@ class HomePage(QWidget):
         self.strips["truth"].title_label.setText(f"Wall of Truth   {len(tr)}")
         self.strips["truth"].body.setText(
             " &nbsp;·&nbsp; ".join(f"<b>{_h.escape(x.get('label', ''))}</b>: {_h.escape(str(x.get('value', '')))}" for x in tr)
-            or f"<span style='color:{t['muted']}'>No facts on the wall yet. Open Wall of Truth to add the approved numbers, names and terms.</span>")
+            or f"<span style='color:{t['muted']}'>No facts on the wall yet. Open Technical Editing > Facts and Numbers to add the approved numbers, names and terms.</span>")
         saved = self.strip_saved()
         for key in ("themes", "truth"):
             self.set_strip(key, saved.get(key, self.strip_default(key, r)), save=False)

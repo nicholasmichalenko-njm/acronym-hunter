@@ -34,7 +34,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False)   # 3.61.0: a test before may have left the pages set aside showing
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 w.refresh_access(); app.processEvents()
-gone = ["truth", "reviews"]                              # 4.0.0: Drafts' tabs; My Work leaves the effort switcher
+gone = ["reviews"]            # 4.355.0 (LU-1): Wall of Truth came back, in Technical Editing; 4.0.0: Drafts' tabs; My Work leaves the effort switcher
 w.go("drafts"); app.processEvents()
 check("the pages set aside leave the menu", not set(gone) & set(w._tab_keys) and "mywork" not in w.step_btns, w._tab_keys)
 check("... production's pages stay; Draft Status is back (4.0.0); Acronyms beside it (4.4.0); Reviewer markups (4.25.3)", w.note_btn.isVisible()   # 4.330.0: no Tools menu; 4.126.0: Check a Draft is a Quick tool; 4.158.0: Tools in the top bar

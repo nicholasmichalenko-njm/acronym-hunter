@@ -61,6 +61,14 @@ class GraphicsReviewPage(QWidget):
         st.set_current(next(e["id"] for e in st.efforts() if e["name"] == name))
         return st
 
+    def may_leave(self):
+        """4.356.0 (E33): asks about words typed in a comment and not posted before the effort or the app closes. False: stay."""
+        if self.win is None or not self.win.bus.typed:
+            return True
+        ok = self.win.settle("Graphics Review")
+        self.win.refresh()
+        return ok
+
     def me(self):
         from .modes import settings
         return ((settings() or {}).get("my_name") or "").strip() or grstore.signin_name()
@@ -75,6 +83,7 @@ class GraphicsReviewPage(QWidget):
         key = (h.ws.root, h.effort_name, self.me(), designer(prof), D.is_dark())
         if key == self.key and self.win is not None:
             return self.win
+        typed = self.win.bus.typed if self.win is not None and self.key and self.key[0] == h.ws.root else {}   # 4.356.0 (E33)
         if self.win is not None:
             self.win.setParent(None); self.win.deleteLater(); self.win = None
         try:
@@ -90,6 +99,7 @@ class GraphicsReviewPage(QWidget):
         w.setWindowFlags(Qt.Widget)
         __import__("skqt.inappcheck", fromlist=["x"]).install(w, h)   # 4.287.0 (GI-C): Check acronyms, read only
         __import__("skqt.picsfromdocs", fromlist=["x"]).install(w, h)   # 4.338.0 (AD-3): pictures from Documents
+        w.bus.typed = typed
         self.v.addWidget(w)
         w.show()
         self.win, self.key = w, key

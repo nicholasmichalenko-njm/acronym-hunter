@@ -1,4 +1,4 @@
-"""3.3.0 Deliver > Wall of Truth, offscreen: + Truth adds one to the table; changing its value keeps the old one; Check
+"""3.3.0 Wall of Truth (4.355.0: Technical Editing > Facts and Numbers), offscreen: + Truth adds one to the table; changing its value keeps the old one; Check
 the drafts reads the Volumes folder and lists findings with volume, section and sentence; Right as written leaves one
 out; Put on the Global Wall (4.260.0, WT4) and Add the Global facts carry a fact to another effort through the Global Wall
 of Truth workbook; this PC's old Global facts move into it once; Export the wall and the findings."""
@@ -30,7 +30,7 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.go("home"); app.processEvents()
 f = w.home_page.start; f.name.setText("Osprey"); f.saved.choose(tmp); f.create(); app.processEvents()
-check("Wall of Truth sits in Drafts (4.0.0)", "truth" in dict(__import__("skqt.mainwin", fromlist=["x"]).TABS["drafts"]))
+check("the Wall of Truth sits in Technical Editing, as Facts and Numbers (4.355.0)", "truth" in dict(__import__("skqt.mainwin", fromlist=["x"]).TABS["techedit"]))
 w.go("truth"); app.processEvents()
 pg = w.truth_page
 check("this PC's old Global facts moved into the Global Wall of Truth when the page opened",

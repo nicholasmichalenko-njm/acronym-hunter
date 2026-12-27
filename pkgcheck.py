@@ -80,8 +80,27 @@ def _mb(n):
     return n / (1024 * 1024)
 
 
+def foldouts(info, rows=(), allowed=("Letter",)):
+    """4.356.0 (D62): (the pages that are 11 x 17 foldouts among pages of the size asked, whether the customer refuses them).
+    A file that is all 11 x 17, or an effort that asks for that size, has none."""
+    import formatread as FT, subreq as SR
+    sizes = [s for s, _l in info["sizes"]]
+    if "Tabloid" in allowed or all(s == "Tabloid" for s in sizes):
+        return [], False
+    no = any(r.get("subject") == FT.FOLDOUTS and str(r.get("value", "")).casefold() == "not allowed" for r in SR.holding(rows))
+    return [k + 1 for k, s in enumerate(sizes) if s == "Tabloid"], no
+
+
+def on_pages(nums, k=12):
+    return f"page{'s' if len(nums) > 1 else ''} {', '.join(map(str, nums[:k]))}" + ("..." if len(nums) > k else "")
+
+
+REFUSED = "the customer does not allow foldouts"
+
+
 def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_sizes=("Letter",)):
-    """Every PDF checked. limits: page-limit rows ({"subject", "value"}) matched to files by volume; size_mb: the
+    """Every PDF checked. limits: page-limit rows ({"subject", "value"}) matched to files by volume, and the customer's word on
+    foldouts among them; size_mb: the
     largest a file may be; must_contain: words every file name must hold; required: names of the volumes and forms
     that must each have a file. Returns {"files": [{"file", "path", "pages", "limit", "info", "problems", "ok"}],
     "missing": [required names with no file], "problems": total}."""
@@ -104,13 +123,15 @@ def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_
         if limit and info["pages"] > limit:
             probs.append(f"{info['pages']} pages, over the {limit}-page limit (check which pages the limit leaves out)")
         sizes = [s for s, _l in info["sizes"]]
-        odd = sorted({s for s in sizes if s not in allowed_sizes})
-        if odd:
-            pages = [str(k + 1) for k, s in enumerate(sizes) if s not in allowed_sizes]
-            probs.append(f"page size {', '.join(odd)} on page{'s' if len(pages) > 1 else ''} {', '.join(pages[:12])}"
-                         + ("..." if len(pages) > 12 else "") + f" (expected {' or '.join(allowed_sizes)})")
-        land = [str(k + 1) for k, (_s, l) in enumerate(info["sizes"]) if l]
-        notes = []
+        fold, refused = foldouts(info, limits, allowed_sizes)
+        pages = [k + 1 for k, s in enumerate(sizes) if s not in allowed_sizes and k + 1 not in fold]
+        if pages:
+            odd = sorted({sizes[k - 1] for k in pages})
+            probs.append(f"page size {', '.join(odd)} on {on_pages(pages)} (expected {' or '.join(allowed_sizes)})")
+        if fold and refused:
+            probs.append(f"page size 11 x 17 on {on_pages(fold)} ({REFUSED})")
+        land = [str(k + 1) for k, (_s, l) in enumerate(info["sizes"]) if l and k + 1 not in fold]
+        notes = [f"11 x 17 foldouts: {on_pages(fold)}"] if fold and not refused else []
         if land:
             notes.append(f"landscape: page{'s' if len(land) > 1 else ''} {', '.join(land[:12])}")
         bad_fonts = sorted(f for f, e in info["fonts"].items() if not e)

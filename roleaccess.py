@@ -41,9 +41,9 @@ for _r in ("Production", "Author", "Reviewer"):     # 4.285.0 (GI-A): Graphics R
 for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms follows Drafts
     if "drafts" in _ks:
         _ks.add("draftacr")
-for _r, _ks in TOOLS.items():                       # 4.229.0 (TE1): the Technical Editing pages follow Copy review
-    if "techedit" in _ks:
-        _ks.update(("stylesheet", "readability"))
+for _r, _ks in TOOLS.items():                       # 4.229.0 (TE1): the Technical Editing pages follow Copy review; 4.355.0 (LU-1):
+    if "techedit" in _ks:                           # Facts and Numbers too, so every role has it
+        _ks.update(("stylesheet", "readability", "truth"))
 for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix & Outline's Place and Outline follow Shred and Setup
     if _ks & {"assign", "matrix"}:
         _ks.add("place")

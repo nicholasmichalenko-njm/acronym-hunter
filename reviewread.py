@@ -18,10 +18,10 @@ BESIDE_WORDS = ("note", "textbox", "stamp", "attachment")       # a PDF mark tha
 
 def read(path, ours=(), copies=""):
     ext = os.path.splitext(path)[1].lower()
-    if ext in WORD:
-        return _word(path, ours)
-    if ext == ".pdf":
-        return _pdf(path, copies)
+    if ext in WORD or ext == ".pdf":
+        import redlineprep as RP
+        with RP._opens(path):                          # 4.354.1: one that does not open is named, with the reason
+            return _word(path, ours) if ext in WORD else _pdf(path, copies)
     raise ValueError("Choose a Word file or a PDF: the copy of your draft a reviewer marked up.")
 
 

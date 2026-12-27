@@ -120,7 +120,7 @@ def make_word(page, d, path):
         res = OT.run(host, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
                      lambda: RP.prepare(path, f or os.path.dirname(path), cf))
     except ValueError as e:
-        host.status(str(e) + " Read its pages in Shred first.")
+        host.status(RP.told(e))
         return None
     except PermissionError:
         host.status("The Word file is open in Word: close it, then try again.")

@@ -209,9 +209,9 @@ check("... and only to look at", pg.reviews.look_only and pg.reviews.counts()["a
 pg.open_draft(did)
 n0 = pg.reviews.counts()["all"]
 other = docx(os.path.join(loose, "Heron.docx"), p("Invoices are due on the first ", ins(r("business "), "Ben Carter", 1), "day of each month.") + p("Late invoices are held."))
-bad = os.path.join(loose, "Locked.docx"); open(bad, "wb").write(b"not a Word file")
+bad = os.path.join(loose, "Torn.docx"); open(bad, "wb").write(b"not a Word file")
 pg.add_copies([other, bad, os.path.join(S, "C01_prose.pdf")]); app.processEvents()
-check("a copy of something else, a locked file and one with no comments each say why", "does not look like a copy of Volume I" in pg.say.text() and "locked with a password" in pg.say.text() and "no comments in it" in pg.say.text()
+check("a copy of something else, a file that does not open and one with no comments each say why", "does not look like a copy of Volume I" in pg.say.text() and "Torn.docx can" in pg.say.text() and "it is damaged or was cut short" in pg.say.text() and "no comments in it" in pg.say.text()
       and pg.reviews.counts()["all"] == n0, pg.say.text())
 pg.show_copies()
 check("at most five commands in the bar", len(pg.bar.visible_commands()) <= 5)

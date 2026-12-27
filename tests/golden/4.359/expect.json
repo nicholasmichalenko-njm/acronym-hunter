@@ -124,8 +124,8 @@
   "folder": "drafts",
   "volume": "Technical Volume",
   "versions": [
-   "71b0a2e08cd2",
-   "9cd44afeac01"
+   "9011ce520abe",
+   "15c3975a0144"
   ],
   "checks": 3,
   "first_terms": [
@@ -146,10 +146,10 @@
  },
  "work_record": {
   "folder": "drafts",
-  "doc": "3d467ab6e3c8",
+  "doc": "6696fb450fa7",
   "versions": [
-   "71b0a2e08cd2",
-   "9cd44afeac01"
+   "9011ce520abe",
+   "15c3975a0144"
   ],
   "sentence": "The KTV lifts the the payload at dawn.",
   "hit": "the the",

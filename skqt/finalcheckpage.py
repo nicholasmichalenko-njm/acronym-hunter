@@ -14,7 +14,7 @@ file alone can tell: no deliverables, no whole effort, no outline, template, com
 says those come once the work is moved to an effort."""
 import os
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QHeaderView,
                                QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -57,15 +57,15 @@ class FinalCheckPage(QWidget):
         v.addWidget(self.top)
         self.p_fail, self.p_human, self.p_pdf, self.p_pass = (D.Pill("0 fail", "ok"), D.Pill("0 need a person", "ok"),
                                                               D.Pill("0 need the PDF", "ok"), D.Pill("0 pass", "ok"))
-        for p in (self.p_fail, self.p_human, self.p_pdf, self.p_pass):
+        self.p_left = D.Pill("", "accent"); self.p_left.setVisible(False)        # 4.356.0 (D62): the time to the deadline
+        for p in (self.p_left, self.p_fail, self.p_human, self.p_pdf, self.p_pass):
             top.addWidget(p)
+        self.clock = QTimer(self); self.clock.setInterval(20000); self.clock.timeout.connect(self.say_left)
         self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
         self.hold = D.label("", "crit"); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
         v.addWidget(self.hold)                                       # its own line: beside the counts it made the page wider than the window. 4.270.0 (RC-C): "Submit is held: N Required findings..." 
         top.addStretch(1)
         self.bar = CommandBar(); top.addWidget(self.bar)
-        self.b_keywords = self.bar.add("Keywords...", lambda: self.host.go("keywords"),   # MP1: was Submission Check's third tab
-                                       "After submission: the effort's keywords and the SharePoint export")
         self.bar.more("Add volumes...", lambda: self.add_volumes(), "Word files you will submit")
         self.bar.more("Export the report...", lambda: self.export(), "The report as an Excel file, recorded in the effort record")
         self.b_check = self.bar.primary("Check now", lambda: self.check(), "Reads every volume as it stands. Nothing is changed")
@@ -138,7 +138,7 @@ class FinalCheckPage(QWidget):
         every = self.volumes()
         for w in (self.top, self.vcard, self.rcard):             # 4.62.0's rule: with nothing to list, one sentence and one button
             w.setVisible(bool(every))
-        self.show_offers(every)
+        self.show_offers(every); self.say_left()
         self.quickline.setVisible(bool(every) and self.one_file())
         self.fit()
         last = (self._ws().get("final_last") if self._ws() is not None else None) or None
@@ -385,7 +385,7 @@ class FinalCheckPage(QWidget):
             out["package"] = None
             if d and os.path.isdir(d):
                 out["package"] = PK.check([os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")],
-                                          [r for r in ctx.get("rows") or () if r.get("kind") == "Page limit"], ctx.get("size_mb"),
+                                          ctx.get("rows") or (), ctx.get("size_mb"),
                                           ctx.get("must_contain") or (), [x.strip() for x in cp.required.toPlainText().splitlines() if x.strip()],
                                           tuple(ctx.get("allowed_sizes") or ("Letter",)))
         except Exception:  # noqa: BLE001
@@ -491,6 +491,23 @@ class FinalCheckPage(QWidget):
         self.hold.setText(SH.say(n)); self.hold.setVisible(bool(n))
         self.say()
         self.fit()
+
+    def say_left(self, now_utc=None):
+        """How long is left to the customer's due time, in its time zone; nothing when no date is known."""
+        import branding as BR, duedate as DD
+        dd = None
+        if self._ws() is not None:
+            import effortrec as RR
+            if now_utc is None and self.sender() is self.clock:
+                dd = self.due
+            else:
+                rec = RR.Record(self._ws().root)
+                dd = self.due = DD.of(rec)
+                self.due_zone = dd.zone_key if dd.read else rec.zone_key()
+        c = BR.countdown(dd.iso, zone=self.due_zone, now_utc=now_utc) if dd is not None and dd.iso else None
+        self.p_left.setText(BR.time_left(c)); self.p_left.set_tone(BR.countdown_tone(c)); self.p_left.setVisible(c is not None)
+        self.p_left.setToolTip(f"Due {DD.say(dd.iso, dd.zone)}" if c is not None else "")
+        self.clock.start() if c is not None else self.clock.stop()
 
     def say(self):
         """The line beside the counts: when the last check ran, and what changed since."""

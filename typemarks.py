@@ -35,6 +35,8 @@ TYPES = (("customer", "Customer Doc"), ("draft", "Deliverable Draft"), ("redline
 NAMES = dict(TYPES)
 ORDER = [k for k, _n in TYPES]
 OWN = "own:"
+SHORT = {"draft": "draft", "drafts": "draft", "deliverable drafts": "draft", "customer": "customer", "customer docs": "customer",       # 4.356.0 (E26):
+         "customer document": "customer", "customer documents": "customer", "redlines": "redline", "references": "reference"}     # typed for one of the six
 WERE = {"outline": "Effort Outline", "template": "Effort Template"}      # two marks before 4.337.0, own labels since
 TONES = {"customer": "cust", "draft": "ctx", "redline": "crit", "fill": "warn", "submit": "warn", "reference": "head"}
 RETURNS = ("redline", "fill", "submit")
@@ -93,9 +95,11 @@ def offered(lib):
 
 
 def key_for(lib, text):
-    """The key of a name picked or typed: a type on the list in any case, else a new own label; "" for nothing."""
+    """The key of a name picked or typed: a type on the list in any case (or its short name, "draft"), else a new own
+    label; "" for nothing."""
     text = OT.clean(text)
     got = next((k for k, n in offered(lib) if n.casefold() == text.casefold()), "")
+    got = got or (SHORT.get(text.casefold(), "") if side(lib) == "effort" else "")
     return got or own(OT.now(side(lib), text))
 
 

@@ -38,7 +38,7 @@ L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 DOC = os.path.join(tmp, "Kestrel Link Plan.docx")
 d = docxw.Doc(); d.heading("Links", 1)
-d.rich([("The SOH packet carries the battery State of Health (SoH). The SoH drops slowly. The OC-N link closes each pass. Read the WARNING before the pass.", None)])
+d.rich([("The SOH packet carries the battery State of Health (SoH). The SoH drops slowly. The OC-Nx link closes each pass, as OC-N does. Read the WARNING before the pass.", None)])
 d.save(DOC)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
@@ -66,16 +66,17 @@ check("SF1: adding SOH leaves SoH to decide", AG.state_of(s.results["SOH"]) == "
 # SF2: select OC-N in the text
 if "OC" in s.results:
     op.go(AG.place_of(s.results["OC"]["locations"][0])); op.wait(); app.processEvents()
-    plain = op.text.toPlainText(); a = plain.find("OC-N")
-    cur = op.text.textCursor(); cur.setPosition(a); cur.setPosition(a + 4, QTextCursor.KeepAnchor); op.text.setTextCursor(cur)
+    plain = op.text.toPlainText(); a = plain.find("OC-Nx")
+    cur = op.text.textCursor(); cur.setPosition(a); cur.setPosition(a + 5, QTextCursor.KeepAnchor); op.text.setTextCursor(cur)
     op.text_selected(); app.processEvents()
-    check("SF2: selecting OC-N offers OC-N as the term", op.bar is not None and op.bar.kind == "new" and op.bar.term.text() == "OC-N",
+    check("SF2: selecting OC-Nx offers OC-Nx as the term", op.bar is not None and op.bar.kind == "new" and op.bar.term.text() == "OC-Nx",
           (getattr(op.bar, "kind", None), op.bar.term.text() if op.bar is not None and hasattr(op.bar, "term") else None))
     SB.add_new(op, op.bar); op.wait(); app.processEvents()
-    check("SF2: OC-N in the list and OC part of it here", "OC-N" in s.effort.rows and AG.state_of(s.results["OC"]) != "decide"
-          and "part of OC-N" in op.undo_lab.text(), (AG.state_of(s.results["OC"]), op.undo_lab.text()))
+    check("SF2: OC-Nx in the list and OC part of it here", "OC-Nx" in s.effort.rows and AG.state_of(s.results["OC"]) != "decide"
+          and "part of OC-Nx" in op.undo_lab.text(), (AG.state_of(s.results["OC"]), op.undo_lab.text()))
 else:
-    check("SF2: the scan found OC inside OC-N", False, sorted(s.results))
+    check("SF2: the scan found OC inside OC-Nx", False, sorted(s.results))
+check("SF2: OC-N, letters and one letter, is found whole by itself (4.356.0, D57)", "OC-N" in s.results, sorted(s.results))
 # SF9: ordinary words in capitals
 from skqt import acrlayout as AL
 check("SF9: WARNING is found, to decide", AG.state_of(s.results.get("WARNING") or {}) == "decide", sorted(s.results))

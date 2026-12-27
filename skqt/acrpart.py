@@ -136,7 +136,7 @@ def to_wall(page, term, answer=None):
     wp = page.host.truth_page
     out = wp.truth_dialog(answer=dict(pre, **answer)) if answer is not None else wp.truth_dialog(prefill=pre)
     if out:
-        page.host.toast(f"{term} is on the Wall of Truth (Drafts > Wall of Truth).")
+        page.host.toast(f"{term} is on the Wall of Truth (Technical Editing > Facts and Numbers).")
     return out
 
 

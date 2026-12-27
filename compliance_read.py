@@ -138,7 +138,8 @@ def new_matrix(path, items, heads, src, outline_text=""):
     M = C.Matrix(path, os.path.splitext(os.path.basename(path))[0].replace("_Compliance_Matrix", ""))
     M.items, M.headings, M.sources = items, heads, src
     typed = (outline_text or "").strip()
-    M.outline = C.parse_outline(typed) if typed else (C.outline_from_headings(heads, "L") or C.outline_from_headings(heads, ""))
+    M.outline = C.parse_outline(typed) if typed else __import__("howsubmit").left_out(      # 4.356.0 (D62 5)
+        C.outline_from_headings(heads, "L") or C.outline_from_headings(heads, ""))
     if M.outline and not typed:                       # 4.19.0: a start the app made; Start our structure still offers both doors
         import setupdoc as SD
         SD.setup_of(M)["outline_auto"] = True

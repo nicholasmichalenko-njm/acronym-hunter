@@ -141,7 +141,15 @@ class FinishLine(QPushButton):
         work was on, when it can end after the person has left it."""
         job = self.job()
         if job is not None and step in (None, self.step):
-            self._work = (self.main.ws, job, self.step)
+            self._work = (self.main.ws, job, self.step, self._draft_now(job))
+
+    def _draft_now(self, job):
+        """4.356.0 (D58, 15): the draft worked on, told as it is worked on: the effort may close before the place is kept."""
+        try:
+            return self.draft_of(self.step) if job in DL.BY_DRAFT else ""
+        except Exception:  # noqa: BLE001  the place is kept without its draft
+            diag.swallowed()
+            return ""
 
     def _keep_work(self):
         got, self._work = self._work, None
@@ -150,13 +158,13 @@ class FinishLine(QPushButton):
         import sincelast
         import standboard as SB
         from . import standcard as SC
-        ws, job, step = got
+        ws, job, step, draft = got
         at = {"job": job}
         try:
             if ws is self.main.ws:
                 at.update(SC.place(self.main, step))
-                if job in DL.BY_DRAFT and self.draft_of(step):
-                    at["doc"] = WR.where(ws, self.draft_of(step))["doc"]
+            if draft:
+                at["doc"] = WR.where(ws, draft)["doc"]
             SB.worked(ws, self.me() or sincelast.me(), at)
         except Exception:  # noqa: BLE001
             diag.swallowed()

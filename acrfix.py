@@ -16,6 +16,7 @@ Rules only (No AI); nothing leaves the PC."""
 import copy, datetime, io, os, re, zipfile
 
 from lxml import etree
+import acrshapes as SHP
 import alt_forms as AF
 
 
@@ -305,8 +306,12 @@ def check(path, entries, reads=None, acronyms=None, start=None, need=None):
             if t not in listed and t not in _SKIP and t not in skipped and len(t) >= 2:
                 seen.setdefault(t, (i, m.start(), m.end()))
                 unl[t] = unl.get(t, 0) + 1             # WF5 (4.167.2): its uses, so Found in reads the draft once listed
+        for t, a, b in SHP.draft(tx, listed, skipped):      # 4.356.0 (D57): Isp, Ka-band, IPv6, DoD, ConMon
+            t = (reads(t) or t) if reads is not None else t
+            if t not in listed:
+                seen.setdefault(t, (i, a, b)); unl[t] = unl.get(t, 0) + 1
     for t, at in sorted(seen.items()):
-        findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "spelled": [],
+        findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "alone": SHP.stands_alone(t, texts), "spelled": [],
                          "where": show(texts[at[0]][max(0, at[1] - 40): at[2] + 40]).strip(), "para": at[0] + 1})
     _margin_uses(margins, listed, use)
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}

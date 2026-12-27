@@ -24,6 +24,7 @@ from . import design as D
 from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
+from .closing import done, hold
 from .progress import JobWorker, TaskPanel
 from counted import s as _pl
 from saydate import day as say_day
@@ -326,7 +327,7 @@ class LibraryPage(QWidget):
         q = self.search.text().strip()
         self.found = {}
         if q:
-            res = lib.search(q, docs)
+            res = lib.search(q, docs, more=__import__("skqt.docgroups", fromlist=["x"]).shred_words(self.host))   # 4.356.0 (E24)
             self.found = {d["id"]: hits for d, hits in res}
             docs = [d for d, _h in res]
         return docs
@@ -901,7 +902,7 @@ class LibraryPage(QWidget):
         self._choices = choices
         self._preset = preset or {}
         # 4.17.0: edited "replace": Add files and a drop (the person edited the file); the watch passes "version"
-        self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness))
+        self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness), reads=True)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(self._planned)
         self.panel.start(f"Reading {len(paths)} document{_pl(len(paths))}", "Getting ready")
@@ -910,9 +911,18 @@ class LibraryPage(QWidget):
         self.worker.start()
         return self.worker
 
+    def drop_read(self):
+        """4.354.1: Yes to closing while documents are read: what was read is thrown away."""
+        self.worker = PR.let_go(self.worker); self.lock(False)
+        self.panel.stopped("Nothing added", "Stationkeeper was closing.", "Add them again when you are ready.")
+
     def _planned(self, res):
         """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
+        if self.worker is None or hold(self.host, lambda: self._planned(res)):   # 4.354.1: dropped, or the question is up
+            return
         self.worker = PR.let_go(self.worker)
+        if done(self.host):                               # 4.354.1 (error E20): the window has closed: nothing opens
+            return
         self._adding = True
         try:
             self._ask_then_add(res)
@@ -981,6 +991,8 @@ class LibraryPage(QWidget):
 
     def _added(self, made, lines):
         self.worker = PR.let_go(self.worker)
+        if done(self.host):                               # added, and the window has closed since
+            return
         self.lock(False)
         self._log_lines(lines)
         if isinstance(made, Exception):
