@@ -9,7 +9,8 @@ from scripts.drafts import VOL, draft
 
 READ_ALL = ((RFP + L, L), (RFP + "Section M Evaluation Factors.pdf", "Section M Evaluation Factors.pdf"), (RFP + SOW, SOW),
             (RFP + "Attachment J-8 Security Requirements (scanned).pdf", "Attachment J-8 Security Requirements (scanned).pdf"))
-KEEP = {"R", "RI", "S", "F", "D", "E", "MAY"}    # the answer key's labels that a person keeps; G, I and HEADING are not ours
+KEEP = {"R", "RI", "S", "D", "E", "MAY"}    # the answer key's labels that a person keeps; G, I and HEADING are not ours, and
+                                            # what F says (how to format and submit) goes to the customer's rules, not to the matrix
 
 
 def open_in_shred(ui, name):
@@ -87,9 +88,9 @@ def s07(r):
         new_effort(r, "C2RS")
         add_documents(r, [r.f(p) for p, _n in READ_ALL], "Customer Doc")
         for _p, name in READ_ALL:
-            took = shred(ui, name)
+            took = shred(ui, name, scan=420 if "(scanned)" in name else 0)
             r.note("Taken, marked Not a Requirement: " + name, took)
-            r.check("Suggestions are offered on " + name, took[0] > 0 or took == (0, 0), took, "each document opened, not only the first")
+            r.check("Suggestions are offered on " + name, took[0] > 0, took, "each document opened, not only the first")
     page(ui, "Overview")
     ui.settle()
     with r.step("Scored against the key"):

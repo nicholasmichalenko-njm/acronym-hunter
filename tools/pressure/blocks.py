@@ -94,9 +94,10 @@ def customer(r, *names, folder="02_Customer Documents"):
     add_documents(r, r.f(*names) if len(names) > 1 else [r.f(names[0])], "Customer Doc", folder)
 
 
-def shred(ui, name, limit=400):
+def shred(ui, name, limit=400, scan=0):
     """Open a document on Shred and take the app's suggestion on every piece that has one. Pieces with none are
-    marked Not a Requirement. (suggestions taken, marked Not a Requirement)."""
+    marked Not a Requirement. (suggestions taken, marked Not a Requirement).
+    scan: seconds to let a scanned file be read first; it has no pieces until then."""
     page(ui, "Shred")
     ui.settle()
     name = os.path.splitext(name)[0]
@@ -106,6 +107,8 @@ def shred(ui, name, limit=400):
         ui.choose(now, name, part=True)
     ui.wait_for("Marked in this document", 180)
     ui.wait_for("making a PDF copy", 240, gone=True)
+    if scan:
+        ui.wait_for("Not Marked Yet", scan)
     asked = set()
     shots, ui.shots_on = ui.shots_on, False      # dozens of the same step: a picture of each would slow the run
     try:

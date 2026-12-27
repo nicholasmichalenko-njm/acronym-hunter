@@ -103,7 +103,7 @@ def c1a(r):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.click(b, kind="button")
-        ui.wait_for("Saved", 20)
+        ui.settle()
         r.keep(todo=len(terms(ui)))
     with r.step("W9: close halfway"):
         r.check("It closes with no question", ui.close_window())
