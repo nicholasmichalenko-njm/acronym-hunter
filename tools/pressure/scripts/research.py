@@ -368,6 +368,10 @@ def w19(r):
         p = os.path.join(r.folder, "A2614 Vol II Management - Red team.docx")
         PM.say(r.f(V2), p, ["Figure 9-1 shows the concept of operations."], heading="Concept of Operations", picture=r.f(fig % 2))
         in_volume(r, p, "Volume II:")
+        if ui.has("older than the approved"):                    # 4.358.0 (ID-1): the window that says so as the draft is added
+            r.note("As the draft is added", r.read())
+            ui.click("Close", kind="button")
+            ui.settle()
     with r.step("The app names the old one"):
         got = report(r)
         r.check("Submission Check says the figure is not the approved one", "v2" in got or ("ConOps" in got and "approved" in got.lower()), got,
