@@ -44,11 +44,12 @@ def acr_page(host, d=None):
     return ap
 
 
-def _log(host, text, ref=None):
+def _log(host, text, ref=None, d=None):
+    """d: the document it is about. 4.356.0 (E16): one of ours is of the kind Documents, not Customer."""
     try:
         import effortrec as R
         rec = R.Record(host.ws.root)
-        rec.log("customer", text, ref=ref or {})
+        rec.log("customer" if (d or {}).get("category", "customer") == "customer" else "document", text, ref=ref or {})
         rec.save()
     except Exception:  # noqa: BLE001  the timeline is a record, never a reason to fail
         diag.swallowed()
@@ -83,7 +84,7 @@ def replace_file(page, d, path=None):
         host.status("The document's file is not here to replace.")
         return None
     _log(host, f"{d['name']}: {res['version'].get('label', '')} replaced by {os.path.basename(path)}; the old file is in the Trash",
-         {"version": res["version"]["id"]})
+         {"version": res["version"]["id"]}, d)
     diag.activity("document_file_replaced")
     _after(page, d, f"{d['name']}: the file is replaced. The shred reads it again; the old file is in the Trash.")
     return res
@@ -95,7 +96,7 @@ def read_again(page, d):
     res = _replace(host, d, None, "Reading the file again")
     if res is None:
         return None
-    _log(host, f"{d['name']}: read again (the file was edited)", {"version": res["version"]["id"]})
+    _log(host, f"{d['name']}: read again (the file was edited)", {"version": res["version"]["id"]}, d)
     diag.activity("document_read_again")
     _after(page, d, f"{d['name']}: read again. The shred reads it again.")
     return res
@@ -214,7 +215,7 @@ def delete(page, d, vid=None, answer=None, moved=""):
         host.changed()
     page.trashed_now = getattr(page, "trashed_now", []) + [eid]
     shred_list(host)
-    _log(host, f"{info['name']}: {('moved to ' + moved) if moved else 'deleted' if info['whole'] else ', '.join(info['versions']) + ' deleted'}; in the Trash")
+    _log(host, f"{info['name']}: {('moved to ' + moved) if moved else 'deleted' if info['whole'] else ', '.join(info['versions']) + ' deleted'}; in the Trash", d=d)
     if info["whole"]:
         diag.activity("document_deleted")
     else:
@@ -347,7 +348,7 @@ def restore(page, eid):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     shred_list(host)
-    _log(host, f"{e['name']}: put back from the Trash")
+    _log(host, f"{e['name']}: put back from the Trash", d=((got or {}).get("payload") or {}).get("doc") or lib.doc(((got or {}).get("payload") or {}).get("doc_id")))
     diag.activity("trash_restored")
     try:
         page.refresh()

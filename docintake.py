@@ -282,8 +282,8 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
         diag.activity("submission_added", n=len(made))
         other = {}
         for d, v in made:                                # the paper trail
-            if d.get("category", "customer") != "customer":            # 2.83.0: the library in one line per batch
-                other[d["category"]] = other.get(d["category"], 0) + 1
+            if d.get("category", "customer") != "customer":            # 2.83.0: a folder of ours in one line per batch
+                other.setdefault(d["category"], []).append(v.get("file") or d.get("name", ""))
                 continue
             i = d["versions"].index(v)
             what = ""
@@ -296,10 +296,19 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
                 log("customer", f"{d['name']}: {v['label']} added ({v['file']}){what}" if i else
                     f"{d['name']} added ({v['file']}, {v.get('sentences', 0)} pieces)", {"version": v["id"]})
         if other and log is not None:
-            log("library", "Library: " + ", ".join(f"{n} to {lib.category_name(c)}" for c, n in other.items()) + " added")
+            for c, names in other.items():
+                log("document", added_line(lib.category_name(c), names))
     if progress is not None:
         progress(1.0, "Added")
     return made
+
+
+def added_line(place, names):
+    """4.356.0 (E16): what Effort Activity says of files added to a folder of ours, by their names."""
+    if len(names) == 1:
+        return f"{names[0]} added to {place}"
+    more = len(names) - 3
+    return f"{len(names)} files added to {place}: " + ", ".join(names[:3]) + (f" and {more} more" if more > 0 else "")
 
 
 # ------------------------------------------------------------------ Compare linked to the matrix (2.65.0)
