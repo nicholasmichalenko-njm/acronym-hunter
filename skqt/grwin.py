@@ -438,8 +438,8 @@ class ReviewWindow(Packs, Typed, QMainWindow):
                                    "v%d is an earlier version, so it is locked. Pick v%d on the file's card to comment or decide."   # 4.356.0 (E34)
                                    % (self.n, M.newest(M.picture(st, self.pid))["n"]))
         elif mine:
-            self.lock_line.setText("Closed for you: you decided %s. To change it, use Undo Decision in the file's "
-                                   "menu." % mine)
+            self.lock_line.setText("You decided %s. You can still reply to comments. To mark it up again or change your "
+                                   "decision, use Undo Decision in the file's menu." % mine)
         self.lock_line.setVisible(bool(locked or mine))
         for t, b in self.tool_btns.items():
             b.setEnabled(live or t == "select")

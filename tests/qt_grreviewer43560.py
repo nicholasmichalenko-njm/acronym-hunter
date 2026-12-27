@@ -159,5 +159,33 @@ check("a pack without its pictures says so", "2 pictures" in news(f) and "missin
 f.open_pack(p1)
 check("... and nothing is said once they are here", "missing" not in news(f), news(f))
 
+# ---------------------------------------------------------------- GR-Q1 (his card 2026-12-27: "Yes, replies only")
+x = win("x", JO, True); x.store.rename_effort(x.eid, "Reply"); x.open_effort(x.eid); x.upload([F1])
+X = x.st["pics"][0]["id"]; mine = note(x, "Is the dish the right color?")
+y = win("y", SAM); y.open_pack(pack(x)); y.pick_picture(X)
+y.decide(M.APPROVED_AS_IS); app.processEvents()
+card = y.comments.cards[mine]
+check("after deciding, a thread still takes a reply", card.reply.isEnabled() and card.post.isEnabled())
+card.reply.setText("Yes, it is."); card.post.click(); app.processEvents()
+said = lambda w: [c["text"] for c in M.mark(w.st, X, 1, mine)["comments"]]
+check("... it is posted, and the decision stands", said(y)[-1] == "Yes, it is." and dec(y, X) == {SAM: M.APPROVED_AS_IS}, (said(y), dec(y, X)))
+card = y.comments.cards[mine]
+check("... nothing else opens: no thumbs-up, no menu of its own", not any(b.isEnabled() for _t, b in card.comment_rows.values()) and card.thread_menu is None)
+k = len(y.version()["marks"]); y.drawn("box", [5, 5, 50, 50])
+check("... a new mark still needs Undo Decision", len(y.version()["marks"]) == k)
+y.fold(y.right, True); y.pick_mark(None); y.pick_mark(mine)
+check("... the thread over the picture takes one too", y.floating.card.reply.isEnabled())
+x.open_pack(pack(y)); app.processEvents()
+check("the designer gets the reply and the decision", said(x)[-1] == "Yes, it is." and dec(x, X) == {SAM: M.APPROVED_AS_IS}, (said(x), dec(x, X)))
+x.upload_version(X, F1B) if hasattr(x, "upload_version") else M.add_version(x.st, X, "v2", x.st["pics"][0]["versions"][0]["file"], 10, 10, JO)
+try:
+    M.add_comment(x.st, X, 1, mine, "Zed Cole", "v1"); on = M.mark(x.st, X, 1, mine)["comments"][-1].get("on")
+except M.Locked:
+    on = "locked"
+check("a reply to an earlier version's thread is still kept as said on the newest", on == M.newest(M.picture(x.st, X))["id"], on)
+M.resolve(y.st, X, 1, mine, SAM) if M.is_designer(y.st, SAM) else M.mark(y.st, X, 1, mine).update(resolved={"by": JO, "at": tick()})
+y.comments_view() if hasattr(y, "comments_view") else y._comments_view()
+check("a resolved thread takes none", not y.comments.cards[mine].reply.isEnabled())
+
 print(f"QT GRAPHICS REVIEWER {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 __import__("hangguard").end(0 if all(checks) else 1) if os.path.exists(os.path.join(ROOT, "tests", "hangguard.py")) or os.path.exists(os.path.join(ROOT, "hangguard.py")) else sys.exit(0 if all(checks) else 1)

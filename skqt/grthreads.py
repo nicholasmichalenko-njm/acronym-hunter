@@ -144,10 +144,10 @@ class ThreadCard(QFrame):
             lay.addLayout(row)
         self.reply = QLineEdit(); self.reply.setPlaceholderText("Reply")
         self.post = QPushButton("Post")
-        can = live and not resolved
+        can = M.may_reply(st, m, bool(p))                    # GR-Q1: also once this person has decided
         self.reply.setEnabled(can); self.post.setEnabled(can)
         if not can:
-            self.reply.setPlaceholderText(("Fixed" if a and not r else "Resolved") if resolved and live else "Read only")
+            self.reply.setPlaceholderText(("Fixed" if a and not r else "Resolved") if resolved else "Read only")
         if can and self.mid in bus.typed:
             self.reply.setText(bus.typed[self.mid][2])
         self.reply.textChanged.connect(lambda t: bus.keep(self.mid, t))
