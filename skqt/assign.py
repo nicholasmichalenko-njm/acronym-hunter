@@ -1433,7 +1433,7 @@ class AssignPage(QWidget):
             return lab
         import topics as TP                                          # 3.28.0: topics on the right, Show one topic
         trec = self._trec() if hasattr(self, "topic_show") else None
-        tlist = TP.topics(trec) if trec is not None else []
+        tlist = TP.topics(trec) if trec is not None and TP.shown() else []
         tnum = {t["id"]: n for n, t in enumerate(tlist)}
         tags = trec.data.get("topic_tags", {}) if trec is not None else {}
         want = self.topic_show.currentData() if hasattr(self, "topic_show") else ""
@@ -1852,7 +1852,7 @@ class AssignPage(QWidget):
         rec = R_.Record(self.host.ws.root) if self.host.ws is not None else None
         if rec is not None:
             tps = [t["name"] for t in TP.of(rec, it["id"])]
-            if tps:
+            if tps and TP.shown():
                 lines.append("<b>Topics:</b> " + ", ".join(tps))
             names = {b["id"]: b["name"] for b in EX.bins(rec, self.host.config_dir)}
             cfg = (getattr(self, "items_cfg", None) or {}).get("captures") or {}
@@ -2367,7 +2367,7 @@ class AssignPage(QWidget):
         tid = EX.promote(R_.Record(self.host.ws.root), xid)
         if tid:
             diag.activity("excerpt_promoted")
-            self.host.status("On the Wall of Truth (Effort > Wall of Truth): confirm or change its words there.")
+            self.host.status("On the Wall of Truth (Technical Editing > Facts and Numbers): confirm or change its words there.")
             self.after_bins()
         return tid
 
