@@ -440,7 +440,7 @@ class MainWindow(QMainWindow):
             who = ws.locked_by or {}
             QMessageBox.information(self, "Effort open elsewhere", f"{name} is open in another window"
                                     + (f" ({who.get('user', '')} on {who.get('computer', '')})" if who else "")
-                                    + ". Close it there first: both editions work on the same files.")
+                                    + ". Close it there first: both windows would change the same files.")
             self.fill_efforts()
             return False
         self.ws, self.effort_name, self.effort_path = ws, name, info["path"]
@@ -1075,6 +1075,8 @@ class MainWindow(QMainWindow):
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
+        if step not in ("overview", "home", "library") and self.statusBar().currentMessage() == getattr(self, "_next_said", None):
+            self.statusBar().clearMessage()          # 4.356.0 (E18): "Next: add the customer's documents" on Shred
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         SP = __import__("skqt.setplace", fromlist=["x"])
         btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))
@@ -1182,6 +1184,11 @@ class MainWindow(QMainWindow):
 
     def status(self, text):
         self.statusBar().showMessage(text, 9000)
+
+    def next_status(self, text):
+        """4.356.0 (E18): a message that says what to do on Documents: it goes when a page after that one opens."""
+        self.toast(text)
+        self._next_said = text
 
     # 2.82.0: the running job in the status bar (TaskPanel calls these)
     def task_start(self, title):

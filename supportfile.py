@@ -107,6 +107,15 @@ def ended(folder):
         _mark(folder, clean=True, pending=0)              # 4.356.0 (E14): closed by the person, so it came up
 
 
+def safe_words(why):
+    """What a safe start says: (the status line, short enough for Size 150% (4.356.0, E17), the rest over it)."""
+    said = ("Stationkeeper stopped soon after it reopened the last effort." if why == "soon" else
+            "Stationkeeper did not finish starting twice.")
+    return ("Safe start: the last effort was not opened. Open it from the Effort box.",
+            f"{said}\nThis time the last effort was not opened. Open it from the Effort box.\n"
+            "If it fails again, make a support file: Settings > Help and support.")
+
+
 # ---------------------------------------------------------------- what's new
 def whats_new(last, current):
     """The notes for the versions after last up to current, newest first ([] when nothing new or a first start)."""
