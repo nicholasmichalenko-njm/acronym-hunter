@@ -470,7 +470,7 @@ class RedlinePage(PreparePage):
         if got:
             self.last = None
             self._changed(""); self.list.pick(got[0]["id"])     # not lit on the page: its own red or yellow is what to see
-            diag.activity("redline_made", kind=kind)
+            diag.activity("redline_made")
         self.view.clear_selection(); self.view.setFocus()
         return got
 

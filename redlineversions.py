@@ -326,5 +326,5 @@ def take(work, path, back, how, of=None):
         diag.swallowed()
     finally:                                              # the version is there either way
         work.set_state(versions=[v for v in have if v["n"] != n] + [now])
-    diag.activity("redline_version", how=how, n=n)
+    diag.activity("redline_version", n=n)
     return n

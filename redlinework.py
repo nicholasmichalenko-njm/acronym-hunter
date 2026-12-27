@@ -474,7 +474,7 @@ class Work:
                "errors": len(res.get("errors") or ()), "leaves_out": len(res.get("leaves_out") or ()), "differences": len(res["differences"]),
                "not_placed": len(res["not_placed"])}
         self.set_state(exports=(self.state().get("exports") or [])[-49:] + [rec])
-        diag.activity("redline_exported", kind=kind, n=res["made"])
+        diag.activity("redline_exported", n=res["made"])
         return res
 
     def exceptions(self):
