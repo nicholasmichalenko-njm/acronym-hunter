@@ -46,7 +46,7 @@ BUILTIN = (
      "people", ("formatstd", "roles"), ()),
 )
 WHERE_NAME = {"prodstd": "Formatting", "effortfmt": "the effort's Formatting", "acrlist": "the Acronym List",
-              "formatstd": "Formatting Standards", "layoutstd": "Layout", "rules": "Rules > Fix a Copy's checks",
+              "formatstd": "Formatting Standards", "layoutstd": "Layout", "rules": "Rules > Check a Draft's Checks",
               "designs": "Section designs"}   # 3.69.0
 
 

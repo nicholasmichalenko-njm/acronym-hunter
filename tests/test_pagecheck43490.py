@@ -59,6 +59,6 @@ check("gets its section", now[-1]["name"] == "2 Technical" and now[-1]["says"] =
 
 # no page number in the footer: said, and where it is fixed
 d = draft(("Management", "Heading 1", ["Kestrel"], RIGHT)); r = PC.rows(d, std)[-1]
-check("no page number at all: said, with the tool that builds it", not r["ok"] and not r["fix"] and "Fix a Copy" in r["why"] and "Reads no page number." in r["says"], r)
+check("no page number at all: said, with the tool that builds it", not r["ok"] and not r["fix"] and "built first" in r["why"] and "Reads no page number." in r["says"], r)
 print(f"TEST PAGE CHECK {'PASS' if all(ok) else 'FAIL'} ({sum(ok)}/{len(ok)})")
 sys.exit(0 if all(ok) else 1)

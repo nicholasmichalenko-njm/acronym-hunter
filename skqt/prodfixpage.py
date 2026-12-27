@@ -45,7 +45,7 @@ class FixPage(QWidget):
         sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame); outer.addWidget(sc)
         inner = QWidget(); inner.setObjectName("page"); sc.setWidget(inner)
         v = QVBoxLayout(inner); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        self.card = D.Card("Fix a Copy", "Stationkeeper never changes your file. It makes a dated copy in the output folder and "
+        self.card = D.Card("Make a Fixed Copy", "Stationkeeper never changes your file. It makes a dated copy in the output folder and "
                            "fixes only the copy. A file someone has open is not copied.", say=True,
                            actions=[D.button("Check", "primary", lambda: self.check()),
                                     D.button("Check every draft", None, lambda: self.check_all(), "Read every listed draft against "
@@ -61,7 +61,7 @@ class FixPage(QWidget):
         r2 = QHBoxLayout()
         r2.addWidget(D.label("Standard", "label", wrap=False))
         self.std_lbl = D.label("", None); r2.addWidget(self.std_lbl, 1)
-        r2.addWidget(D.button("Fix a Copy's checks", "ghost", lambda: (self.host.go("rules"), self.host.rules_page.show_family(3))))
+        r2.addWidget(D.button("Check a Draft's Checks", "ghost", lambda: self.open_checks()))
         self.card.body.addLayout(r2)
         self.files = QListWidget(); self.files.setFixedHeight(120); self.card.add(self.files)
         self.files.currentRowChanged.connect(lambda _r: self.file_changed())
@@ -342,6 +342,12 @@ class FixPage(QWidget):
         self.word_cb.setEnabled(sys.platform.startswith("win"))
         if not sys.platform.startswith("win"):
             self.word_note.setText("Updating fields needs Word on Windows; open the copy in Word and press Ctrl+A, F9.")
+
+    def open_checks(self):
+        w = self.window()
+        if w is not self.host and hasattr(w, "reject"):
+            w.reject()                                       # 4.363.0: a window over the app; Rules is behind it
+        self.host.go("rules"); self.host.rules_page.show_family(3)
 
     def add_file(self, path=None):
         if path is None and self.host.ws is not None:

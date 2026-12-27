@@ -18,7 +18,7 @@ from prodengine.pe import pagenum as PN, sections as S
 RULES = ("P1", "P2", "P3", "P6", "P7", "P14", "P15", "P16")
 FIXES = ("heading_numbering", "chapter_breaks", "page_by_hand", "page_numbers", "page_field_clean")
 RIGHT, PUT_RIGHT = "Right.", "Put right."
-BY_LAYOUT = " Fix a Copy builds the header and footer; this fix does not."
+BY_LAYOUT = " The header and footer have to be built first; this fix does not build them."
 
 
 def _name(s, part, hd):

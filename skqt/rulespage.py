@@ -56,7 +56,7 @@ class RulesPage(QWidget):
         sw.addWidget(D.label("Show", "label", wrap=False))
         self.b_ours = QPushButton("Standards and guardrails"); self.b_theirs = QPushButton("Reading the customer's documents")
         self.b_recipes = QPushButton("Field recipes")                               # 3.66.0: the team's field codes
-        self.b_checks = QPushButton("Fix a Copy's checks")                         # 3.69.0: from Production Standards
+        self.b_checks = QPushButton("Check a Draft's Checks")                         # 3.69.0: from Production Standards
         for i, b in enumerate((self.b_ours, self.b_theirs, self.b_recipes, self.b_checks)):
             b.setCheckable(True); b.setAutoExclusive(True); b.clicked.connect(lambda _c=False, k=i: self.show_family(k))
             sw.addWidget(b)
@@ -236,7 +236,7 @@ class RulesPage(QWidget):
             self.show_checks()
 
     def show_checks(self):
-        """3.69.0: graphics, Excel and PowerPoint, and the words Fix a Copy reports and fixes, in the Global Standards."""
+        """3.69.0: graphics, Excel and PowerPoint, and the words Check a Draft reports and fixes, in the Global Standards."""
         from .stdeditor import GlobalStore, LayerEditor
         if self.checks is None:
             self.checks = LayerEditor(self.host, GlobalStore(self.host.config_dir), ["graphics", "office", "terms"])

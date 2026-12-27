@@ -257,8 +257,8 @@ class Canvas(QWidget):
             y += h + 6
         bf = _font(_v(std, "body_font", "Arial"), _v(std, "body_size", 11), scale=0.95)
         y += self._text(p, QRectF(x, y, self.width() - 28, 80), "Body text follows the headings in the body style.", bf) + 10
-        note = ("Heading numbers are set when fixing." if hn.get("on") else "Heading numbering is off: Fix a Copy leaves the "
-                "numbers as the draft has them.")
+        note = ("Heading numbers are set when fixing." if hn.get("on") else "Heading numbering is off: the "
+                "numbers stay as the draft has them.")
         y += self._text(p, QRectF(x, y, self.width() - 28, 60), note, _font("Segoe UI", 8.5), MUTED)
         allowed = (std.get("styles") or {}).get("allowed") or []
         if allowed:
@@ -579,7 +579,7 @@ CAPTIONS = {   # 3.35.0: what each sketch shows, in one line above it
     "variables": "A page in your base fonts and sizes: a heading, body text and a table with its caption, inside your margins.",
     "styledefs": "Each style this standard defines, drawn in its own font, size, weight and color, with what it is set to.",
     "fonts": "Each kind of text in its first allowed font, at its smallest and largest allowed size.",
-    "styles": "Your heading styles with their numbers as Fix a Copy sets them, then body text.",
+    "styles": "Your heading styles with their numbers, then body text.",
     "headnum": "A page in your base fonts and sizes; the heading numbers show under Allowed styles.",
     "captions": "A page with a table caption and a figure caption, numbered and placed as set.",
     "pages": "Each part of the document as a page, with the number its first page carries.",

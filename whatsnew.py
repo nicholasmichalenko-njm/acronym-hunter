@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.363.0": ["Check a Draft is a tab of Drafts. It starts with the newest draft of each volume, and nothing else; Select a Document... adds any other. Press Check, and the findings are listed by area and rule.",
+                "Readability starts on your newest draft, whatever document you were on before.",
+                "Matrix has four views: By Section, By Requirement, Crosswalk and Coverage. Placing is done in By Requirement: it shows the suggested section and why, Enter takes it, and a right-click leaves a piece out, sends the rest of a heading along or opens the customer's page in Shred. The Place page is gone.",
+                "The idea tray is gone from Outline. An idea is a note: right-click words in Shred and choose Make a Note, and find it under Overview, Notes. The ideas you had are there now.",
+                "One Quick Parts page. A list beside Find shows one of your categories, and a right-click on a part has Every Value..., Pages It Fills..., Effort Types... and Status.",
+                "One page of templates, opened from Template Sets with Other Templates: the ones you built, then the ones Effort Profiles make. Effort Profiles is in its More menu.",
+                "The Training Library shows only for a role that has it ticked in Settings, under each role's tools, and for Admin."],
     "4.357.0": ["Ctrl+K has one line for each page, named as the menu names it: Shred > Matrix, Technical Editing > Copy Review. A page whose name you type comes first.",
                 "Shred's four tabs have their own titles. Matrix, Outline and Setup say so at the top of the page, with Shred above.",
                 "Setup shows the next step only. With no sections yet it has the ways to bring them in and Use These Sections; the counts, Make the Setup and the rest come once there are sections.",

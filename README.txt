@@ -1,6 +1,14 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+FEWER PAGES (4.363.0)
+  - Drafts > Check a Draft starts with the newest draft of each volume. Nothing is checked until you press Check.
+  - Shred > Matrix has four views: By Section, By Requirement, Crosswalk and Coverage. The Place page is gone; placing is
+    done in By Requirement, which shows the suggested section and why.
+  - Ideas are notes now, under Overview > Notes. The idea tray is gone from Outline.
+  - Quick Parts is one page, and so is Templates (Template Sets > Other Templates), with Effort Profiles in its More menu.
+  - The Training Library shows only for a role that has it ticked in Settings. Sections below describe earlier versions.
+
 OUT OF SIGHT SINCE 4.355.0
   Keywords, Themes, Shred Accuracy and Apply in Word have no tab, button, Guide topic or search entry. What an effort
   saved in them stays in its files. Sections below that name them describe earlier versions.

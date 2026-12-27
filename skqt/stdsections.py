@@ -34,7 +34,7 @@ def build_graphics(ed, v):
 
 
 def build_office(ed, v):
-    f, _c = ed.form(v, "Excel workbooks", "Fix a Copy checks a workbook against these and lists what differs; you fix it in "
+    f, _c = ed.form(v, "Excel workbooks", "Check a Draft checks a workbook against these and lists what differs; you fix it in "
                     "Excel. Blank font or size: the volume's table font and size.")
     w = QFontComboBox(); w.setEditable(True)
     ed.row(f, "Font", w, ("excel", "font"), "enum")
@@ -49,7 +49,7 @@ def build_office(ed, v):
     ed.row(f, "Header row repeats on each printed page", QCheckBox(), ("excel", "print", "repeat_header"), "bool")
     ed.row(f, "Page number in the printed footer", QCheckBox(), ("excel", "print", "footer_page"), "bool")
     ed.row(f, "Restriction marking in the printed header or footer", QCheckBox(), ("excel", "print", "marking"), "bool")
-    f2, _c2 = ed.form(v, "PowerPoint decks", "Fix a Copy checks a deck against these and lists what differs; you fix it in "
+    f2, _c2 = ed.form(v, "PowerPoint decks", "Check a Draft checks a deck against these and lists what differs; you fix it in "
                       "PowerPoint. Blank fonts: the volume's body and table fonts.")
     ed.row(f2, "Fonts allowed (comma)", QLineEdit(), ("powerpoint", "fonts"), "text")
     ed.row(f2, "Smallest text (pt)", num(0, 72, 0.5), ("powerpoint", "min_size"), "num")
@@ -60,7 +60,7 @@ def build_office(ed, v):
 
 
 def build_terms(ed, v):
-    c = D.Card("Words Fix a Copy reports", "Reported in every copy; a suggestion is offered for review, never applied without "
+    c = D.Card("Words Check a Draft Reports", "Reported in every draft; a suggestion is offered for review, never applied without "
                "you. (Words and Terms > Banned phrases is the list Copy Review and the Submission Check read.)")
     v.addWidget(c)
     ed.table(c.body, ("terms", "banned"), [("find", "Word or phrase", "text"), ("suggest", "Suggest", "text"), ("why", "Why", "text")])
@@ -91,7 +91,7 @@ def _style_names(ed):
 
 
 def build_styles(ed, v):
-    f, _c = ed.form(v, "Allowed styles", "Which styles a finished document may use, and what Fix a Copy does to the rest.")
+    f, _c = ed.form(v, "Allowed styles", "Which styles a finished document may use, and what happens to the rest.")
     ed.row(f, "Set style fonts and sizes from the format variables", QCheckBox(), ("styles", "apply_variables"), "bool")
     ed.row(f, "Remove custom styles nobody uses", QCheckBox(), ("styles", "remove_unused_custom"), "bool")
     ed.row(f, "Hide built-in styles nobody uses from the gallery", QCheckBox(), ("styles", "hide_unused_builtin"), "bool")
@@ -103,7 +103,7 @@ def build_styles(ed, v):
         if p:
             t.setText(p); t.textEdited.emit(p)
     f.addRow("", D.button("Choose a template...", None, pick))
-    c2 = D.Card("The styles a document may use", "Tick each style a finished document may use; Fix a Copy reports any other. "
+    c2 = D.Card("The styles a document may use", "Tick each style a finished document may use; Check a Draft reports any other. "
                 "Nothing ticked: any style is allowed. The list holds this standard's styles and the libraries' styles.")
     v.addWidget(c2)
     ed.allowed = QTableWidget(0, 1); ed.allowed.setHorizontalHeaderLabels(["Style"]); ed.allowed.setMinimumHeight(240)
@@ -166,7 +166,7 @@ def build_fillins(ed, v):
 
 
 def build_fonts(ed, v):
-    c = D.Card("Font rules", "What the RFP allows for each kind of text. Blank means not checked. Fix a Copy reports text "
+    c = D.Card("Font rules", "What the RFP allows for each kind of text. Blank means not checked. Check a Draft reports text "
                "that breaks these, and says whether the style or typed formatting is the cause.")
     g = QGridLayout(); g.setHorizontalSpacing(D.SPACE["m"])
     for i, h in enumerate(("Text", "Allowed fonts (comma between)", "Smallest (pt)", "Largest (pt)", "RFP reference")):

@@ -522,7 +522,7 @@ class FormattingStandardsPage(LibraryScreen):
 
     def extra_actions(self, row):
         row.addWidget(D.button("Allowed styles...", None, lambda: self.style_rules(),       # 3.69.0: from Production Standards
-                               "The styles a finished document may use, what Fix a Copy does to the rest, and the styles "
+                               "The styles a finished document may use, what happens to the rest, and the styles "
                                "the rules read"))
 
     def style_rules(self, modal=True):

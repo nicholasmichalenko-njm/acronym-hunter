@@ -59,8 +59,8 @@ class DraftStatusPage(QWidget):
                                 "A Word file you will submit, checked before it goes, as a volume of this effort")
         bar.more("Read another file...", lambda: self.read_other(),
                  "A Word file that is not in a volume's folder")
-        bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (by "      # 3.82.0
-                 "Fix a Copy): each change taken up, still to take, or in a passage that changed")
+        bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it: "      # 3.82.0
+                 "each change taken up, still to take, or in a passage that changed")
         bar.more("Acronyms in the drafts", lambda: self.host.go("draftacr"),        # 4.121.0 (AC1): Drafts keeps a link
                  "Acronyms > First use: each volume's draft against the effort's acronym list")
         bar.export("The volume's status to Excel...", lambda: self.export())
@@ -103,7 +103,7 @@ class DraftStatusPage(QWidget):
         self.r_card.add(self.r_table)
         v.addWidget(self.r_card)
         self.y_card = D.Card("Styles brought in", "Styles the draft uses that the setup did not have: pasted text usually brings "
-                             "them. Fix a Copy maps them onto the standard's styles.")
+                             "them.")
         self.y_table = _table(["Style", "Times used", "First under"], 0, 140)
         self.y_card.add(self.y_table)
         v.addWidget(self.y_card)

@@ -414,7 +414,7 @@ class StandardsPage(QWidget):
         self.dirty = False
         self.binder = Binder(self)
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
-        top = D.Card("Formatting", "Every rule Fix a Copy uses, in layers: the Global Standards, then a "
+        top = D.Card("Formatting", "Every rule the checks use, in layers: the Global Standards, then a "
                      "volume (one kind of document you deliver), then an effort type (the rules of a kind of effort, "
                      "for every volume in it, and its changes for one volume), then this effort. A value set at the layer you "
                      "edit shows in bold, and Reset takes it back to the layer below.",
@@ -726,7 +726,7 @@ class StandardsPage(QWidget):
             self.row(f, t, w, ("variables", k), kind, ("Drives: " + drives) if drives else "")
 
     def build_fonts(self, v):
-        c = D.Card("Font rules", "What the RFP allows for each kind of text. Blank means not checked. Fix a Copy reports "
+        c = D.Card("Font rules", "What the RFP allows for each kind of text. Blank means not checked. Check a Draft reports "
                    "text that breaks these, and says whether the style or typed formatting is the cause.")
         g = QGridLayout(); g.setHorizontalSpacing(D.SPACE["m"])
         for i, h in enumerate(("Text", "Allowed fonts (comma between)", "Smallest (pt)", "Largest (pt)", "RFP reference")):
@@ -746,7 +746,7 @@ class StandardsPage(QWidget):
         v.addWidget(c)
 
     def build_styles(self, v):
-        f, c = self.form(v, "Allowed styles", "Which styles a finished document may use, and what Fix a Copy does to the rest.")
+        f, c = self.form(v, "Allowed styles", "Which styles a finished document may use, and what happens to the rest.")
         self.row(f, "Set style fonts and sizes from the format variables", QCheckBox(), ("styles", "apply_variables"), "bool")
         self.row(f, "Remove custom styles nobody uses", QCheckBox(), ("styles", "remove_unused_custom"), "bool")
         self.row(f, "Hide built-in styles nobody uses from the gallery", QCheckBox(), ("styles", "hide_unused_builtin"), "bool")
@@ -754,7 +754,7 @@ class StandardsPage(QWidget):
         self.row(f, "Bring in the styles of this template", t, ("styles", "template"), "text")
         b = D.button("Choose a template...", None, lambda: self.pick_template(t)); f.addRow("", b)
         # 3.25.0: tick the allowed styles from this standard's styles and the library's, sorted and filtered
-        c2 = D.Card("The styles a document may use", "Tick each style a finished document may use; Fix a Copy reports any "
+        c2 = D.Card("The styles a document may use", "Tick each style a finished document may use; Check a Draft reports any "
                     "other. Off: any style is allowed. The list holds this standard's styles and every style in the template "
                     "library; click a column heading to sort, or show one kind.")
         v.addWidget(c2)
@@ -789,7 +789,7 @@ class StandardsPage(QWidget):
     def build_styledefs(self, v):
         c = D.Card("Styles", "Every style this volume defines, whole (hidden text styles included): font, size, bold, italic, underline, caps, color, "
                    "alignment, spacing, line spacing, indents, keeps, page break before, widow control, based on and next style. "
-                   "Fix a Copy checks each style in a draft against these values and sets the ones that differ; Make a .dotx template "
+                   "Check a Draft checks each style in a draft against these values; Make a .dotx template "
                    "writes them. Blank or Not set leaves that property as the draft has it. Format variables win where they "
                    "drive a style (body, table and caption fonts and sizes). Import from a file... fills this from a template.")
         v.addWidget(c)
@@ -1100,7 +1100,7 @@ class StandardsPage(QWidget):
     def show_parts(self):
         for where, lab in getattr(self, "part_rows", {}).items():
             f = (self.work.get("page_parts") or {}).get(where)
-            lab.setText(f"{f} (Make a .dotx template puts it in; Fix a Copy reports a draft whose page is built differently)" if f else
+            lab.setText(f"{f} (Make a .dotx template puts it in; Check a Draft reports a draft whose page is built differently)" if f else
                         "none: Import from a file... takes it from a template or finished volume")
 
     def clear_part(self, where):
@@ -1184,7 +1184,7 @@ class StandardsPage(QWidget):
         self.row(f, "Styles never treated as lists (comma)", QLineEdit(), ("lists", "skip_styles"), "list")
         f2, _c2 = self.form(v, "List numbering", "What each list style shows, level by level: a bullet (its character and "
                             "font) or a number (its format and what it shows, typed as it looks, such as 1. or a)), and where the number and the "
-                            "text start. Fix a Copy checks each list style against these and sets the ones that differ; "
+                            "text start. Check a Draft checks each list style against these; "
                             "Make a .dotx template writes them.")
         self.row(f2, "Set list numbering when fixing", QCheckBox(), ("list_numbering", "on"), "bool")
         cols = [("list", "List", "text"), ("style", "Style", "text"),
@@ -1196,7 +1196,7 @@ class StandardsPage(QWidget):
         self.table_editor(v, "listnum", ("list_numbering", "lists"), cols, adapter="listnum")
 
     def build_terms(self, v):
-        c = D.Card("Banned words and phrases", "Reported in every copy; a suggestion is offered for review, never applied without you.")
+        c = D.Card("Banned words and phrases", "Reported in every draft; a suggestion is offered for review, never applied without you.")
         v.addWidget(c)
         self.table_editor(v, "banned", ("terms", "banned"), [("find", "Word or phrase", "text"), ("suggest", "Suggest", "text"), ("why", "Why", "text"), ADDED])
         c2 = D.Card("Fix automatically", "Misspellings and trademark or registered marks, applied with Fix all. Case: exact, or "
@@ -1214,7 +1214,7 @@ class StandardsPage(QWidget):
 
     def build_office(self, v):
         """3.11.0: what Check reads in workbooks and decks (prodoffice). Check only: these files are never changed."""
-        f, _c = self.form(v, "Excel workbooks", "Fix a Copy checks a workbook against these and lists what differs; you fix it "
+        f, _c = self.form(v, "Excel workbooks", "Check a Draft checks a workbook against these and lists what differs; you fix it "
                           "in Excel. Blank font or size: the volume's table font and size.")
         w = QFontComboBox(); w.setEditable(True)
         self.row(f, "Font", w, ("excel", "font"), "font")
@@ -1229,7 +1229,7 @@ class StandardsPage(QWidget):
         self.row(f, "Header row repeats on each printed page", QCheckBox(), ("excel", "print", "repeat_header"), "bool")
         self.row(f, "Page number in the printed footer", QCheckBox(), ("excel", "print", "footer_page"), "bool")
         self.row(f, "Restriction marking in the printed header or footer", QCheckBox(), ("excel", "print", "marking"), "bool")
-        f2, _c2 = self.form(v, "PowerPoint decks", "Fix a Copy checks a deck against these and lists what differs; you fix it "
+        f2, _c2 = self.form(v, "PowerPoint decks", "Check a Draft checks a deck against these and lists what differs; you fix it "
                             "in PowerPoint. Blank fonts: the volume's body and table fonts.")
         self.row(f2, "Fonts allowed (comma)", QLineEdit(), ("powerpoint", "fonts"), "text")
         self.row(f2, "Smallest text (pt)", num(0, 72, 0.5), ("powerpoint", "min_size"), "num")
