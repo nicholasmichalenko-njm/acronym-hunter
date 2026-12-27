@@ -5,7 +5,7 @@ sentence and lists every number beside those words that does not match, every ol
 truth changed, and every wrong form written, with the volume and section, and apart from those (4.355.0) each sentence
 that gives the approved number and a different one beside the same words. The Global facts (company facts for every
 effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
-import datetime, getpass, hashlib, json, os, re, uuid, zipfile
+import datetime, getpass, hashlib, json, os, re, uuid, zipfile, zlib
 
 KINDS = ("Number", "Fact", "Name", "Term")
 TEAM_FILE = "wall_of_truth.json"
@@ -28,10 +28,9 @@ def norm_number(text):
     if not m:
         return ""
     t = m.group(0).lower().replace("$", "").replace(",", "").replace(" ", "")
-    t = t.replace("percent", "%").replace("million", "m").replace("billion", "b").replace("k", "k")
-    if re.fullmatch(r"\d+\.0+", t):
-        t = t.split(".")[0]
-    return t
+    t = t.replace("percent", "%").replace("million", "m").replace("billion", "b")
+    t = re.sub(r"(\.\d*?)0+(?!\d)", r"\1", t)              # 4.355.0: 1.50 is 1.5
+    return re.sub(r"\.(?!\d)", "", t)
 
 
 def reads_as_number(text):
@@ -222,9 +221,11 @@ def _near_places(sentence, phrase):
     return out
 
 
-def _near_numbers(sentence, phrase):
-    """[(normalized, as written)] of the numbers near the phrase, nearest first."""
-    return [(n, w) for _d, n, w, _a, _b in _near_places(sentence, phrase)]
+def _near_numbers(sentence, phrase, want=""):
+    """[(normalized, as written)] of the numbers near the phrase, nearest first. want: the approved number, normalized;
+    a year or a reference is left out unless it is that number, or that number is itself a year."""
+    year = re.fullmatch(r"(?:19|20)\d\d", want)
+    return [(n, w) for _d, n, w, a, _b in _near_places(sentence, phrase) if n == want or year or not _aside(sentence, w, a)]
 
 
 _REFERS = re.compile(r"\b(?:section|table|figure|fig\.|volume|vol\.|page|exhibit|appendix|attachment|phase|chapter|step|item|note)\s*$", re.I)
@@ -246,6 +247,11 @@ def _units(sentence, end):
     return out
 
 
+def _aside(sentence, w, a):
+    """Whether the number written w at place a is a year or a reference (Table 4), not a value."""
+    return bool(re.fullmatch(r"(?:19|20)\d\d", w) or _REFERS.search(sentence[:a]))
+
+
 def _also(sentence, phrase, want, olds):
     """4.355.0 (LU-1): the approved number stands near the words and so does a different one, and nothing says which of
     them states the fact: that other number as written, "" when there is none. A number that plainly counts something
@@ -258,7 +264,7 @@ def _also(sentence, phrase, want, olds):
     for dist, n, w, a, b in near:
         if n == want or n.endswith("%") != want.endswith("%"):
             continue
-        if re.fullmatch(r"(?:19|20)\d\d", w) or _REFERS.search(sentence[:a]):
+        if _aside(sentence, w, a):
             continue
         mine = _units(sentence, b)
         if n in olds or not mine or mine & units or dist <= right[0][0]:
@@ -294,8 +300,11 @@ def picture_texts(path, kept=None):
         with zipfile.ZipFile(path) as z:
             names = sorted(n for n in z.namelist() if n.startswith("word/media/"))
             for i, n in enumerate(names, 1):
-                key = PRD.key_of_bytes(z.read(n))
-                text = kept(key) if key else None
+                try:
+                    key = PRD.key_of_bytes(z.read(n))
+                    text = kept(key) if key else None
+                except (OSError, zipfile.BadZipFile, KeyError, zlib.error):
+                    continue                            # 4.355.0: this picture only, not the ones read before it
                 if text and str(text).strip():
                     out.append((f"Picture {i}", " ".join(str(text).split())))
     except (OSError, zipfile.BadZipFile, KeyError):
@@ -368,7 +377,7 @@ def checked(rec, drafts, labels=(), pictures=None):
                             probs.append((f"old wording “{w}”; now “{t['value']}”", w))
                     if want:
                         for ph in t.get("context", []):
-                            near = _near_numbers(s, ph)
+                            near = _near_numbers(s, ph, want)
                             if not near or any(n == want for n, _w in near):
                                 continue
                             n, w = near[0]

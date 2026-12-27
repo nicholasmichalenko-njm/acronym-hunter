@@ -83,6 +83,40 @@ from openpyxl import load_workbook
 rows = [[c.value for c in r] for r in load_workbook(x).active.iter_rows()]
 check("the workbook says which are To Look At", rows[0][0] == "Result" and rows[1][0] == "To look at", rows)
 
+# what only looks like a different value
+team = wall(("Staff", "40 people", ["team"]))
+check("a year alone beside the words is not a disagreement", look("The team formed in 2021.", team) == [])
+got = look("The team formed in 2021 with 38 people.", team)
+check("... and the different number after it is the one named", len(got) == 1 and got[0]["found"] == "38" and not got[0].get("look"), got)
+check("a reference alone beside the words is not a disagreement", look("The team is shown in Table 4.", team) == [])
+founded = wall(("Founded", "1998", ["founded"]))
+check("a fact that is a year is still checked against another year", [f["found"] for f in look("Kestrel was founded in 2001.", founded)] == ["2001"])
+check("trailing zeros are the same number", [WT.norm_number(v) for v in ("1.50", "1.5", "2.50 million", "142.0", "3.0M", "0.10", "100", "1.05")]
+      == ["1.5", "1.5", "2.5m", "142", "3m", "0.1", "100", "1.05"], [WT.norm_number(v) for v in ("1.50", "2.50 million", "3.0M")])
+
+# a picture that cannot be read does not take the others with it
+import io, zipfile, picreadings as PRD
+from PIL import Image
+
+
+def png(shade):
+    b = io.BytesIO(); Image.new("RGB", (20, 20), (shade, shade, shade)).save(b, "PNG")
+    return b.getvalue()
+
+
+pics = os.path.join(tmp, "pics.docx")
+with zipfile.ZipFile(pics, "w") as z:
+    z.writestr("word/media/image1.png", png(10)); z.writestr("word/media/image2.png", png(90)); z.writestr("word/media/image3.png", png(200))
+
+
+def kept(key):
+    if key == PRD.key_of_bytes(png(90)):
+        raise OSError("not readable")
+    return "3,500 kg"
+
+
+check("one unreadable picture leaves the others' text", [n for n, _t in WT.picture_texts(pics, kept)] == ["Picture 1", "Picture 3"], WT.picture_texts(pics, kept))
+
 # the drafts read: Documents' newest of each volume, then the loose ones
 import workspace as W, draftvols as DV
 ws = W.Workspace(os.path.join(tmp, "Kestrel data"), "Kestrel")

@@ -273,8 +273,8 @@ class WallPage(QWidget):
         drafts = drafts if drafts is not None else self.drafts()
         if not drafts:
             self.findings = []
-            self.show_findings()
-            self.summary.setText("No drafts yet: add each volume's Word file on Documents, with the type Draft.")
+            self.show_findings({"facts": len(WT.items(r)), "read": [], "unread": [], "absent": []})
+            self.summary.setToolTip("")
             return []
         labels = self.host.review.labels() if self.host.review is not None else []
         try:                                               # 4.248.0: the Global Wall of Truth's rows found in the drafts
@@ -321,6 +321,8 @@ class WallPage(QWidget):
     @staticmethod
     def said(sure, look, got):
         """The line over the findings: what disagrees, what to look at, what was checked, and what could not be."""
+        if got and not got["read"] and not got["unread"]:
+            return "No drafts yet: add each volume's Word file on Documents, with the type Draft."
         got = got or {"facts": 0, "read": [], "unread": [], "absent": []}
         n, m = len(got["read"]), got["facts"]
         what = f"{n} draft{_pl(n)} and {m} fact{_pl(m)} checked."
