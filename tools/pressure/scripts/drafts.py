@@ -33,8 +33,8 @@ def s13(r):
         draft(r, VOL + "Author draft.docx")
     with r.step("Put the reviewer's PDF comments into the Word file"):
         ui.click("Drafts", kind="button")
-        ui.click("Reviewer markups", kind="tab")
-        ui.click("Put a PDF's comments into my Word file...")
+        ui.click("Reviewer Markups", kind="tab")
+        ui.click("Add a Reviewed Copy", kind="button")      # 4.359.0: one list, beside the draft
         ui.settle()
         r.note("What it asks first", r.read())
         ui.pick_files(r.f("Red team comments (Acrobat).pdf"))

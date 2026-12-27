@@ -134,12 +134,17 @@ def snap(text, at):
     return a if at - a < b - at else b
 
 
+def _one(t):
+    """Text that stays in the paragraph it is in: Qt starts another one at each of these (4.359.0)."""
+    return t.replace("\r", " ").replace("\n", "\u2028").replace("\u2029", "\u2028")
+
+
 def write(cur, line, color, lit="", base=None, picture=None):
     """Draws a line at a cursor. picture(letter's place) gives the image format of a picture."""
     for p in line.pieces:
         f = look(p, color, lit, base)
         if RD.OBJ not in p.text or picture is None or p.at is None:
-            cur.insertText(p.text.replace(RD.OBJ, "\u25a3").replace("\r", " "), f)     # a letter stays one place in Qt
+            cur.insertText(_one(p.text).replace(RD.OBJ, "\u25a3"), f)     # a letter stays one place in Qt
             continue
         run = ""
         for i, c in enumerate(p.text):
@@ -147,14 +152,14 @@ def write(cur, line, color, lit="", base=None, picture=None):
                 run += c
                 continue
             if run:
-                cur.insertText(run, f)
+                cur.insertText(_one(run), f)
             run = ""
             im = picture(p.at + i)
             if p.note:
                 im.setBackground(f.background())
             cur.insertImage(im)
         if run:
-            cur.insertText(run, f)
+            cur.insertText(_one(run), f)
 
 
 def bold(size):
