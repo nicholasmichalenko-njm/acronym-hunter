@@ -802,7 +802,7 @@ class MainWindow(QMainWindow):
     def close_effort(self, asked=False):
         if not asked:                                # 4.353.3 (E8 to E10): never closed over work that is not saved
             __import__("skqt.saveask", fromlist=["x"]).may_leave(self, closing=False, can_stay=False)
-        self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self)   # 4.176.0 (DC1): a draft being read keeps nothing
+        self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self); self.truth_page.finds.drop()   # 4.176.0 (DC1): a draft being read keeps nothing
         if self.ws is not None and self._readable_on():         # 2.92.0: the readable copy, with the overview, as it closes
             try:
                 self.save_now()

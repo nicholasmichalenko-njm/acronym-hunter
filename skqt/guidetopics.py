@@ -378,15 +378,15 @@ TOPICS = [
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),
  ("truth", "Technical Editing", "Facts and Numbers",
   "The effort's Wall of Truth: the one approved way to state every fact the proposal repeats (cleared staff, square footage, "
-  "contract values, names, the customer's terms). Check the drafts finds every place a draft disagrees.",
+  "contract values, names, the customer's terms). Check the drafts finds every place a draft disagrees, two volumes that disagree with each other, and an old name or number left in another file.",
   "Start it at kickoff; check the drafts before every color review and before final.",
   ["Press + Truth... and fill in what it is, how to write it (142), the words it appears beside in a draft (cleared "
    "staff, cleared employees) and anything never to write. Name the owner who confirms it.",
    "Add the Global facts brings in the company facts every effort shares; Put on the Global Wall shares one. When a fact changes, change its value: the old one is kept, and the check finds it wherever it is still written.",
    "Press Check the drafts. Each finding shows the volume, section and sentence. Right as written leaves one out next time. "
-   "To Look At holds the sentences that give the approved number and a different one: the app cannot tell which states the fact.",
+   "To Look At holds the sentences that give the approved number and a different one: the app cannot tell which states the fact. Volumes Disagree needs no truth on the wall: two volumes give different numbers for the same thing. Use This puts that number on the wall; Both Right leaves the pair out until a number changes. In Your Other Files lists resumes, graphics and other files of ours that still have an old name or value; double-click one to see it on Documents.",
    "Export the wall... makes the page to post in the war room and hand to writers; Export... gives the editors the findings."],
-  ["It reads each volume's newest draft on Documents, and Word files in the Volumes folder. The line names a fact in no draft.",
+  ["It reads each volume's newest draft on Documents, and Word files in the Volumes folder; then our other files on Documents and the pictures, in the background, with Stop. The customer's files are left out, and no file is changed. The line names a fact in no draft, and any file or picture it could not read.",
    "A date in amber in Confirmed means nobody has checked that truth for 30 days: press Confirm when it is still right."]),
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",

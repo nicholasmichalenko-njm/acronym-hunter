@@ -3,7 +3,8 @@ years supporting the customer, facility square footage, contract values, team si
 and terms. Each truth has the words it appears beside in a draft; Check the drafts reads the Word drafts sentence by
 sentence and lists every number beside those words that does not match, every old value still in use after the
 truth changed, and every wrong form written, with the volume and section, and apart from those (4.355.0) each sentence
-that gives the approved number and a different one beside the same words. The Global facts (company facts for every
+that gives the approved number and a different one beside the same words. 4.362.0: spelled-out numbers count too, and an
+old name or value inside a draft's picture; two volumes against each other is factpairs.py, our other files factfiles.py. The Global facts (company facts for every
 effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
 import datetime, getpass, hashlib, json, os, re, uuid, zipfile, zlib
 
@@ -573,7 +574,8 @@ def export_word(path, rec, effort="", marking=None):
     return path
 
 
-def export_findings(path, findings, effort=""):
+def export_findings(path, findings, effort="", pairs=(), files=()):
+    """pairs (factpairs.pairs) and files (factfiles.found) follow the findings, as on the page (4.362.0)."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     wb = Workbook()
@@ -584,7 +586,12 @@ def export_findings(path, findings, effort=""):
         c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
     for f in findings:
         ws.append(["To look at" if f.get("look") else "Disagrees", f["label"], f["value"], f["volume"], f["section"], f["problem"], f["sentence"]])
-    for i, w in enumerate([14, 24, 18, 22, 24, 40, 90], 1):
+    for p in pairs:
+        for s in p["sides"]:
+            ws.append(["Volumes disagree", p["words"], "", ", ".join(s["volumes"]), s["section"], f"says {s['as']}", s["sentence"]])
+    for f in files:
+        ws.append(["In another file", ", ".join(f["labels"]), f["now"], f["name"], "", f"{f['old']}: {f['places']} place{'' if f['places'] == 1 else 's'}", f["first"]])
+    for i, w in enumerate([18, 24, 18, 22, 24, 40, 90], 1):
         ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = w
     for row in ws.iter_rows(min_row=2):
         for c in row:

@@ -3,11 +3,13 @@ the drafts against them. + Truth... adds one (what it is, the approved value, th
 the wrong forms, its owner); Add the Global facts brings in the company facts every effort shares, from the Global Wall of
 Truth's Facts tab, and Put on the Global Wall (4.260.0, WT4) puts a truth there (a term on its Terms tab); Check the drafts
 reads each volume's newest draft on Documents, and the Word files in the Volumes folder, and lists every disagreement with its
-volume, section and sentence; under To Look At, the sentences that give the approved number and a different one.
+volume, section and sentence; under To Look At, the sentences that give the approved number and a different one. 4.362.0
+(skqt/wallfinds.py): two volumes that give different numbers with nothing on the wall, and our other files and pictures
+that still have an old name or value.
 Export the wall makes the page to post and hand to writers."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
-                               QHeaderView, QLineEdit, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                               QHeaderView, QLineEdit, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import os
 
 import diag
@@ -15,6 +17,7 @@ import effortrec as R
 import teamsheet as TSH
 import walloftruth as WT
 from . import design as D
+from . import wallfinds as WF
 from counted import s as _pl
 from saydate import day as say_day
 
@@ -36,6 +39,7 @@ class WallPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.findings, self.got, self.of = [], None, None   # of: the effort they are of
+        self.last = None                                     # (drafts, labels, their text): what the last check read
         outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0)
         sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QScrollArea.NoFrame); outer.addWidget(sc)
         inner = QWidget(); inner.setObjectName("page"); sc.setWidget(inner)
@@ -65,19 +69,25 @@ class WallPage(QWidget):
         self.note = self.wall.add(D.label("", "muted"))
         v.addWidget(self.wall)
         self.check_card = D.Card("Check the drafts", "Every number beside a truth's words that does not match, every old value still "
-                                 "in use, and every wrong form, in each volume's newest draft.",
-                                 actions=[D.button("Check the drafts", None, lambda: self.check()),
+                                 "in use, and every wrong form, in each volume's newest draft; two volumes that give different numbers; and an old name or value in our other files and in pictures.",
+                                 actions=[D.button("Check the drafts", None, lambda: self.check(), "Reads the drafts, then our other files on Documents and the pictures. Nothing in any file is changed"),
                                           D.button("Export...", None, lambda: self.export_findings(), "The findings as a workbook for the editors")])
+        self.check_btn = next(b for b in self.check_card.findChildren(QPushButton) if b.text() == "Check the drafts")
+        self.finds = WF.Finds(self)
         self.summary = self.check_card.add(D.label("Not checked yet.", "muted"))
+        self.check_card.add(self.finds.panel)
         self.found = _table(["Truth", "Volume", "Section", "Problem", "Sentence"], [160, 150, 150, 230, 0], 4)
         self.found.setMinimumHeight(240)
         self.check_card.add(self.found)
+        self.check_card.add(self.finds.pairs_box)
         self.look_box = QWidget(); lv = QVBoxLayout(self.look_box); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["xs"])
         lv.addWidget(D.label("To Look At", "label"))
         lv.addWidget(D.label("The approved number is there and so is a different one. The app cannot tell which of them states the fact.", "muted"))
         self.look = _table(["Truth", "Volume", "Section", "What it says", "Sentence"], [160, 150, 150, 230, 0], 4)
         self.look.setMinimumHeight(160); lv.addWidget(self.look)
         self.look_box.setVisible(False); self.check_card.add(self.look_box)
+        self.look.cellDoubleClicked.connect(lambda k, _c: self.open_look(k))
+        self.check_card.add(self.finds.files_box)
         frow = QHBoxLayout()
         frow.addWidget(D.button("Right as written", "ghost", lambda: self.ignore(), "Leave the selected findings out of the next check"))
         frow.addStretch(1)
@@ -101,7 +111,8 @@ class WallPage(QWidget):
             diag.swallowed()
         root = r.folder if r is not None else ""
         if root != self.of:                              # 4.355.0: another effort: the last check was not of its drafts
-            self.of, self.findings, self.got = root, [], None
+            self.of, self.findings, self.got, self.last = root, [], None, None
+            self.finds.drop()
             self.show_findings(); self.summary.setToolTip("")
         keep = set(self.selected_ids())                  # the selection stays after Confirm or Put on the Global Wall
         self.table.setRowCount(0)
@@ -134,7 +145,8 @@ class WallPage(QWidget):
         blank(self, self.body.layout(), not n, ("No truths yet", "One approved way to state each fact, checked in every draft.",
                                                 "+ Truth...", lambda: self.truth_dialog(),
                                                 ("Add the Global facts", lambda: self.add_team(), "The company facts every effort shares")),
-              (self.wall, self.check_card))
+              (self.wall,))
+        self.check_card.setVisible(bool(n) or self.last is not None or bool(self.drafts()))   # 4.362.0: no fact needed to compare volumes
         self.note.setText((f"{n} truth{'s' if n != 1 else ''}" if n else "No truths yet: + Truth... adds the first.")
                           + (f"  ·  The Global facts have {new} more for this effort (Add the Global facts)." if new else "")
                           + (f"  ·  {sum(1 for t in WT.items(r) if WT.stale(t))} not confirmed for 30 days" if any(WT.stale(t) for t in WT.items(r)) else ""))
@@ -272,32 +284,43 @@ class WallPage(QWidget):
             return []
         drafts = drafts if drafts is not None else self.drafts()
         if not drafts:
-            self.findings = []
+            self.findings, self.last = [], None
+            self.finds.drop()
             self.show_findings({"facts": len(WT.items(r)), "read": [], "unread": [], "absent": []})
             self.summary.setToolTip("")
             return []
         labels = self.host.review.labels() if self.host.review is not None else []
+        read = WT.read_drafts(drafts, labels)
         try:                                               # 4.248.0: the Global Wall of Truth's rows found in the drafts
-            if TSH.onto_wall(r, TSH.found_in_text(self.text_of(drafts, labels))):
+            if TSH.onto_wall(r, TSH.found_in_text("\n".join(x for _v, secs in read["parts"] for x in secs.values()))):
                 self.refresh()
         except Exception:  # noqa: BLE001  the sheet unreadable: the wall keeps what it has
             diag.swallowed()
-        got = WT.checked(r, drafts, labels)
-        self.findings = sorted(got["findings"], key=lambda f: bool(f.get("look")))     # the sure ones first, as in the tables
-        self.show_findings(got)
-        self.summary.setToolTip("Read:\n" + "\n".join(f"{v}: {os.path.basename(p)}" for v, p in drafts if v not in got["unread"]))
+        self.last = (drafts, labels, read)
+        self.finds.more = None
+        self.finds.start(drafts)
+        self.again()
+        self.summary.setToolTip("Read:\n" + "\n".join(f"{v}: {os.path.basename(p)}" for v, p in drafts if v not in read["unread"]))
         diag.activity("truth_checked", n=len(self.findings))
         return self.findings
 
-    def text_of(self, drafts, labels):
-        import themes as TH
-        out = []
-        for _v, p in drafts:
-            try:
-                out += TH.draft_sections(p, list(labels)).values()
-            except Exception:  # noqa: BLE001  damaged, or open in Word: the summary says so
-                continue
-        return "\n".join(out)
+    def again(self):
+        """4.362.0: the findings worked out again from what the last check read (Use This, or the other files are in)."""
+        r = self.rec()
+        if r is None or self.last is None:
+            return
+        drafts, labels, read = self.last
+        more = self.finds.more or WF.NOTHING
+        got = WT.checked(r, drafts, labels, pictures=more["pics"], read=read)
+        self.findings = sorted(got["findings"] + self.finds.look(), key=lambda f: bool(f.get("look")))     # the sure ones first, as in the tables
+        self.finds.pairs = WF.FP.pairs(r, read["paras"])
+        self.finds.show_groups()
+        self.show_findings(got)
+
+    def open_look(self, k):
+        """A place in another file, under To Look At, opens the file on Documents."""
+        rows = [f for f in self.findings if f.get("look")]
+        return self.finds.open_doc(rows[k]["doc"]) if 0 <= k < len(rows) and rows[k].get("doc") else False
 
     def show_findings(self, got=None):
         """The two tables and the line over them. got: what the check returned (walloftruth.checked); without it the line
@@ -316,32 +339,40 @@ class WallPage(QWidget):
                     t.setItem(k, c, it)
             t.resizeRowsToContents()
         self.look_box.setVisible(bool(look))
-        self.summary.setText(self.said(len(sure), len(look), got))
+        self.summary.setText(self.said(len(sure), len(look), got, len(self.finds.pairs), self.finds.rows(), self.finds.more, self.finds.busy()))
 
     @staticmethod
-    def said(sure, look, got):
+    def said(sure, look, got, pairs=0, files=(), more=None, reading=False):
         """The line over the findings: what disagrees, what to look at, what was checked, and what could not be."""
         if got is None:
             return "Not checked yet."
         if not got["read"] and not got["unread"]:
             return "No drafts yet: add each volume's Word file on Documents, with the type Draft."
-        n, m = len(got["read"]), got["facts"]
-        what = f"{n} draft{_pl(n)} and {m} fact{_pl(m)} checked."
-        lead = ""
-        if sure or look:
+        n, m, more = len(got["read"]), got["facts"], more or WF.NOTHING
+        parts = [f"{n} draft{_pl(n)}"] + [f"{k} {word}{_pl(k)}" for k, word in ((len(more["files"]), "other file"), (more["pictures"], "picture"), (m, "fact")) if k]
+        what = (", ".join(parts[:-1]) + " and " if parts[1:] else "") + parts[-1] + " checked."
+        lead, k = "", len(files)
+        if sure or look or pairs or k:
             parts = [f"{sure} place{_pl(sure)} disagree{'s' if sure == 1 else ''} with the wall"] if sure else []
+            parts += [f"{pairs} pair{_pl(pairs)} of volumes give{'s' if pairs == 1 else ''} different numbers"] if pairs else []
             parts += [f"{look} place{_pl(look)} to look at"] if look else []
-            line = ", and ".join(parts) + ". " + what
+            parts += [f"{k} other file{_pl(k)} still ha{'s' if k == 1 else 've'} an old name or value"] if k else []
+            line = (", ".join(parts[:-1]) + ", and " if parts[1:] else "") + parts[-1] + ". " + what
         else:
             agree = "Every draft agrees: "
             if got["unread"]:                             # 4.356.0 (D73): the draft not read leads, and only the ones read agree
                 lead, agree = "Could not read: " + ", ".join(got["unread"]) + ". ", f"The {n} draft{_pl(n)} read agree{'s' if n == 1 else ''}: "
-            line = lead + (agree if n and m else "") + what
+            line = lead + (agree if n and m else "No two volumes give different numbers for the same thing. " if n > 1 else "") + what
         if got["absent"] and n:
-            more = len(got["absent"]) - 3
-            line += " In no draft: " + ", ".join(got["absent"][:3]) + (f" and {more} more" if more > 0 else "") + "."
-        if got["unread"] and not lead:
-            line += " Could not read: " + ", ".join(got["unread"]) + "."
+            left = len(got["absent"]) - 3
+            line += " In no draft: " + ", ".join(got["absent"][:3]) + (f" and {left} more" if left > 0 else "") + "."
+        unread = ([] if lead else got["unread"]) + more["unread"]
+        if unread:
+            line += " Could not read: " + ", ".join(unread[:5]) + (f" and {len(unread) - 5} more" if len(unread) > 5 else "") + "."
+        if more["stopped"]:
+            line += " Stopped before every file was read."
+        if reading:
+            line += " Our other files and pictures are still being read."
         return line
 
     def ignore(self, rows=None):
@@ -350,20 +381,27 @@ class WallPage(QWidget):
         if rows is None:
             sure = sum(1 for f in self.findings if not f.get("look"))
             rows = [i.row() for i in self.found.selectionModel().selectedRows()] + [sure + i.row() for i in self.look.selectionModel().selectedRows()]
-        keys = {self.findings[k]["key"] for k in rows if 0 <= k < len(self.findings)}
+            keys = self.finds.drop_rows({i.row() for i in self.finds.files.selectionModel().selectedRows()})
+        else:
+            keys = set()
+        keys |= {self.findings[k]["key"] for k in rows if 0 <= k < len(self.findings)}
         n = sum(1 for k in keys if WT.ignore(r, k))
         self.findings = [f for f in self.findings if f["key"] not in keys]      # a sentence with two problems goes whole
+        if self.finds.more:
+            self.finds.more["look"] = [f for f in self.finds.look() if f["key"] not in keys]
+        self.finds.show_groups()
         self.show_findings()
         return n
 
     def export_findings(self, path=None):
-        if not self.findings:
+        n = len(self.findings) + len(self.finds.pairs) + len(self.finds.rows())
+        if not n:
             self.host.status("Check the drafts first.")
             return ""
         if path is None:
             path, _ = QFileDialog.getSaveFileName(self, "Export the findings", self.host.out_path("wall_of_truth_check"), "Excel (*.xlsx)")
             if not path:
                 return ""
-        WT.export_findings(path, self.findings, self.host.effort_name)
-        self.host.toast(f"{len(self.findings)} finding{_pl(len(self.findings))} exported")
+        WT.export_findings(path, self.findings, self.host.effort_name, self.finds.pairs, self.finds.rows())
+        self.host.toast(f"{n} finding{_pl(n)} exported")
         return path

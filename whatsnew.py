@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.362.0": ["Facts and Numbers compares the volumes with each other, with nothing on the wall. When two give different numbers for the same thing, spelled out or in digits, Volumes Disagree shows both sentences side by side. Use This puts the right number on the wall. Both Right takes the pair off.",
+                "It also looks for old names and numbers in resumes, graphics and our other files on Documents, and inside pictures in the drafts. In Your Other Files names each file, and opens it on Documents. The customer's files are left out, and no file is changed."],
     "4.356.0": ["Graphics Review for people who only review: a decision taken back stays back when an older pack is opened, the file's menu is always in reach, words you typed and did not post are kept, and you can still reply in a thread after you decided.",
                 "Shred suggests a mark for the items of a list and for Section M's weighing, and its counts follow each mark. Shred's Deliverables offers every volume and leaves out attachments a sentence only refers to.",
                 "Acronyms finds more terms the reading missed, such as Isp, Ka-band and IPv6. Decide shows a find in a figure on its page, and opens its page again when you come back.",
@@ -19,15 +21,12 @@ WHATS_NEW = {
                 "A damaged PDF in Reviewer Markups or Redlining is named, with the reason. It is no longer added to Documents, and Stationkeeper stays open.",
                 "The copy Strip Setup makes no longer carries the author, the title, the company or the name of the last person who saved it.",
                 "With Stationkeeper Macros 1.70.0: the font checks in Word, PowerPoint and Excel use your Fonts allowed list, and Metadata Clean Copy never replaces an earlier clean copy."],
-    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
-                "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
-                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "
-                "Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
+    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
+                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
                 "The copy to send becomes the file of its Redline We Return on Deliverables by itself, and Submission Check says when it is out of date or still holds something that must not go out.",
                 "When a redlined copy comes back, More > Bring In a Returned Copy... asks if it is an update or a replacement. Every version is kept, and any two can be compared: new, changed, no longer there, unchanged.",
                 "Every redline is a row of the effort's new workbook, Effort Redlines."],
-    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
-                "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
+    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
                 "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
                 "Changing the colors, or light and dark, takes about a quarter of the time it did when many pages are open."],
     "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in "

@@ -85,9 +85,11 @@ def _file(f, say):
         text = _flat(f["kept"]())                        # not on this PC, or a kind the scan does not read: its kept words
         here = bool(path) and os.path.isfile(path)
         return ([("", text, False)] if text else []), ([] if here and text else [f["name"]])
-    chunks, skipped, err = A.scan_file(path, say, 1, 1)
-    if err is not None:
-        return [], [f["name"]]
+    A._typed_only.skips = skipped = []                   # this thread's own: a scan under way keeps what it could not read
+    try:
+        chunks = A.extract_chunks_from_file(path, say, 1, 1)
+    finally:
+        del A._typed_only.skips
     sheets = {f"{base} ({n})": t for n, t in _rows(path)} if ext == ".xlsx" else {}
     parts = [(lab[len(base):].strip(" ()"), _flat(x), bool(_PICTURE.search(lab))) for lab, x in chunks if lab not in sheets]
     parts += [(n[len(base):].strip(" ()"), t, False) for n, t in sheets.items() if t]
