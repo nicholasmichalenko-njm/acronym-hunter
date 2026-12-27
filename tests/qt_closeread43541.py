@@ -118,8 +118,9 @@ def writes(_prog, _stop):
 
 
 wr = JobWorker(writes); wr.start(); wait(inside.is_set)
-closed_in(w)
-check("a job that writes finishes before the program ends", state.get("written") is True, state)
+w.close()
+check("a job that writes finishes before the program ends", state.get("written") is True and not wr.isRunning(), state)   # looked at at once
+wait(lambda: False, 1.0)
 check("... while it does, a second start is not taken for one after a fault", state.get("clean") is True, state)
 mine = SF._read(A.SANDBOX_DIR)
 
@@ -129,6 +130,15 @@ other = dict(SF._read(A.SANDBOX_DIR), began=mine["began"] + 5, clean=False)
 SF._write(A.SANDBOX_DIR, other)
 SF.ended(A.SANDBOX_DIR)
 check("the end of one program is not written over another's start", SF._read(A.SANDBOX_DIR)["clean"] is False)
+
+# ---- one that started while the app's own objects were set aside from garbage collection is waited for too
+import gc
+from skqt import closing as CL
+state.clear(); inside.clear()
+wr = JobWorker(writes); wr.start(); wait(inside.is_set); gc.freeze()
+n = CL.finish(w)
+check("a job under a freeze (offthread.run) is waited for", n >= 1 and state.get("written") is True and not wr.isRunning(), (n, state))
+gc.unfreeze(); w.closed_for_good = False
 
 # ---- the reading ends while the question about closing is up: the Add Documents window waits for the answer
 from skqt import closing as CL

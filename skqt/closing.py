@@ -39,21 +39,19 @@ def _timer(on):
 def _quick(who, on):
     """While anything reads, Python hands the turn to the window within TURN. Each call the window makes into Qt gives
     the turn away and waits for it again, and a question on the screen takes hundreds of them: at Windows' own 16 ms
-    each, 25,000 rows being read kept the question about closing away for 7 to 20 s on the build PC. Garbage collection
-    leaves what the app already holds alone meanwhile (as offthread.run): it stops the window's thread too."""
+    each, 25,000 rows being read kept the question about closing away for 7 to 20 s on the build PC. No gc.freeze() here:
+    finish() finds the running jobs among the objects Python lists, and a frozen one is not listed."""
     with _quick_lock:
         if on:
             _quick_on.append(who)
             if len(_quick_on) == 1:
                 _quick_was[:] = [sys.getswitchinterval()]
                 sys.setswitchinterval(min(TURN, _quick_was[0]))
-                gc.freeze()
                 _timer(True)
         elif who in _quick_on:
             _quick_on.remove(who)
             if not _quick_on:
                 sys.setswitchinterval(_quick_was[0])
-                gc.unfreeze()
                 _timer(False)
 
 
@@ -65,7 +63,9 @@ class Reads:
     def reading(self, fn):
         """(True, what fn returned), or (False, None) when it was cut off. What fn raises is raised."""
         self._gate = threading.Lock()
-        _quick(self, True)
+        quick = getattr(self, "reads", True)               # a JobWorker that writes runs as it always did
+        if quick:
+            _quick(self, True)
         try:
             self._at = threading.get_ident()
             try:
@@ -77,7 +77,8 @@ class Reads:
             self._at = None
             return False, None
         finally:
-            _quick(self, False)
+            if quick:
+                _quick(self, False)
 
     def cut(self):
         gate = getattr(self, "_gate", None)
@@ -141,6 +142,7 @@ def finish(win, wait_ms=600000):
     win.closed_for_good = True
     SF.ended(A.SANDBOX_DIR)                               # the person closed it: on record before any wait, so a start in the
     running = []                                          # meantime is not taken for one after a fault
+    gc.unfreeze()                                         # offthread.run sets objects aside: a job among them would be missed
     for o in gc.get_objects():
         try:
             if isinstance(o, QThread) and o.isRunning():
