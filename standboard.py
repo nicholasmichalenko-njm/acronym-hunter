@@ -46,7 +46,7 @@ def _left(s):
 
 
 def says_of(s):
-    return f"{s['done']} of {s['of']} done." + _left(s)
+    return f"{s['done']} of {s['of']} done{s.get('answered', '')}." + _left(s)
 
 
 def percent(r):
