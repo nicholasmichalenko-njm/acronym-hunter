@@ -85,7 +85,6 @@ except Exception as ex:  # noqa: BLE001
     bad, raised = None, type(ex).__name__
 check("a file that cannot be read is named in the status line, with no error in the window (4.354.1, error E19)",
       bad is None and not raised and "not a pdf.pdf can't be used" in w.statusBar().currentMessage(), (raised, w.statusBar().currentMessage()))
-      and not bad, (raised, before))
 check("... and the cover is gone and the window answers", not w.overlay.isVisible() and w.isEnabled())
 
 # ---- the same for Reviewer markups (it goes through the same Prepare)
