@@ -42,7 +42,7 @@ w.toast = lambda msg, *a, **k: toasts.append(msg)
 w.go("redline"); app.processEvents()
 pp = w.redline_page
 pp.refresh(); app.processEvents()
-check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File...", "Read a Redline's Changes...", "Check a Returned Redline..."]
+check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File..."]
       and not pp.bar.visible_commands(), pp.bar.labels())
 copy = pp.make(); app.processEvents()
 said = toasts[-1] if toasts else ""

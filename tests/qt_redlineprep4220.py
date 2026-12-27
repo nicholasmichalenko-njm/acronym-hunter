@@ -61,7 +61,7 @@ names = [pp.table.item(r, 0).text() for r in range(pp.table.rowCount())]
 check("every PDF and picture marked Redlined Deliverable is a row (4.228.0: and a Word file)", sorted(names) == ["A page as a picture", "Section L in Word", "Section L, reviewed"], names)
 check("each row says Not prepared and has its own Redline button (4.354.0)", all(pp.table.item(r, 2).text() == "Not prepared"
       and pp.table.cellWidget(r, 3).text() == "Redline" for r in range(pp.table.rowCount())))
-check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File...", "Read a Redline's Changes...", "Check a Returned Redline..."]
+check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File..."]
       and not pp.bar.visible_commands(), pp.bar.labels())
 rP, rI = names.index("Section L, reviewed"), names.index("A page as a picture")
 pp.table.cellWidget(rP, 3).click(); app.processEvents()
