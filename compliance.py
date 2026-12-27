@@ -239,10 +239,13 @@ def read_items(chunks, file_name, file_kind="", heads_out=None, every=True):
             continue
         lead_line = ""
         all_lines = _join_lines(text, paragraphs=file_name.lower().endswith((".docx", ".docm", ".pptx", ".pptm", ".xlsx", ".xlsm")))
+        after, nxt = [""] * len(all_lines), ""          # 4.354.1: the next line with words, for each line, in one pass from the
+        for li in range(len(all_lines) - 1, -1, -1):    # end (it was a copy of the rest of the file for every line of it)
+            after[li], nxt = nxt, all_lines[li] or nxt
         for li, line in enumerate(all_lines):
             # 2.51.0: a line ending in ':' is a lead-in only when list items follow it ("Submit questions to:" followed
             # by a name and an e-mail address is text to keep)
-            nxt = next((x for x in all_lines[li + 1:] if x), "")
+            nxt = after[li]
             lead_in_ok = bool(nxt) and bool(_LIST.match(nxt))
             if not line:
                 lead_line = ""
