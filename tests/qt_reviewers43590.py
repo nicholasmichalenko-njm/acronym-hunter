@@ -222,4 +222,4 @@ check("... with a way back", seen(pg.page_view) and not seen(pg.pane))
 w.go("home"); w.close_effort() if hasattr(w, "close_effort") else None
 check("nothing went wrong unseen", not oops, oops)
 print("REVIEWERS43590", "OK" if all(checks) else "FAILED", f"({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)
