@@ -54,8 +54,8 @@ steps = [b.text() for k, b in w.step_btns.items()]
 check("the rail: the effort's path, Redlining (4.59.2), then Team and Settings (4.0.0: six steps)", rail[:len(steps)] == steps
       and steps == ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Rules", "Graphics Review", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Quick Parts", "Template Sets", "Words and Terms", "Effort Activity", "Effort Backup", "Settings"], rail)
 w.go("prove"); app.processEvents()
-check("the top bar names the page: Coverage opens under Matrix, off its tabs (4.67.0)", w.page_title.text() == "Coverage"
-      and w.stack.currentWidget() is w.assign_page and not w.stepper.isVisibleTo(w)
+check("the top bar names the page: Coverage is a view of Matrix (4.363.0)", w.page_title.text() == "Matrix"
+      and w.stack.currentWidget() is w.matrix_page and not w.stepper.isVisibleTo(w)
       and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_tabs.currentIndex() == 1 and w.step_btns["assign"].isChecked())   # MP1: Shred's Matrix tab
 check("no effort: the saved state says so", w.saved.text() == "No matrix")
 # 3.15.0: visual hierarchy: three type sizes, card headers, status pills that never stretch, the page's group above it

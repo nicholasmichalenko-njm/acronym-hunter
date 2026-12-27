@@ -155,7 +155,7 @@ check("Goes with's question offers Pick up and place it", getattr(f, "goes_pick"
 f.goes_pick.click(); settle()
 check("... it picks the piece up", CL.holding(pg) is not None and CL.holding(pg)["ids"] == [rs[27]["id"]])
 CL.cancel(pg)
-w.go("place"); settle()
+w.go("structpass"); settle()
 check("out of Shred's menu: no handle, no line, no bar", getattr(pg, "_goes_handle", None) is None and not pg._goes_lines
       and not pg.hold_lbl.isVisibleTo(pg))
 

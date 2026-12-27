@@ -88,7 +88,7 @@ check("Review shows nothing of Kestrel: no page, no files, no queue", w.review i
       and [ap.files.itemText(i) for i in range(ap.files.count())] in ([], ["Select a Document..."])   # 4.235.0 (NR2)
       and not ap.queue_lbl.text() and not ap.file)
 check("Structure Builder, Matrix and L/M Crosswalk show nothing of Kestrel", w.structure_page.btree.topLevelItemCount() == 0
-      and w.matrix_page.model.rowCount() == 0 and w.crosswalk_page.table.rowCount() == 0)
+      and w.matrix_page.model.rowCount() == 0 and w.matrix_page.lm.table.rowCount() == 0)
 
 
 def pick(name):

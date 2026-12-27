@@ -116,8 +116,7 @@ class GuideWindow(QDialog):
         self.key = key = key if key in order else "start"
         self.view.setHtml(topic_html(key))
         self._select(key)
-        pages = getattr(self.host, "pages", {}) or {}
-        self.go_btn.setVisible(key in pages)
+        self.go_btn.setVisible(self._opens(key))
         i = order.index(key)
         self.prev.setEnabled(i > 0); self.next.setEnabled(i < len(order) - 1)
 
@@ -126,8 +125,14 @@ class GuideWindow(QDialog):
         self.show_topic(order[max(0, min(len(order) - 1, order.index(self.key) + d))])
 
     def _go(self):
-        if self.key in getattr(self.host, "pages", {}):
+        if self._opens(self.key):
             self.host.go(self.key)
+
+    def _opens(self, key):
+        """The topic has a page to go to: its own, or a view of Matrix (4.363.0)."""
+        from .menudef import ON_MATRIX
+        pages = getattr(self.host, "pages", {}) or {}
+        return key in pages or (bool(pages) and key in ON_MATRIX)
 
 
 def topics():

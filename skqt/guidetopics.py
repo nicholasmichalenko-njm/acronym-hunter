@@ -17,8 +17,7 @@ TOPICS = [
    "Start an effort or a program from the top of the menu or from the Overview with nothing open, or open one you already have. An effort holds a proposal's work; a program holds a program's documents.",
    "Add the customer's documents in Documents: each is extracted as it arrives. In Shred, say what every piece is, on "
    "the customer's own page.",
-   "On Matrix & Outline, build our outline, place what we answer and export the matrix. Setup makes each author's "
-   "starting draft; Submission Check checks the volumes."],
+   "On Outline, build our outline; on Matrix, put each requirement in its section and export it. Setup makes each author's starting draft; Submission Check checks the volumes."],
   ["Press F1 on any page to open this Guide at that page.",
    "Press Ctrl+K to find a page, an effort, a piece or a person from anywhere.",
    "Every decision saves as you make it. Closing the app never loses work."]),
@@ -184,7 +183,7 @@ TOPICS = [
   ["Add the documents in Documents, then pick each one on Shred to extract it; the progress panel shows each file and page.",
    "A document not extracted yet: select it and press Extract it. Open it in Shred when it is done."],
   ["Scanned pages and pictures are read by the OCR reader (AI and ML), on this PC.",
-   "Every extraction runs the text check: Matrix & Outline > Coverage shows it file by file."]),
+   "Every extraction runs the text check: Matrix > Coverage shows it file by file."]),
  ("custqa", "Overview", "The Q&A log",
   "The formal questions you submit to the customer: their exact words and where they are, your question, its status and the answer. It is the Customer Q&A tab of the Overview.",
   "Before the questions-due date, and when the answers come back. Until they are sent, the Overview has a line for them.",
@@ -205,8 +204,8 @@ TOPICS = [
    "the author packet and Everything for this section."],
   ["Show: Overdue lists calls past their due date with no answer. The Author drafts gate can hold until every call is answered."]),
  ("assign", "Shred", "Shred",
-  "The customer's document as it looks, every piece boxed. Say what each piece is (4.5.0: one job here; placing is "
-  "Matrix & Outline > Place). A customer document is extracted when you pick it on the list; a new version is listed as new.",
+  "The customer's document as it looks, every piece boxed. Say what each piece is (4.5.0: one job here; a requirement is "
+  "put in its section on Matrix). A customer document is extracted when you pick it on the list; a new version is listed as new.",
   "From the first read until every piece is shredded, and again when a new version arrives.",
   ["Click a piece. The pane shows What it is: Requirement (R), Instruction (L), Rule (U), Date (D), Evaluation (E), "
    "Deliverable (V), Information (G) and Not applicable (X), as chips. A click or a key puts a type on; again takes it off.",
@@ -238,8 +237,7 @@ TOPICS = [
    "list) or not here. The piece keeps its type.",
    "Structure (O) types the piece that says how the response must be organized; Matrix & Outline reads those pieces "
    "into our outline.",
-   "On Place (Matrix & Outline), the pane says where the piece goes and why: Place it (Enter), Another section..., "
-   "Leave it out of the matrix... Rules, dates and information stay in Shred; an evaluation piece links through Crosswalk.",
+   "Rules, dates and information stay in Shred; a requirement is put in its section on Matrix.",
    "Captured words stay verbatim with where they sit; Ctrl+click pieces far apart for one excerpt.",
    "To the Wall of Truth (a capture's card) puts an objective or key point on the effort's Wall of Truth.",
    "A graphic need lists on Overview.",
@@ -250,13 +248,13 @@ TOPICS = [
    "Ctrl+Z undoes. Ctrl+F finds a piece by its words or number.",
    "On a later version, changed pieces are outlined in amber and new ones in green. Show the old page shows what it "
    "was."]),
- ("prove", "Matrix & Outline", "Coverage",
-  "Matrix & Outline's Coverage tab: every piece of every customer file, by decision, and the text check, which reads each file "
+ ("prove", "Matrix", "Coverage",
+  "A view of Matrix: every piece of every customer file, by decision, and the text check, which reads each file "
   "word for word and finds text the reader missed (in tables, text boxes, headers and footers).",
   "Before you call the shred finished, before a gate, and when someone asks whether every line was read.",
   ["Read the table: requirements, context, the customer's, ignored, and requirements with no section yet, per file.",
    "Press Run the text check. If anything is missing, press Add the missing lines: they go in their place in the document.",
-   "Documents shows the same thing a document at a time."],
+   "Double-click a file to open it in Shred."],
   ["Every extraction runs the text check too, and says the result in the status bar."]),
  ("sort", "Quick tools", "Themes",
   "Themes that run across sections (cybersecurity, transition, staffing) on requirements, for filtering and "
@@ -284,7 +282,10 @@ TOPICS = [
  ("matrix", "Matrix", "Matrix",
   "The compliance matrix as the customer will see it, built from what was shredded and placed.",
   "You deliver the matrix, or share it with the team.",
-  ["Design... opens the columns, rows and Save as a view... beside the matrix. Add a column... adds your own.",
+  ["By Requirement: the Suggested column says where a row goes, and its tip says why. Enter takes it. Right-click a row to put "
+   "it in a section, leave it out of the matrix with a reason, send the rest of its heading there too, put a key point in "
+   "a section, or show it on the customer's page.",
+   "Design... opens the columns, rows and Save as a view... beside the matrix. Add a column... adds your own.",
    "Press Export the matrix..., or Export the compliance package... for the matrix with its reports.",
    "Save as the team default keeps this layout for new efforts."],
   ["The exported workbook is a dated copy. Exports are never overwritten."]),
@@ -299,8 +300,8 @@ TOPICS = [
    "Press Score the set. Each RFP shows its scores; the set's scores go in By release."],
   ["The set stays on this PC. The build scores it each release and logs the numbers only, never a file's name or text.",
    "The build stops when recall drops below the floor: the first run's score, raised as the shred gets better."]),
- ("crosswalk", "Matrix & Outline", "Crosswalk",
-  "Matrix > More > The L/M crosswalk... Section L says how to write the proposal, Section M says how the customer scores it, and "
+ ("crosswalk", "Matrix", "Crosswalk",
+  "A view of Matrix. Section L says how to write the proposal, Section M says how the customer scores it, and "
   "Section C, the SOW or the PWS says the work. Each row is one instruction beside the factor that scores it and the work "
   "it describes; the gaps show instructions nobody scores and factors with no instruction.",
   "Right after the first read, while you build the structure: it shows which sections carry the score.",
@@ -330,7 +331,7 @@ TOPICS = [
    "Arrange them, then Structure... > Use it as our structure.",
    "+ H1, + H2 and H4 to H9... add sections; + Volume adds a volume. Structure... > Check against the required "
    "structure lists a required heading renamed, taken out or moved."],
-  ["Place (the next tab) puts each requirement in its section, the customer's page beside our outline.",
+  ["Matrix, By Requirement, puts each requirement in its section.",
    "Setup shows the same sections: who writes each, when, and the starting drafts."]),
  ("setups", "Setup", "Setup",
   "One page for the response's sections and each author's starting draft: build the sections, say who writes each and "

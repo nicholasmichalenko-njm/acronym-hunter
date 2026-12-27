@@ -24,6 +24,7 @@ SAYS = {"prodstd": "The full editor on this set: every value, table and part"}
 AT = {"formatstd": "prodstd", "pagenums": "prodstd", "prodstd": "prodstd", "templates": "prodstd", "tplprofiles": "prodstd",
       "profiles": "prodstd", "qpstd": "designs", "record": "home", "exportall": "home", "training": "settings",
       "graphics": "drafts"}
+VIEWS = {"prove": "matrix", "crosswalk": "matrix"}         # 4.363.0 (LU-4): a view of a page, listed under it
 
 
 def _entries():
@@ -33,6 +34,8 @@ def _entries():
 def path(key):
     """[the menu entry, the tab, the page], as far as each has a name of its own."""
     names = dict(_entries())
+    if key in VIEWS:
+        return path(VIEWS[key]) + [TITLES[key][0]]
     head = HEAD_OF.get(key, key)
     entry = AT.get(key) or (head if head in names else RAIL_OF.get(key, head))
     out = [names[entry]] if entry in names else []
@@ -60,6 +63,7 @@ def _order():
         inside = ["effortfmt", "setfmt", k] if k == "prodstd" else [t for t, _n in TABS.get(k) or [(k, "")]]
         out += [t for t in inside if t not in out]
         out += [p for h in inside for p, s in SHOWN_AS.items() if s == h and p not in out]
+        out += [v for v, page in VIEWS.items() if page in inside]
         out += [p for p in DETAIL.get(k, ()) if p not in out]
         out += [p for p in TITLES if p not in out and AT.get(p, RAIL_OF.get(p)) == k and p not in dict(_entries())]
     out += [k for k, _t in SWITCHER]
@@ -69,7 +73,7 @@ def _order():
 def pages(host, can):
     """One line for each page that opens now. With an effort open, Formatting is the effort's own; with nothing open it is
     the first Global set's, which is what opens."""
-    keys = [k for k in _order() if k in TITLES and k not in SAME and can(k)]
+    keys = [k for k in _order() if k in TITLES and k not in SAME and can(VIEWS.get(k, k))]
     ours = "effortfmt" in keys
     out = []
     for k in keys:

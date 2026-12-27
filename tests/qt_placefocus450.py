@@ -61,7 +61,7 @@ OUT = os.path.join(EDIR, "Osprey_Compliance_Matrix.xlsx")
 w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
 import homesuggest as HS, reshred as RS, outlinemarks as OM, setupdoc as SD
-import skqt.placepane as PP, skqt.fixtext as FX
+import skqt.fixtext as FX
 M = w.review.M
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 vis = lambda x: x is not None and x.isVisibleTo(w) and x.isVisible()   # noqa: E731
@@ -74,31 +74,17 @@ pg.select(by("monthly status report")["id"]); app.processEvents()
 SB.toggle_piece(pg, "deliverable"); app.processEvents()
 pg.select(by("12-point")["id"]); app.processEvents()
 SB.toggle_piece(pg, "rule"); app.processEvents()
-w.go("place"); app.processEvents()
-check("Place: its focus, no Shred controls", pg.focus == "place" and not vis(pg.decide_area) and not vis(pg.shred_main)
-      and not vis(pg.vol_add_btn) and not any(vis(x) for x in pg.outline_rows))
-ims = by("Integrated Master Schedule")
-pg.select(ims["id"]); app.processEvents()
-check("... no type chips on Place", not vis(getattr(pg, "type_chips", {}).get("requirement")))
+ims, rep, rule = by("Integrated Master Schedule"), by("monthly status report"), by("12-point")
+w.go("place"); app.processEvents()                                     # 4.363.0: Matrix, By Requirement
+g = w.matrix_page.grid
 labs = pg.R.labels()
-pg.set_target(labs[-1]); app.processEvents()
-pg.select(ims["id"]); app.processEvents()
+ids = [x["id"] for x in g.data]
+check("the requirements wait to be placed; a rule is not placed", ims["id"] in ids and rep["id"] in ids and rule["id"] not in HS.left(M)["unplaced"], ids)
 left0 = len(HS.left(M)["unplaced"])
-check("the pane: Place it (Enter), Another section..., Leave it out...", vis(pg.place_btn) and vis(pg.other_btn) and vis(pg.leave_btn)
-      and pg.place_to == labs[-1] and pg.place_left.text().startswith("Not placed yet: "), getattr(pg, "place_to", None))
-import skqt.shredfocus as SF
-SF.enter(pg); app.processEvents()
-ims = by("Integrated Master Schedule")
-check("Enter places it", ims.get("map") == labs[-1] and len(HS.left(M)["unplaced"]) == left0 - 1, (ims.get("map"), left0))
-rep = by("monthly status report")
-pg.select(rep["id"]); app.processEvents()
-PP.place_it(pg, labs[0]); app.processEvents()
-check("Another section... places it there", by("monthly status report").get("map") == labs[0])
-pg.select(by("12-point")["id"]); app.processEvents()
-check("a rule is not placed: the pane says so", pg.place_btn is None)
-q = RS.Queue(w.ws.root).load(); q.add("pk1", "k1", "dL", "Amendment 1", "old", "new", target=ims["id"])
-pg.select(ims["id"]); app.processEvents()
-check("Changed by <version> on the pane", vis(pg.flag_label) and "Changed by Amendment 1" in pg.flag_label.text())
+g.table.selectRow(ids.index(ims["id"])); app.processEvents()
+check("Put in a Section places it", g.put_in(labs[-1]) == 1 and by("Integrated Master Schedule").get("map") == labs[-1]
+      and len(HS.left(M)["unplaced"]) == left0 - 1)
+w.go("assign"); app.processEvents()
 sus = [x for x in FX.suspects(pg) if x[0] == "header"]
 check("Suspects lists the running header set aside", sus and "OSPREY RFP" in sus[0][1]["text"] and "2 pages" in sus[0][2], sus)
 w.go("outline"); app.processEvents()

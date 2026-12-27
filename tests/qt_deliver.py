@@ -53,7 +53,7 @@ check("L.8.1 is evaluated by M.2 (same words) and points at C.2 (its cross-refer
 check("Management Approach: no factor evaluates it (a gap)", not rows["L.8.2"]["m"] and rows["L.8.2"]["gaps"])
 check("a numbered paragraph under the same heading is not a row of its own", "L.6.1" not in rows and "L.6" in rows)
 w.go("crosswalk"); app.processEvents()
-cp = w.crosswalk_page
+cp = w.matrix_page.lm
 check("the crosswalk page: one row per instruction, gaps counted", cp.table.rowCount() == len(X.build(M)) and "not evaluated" in cp.p_noeval.text())
 cp.select("L.8.2"); app.processEvents()
 cp.link("L.8.2", "M.1", True); app.processEvents()
@@ -73,8 +73,8 @@ itL = next(it for it in M.items if (it.get("section") or "").startswith("L.8.2")
 check("3.16.0: the matrix column Evaluated by (Section M) comes from the crosswalk", "evaluated_by" in MDZ.COLUMNS
       and MDZ._value(M, itL, "evaluated_by", SDZ.inherited_lm(M) if hasattr(SDZ, "inherited_lm") else {}, {}).startswith("M.1"),
       MDZ._value(M, itL, "evaluated_by", {}, {}))
-check("... 4.3.0: the crosswalk is Matrix & Outline's Crosswalk tab", w.step_btns["assign"].isChecked() and w.assign_page.views.current() == "lm"
-      and w.crosswalk_page.isVisibleTo(w.assign_page))
+check("... 4.363.0: the crosswalk is a view of Matrix", w.step_btns["assign"].isChecked() and w.stack.currentWidget() is w.matrix_page
+      and cp.isVisibleTo(w))
 # assign a few so the matrix and the setup have content
 by = lambda s: next(it for it in M.items if s in it["text"])
 R = w.review                                                     # (the Word file has no page copy here: no Office)

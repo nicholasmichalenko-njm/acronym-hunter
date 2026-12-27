@@ -142,8 +142,8 @@ check("Accept there marks lines and pieces alike", n == len(sug) and len(CS.tree
       and any(not CS.is_line(r["id"]) for r in CS.tree(M, "SOW.pdf")), CS.tree(M, "SOW.pdf"))
 w.go("delivpass"); app.processEvents()
 check("the Deliverables pass shows the marked lines too", any(b.state == "mark" for b in pg.head_boxes.values()))
-w.go("place"); app.processEvents()
-check("out of Shred (Place): a click on a heading line does nothing", HL.pick(pg, ats()[0]) is None and HL.picked(pg) is None)
+w.go("structpass"); app.processEvents()
+check("out of Shred (the outline's pass): a click on a heading line does nothing", HL.pick(pg, ats()[0]) is None and HL.picked(pg) is None)
 M.save(); M2 = C.Matrix(M.path, "Kestrel") if hasattr(M, "path") else None
 if M2 is not None:
     M2.load()

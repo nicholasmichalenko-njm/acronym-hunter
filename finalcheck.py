@@ -32,7 +32,7 @@ PASS, FAIL, HUMAN, NEEDPDF = "Pass", "Fail", "Needs a person", "Needs the PDF"
 STATUSES = (PASS, FAIL, HUMAN, NEEDPDF)
 TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in the export and in the effort record
 WHOLE = "The whole effort"
-OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
+OPENS = {"place": "Matrix > By Requirement", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
          "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup",
          "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)

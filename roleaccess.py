@@ -30,8 +30,8 @@ TOOLS = {
                    "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "prodstd", "rules", "effortfmt", "setfmt", "pagenums", "tplsets", "postsub", "keywords", "exportall", "drafts", "training"},
     "Author": {"techedit", "library", "ours", "compare", "requirements", "custqa", "assign", "setup", "setups", "storyboards", "truth", "acronyms",
                "acrlist", "keywords", "drafts"},
-    "Reviewer": {"finalcheck", "techedit", "reviews", "library", "ours", "compare", "assign", "prove", "matrix", "truth", "checks", "audit"},
-    "Capture": {"library", "ours", "read", "compare", "requirements", "custqa", "structure", "setups", "assign", "crosswalk", "storyboards", "truth"},
+    "Reviewer": {"finalcheck", "techedit", "reviews", "library", "ours", "compare", "assign", "matrix", "truth", "checks", "audit"},
+    "Capture": {"library", "ours", "read", "compare", "requirements", "custqa", "structure", "setups", "assign", "matrix", "storyboards", "truth"},
     DESIGNER: {"library", "compare", "graphicsreview", "drafts", "reviews", "truth", "finalcheck"},   # 4.283.0 (PR-A)
 }
 for _r, _ks in TOOLS.items():                       # 4.283.0: once always open; Graphic designer has no Redlining
@@ -44,9 +44,9 @@ for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms f
 for _r, _ks in TOOLS.items():                       # 4.229.0 (TE1): the Technical Editing pages follow Copy review; 4.355.0 (LU-1):
     if "techedit" in _ks:                           # Facts and Numbers too, so every role has it
         _ks.update(("stylesheet", "readability", "truth"))
-for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix & Outline's Place and Outline follow Shred and Setup
-    if _ks & {"assign", "matrix"}:
-        _ks.add("place")
+for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix and Outline follow Shred and Setup
+    if "assign" in _ks:                             # 4.363.0 (LU-4): who placed on Place does it on Matrix
+        _ks.add("matrix")
     if _ks & {"setups", "structure"}:
         _ks.add("outline")
 TOOLS[DESIGNER].discard("draftacr")                 # 4.283.0: First use is Acronyms', not Drafts', now
@@ -89,7 +89,7 @@ def profile_of(role_text):
 
 
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
-        "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
+        "custqa", "structure", "outline", "shredacc", "assign", "sort", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
         "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU)                                   # 4.283.0: every tool by default; the team can change it
@@ -120,6 +120,15 @@ def roles_path(config_dir):
     return os.path.join(teamlib.folder(config_dir), ROLES_FILE)
 
 
+FOLDED = {"place": "matrix", "prove": "matrix", "crosswalk": "matrix"}   # 4.363.0 (LU-4): pages that are Matrix's now
+
+
+def _keys(ch, k):
+    """A role's added or dropped tools, as the menu has them now: one added that folded into Matrix gives Matrix."""
+    had = [x for x in (ch.get(k) or []) if isinstance(x, str)]
+    return sorted({FOLDED.get(x, x) if k == "add" else x for x in had} & set(MENU))
+
+
 def _clean(d):
     roles, added = {}, []
     for name in (d.get("added") or []) if isinstance(d, dict) else []:
@@ -127,7 +136,7 @@ def _clean(d):
             added.append(name.strip())
     for name, ch in ((d.get("roles") or {}) if isinstance(d, dict) else {}).items():
         if (name in PROFILES or name in added) and name not in EVERY_TOOL and isinstance(ch, dict):
-            roles[name] = {k: sorted(x for x in (ch.get(k) or []) if isinstance(x, str) and x in MENU) for k in ("add", "drop")}
+            roles[name] = {k: _keys(ch, k) for k in ("add", "drop")}
     return {"roles": roles, "added": added}
 
 

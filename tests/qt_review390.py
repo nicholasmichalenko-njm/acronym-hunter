@@ -69,35 +69,22 @@ check("read", wait(lambda: w.review is not None and not w.read_page.running()))
 pg = w.assign_page
 w.go("assign"); app.processEvents()
 pg.open_file("Kestrel_Section_LM.pdf"); app.processEvents()
-check("Review opens on Our structure", pg.views.current() == "structure" and pg.views.tabs.tabText(0) == "Our structure")
-# L to M is a view of Review, not a page
-w.go("crosswalk"); app.processEvents()
-check("go(crosswalk): Review with the Crosswalk view", w.stack.currentWidget() is pg and pg.views.current() == "lm"
-      and w.crosswalk_page.isVisibleTo(pg) and w.step_btns["assign"].isChecked())          # 4.3.0: Matrix & Outline's
-cw = w.crosswalk_page
-row = next(i for i, r in enumerate(cw.rows) if r["num"] == "L.4")
-cw.table.selectRow(row); app.processEvents()
+w.go("crosswalk"); app.processEvents()                      # 4.363.0: Crosswalk and Coverage are views of Matrix
+mp = w.matrix_page
+check("go(crosswalk): Matrix on Crosswalk", w.stack.currentWidget() is mp and mp.grids.currentWidget() is mp.lm and w.step_btns["assign"].isChecked())
+row = next(i for i, r in enumerate(mp.lm.rows) if r["num"] == "L.4")
 risk = next(it for it in w.review.M.items if "five highest" in it["text"])
-check("an Crosswalk row shows its instruction's sentence on the page", pg.cur == risk["id"] or risk["id"] in [b for b, x in pg.view.boxes.items() if x.isSelected()],
-      pg.cur)
-check("the lines go to Our structure only", pg.placer.gutter.compute() == [])
+mp.lm.table.selectRow(row); mp.lm.table.cellDoubleClicked.emit(row, 0); app.processEvents()
+check("a Crosswalk row double-clicked shows its instruction's sentence on the page", w.stack.currentWidget() is pg
+      and risk["id"] in [x["id"] for x in pg.selected()], pg.cur)
 w.go("prove"); app.processEvents()
-check("go(prove): Review with the Coverage view", w.stack.currentWidget() is pg and pg.views.current() == "coverage" and w.prove_page.isVisibleTo(pg))
-pv = w.prove_page
+pv = mp.cov
+check("go(prove): Matrix on Coverage", w.stack.currentWidget() is mp and mp.grids.currentWidget() is pv)
 r0 = next(r for r in range(pv.table.rowCount()) if pv.table.item(r, 0).text() == "Kestrel_Section_LM.pdf")
-check("a Coverage row opens its file on the page", pg.views.open_file_row(r0) == "Kestrel_Section_LM.pdf" and pg.views.current() == "structure"
-      and pg.file == "Kestrel_Section_LM.pdf")
-# Verify changes the file after the read
-pg.placer.show_left()
-check("nothing changed since the read: no line", "read it again" not in pg.placer.left_lbl.text())
+pv.table.cellDoubleClicked.emit(r0, 0); app.processEvents()
+check("a Coverage row opens its file on the page", w.stack.currentWidget() is pg and pg.file == "Kestrel_Section_LM.pdf")
 st = vp.store()
 st.doc("Kestrel_Section_LM.pdf")["changed"] = "2999-01-01T00:00"; st.save()
-pg.placer.show_left()
-check("Verify changed the file after the read: Review says so", "Verify changed this file after it was read" in pg.placer.left_lbl.text()
-      and "href='reread'" in pg.placer.left_lbl.text(), pg.placer.left_lbl.text())
-check("... read it again extracts that file again at once, on Shred", pg.placer.select_left("reread") == 1
-      and w.stack.currentWidget() is w.assign_page and w.read_page.worker is not None and w.read_page.worker.paths == [C1])
-wait(lambda: not w.read_page.running())
 check("Verify stamps a change", VS.changed_after(st, "Kestrel_Section_LM.pdf", "2026-01-01 00:00") and not VS.changed_after(st, "Kestrel_Section_LM.pdf", "2999-12-31 00:00"))
 # Layout says where covers went
 w.go("layoutstd"); app.processEvents()

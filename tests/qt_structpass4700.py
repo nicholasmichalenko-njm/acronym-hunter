@@ -190,7 +190,7 @@ check("... the menu there has the requirement kinds", f is not None and "require
 QTest.keyClick(pg.view, Qt.Key_1); app.processEvents()
 check("... and 1 marks nothing there", rows[9]["id"] not in SM.marks(M))
 w.go("place"); app.processEvents()
-check("Place is as it was", pg.focus == "place" and not pg.struct_panel.isVisibleTo(pg))
+check("go(place) is Matrix, the rows not assigned (4.363.0)", w.stack.currentWidget() is w.matrix_page and w.matrix_page.grid.show_box.currentData() == "unplaced")
 w.go("structpass"); app.processEvents()
 check("back in the pass, the tree is as it was left", pg.struct_tree.topLevelItemCount() >= 1 and pg.struct_tree.topLevelItem(0).text(0) == "Volume I Technical")
 w.close()

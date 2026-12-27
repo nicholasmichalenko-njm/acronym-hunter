@@ -159,6 +159,16 @@ check("... and is written", mp.export_crossref(out) == out and [c.value for c in
 w.go("outline"); app.processEvents()
 w.outline_page.b_place.click(); app.processEvents()
 check("Outline's Place Requirements: By Requirement, not assigned", w.stack.currentWidget() is mp and g.show_box.currentData() == "unplaced")
+# ---------------------------------------------------------------- who had Place, Coverage or Crosswalk has Matrix; Ctrl+K names the views
+import roleaccess as RA
+check("who shreds can place: Author, Reviewer and Capture open Matrix", all(RA.allowed(p, "matrix") for p in ("Author", "Reviewer", "Capture")))
+got = RA._clean({"added": ["Checker"], "roles": {"Checker": {"add": ["crosswalk", "library"], "drop": []}, "Author": {"add": ["prove"], "drop": ["place"]}}})
+check("a role of the team's given Crosswalk or Coverage before now has Matrix", got["roles"]["Checker"]["add"] == ["library", "matrix"]
+      and got["roles"]["Author"] == {"add": ["matrix"], "drop": []}, got)
+from skqt import gotopages as GP
+names_ = [n for n, _s, _k in GP.pages(w, lambda k: True)]
+check("Ctrl+K has Crosswalk and Coverage under Matrix, and no Place", "Shred > Matrix > Crosswalk" in names_ and "Shred > Matrix > Coverage" in names_
+      and not any(n.endswith("Place") for n in names_), [n for n in names_ if "Shred" in n])
 w.close()
 print(f"QT FOLD MATRIX 43630 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

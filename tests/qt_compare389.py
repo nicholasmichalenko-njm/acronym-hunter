@@ -97,9 +97,7 @@ labs = [x.text() for x in pg.labels]
 check("Review: the flag beside the sentence on the page", any(t.startswith("Changed in Amendment 1") for t in labs)
       and any(t.startswith("Removed in Amendment 1") for t in labs), labs)
 pg.select(pages50["id"]); app.processEvents()
-check("... and on the selection, with the link to the change", "Changed in Amendment 1" in pg.placer.home_lbl.text()
-      and "amend:" in pg.placer.home_lbl.text(), pg.placer.home_lbl.text())
-check("... the Left line counts them", "changed by an amendment" in pg.placer.left_lbl.text(), pg.placer.left_lbl.text())
+check("... and kept with the page's pieces", "Changed in Amendment 1" in pg.amend_flags[pages50["id"]][0]["text"], pg.amend_flags)
 # Setup shows them
 w.go("setups"); app.processEvents()
 bl = w.setups_page.blocks

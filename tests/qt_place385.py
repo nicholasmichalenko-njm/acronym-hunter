@@ -49,49 +49,33 @@ def wait(cond, secs=90):
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 check("the matrix is read", wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page))
-ap = w.assign_page
-w.go("place"); app.processEvents()                 # 4.3.0: placing is Matrix & Outline > Place
-wait(lambda: bool(ap.view.boxes), 30)
+mp, g = w.matrix_page, w.matrix_page.grid
 M = w.review.M
-pl = ap.placer
-check("a gutter sits between the page and our structure", pl.gutter.isVisibleTo(w) and pl.gutter.width() == 44)
+for it in M.items:
+    if it.get("type") != "Heading" and it.get("suggest") != "Drop":
+        it["decision"] = "Keep"
+w.go("place"); app.processEvents()                 # 4.363.0: placing is Matrix, By Requirement
+at = lambda iid: next(i for i, x in enumerate(g.data) if x["id"] == iid)
+acts = lambda: {a.text().replace("&", ""): a for a in g.row_menu().actions() if a.text()}
 tech = next(it for it in M.items if it.get("section") == "L.3.1" and it.get("type") != "Heading" and "technical approach" in it["text"].lower())
-ap.select(tech["id"]); app.processEvents()
-check("the home is suggested with the reason", "1.1 Technical Approach" in pl.home_lbl.text() and "matches" in pl.home_lbl.text(), pl.home_lbl.text())
-got = pl.gutter.compute()
-check("one dotted line from the sentence to its suggested home", len(got) == 1 and got[0][4] == "suggested", got)
-ap.sg_on = True; ap._accepting = True
-try:
-    n = ap.place_reqs([tech])
-finally:
-    ap._accepting = False
-ap.after("placed")
-check("Enter takes the suggested home", n == 1 and tech["map"] == "1.1 Technical Approach")
-ap.select(tech["id"]); app.processEvents()
-got = pl.gutter.compute()
-check("placed: the line is solid", got and got[0][4] == "placed", got)
-check("the offer: the rest of L.3.1 to the same section", pl.offer_row.isVisibleTo(w) and "L.3.1" in pl.offer_lbl.text()
-      and pl.b_place.text().startswith("Map and place"), pl.offer_lbl.text())
-rest = list(pl.off["rest"])
-check("Map and place: the heading is mapped and the rest placed", pl.take("place") == len(rest) > 0
-      and all(ap.R.item(i)["map"] == "1.1 Technical Approach" for i in rest)
+row = g.data[at(tech["id"])]
+check("the home is suggested with the reason", row["suggested"] == "1.1 Technical Approach" and "matches" in row["why"], row)
+g.table.setFocus(); g.table.selectRow(at(tech["id"])); app.processEvents()
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+QTest.keyClick(g.table, Qt.Key_Return); app.processEvents()
+check("Enter takes the suggested home", tech["map"] == "1.1 Technical Approach")
+mp.filter("all"); app.processEvents()
+g.table.selectRow(at(tech["id"])); app.processEvents()
+rest = next((a for t, a in acts().items() if t.startswith("Send the Rest of L.3.1")), None)
+ids = [x["id"] for x in M.items if x.get("section") == "L.3.1" and x.get("type") != "Heading" and x.get("decision") == "Keep" and not x.get("map")]
+check("the offer: the rest of L.3.1 to the same section", rest is not None and ids, list(acts()))
+rest.trigger(); app.processEvents()
+check("... the heading is mapped and the rest placed", all(w.review.item(i)["map"] == "1.1 Technical Approach" for i in ids)
       and HS._S(M)["rfp_map"]["L.3.1"] == "1.1 Technical Approach")
-check("the offer goes once taken", not pl.offer_row.isVisibleTo(w))
-mg = next(it for it in M.items if it.get("section", "").startswith("L.3.2") and it.get("type") != "Heading")
-ap.set_target("1.2 Management Approach")
-ap.select(mg["id"]); app.processEvents()
-menu = [a.text() for a in ap.sentence_menu(mg["id"]).actions()]
-check("the sentence's menu maps its heading to the target", any(t.startswith("Map L.3.2") and t.endswith("1.2 Management Approach") for t in menu), menu)
-check("Map to: the heading is mapped", pl.map_selected() == 1 and HS.home(M, mg)["label"] == "1.2 Management Approach"
-      and HS.home(M, mg)["kind"] == "map")
-pl.show_left()
-check("what is left: not shredded (4.26.0), not placed, headings answered", "not shredded" in pl.left_lbl.text() and "not placed" in pl.left_lbl.text()
-      and "customer headings answered" in pl.left_lbl.text(), pl.left_lbl.text())
-check("a link selects them", pl.select_left("undecided") > 0)
-more = [a.text() for a in ap.fill_more_menu().actions()]
-check("More: Lines for headings and Export cross-reference table...", "Lines for headings" in more and "Export cross-reference table..." in more)
-pl.toggle_heads(True)
-out = pl.export_crossref(os.path.join(tmp, "xref.xlsx"))
+g.table.selectRow(at(tech["id"])); app.processEvents()
+check("the offer goes once taken", not any(t.startswith("Send the Rest of") for t in acts()))
+out = mp.export_crossref(os.path.join(tmp, "xref.xlsx"))
 from openpyxl import load_workbook
 rows = [tuple(c.value for c in r) for r in load_workbook(out).active.iter_rows()]
 check("the cross-reference table names where each heading is answered", rows[0] == ("Customer heading", "Title", "Where we answer it")

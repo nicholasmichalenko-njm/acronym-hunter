@@ -83,7 +83,7 @@ check("Shred opens on the tab last used in this effort (call c)", w.stack.curren
 w.go("assign"); app.processEvents()
 
 w.go("place"); app.processEvents()
-check("placing requirements lights Matrix under Shred", w.stack.currentWidget() is w.assign_page and lit() == "Matrix"
+check("placing requirements lights Matrix under Shred", w.stack.currentWidget() is w.matrix_page and lit() == "Matrix"
       and w.step_btns["assign"].isChecked(), lit())
 w.go("structpass"); app.processEvents()
 check("the customer's document for the outline lights Outline", lit() == "Outline" and tabs() == ["Shred", "Matrix", "Outline", "Setup"], tabs())

@@ -161,20 +161,14 @@ check("... the how-to is in the Guide", "type it Structure" in gt and "No piece 
 bp.go_shred.click(); pump()
 check("Go to Shred opens Shred", w.stack.currentWidget() is w.assign_page)
 
-# ---- decision 17: Place
+# ---- decision 17: Place is gone (4.363.0): its key opens Matrix, By Requirement
 pg = w.assign_page
 w.go("place"); pump(10)
-row_vis = {n: getattr(pg, n).isVisibleTo(w) for n in ("queue_lbl", "done_btn", "next_btn", "focus_more", "shred_check", "files", "fit_btn")}
-check("Place: none of Shred's document row; the picker and Fit width stay", row_vis == {"queue_lbl": False, "done_btn": False, "next_btn": False,
-      "focus_more": False, "shred_check": False, "files": True, "fit_btn": True}, row_vis)
-pg.open_file(pg.file); pump()
-check("... picking a document again keeps it so", not pg.done_btn.isVisibleTo(w) and not pg.queue_lbl.isVisibleTo(w))
-for step in ("crosswalk", "prove"):
-    w.go(step); pump()
-    check(f"... the same on {step}", not pg.done_btn.isVisibleTo(w) and not pg.focus_more.isVisibleTo(w) and pg.fit_btn.isVisibleTo(w))
+check("go(place) opens Matrix on the rows not assigned", w.stack.currentWidget() is w.matrix_page and w.matrix_page.grid.show_box.currentData() == "unplaced")
 w.go("assign"); pump(10)
 check("Shred's own row: 4.112.0, the one menu beside the page and no More, shredded box or Fit width", pg.menu_scroll.isVisibleTo(w)
       and not pg.focus_more.isVisibleTo(w) and not pg.shred_check.isVisibleTo(w) and not pg.fit_btn.isVisibleTo(w))
+w.matrix_page.layout_btns["outline"].click()
 
 # ---- decision 18: the matrix leads
 w.go("matrix"); pump()

@@ -9,16 +9,16 @@ import shredtypes as ST
 
 # key: (the line the pane shows, [(page key, proof file, proof words)])
 TYPES = {
-    "requirement": ("Matrix & Outline > Place, then the Matrix and its section in the Setup",
-                    [("place", "skqt/placepane.py", "ST.placed_any"), ("matrix", "shredtypes.py", '"Keep"'),
+    "requirement": ("Matrix, By Requirement, and its section in the Setup",
+                    [("matrix", "homesuggest.py", "ST.placed_any"), ("matrix", "shredtypes.py", '"Keep"'),
                      ("setups", "setupdoc.py", "def export_check")]),
-    "instruction": ("Matrix & Outline > Place and Crosswalk, then the Matrix and its section in the Setup",
-                    [("place", "skqt/placepane.py", "ST.placed_any"), ("crosswalk", "crosswalk.py", '"instruction"'),
+    "instruction": ("Matrix, By Requirement and Crosswalk, and its section in the Setup",
+                    [("matrix", "homesuggest.py", "ST.placed_any"), ("crosswalk", "crosswalk.py", '"instruction"'),
                      ("setups", "setupdoc.py", '"instruction"')]),
-    "evaluation": ("Matrix, By requirement (Importance...) and Matrix & Outline > Crosswalk",
+    "evaluation": ("Matrix, By Requirement (Importance...) and Crosswalk",
                    [("evalcrit", "skqt/evalpage.py", "ST.types_of"), ("crosswalk", "crosswalk.py", '"evaluation"')]),
-    "deliverable": ("Matrix & Outline > Place, and the deliverable you pick for it (Overview > Deliverables)",
-                    [("place", "skqt/placepane.py", "ST.placed_any"), ("deliverables", "skqt/piececaptures.py", "Which deliverable")]),
+    "deliverable": ("Matrix, By Requirement, and the deliverable you pick for it (Overview > Deliverables)",
+                    [("matrix", "homesuggest.py", "ST.placed_any"), ("deliverables", "skqt/piececaptures.py", "Which deliverable")]),
     "rule": ("Submission Check > Submission Checklist. A rule the reader found on its own also checks the effort's Formatting and Submit",
              [("requirements", "skqt/rulesdates.py", '"rule"')]),
     "date": ("Submission Check > Submission Checklist. Capture > Key date puts a date on the Overview's calendar",

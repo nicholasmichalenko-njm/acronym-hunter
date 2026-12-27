@@ -51,7 +51,7 @@ sys.excepthook = lambda t, e, tb: errors.append(f"{t.__name__}: {e}")
 outs = lambda: {f for f in os.listdir(tmp)}
 
 # ---------------------------------------------------------------- the exports: ask where, then write the file
-mp, cp, sp = w.matrix_page, w.crosswalk_page, w.setup_page
+mp, cp, sp = w.matrix_page, w.matrix_page.lm, w.setup_page
 for name, b, file in (("Matrix > Export to Excel...", mp.bar.main, "m.xlsx"), ("Export the crosswalk...", named(cp, "Export the crosswalk..."), "x.xlsx")):
     answer["file"] = ""; got = press(b)
     check(f"{name} asks where to save", got == (["save"], []), got)

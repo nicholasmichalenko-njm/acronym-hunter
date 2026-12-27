@@ -54,7 +54,7 @@ check("search narrows the topics", "library" in shown and len(shown) < len(GD.TO
 g.search.setText("")
 g.show_topic("prove")
 g._go(); app.processEvents()
-check("Go to this page goes there (3.90.0: Coverage is a view of Review)", w.stack.currentWidget() is w.assign_page and w.assign_page.views.current() == "coverage")
+check("Go to this page goes there (4.363.0: Coverage is a view of Matrix)", w.stack.currentWidget() is w.matrix_page)
 g._step(1)
 check("Next walks to the next topic", g.key == "outline", g.key)     # 4.60.0: the menu's order: Coverage ends Matrix, Outline follows
 g._step(-1); g._step(-1)

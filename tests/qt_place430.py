@@ -60,15 +60,15 @@ w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
 from skqt.mainwin import TABS
 import homesuggest as HS, matrixdesign as MD, openpyxl
-from skqt import leaveoutview as LOV
 check("Matrix has no tabs (4.115.0, M1: rewritten at his card answer)", "matrix" not in TABS)   # 4.66.0: Place opens from Assign > More; 4.115.0: from the Outline
 pg = w.assign_page
 M = w.review.M
 w.go("assign"); app.processEvents()
-check("Shred types: no outline beside its page", not pg.place_mode and not pg.views.isVisibleTo(w))
+check("Shred types: no outline beside its page", not pg.side_area.isVisibleTo(w))
 w.go("place"); app.processEvents()
-check("Place places: the Shred page with our outline, in Matrix & Outline", w.stack.currentWidget() is pg and pg.place_mode
-      and pg.views.isVisibleTo(w) and w.step_btns["assign"].isChecked() and w.page_title.text() == "Place")   # 4.66.0: off the tabs, opened from Assign > More
+mp, g = w.matrix_page, w.matrix_page.grid
+check("go(place) is Matrix, By Requirement (4.363.0)", w.stack.currentWidget() is mp and mp.grids.currentWidget() is g
+      and w.step_btns["assign"].isChecked() and w.page_title.text() == "Matrix")
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 ims, rep, ev = by("(IMS)"), by("monthly status"), by("realism")
 w.review.req([ims, rep, ev], "")
@@ -76,11 +76,13 @@ ev["piece"] = "evaluation"
 lf = HS.left(M)
 check("not placed: the requirements, never the evaluation piece (it links through Crosswalk)",
       ims["id"] in lf["unplaced"] and rep["id"] in lf["unplaced"] and ev["id"] not in lf["unplaced"], lf)
-pg.select(rep["id"]); app.processEvents()
-acts = [a.text() for a in pg.sentence_menu(rep["id"]).actions()]
-check("right-click on Place: Leave out of the matrix...", "Leave out of the matrix..." in acts, acts)
-check("... Other needs a note", LOV.leave_out(pg, [rep], answer=("Other", "")) == 0 and not rep.get("left_out"))
-n = LOV.leave_out(pg, [rep], answer=("Covered elsewhere", "in the SOW volume"))
+mp.filter("all"); app.processEvents()
+pick = lambda iid: (g.table.selectRow(next(i for i, x in enumerate(g.data) if x["id"] == iid)), app.processEvents())
+menu = lambda: [a.text().replace("&", "") for a in g.row_menu().actions()]
+pick(rep["id"])
+check("right-click: Leave Out of the Matrix...", "Leave Out of the Matrix..." in menu(), menu())
+check("... Other needs a note", g.leave_out(("Other", "")) == 0 and not rep.get("left_out"))
+n = g.leave_out(("Covered elsewhere", "in the SOW volume"))
 check("Leave out: the reason and note kept on the piece, off the not-placed count", n == 1
       and rep["left_out"] == "Covered elsewhere: in the SOW volume" and rep["id"] not in HS.left(M)["unplaced"])
 w.review.req([ims], "1.1 Technical Approach")
@@ -92,9 +94,9 @@ res = w.matrix_page.export(wb_path)
 wb = openpyxl.load_workbook(wb_path)
 check("the export: a Left out sheet with the reason", "Left out" in wb.sheetnames
       and any(row[2] == "Covered elsewhere: in the SOW volume" for row in wb["Left out"].iter_rows(values_only=True)), wb.sheetnames)
-acts = [a.text() for a in pg.sentence_menu(rep["id"]).actions()]
-check("... and Put back in the matrix", "Put back in the matrix" in acts)
-LOV.put_back(pg, [rep])
+mp.filter("out"); app.processEvents(); pick(rep["id"])
+check("... and Put Back in the Matrix", "Put Back in the Matrix" in menu(), menu())
+g.put_back()
 check("put back", not rep.get("left_out"))
 w.go("assign"); app.processEvents()
 check("Shred's right-click has no Leave out", "Leave out of the matrix..." not in [a.text() for a in pg.sentence_menu(ims["id"]).actions()])

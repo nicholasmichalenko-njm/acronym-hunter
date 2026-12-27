@@ -61,24 +61,20 @@ check("... and the preview shows it", "Lead with the second site." in sp.prev.te
 sp.f_lead.setText("R. Diaz"); sp.f_lead.editingFinished.emit(); spin()
 check("Lead saves as the box is left", SM.people(M, LAB)[0] == "R. Diaz")
 
-w.go("place"); spin()                                         # 4.3.0: the target and its panel are Place's
-ap = w.assign_page
-ap.set_target(None); spin()
-check("Review: no target, no section panel", not ap.section_panel.isVisibleTo(w))
-ap.set_target(LAB); spin()
-check("Review: the target's panel, with the guidance typed on Setup", ap.section_panel.isVisibleTo(w)
-      and ap.section_panel.label == LAB and ap.section_panel.guide.toPlainText() == "Lead with the second site.")
-ap.section_panel.add_note("Bring the site survey photos.")
-check("a note for the authors on Review shows on Setup", any(r["note"] == "Bring the site survey photos." for r in SN.refs(M, LAB)))
-
+it = {"id": "K-1", "text": "The Offeror shall describe the antenna sites.", "file": "Section_L.pdf", "section": "L.1", "type": "Requirement", "decision": "Keep", "map": LAB}
+M.items.append(it)                                             # 4.363.0: Place is Matrix, By Requirement
+w.go("assignto"); spin()
+g = w.matrix_page.grid
+w.matrix_page.filter("all"); spin()
+g.table.selectRow(next(i for i, x in enumerate(g.data) if x["id"] == it["id"])); spin()
 d = QNV.open_note(w, run=False)
-check("a quick note started on Review's section points at it", d.send_to.targets() == ["section:" + LAB], d.send_to.targets())
+check("a quick note started on a row of Matrix points at the row's section", d.send_to.targets() == ["section:" + LAB], d.send_to.targets())
 check("every section is a place a note can go", "section:2 Mission Operations" in dict(QNV.places(w)))
+w.go("setups"); spin()
 QNV.open_note(w, "Ask about the backup power at site two.", "section:" + LAB)
-check("sent, it shows under the section at once", any("backup power" in ap.section_panel.ctx.item(i).text()
-                                                      for i in range(ap.section_panel.ctx.count())))
-QNV.open_note(w, "Sort this later.", "later"); spin()
-check("a note for later waits in the section's tray", ap.section_panel.tray.isVisibleTo(w) and ap.section_panel.tray.count() == 1)
+check("sent, it shows under the section at once", any("backup power" in sp.panel.ctx.item(i).text() for i in range(sp.panel.ctx.count())))
+sp.panel.add_note("Bring the site survey photos.")
+check("a note for the authors on Setup is the section's", any(r["note"] == "Bring the site survey photos." for r in SN.refs(M, LAB)))
 O.relabel(M, {LAB: "1.2 Antenna Sites"})
 rec = RR.Record(w.ws.root)
 check("renumbered, the section's notes follow it", any("backup power" in c["text"] for c in SN.context(rec, "1.2 Antenna Sites")))

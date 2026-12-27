@@ -67,8 +67,7 @@ check("Shred: one page, no stepper (4.112.0); MP1: its tab row Shred, Matrix, Ou
       and w.page_title.text() == "Shred" and w.page_crumb.text() == "")
 check("... the menu on the right", w.assign_page.menu_scroll.isVisibleTo(w))
 w.go("crosswalk"); app.processEvents()
-check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.currentWidget() is w.assign_page
-      and w.assign_page.views.key == "lm" and w.step_btns["assign"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
+check("Crosswalk opens Matrix (4.363.0)", w.stack.currentWidget() is w.matrix_page and w.step_btns["assign"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
 check("Sort and Accuracy light Shred (4.19.0; 4.158.0: rare tools under Tools)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "assign")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()

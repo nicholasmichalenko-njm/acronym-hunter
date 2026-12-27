@@ -52,6 +52,9 @@ def _here(host):
             return cur.section_panel.label
         if cur is getattr(host, "setups_page", None):
             return cur.cur
+        if cur is getattr(host, "matrix_page", None) and cur.grids.currentWidget() is cur.grid:      # 4.363.0: the row picked
+            ids = set(cur.grid.picked()); secs = {s for d in cur.grid.data if d["id"] in ids for s in d["sections"]}
+            return secs.pop() if len(secs) == 1 else None
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return None

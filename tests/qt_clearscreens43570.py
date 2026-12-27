@@ -103,8 +103,8 @@ for key, title in MD.TABS["assign"]:
     above = "" if key == "assign" else "Shred"
     check(f"I5: {title} is titled {title}" + (", with Shred above it" if above else ""),
           w.page_title.text() == title and w.page_crumb.text().upper() == above.upper(), (w.page_crumb.text(), w.page_title.text()))
-w.go("place"); pump()
-check("... a page opened from one says Shred above its name", w.page_crumb.text() == "Shred" and w.page_title.text() == "Place", (w.page_crumb.text(), w.page_title.text()))
+w.go("structpass"); pump()
+check("... a page opened from one says Shred above its name", w.page_crumb.text() == "Shred" and w.page_title.text() not in ("", "Shred"), (w.page_crumb.text(), w.page_title.text()))
 
 # ---- I7: Setup
 w.go("setups"); pump(10)

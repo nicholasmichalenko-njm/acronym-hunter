@@ -45,7 +45,7 @@ mp = w.matrix_page
 w.rail_go("matrix"); app.processEvents()
 check("the Matrix tab opens the matrix itself, under Shred (MP1)", w.stack.currentWidget() is mp and w.page_title.text() == "Matrix"
       and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_tabs.currentIndex() == 1, w._tab_keys)
-check("the switch: By section, By requirement, Crosswalk", [b.text() for b in mp.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"])
+check("the switch: By Section, By Requirement, Crosswalk, Coverage", [b.text() for b in mp.layout_btns.values()] == ["By Section", "By Requirement", "Crosswalk", "Coverage"])
 check("the main button is Export to Excel...", mp.bar.main is not None and mp.bar.main.text() == "Export to Excel...")
 check("Place, Coverage and the crosswalk are not under More", all(mp.bar.action(t) is None for t in
       ("Place on the customer's page...", "How much of the customer's files was shredded...", "The L/M crosswalk...")))
@@ -87,7 +87,7 @@ row = next(i for i, d in enumerate(g.data) if d["id"] == first)
 g.set_section(row, labs[1]); row = next(i for i, d in enumerate(g.data) if d["id"] == first)
 check("(not assigned) in the cell takes it out", g.set_section(row, "") == 1 and SD.item_sections(M, SD.by_id(M)[first]) == [])
 menu = [a.text() for a in g.row_menu().actions() if a.text()]
-check("the row's right-click: Also in this section..., Take out, and the marks", menu[:2] == ["Also in this section...", "Take out"]
+check("the row's right-click: Put in a Section, Also in This Section, Take Out, and the marks", menu[:3] == ["Put in a Section...", "Also in This Section...", "Take Out"]
       and "Mark Addressed" in menu, menu)
 want = sum(1 for d in AL.rows(M, "unplaced") if d["suggested"])
 check("Take the suggestions places every row that has one", g.take_suggestions() == want)

@@ -1,5 +1,5 @@
 """Shred in passes: the Response Structure pass on the customer's page (4.70.0; structmark holds the rules). The Shred
-page in a mode of its own, as Place is: the bar beside the selected piece has the pass's buttons and nothing else:
+page in a mode of its own: the bar beside the selected piece has the pass's buttons and nothing else:
 Volume, Heading 1, Heading 2, Heading 3 (keys 1 to 4), Not needed (X), Ask a question, and Take the mark off. A piece
 that lists several sections shows each item as a ticked line. A near match asks once on the bar: Same as [the
 heading]? Attach (Enter) or Add as new. Enter takes the suggestion and goes to the next one, across the documents; N

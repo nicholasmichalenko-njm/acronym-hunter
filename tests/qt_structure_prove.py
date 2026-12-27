@@ -64,7 +64,7 @@ check("Apply would clear the assignment in a section no longer there", "clears t
 n, lost = sp.apply(); app.processEvents()
 check("Apply clears it", lost == 1 and not a.get("map"), (n, lost, a.get("map")))
 w.go("prove"); app.processEvents()
-pv = w.prove_page
+pv = w.matrix_page.cov
 check("Prove: coverage per file and a total", pv.table.rowCount() == 2 and pv.table.item(1, 0).text() == "Total"
       and pv.table.item(0, 2).text() == "1", [pv.table.item(0, c).text() for c in range(pv.table.columnCount())])
 res = pv.run_check()

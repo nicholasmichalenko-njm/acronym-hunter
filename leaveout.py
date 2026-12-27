@@ -1,5 +1,5 @@
 """Leaving a requirement out of the matrix (4.3.0; claude/stationkeeper-releases-4.3-to-4.5-decisions-2026-11-10.md,
-decisions 2 and 3). On Matrix & Outline > Place, a Requirement, Instruction or Deliverable can be left out of the
+decisions 2 and 3). On Matrix, By Requirement, a Requirement, Instruction or Deliverable can be left out of the
 matrix with a reason (and an optional note), kept on the piece (the matrix workbook's Left out column) and in its log.
 The Matrix tab and its export show placed pieces only; left-out pieces and their reasons go on their own sheet.
 Rules only (No AI); nothing leaves the PC."""
