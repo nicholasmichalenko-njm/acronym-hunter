@@ -203,6 +203,29 @@ def refuses(*_a, **_k):
 z.bus.typed[zm] = (z.eid, z.pid, "Typed while the disk was full."); told.clear(); answer[0] = "Post It"; z.store.save = refuses
 check("a comment that cannot be saved stops the close and stays typed", not z.close() and z.isVisible() and zm in z.bus.typed
       and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == before and any("the disk is full" in m for _t, m in told), (told, z.bus.typed))
+
+
+def merges(_eid, st):
+    M.mark(st, z.pid, 1, zm)["comments"].append(dict(M.mark(st, z.pid, 1, zm)["comments"][0], id="peer1", by="Ann Peer", text="From another PC."))
+    raise OSError("the disk is full")
+
+
+z.store.save = merges; z.close()
+check("what came in from another PC with the refused save stays", [c["text"] for c in M.mark(z.st, z.pid, 1, zm)["comments"]] ==
+      ["First note.", "From another PC."] and zm in z.bus.typed, M.mark(z.st, z.pid, 1, zm)["comments"])
+
+
+def breaks(*_a):
+    raise RuntimeError("something else")
+
+
+z.store.save = breaks; told.clear()
+try:
+    shut = z.close()
+except RuntimeError:
+    shut = "raised"
+check("any other trouble while posting keeps the words too", shut is False and zm in z.bus.typed and len(told) == 1
+      and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == 2, (shut, told))
 z.store.save = real
 check("and once the disk takes it, it is posted once and saved", z.close() and not z.bus.typed and
       [c["text"] for c in M.mark(z.store.load(z.eid), z.pid, 1, zm)["comments"]].count("Typed while the disk was full.") == 1)
