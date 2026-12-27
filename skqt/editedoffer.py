@@ -23,6 +23,8 @@ def show(page):
 def file(page):
     """The copy is filed. Copy Review stays on the draft it was reading."""
     from . import draftreader as DRD
+    from . import incomingwin as IW
+    before = IW.newest(page.host.ws)
     try:
         got = EN.file(page.host.ws, page.edited_offer.got)
     except Exception as e:  # noqa: BLE001
@@ -41,5 +43,6 @@ def file(page):
     v = (got[0].get("versions") or [{}])[-1]
     page.host.toast(f"{got[0].get('name', 'The draft')}: {v.get('label') or 'the next draft'} is on Documents. Acronyms offers it to check.")
     diag.activity("edited_copy_filed")
+    IW.after_filed(page.host, before)                    # 4.358.0 (ID-1)
     show(page)
     return got

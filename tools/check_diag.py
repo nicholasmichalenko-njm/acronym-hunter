@@ -42,7 +42,7 @@ FILES = ["skqt/notelinks.py", "skqt/acrmargin.py", "skqt/acrmove.py", "skqt/acrd
          "graphics.py", "customdict.py", "wordlists.py", "wordsheets.py", "skqt/refspage.py", "effortsched.py", "sincelast.py", "pagebudget.py",
          "mywork.py", "skqt/schedview.py", "skqt/budgetview.py", "skqt/myworkpage.py", "themes.py", "storyboard.py",
          "skqt/storyboardpage.py", "walloftruth.py", "skqt/wallpage.py", "pkgcheck.py",
-         "xrefcheck.py", "draftcompare.py", "skqt/checkspage.py", "prodrules.py", "prodfix.py", "prodcopy.py",
+         "xrefcheck.py", "draftcompare.py", "incoming.py", "draftlost.py", "putback.py", "oldpics.py", "skqt/incomingwin.py", "skqt/checkspage.py", "prodrules.py", "prodfix.py", "prodcopy.py",
          "prodword.py", "prodlearn.py", "prodtemplate.py", "issuelog.py", "walknotes.py", "skqt/notethis.py", "skqt/walkview.py", "skqt/notethread.py", "skqt/pointat.py", "skqt/quickword.py", "skqt/quickcheck.py", "prodparts.py",
          "prodoffice.py", "stagecolors.py", "roleaccess.py", "skqt/roleview.py", "skqt/prodstdpage.py",
          "skqt/prodfixpage.py", "acrrules.py", "qacheck.py", "trainerkit.py"]

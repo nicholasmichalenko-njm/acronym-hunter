@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.358.0": ["Add a new draft, and Stationkeeper says if it was made from an older one and lost somebody's edits, or shows a picture older than the approved one. A clean draft shows nothing. "
+                "Make a Word Copy puts the edits back as tracked changes and the approved pictures in place. When you have gone through it, Make It the Next Draft makes it the live draft.",
+                "Graphics Review calls each version by the number in its file's name when it has one, so a file named v3 reads v3."],
     "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
                 "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
                 "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "

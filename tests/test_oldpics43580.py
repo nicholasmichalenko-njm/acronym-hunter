@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw
 import acrfix as F, draftlost as DL, grmodel as G, grnum, grstore, oldpics as OP, putback as PB
-from incoming43580 import D1, draft, remarks
+from incoming43580 import CX, D1, PIC, draft, figure, png, remarks, with_pictures
 
 checks = []
 
@@ -15,21 +15,6 @@ def check(name, ok, info=""):
 
 
 tmp = tempfile.mkdtemp()
-
-
-def png(im):
-    b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
-
-
-def figure(boxes, size=(1200, 700)):
-    im = Image.new("RGB", size, "white"); d = ImageDraw.Draw(im)
-    for i, (word, color) in enumerate(boxes):
-        x, y = 60 + (i % 4) * 285, 80 + (i // 4) * 300
-        d.rectangle((x, y, x + 220, y + 170), fill=color, outline="black", width=4)
-        d.text((x + 16, y + 60), word, fill="black", font_size=34)
-        if i % 4 < 3:
-            d.line((x + 220, y + 85, x + 285, y + 85), fill="black", width=4)
-    return im
 
 
 def shrunk(data, k=.5, q=75):
@@ -63,53 +48,24 @@ site = add(OTHER, "Site.png")                                # never decided
 store.save(eid, st)
 folder = store.home
 
-PIC = ('<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-       '<wp:extent cx="%d" cy="%d"/><wp:docPr id="%d" name="Picture %d" descr="The flow of a pass"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-       '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-       '<pic:nvPicPr><pic:cNvPr id="0" name="x"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdP%d"/>%s<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-       '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>'
-       '</wp:inline></w:drawing></w:r></w:p>')
-CX = 5486400
-
-
-def with_pictures(name, datas, crop="", cy=3200400):
-    lines = list(D1)
-    for k, _d in enumerate(datas, 1):
-        lines += [PIC % (CX, cy, k, k, k, crop, CX, cy), f"Figure 3-{k}. A made-up figure"]
-    p = draft(os.path.join(tmp, name), lines)
-    with zipfile.ZipFile(p) as z:
-        parts = {n: z.read(n) for n in z.namelist()}
-    rels = ""
-    for k, d in enumerate(datas, 1):
-        ext = "jpg" if d[:2] == b"\xff\xd8" else "png"
-        parts[f"word/media/image{k}.{ext}"] = d
-        rels += (f'<Relationship Id="rIdP{k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image{k}.{ext}"/>')
-    parts["word/_rels/document.xml.rels"] = parts["word/_rels/document.xml.rels"].replace(b"</Relationships>", rels.encode() + b"</Relationships>")
-    ct = parts["[Content_Types].xml"]
-    parts["[Content_Types].xml"] = ct.replace(b"</Types>", b'<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>')
-    with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
-        for n, d in parts.items():
-            z.writestr(n, d)
-    return p
-
 
 def found(p):
     return [(q["name"], q["is"], q["approved"]) for q in OP.old(p, folder)]
 
 
-p2 = with_pictures("two.docx", [V2])
+p2 = with_pictures(tmp, "two.docx", [V2])
 check("W19: the picture is version 2 and version 3 is approved", found(p2) == [("Figure 3-1", "2", "3")], found(p2))
-check("the approved one is not said", found(with_pictures("three.docx", [V3])) == [])
+check("the approved one is not said", found(with_pictures(tmp, "three.docx", [V3])) == [])
 for k, q in ((1, 90), (.5, 75), (.35, 60)):
-    f = with_pictures("small.docx", [shrunk(V2, k, q), shrunk(V3, k, q), shrunk(V1, k, q)])
+    f = with_pictures(tmp, "small.docx", [shrunk(V2, k, q), shrunk(V3, k, q), shrunk(V1, k, q)])
     check(f"... also when Word made it smaller ({k}, quality {q})", found(f) == [("Figure 3-1", "2", "3"), ("Figure 3-3", "1", "3")], found(f))
-check("a picture never reviewed is not mentioned", found(with_pictures("o.docx", [OTHER, png(figure(B, (900, 900)))])) == [])
+check("a picture never reviewed is not mentioned", found(with_pictures(tmp, "o.docx", [OTHER, png(figure(B, (900, 900)))])) == [])
 near = png(figure(B[:2] + [("Screens", "#d8f5d8")] + B[3:]))
-check("a picture that is none of the versions is not mentioned", found(with_pictures("n.docx", [near])) == [], found(with_pictures("n.docx", [near])))
+check("a picture that is none of the versions is not mentioned", found(with_pictures(tmp, "n.docx", [near])) == [], found(with_pictures(tmp, "n.docx", [near])))
 check("no review: nothing, and none is made", OP.old(p2, os.path.join(tmp, "none")) == [] and not os.path.exists(os.path.join(tmp, "none")))
 
 approve(flow, 3, G.NOT_APPROVED); approve(flow, 2, G.WITH_CHANGES); store.save(eid, st)
-check("the newest approved version counts, not the newest", found(p2) == [] and found(with_pictures("one.docx", [V1])) == [("Figure 3-1", "1", "2")])
+check("the newest approved version counts, not the newest", found(p2) == [] and found(with_pictures(tmp, "one.docx", [V1])) == [("Figure 3-1", "1", "2")])
 approve(flow, 3); store.save(eid, st)
 
 # ------------------------------------------------------------------ the copy
@@ -134,7 +90,7 @@ check("the copy checked again: its picture is the approved one", OP.old(out, fol
 tall = png(figure(B, (1200, 1000)))
 add(tall, "Kestrel flow v5.png", flow); approve(flow, 4); store.save(eid, st)
 check("a version is called by the number in its file's name", found(p2) == [("Figure 3-1", "2", "5")], found(p2))
-c = with_pictures("crop.docx", [V2], '<a:srcRect l="10000" r="10000"/>')
+c = with_pictures(tmp, "crop.docx", [V2], '<a:srcRect l="10000" r="10000"/>')
 for f, was in ((p2, 3200400 * (1000 / 1200) / (700 / 1200)), (c, CX * 1000 / 1200)):
     PB.write(f, out, [DL.read(f)], [], ["Draft 3"], OP.old(f, folder))
     xml = zipfile.ZipFile(out).read("word/document.xml").decode()

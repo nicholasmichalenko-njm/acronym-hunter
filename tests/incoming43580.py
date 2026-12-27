@@ -1,4 +1,8 @@
 """What the 4.358.0 tests share: Word drafts written from short lines. Fictional (Kestrel)."""
+import io, os, zipfile
+
+from PIL import Image, ImageDraw
+
 import docxw
 
 W_R = '<w:r><w:t xml:space="preserve">%s</w:t></w:r>'
@@ -108,3 +112,49 @@ def remarks(path):
         p = next(r.iterancestors(w("p")))
         out.append((F._text(p), said[r.get(w("id"))]))
     return out
+
+
+def png(im):
+    b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+
+
+def figure(boxes, size=(1200, 700)):
+    im = Image.new("RGB", size, "white"); d = ImageDraw.Draw(im)
+    for i, (word, color) in enumerate(boxes):
+        x, y = 60 + (i % 4) * 285, 80 + (i // 4) * 300
+        d.rectangle((x, y, x + 220, y + 170), fill=color, outline="black", width=4)
+        d.text((x + 16, y + 60), word, fill="black", font_size=34)
+        if i % 4 < 3:
+            d.line((x + 220, y + 85, x + 285, y + 85), fill="black", width=4)
+    return im
+
+
+PIC = ('<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+       '<wp:extent cx="%d" cy="%d"/><wp:docPr id="%d" name="Picture %d" descr="The flow of a pass"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+       '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+       '<pic:nvPicPr><pic:cNvPr id="0" name="x"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdP%d"/>%s<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+       '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="%d" cy="%d"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>'
+       '</wp:inline></w:drawing></w:r></w:p>')
+CX = 5486400
+
+
+def with_pictures(folder, name, datas, crop="", cy=3200400, lines=D1):
+    """D1 (or lines) with each picture and its caption after it."""
+    lines = list(lines)
+    for k, _d in enumerate(datas, 1):
+        lines += [PIC % (CX, cy, k, k, k, crop, CX, cy), f"Figure 3-{k}. A made-up figure"]
+    p = draft(os.path.join(folder, name), lines)
+    with zipfile.ZipFile(p) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    rels = ""
+    for k, d in enumerate(datas, 1):
+        ext = "jpg" if d[:2] == b"\xff\xd8" else "png"
+        parts[f"word/media/image{k}.{ext}"] = d
+        rels += (f'<Relationship Id="rIdP{k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image{k}.{ext}"/>')
+    parts["word/_rels/document.xml.rels"] = parts["word/_rels/document.xml.rels"].replace(b"</Relationships>", rels.encode() + b"</Relationships>")
+    ct = parts["[Content_Types].xml"]
+    parts["[Content_Types].xml"] = ct.replace(b"</Types>", b'<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/></Types>')
+    with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+        for n, d in parts.items():
+            z.writestr(n, d)
+    return p
