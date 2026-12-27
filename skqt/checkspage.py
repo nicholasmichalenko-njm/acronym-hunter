@@ -257,7 +257,7 @@ class ChecksPage(QWidget):
             self.host.ws.set("final_dir", d)
         paths = [os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")]
         allowed = ("Letter", "A4") if self.size.currentText() == "Letter or A4" else (self.size.currentText(),)
-        self.pkg = PK.check(paths, [r for r in self._rows() if r.get("kind") == "Page limit"], self.mb.value() or None,
+        self.pkg = PK.check(paths, self._rows(), self.mb.value() or None,
                             [w.strip() for w in self.contain.text().split(",") if w.strip()],
                             [x.strip() for x in self.required.toPlainText().splitlines() if x.strip()], allowed)
         t = self.pkg_table
