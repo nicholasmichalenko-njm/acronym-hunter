@@ -91,6 +91,29 @@ import styleown as SO
 if it is not None:
     SO.save(pg.lib, it["id"], dict(pg.lib.values(it), size=13)); pg.refresh(); app.processEvents(); look()
     check("changed on the page, the workbook follows", book()["ZZ Body"].get("Size (pt)") == 13, book()["ZZ Body"])
+from skqt import teamlibview as TV
+
+
+def type_in(value):
+    """A person changes the size in the effort's workbook, in Excel."""
+    import openpyxl
+    p = T.effort_book_path(LIST, "Kestrel", cfg)
+    wb = openpyxl.load_workbook(p); sh = wb["Styles"]; head = [c.value for c in sh[1]]
+    sh.cell(next(r for r in range(2, sh.max_row + 1) if sh.cell(r, head.index("Name") + 1).value == "ZZ Body"), head.index("Size (pt)") + 1).value = value
+    wb.save(p); os.utime(p, ns=(1, os.stat(p).st_mtime_ns + 5_000_000_000))
+
+
+def size():
+    return PRL.load(cfg)["company"]["style_defs"]["ZZ Body"]["size"]
+
+
+type_in(15); w.prodstd_page.dirty = True; TV.tick(w)
+check("while the Formatting page has changes not saved, the workbook is not read yet (its save would write over it)", size() == 13, size())
+w.prodstd_page.dirty = False; TV.tick(w)
+check("... and is once they are", size() == 15, size())
+app.processEvents()
+now = shown().get("ZZ Body")
+check("the open Styles page shows it at once", now is not None and pg.lib.values(pg.lib.get(now.data(Qt.UserRole)))["size"] == 15)
 from skqt import stylestockview as SV
 got = SV.make_file(pg, os.path.join(tmp, "Kestrel styles.docx"))
 check("Make a Word file works with an effort open", got is not None and os.path.isfile(got[0]))
