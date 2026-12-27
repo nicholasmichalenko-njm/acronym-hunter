@@ -234,8 +234,9 @@ def run(volume, ctx=None):
                            (f"{len(unp)} requirement{_pl(len(unp))} not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
                            if unp else "Every requirement and context is placed.", "place"))
     if ctx.get("amendments") and not one:
-        lines.append(_line("Compliance", "Amendments acknowledged", HUMAN,
-                           f"The Library holds {ctx['amendments']} amendment{_pl(ctx['amendments'])}: confirm each is acknowledged where the RFP asks.", "library"))
+        am = ctx["amendments"]                             # 4.361.0 (G1): each by name, and whether its signed form is here
+        lines.append(_line("Compliance", "Amendments acknowledged", HUMAN, " ".join(a["said"] for a in am)
+                           + ("" if all(a["here"] for a in am) else " Deliverables offers it.") + " Confirm each is acknowledged where the RFP asks.", "deliverables"))
 
     # 2 page limits
     limit, subject = limit_for(ctx.get("rows"), name)

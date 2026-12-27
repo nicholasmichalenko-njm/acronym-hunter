@@ -274,8 +274,8 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
-            import docversions as DV
-            ctx["amendments"] = sum(1 for d in DV.Library(h.ws.p("documents")).load().docs if d.get("type") == "Amendment")
+            import amendforms as AF, docversions as DV, effortrec as RR
+            ctx["amendments"] = AF.states(RR.Record(h.ws.root), DV.Library(h.ws.p("documents")).load(), h.ws.get("final_dir", "") or "")
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
