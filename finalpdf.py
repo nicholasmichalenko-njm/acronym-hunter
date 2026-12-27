@@ -190,7 +190,7 @@ def lines(docx, pdf, line, marking="", words=True):
     out = []
 
     def add(check, status, detail, places=()):
-        out.append(dict(line(SECTION, check, status, detail), **({"places": list(places)[:MOST]} if places else {})))
+        out.append(dict(line(SECTION, check, status, detail), **({"places": list(places)[:MOST], "open": "pdfbeside"} if places else {})))
     try:
         doc = read(pdf)
     except Exception as e:  # noqa: BLE001

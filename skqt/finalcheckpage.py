@@ -29,6 +29,7 @@ from . import namewrap as NW
 from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
+LINE = Qt.UserRole + 7                             # a line's place in the reports: (report, line)
 NOTHING = "Nothing to fix, as of the last check"
 RG_TEXT = {"Required": "Required: a fail holds Submit until it is fixed or the rule is set for the effort on Rules.",
            "Not required": "Not required: a fail is flagged; Submit goes ahead."}
@@ -41,7 +42,7 @@ class FinalCheckPage(QWidget):
         super().__init__()
         self.setObjectName("page")
         self.host = host
-        self.reports = []
+        self.reports, self.beside = [], None
         self.last = None
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
@@ -478,7 +479,7 @@ class FinalCheckPage(QWidget):
                 it = QTreeWidgetItem([x["check"], res, x["detail"], FC.OPENS.get(key, "")])
                 if x.get("strength"):
                     it.setToolTip(1, RG_TEXT.get(x["strength"], ""))
-                it.setData(0, Qt.UserRole, key)
+                it.setData(0, Qt.UserRole, key); it.setData(0, LINE, (self.reports.index(r), r["lines"].index(x)))
                 it.setForeground(1, D.color(TONE[x["status"]])); it.setToolTip(2, x["detail"])
                 if key:
                     it.setToolTip(3, "Double-click to open it")
@@ -550,6 +551,11 @@ class FinalCheckPage(QWidget):
         if not key:
             return False
         diag.activity("final_check_line_opened")
+        if key == "pdfbeside":                                       # 4.361.0 (PW-2): the PDF page beside the Word text
+            from .pdfbeside import open_on
+            r, k = it.data(0, LINE)
+            self.beside = open_on(self, self.reports[r], self.reports[r]["lines"][k])
+            return self.beside is not None
         return self.host.go(key) is not False
 
     def export(self, path=None):

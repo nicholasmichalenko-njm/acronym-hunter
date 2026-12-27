@@ -19,6 +19,7 @@ import re
 import statistics
 import unicodedata
 import zipfile
+from collections import Counter
 from difflib import SequenceMatcher
 
 _TOK = re.compile(r"[^\W\d_]+|\d+")          # a number is a word of its own: Word's "1." often runs into the text in a PDF
@@ -167,8 +168,10 @@ def read(pdf):
     import pypdfium2 as pdfium
     doc = PS.read(pdf)
     doc["skip"] = PS.running(doc)
-    seen = {}
+    seen, doc["same"] = {}, {}
     for i, k in doc["skip"]:
+        w = _bare(doc["pages"][i]["lines"][k]["text"])
+        doc["same"][w] = doc["same"].get(w, 0) + 1
         seen.setdefault(_shape(_bare(doc["pages"][i]["lines"][k]["text"])), set()).add(i)
     doc["once"] = {(i, k) for i, k in doc["skip"] for w in [_shape(_bare(doc["pages"][i]["lines"][k]["text"]))]     # stands apart, and is on no other
                    if len(seen[w]) == 1 and set(w) - {"#", "page", "of"}}                                          # page: a short heading, say
@@ -225,10 +228,16 @@ def body_lines(doc, i, margins=(), marking="", once=False, text=""):
         if not own:
             return []
         lo, hi = own[0], own[-1]
-        while lo and _goes_on(_bare(out[lo - 1][1]["text"]), _near_words(out[lo:]), text):
-            lo -= 1
-        while hi + 1 < len(out) and " " + " ".join(_near_words(out[:hi + 1], True) + _bare(out[hi + 1][1]["text"])) + " " in text:
-            hi += 1
+
+        def whole(n):                                                  # a line of the text, and not one that every page has
+            words = _bare(out[n][1]["text"])
+            return len(words) >= 5 and doc["same"].get(words, 0) < 3 and " " + " ".join(words) + " " in text
+        for n in range(lo - 1, -1, -1):                                # the lines between it and the text come with it
+            if whole(n) or n == lo - 1 and _goes_on(_bare(out[n][1]["text"]), _near_words(out[lo:]), text):
+                lo = n
+        for n in range(hi + 1, len(out)):
+            if whole(n) or n == hi + 1 and " " + " ".join(_near_words(out[:hi + 1], True) + _bare(out[n][1]["text"])) + " " in text:
+                hi = n
         out = [x for n, x in enumerate(out) if lo <= n <= hi and (n in own or n < own[0] or n > own[-1] or " " + " ".join(_bare(x[1]["text"])) + " " in text)]
     return out
 
@@ -320,14 +329,14 @@ def _place_page(words, index, expected):
             m = bisect.bisect_left(hits, expected + i)
             hits = hits[max(0, m - 10):m + 10]
         for h in hits:
-            votes.setdefault((h - i) // 25, []).append(h - i)
+            votes.setdefault((h - i) // 25, []).append((i, h - i))
     if not votes:
         return None, 0.0
-    size = {k: len(v) + len(votes.get(k + 1, ())) for k, v in votes.items()}
+    size = {k: len({i for i, _o in v + votes.get(k + 1, [])}) for k, v in votes.items()}      # each word once: rows alike repeat nearby
     top = max(size.values())
     k = min((k for k, v in size.items() if v >= 0.9 * top), key=lambda k: abs(k * 25 - expected))
-    offs = votes[k] + votes.get(k + 1, [])
-    return int(statistics.median_low(offs)), min(1.0, top / n)
+    offs = Counter(o for _i, o in votes[k] + votes.get(k + 1, []))
+    return offs.most_common(1)[0][0], min(1.0, top / n)
 
 
 def _slides(words, i, j):
@@ -404,6 +413,9 @@ def compare(docx, pdf, marking="", doc=None):
         return dict(out, unlike=True, pages=[], extra=[])
     order = _order(starts, out)
     _words(doc, w, pages, order, starts, out, loose)
+    for x in out["pages"]:                                             # the Word text where the page belongs, for the window
+        at = max(0, min(starts.get(x["page"] - 1, 0), len(w.tok) - 1))
+        x.setdefault("word", _beside(w, at, min(len(w.tok), at + 12)) if x["page"] - 1 in starts else [])
     out["pages"].sort(key=lambda x: x["page"])
     return out
 
@@ -536,7 +548,7 @@ def _words(doc, w, pages, order, starts, out, loose):
         near = ks or [k for k in (a1 - 1, a1) if 0 <= k < len(flow)]
         page = flow[near[0]][1] + 1 if near else 1
         out["words"].append({"page": page, "spans": _spans(flow, near), "pdf": " ".join(doc["pages"][flow[k][1]]["text"][flow[k][2]:flow[k][3]] for k in ks[:40]),
-                             "word": _beside(w, b1, b2)})
+                             "word": _beside(w, b1, b2), "differs": bool(ks), "in_word": b2 > b1})
     for n_, words, used in loose:
         if used or n_ < 0 or f" {' '.join(words)} " in whole or any(f" {' '.join(words)} " in edge_words(i) for i in range(len(doc["pages"]))):
             continue
@@ -545,7 +557,7 @@ def _words(doc, w, pages, order, starts, out, loose):
         p = w.paras[n_]
         if page in out["unread"] or not flow:
             continue
-        out["words"].append({"page": page, "spans": [], "pdf": "", "word": [{"n": p["n"], "text": p["text"], "marks": [[a, b] for _t, a, b in toks(p["text"])]}]})
+        out["words"].append({"page": page, "spans": [], "pdf": "", "differs": False, "in_word": True, "word": [{"n": p["n"], "text": p["text"], "marks": [[a, b] for _t, a, b in toks(p["text"])]}]})
     out["words"].sort(key=lambda x: x["page"])
 
 

@@ -537,7 +537,7 @@ def w23(r):
         got = report(r)
         new = " | ".join(x for x in got.split(" | ") if x not in clean.split(" | "))
         r.note("What the report says now and did not before", new)
-        r.check("The pages out of order are named", "20" in new and "page number" in new.lower(), new, "pages 20 and 21")
+        r.check("The pages out of order are named", "20 and 21 are swapped" in new, new, "pages 20 and 21")
         r.check("The bookmark that is gone is named", "bookmark" in new.lower(), new, made["bookmark gone"])
         r.check("The comment left in is named", "comment" in new.lower() or "rita" in new.lower(), new, "a comment on page 10")
         r.check("The blank page is named", "31" in new, new, "page 31")

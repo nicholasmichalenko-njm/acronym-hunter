@@ -35,7 +35,7 @@ WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
          "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup", "graphicsreview": "Graphics Review",
-         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
+         "pdfbeside": "The PDF beside Word", "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 OLD_PICTURES = "Pictures against Graphics Review"
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "PDF against Word", "Acronyms", "Leftovers", "Markings", "Files")
