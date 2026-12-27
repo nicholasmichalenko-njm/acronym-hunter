@@ -17,3 +17,11 @@ def lines(low, words, more=None):
         if len(hits) >= MOST:
             return hits
     return hits or [(i, x) for i, x in enumerate(more or ()) if all(w in x.lower() for w in words)][:MOST]
+
+
+def own(more, docs):
+    """more without the file names two documents share: Shred knows a file by its name alone, so its words could be the other's."""
+    if not more:
+        return {}
+    names = [n for d in docs for n in {(v.get("file") or "").lower() for v in d["versions"]}]
+    return {f: said for f, said in more.items() if names.count(f.lower()) < 2}
