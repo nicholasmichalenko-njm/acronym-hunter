@@ -104,7 +104,7 @@ def ended(folder):
     """4.59.3: the window was closed by the person. 4.354.1: only this program's own start: another may have begun while
     this one was ending."""
     if BEGAN is None or _read(folder).get("began") == BEGAN:
-        _mark(folder, clean=True)
+        _mark(folder, clean=True, pending=0)              # 4.356.0 (E14): closed by the person, so it came up
 
 
 # ---------------------------------------------------------------- what's new
