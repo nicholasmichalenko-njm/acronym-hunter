@@ -228,7 +228,7 @@ class DecisionList(QWidget):
         lay = QVBoxLayout(self); lay.setContentsMargins(12, 6, 12, 8); lay.setSpacing(4)
         self.head = QPushButton("DECISION LIST")
         self.head.setCursor(Qt.PointingHandCursor)
-        self.head.setStyleSheet("QPushButton { color: #ffffff; font-weight: 700; letter-spacing: 1px; text-align: left;"
+        self.head.setStyleSheet("QPushButton { color: #ffffff; background: transparent; font-weight: 700; letter-spacing: 1px; text-align: left;"
                                 " border: none; border-bottom: 3px solid #ffffff; padding: 2px 0 4px 0; }")
         self.head.setToolTip("Show or hide the Decision List")
         self.head.clicked.connect(self._flip)
