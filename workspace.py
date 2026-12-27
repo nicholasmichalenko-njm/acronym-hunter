@@ -132,6 +132,13 @@ def temp_folder(folder, prefix=""):
     return _new_name(folder, prefix, "", lambda p: os.mkdir(p, 0o700))[1]
 
 
+def _there(folder):
+    """The folder, or the nearest one above it that is there."""
+    while not os.path.isdir(folder) and os.path.dirname(folder) != folder:
+        folder = os.path.dirname(folder)
+    return folder
+
+
 def refuses(folder):
     """True when nothing can be written in the folder, not only in the one file."""
     try:
@@ -187,7 +194,7 @@ def _write_json(path, data):
             f = open(tmp, "w", encoding="utf-8")
             break
         except (FileNotFoundError, PermissionError) as e:
-            if attempt == 5 or isinstance(e, FolderGone) or (not new and refuses(folder)):
+            if attempt == 5 or isinstance(e, FolderGone) or refuses(_there(os.path.dirname(folder)) if new else folder):
                 raise                                  # 4.353.3 (E9): no waiting for a folder that takes nothing at all
             time.sleep(0.3)
     try:

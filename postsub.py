@@ -8,6 +8,7 @@ the effort's folder. Kept in the effort's record (record.json "postsub"). Rules 
 """
 import datetime, getpass, json, os, uuid
 
+import diag
 import duedate as DD
 
 STATUS = ("Not started", "In progress", "Done", "Not needed")
@@ -63,7 +64,10 @@ def data(rec, config_dir=""):
     if not isinstance(d, dict) or "items" not in d:
         d = {"submitted": "", "items": [_item(t, o, n) for t, o, n in default_items(config_dir)]}
         rec.data["postsub"] = d
-        rec.save()
+        try:
+            rec.save()
+        except OSError:                          # 4.353.3: only looked at, and the effort's folder is away or refuses
+            diag.swallowed()
     return d
 
 

@@ -15,6 +15,8 @@ on(ws, tool) -> [doc id]               has(ws, tool, doc_id)            add(ws, 
 take_out(ws, tool, doc_id)             suggested(ws, lib, tool) -> [doc]  seed(ws, tool, ids) -> how many were added
 TOOLS, NAMES, SUGGESTS: the three tools, their words and the types that suggest each
 Rules only; nothing leaves the PC."""
+import diag
+
 KEY = "tool_lists"
 TOOLS = ("acronyms", "shred", "redline")
 NAMES = {"acronyms": "Acronyms", "shred": "Shred", "redline": "Redlining"}
@@ -108,8 +110,12 @@ def seed(ws, tool, ids, once=True):
     for i in ids or []:
         if i and i not in one["on"] and i not in one["out"]:
             one["on"].append(i); n += 1
-    one["seeded"] = True
-    _put(ws, tool, one)
+    if n or not one["seeded"]:                    # 4.353.3: only looked at: nothing to write
+        one["seeded"] = True
+        try:
+            _put(ws, tool, one)
+        except OSError:                           # the effort's folder is away or refuses: seeded at the next look
+            diag.swallowed()
     return n
 
 

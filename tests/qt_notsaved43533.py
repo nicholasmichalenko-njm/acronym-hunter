@@ -13,7 +13,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import hangguard
 hangguard.arm("QT NOT SAVED 43533")
 import app_gui as A
-import compliance as C, effort as E, workspace as W
+import compliance as C, effort as E, effortrec as R2, workspace as W
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
@@ -302,6 +302,41 @@ check("the folder above the effort gone too: it is not made again, not even empt
 os.rename(above + " away", above); os.makedirs(above, exist_ok=True); c.set("k", 2)
 check("... and once it is back, saves go through", c.get("k") == 2)
 c.release_lock()
+
+# ---- what a page only looks at is not written: no "not saved" window for a page opened or a decision that moves on
+import postsub as PS, toollists as TL
+w = window(); ws = w.ws
+TL.seed(ws, "acronyms", ["d1"], once=False)
+wrote, put = [], W.write_json
+W.write_json = lambda p, d: (wrote.append(p), put(p, d))[1]
+TL.seed(ws, "acronyms", ["d1"], once=False)
+check("a tool's list with nothing to add is not written again at every look", wrote == [], wrote)
+W.write_json = put
+raised = []
+for how in ("moved", "refused"):
+    if how == "moved":
+        os.rename(HOME, AWAY)
+    else:
+        R.on = (HOME, 13)
+    for name, look in (("a tool's list", lambda: TL.seed(ws, "acronyms", ["d1", "d2"], once=False)), ("Redlining's first look", lambda: TL.seed(ws, "redline", ["d1"])),
+                       ("After Submission", lambda: PS.data(R2.Record(ws.root))), ("page redline", lambda: w.redline_page.refresh())):
+        try:
+            look()
+        except OSError as e:
+            raised.append((how, name, type(e).__name__))
+    if how == "refused":
+        t = time.time()
+        try:
+            W.write_json(os.path.join(ws.root, "not there yet", "deeper", "x.json"), {})
+        except OSError:
+            pass
+        t = time.time() - t
+    R.on = None
+    if how == "moved":
+        os.rename(AWAY, HOME)
+check("a page looked at while the folder is away or refuses raises nothing", raised == [], raised)
+check("a write into a folder still to be made does not wait when the one above refuses", t < 0.3, t)
+answers(w); w.close()
 
 n = sum(checks)
 print(f"QT NOT SAVED 43533 {'OK' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})", flush=True)
