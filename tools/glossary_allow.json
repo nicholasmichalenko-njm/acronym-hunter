@@ -233,12 +233,6 @@
     "s": "Acronyms",
     "why": "check section name compared in code; the acronym check, not a page"
    }
-  ],
-  "library": [
-   {
-    "s": "The Library holds ",
-    "why": "the effort's Library folders hold the amendments"
-   }
   ]
  },
  "folderplan.py": {
