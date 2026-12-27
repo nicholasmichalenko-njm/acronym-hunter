@@ -118,5 +118,35 @@ check("a file Word cannot read is no news", IN.check(ws, lib, lib.doc(g["id"])) 
 other = lib.add(draft(os.path.join(sent, "Notes.docx"), of(6, D1)), [], category="ours")[0]
 check("a document that is not a draft is not checked", IN.check(ws, lib, other) is None)
 
+# ------------------------------------------------------------------ only a picture is wrong; the copy added by hand
+import grmodel as G, grstore
+from incoming43580 import figure, png, with_pictures
+B = [("Antenna", "#dbe9ff"), ("Receiver", "#ffe9cc"), ("Console", "#d8f5d8")]
+V2, V3 = png(figure(B)), png(figure(B[:2] + [("Display", "#ffc9c9")]))
+store = grstore.Store(ws.p("graphics_review")); eid = store.new_effort("Kestrel"); store.set_current(eid)
+st = store.load(eid); G.add_person(st, "Dana", "Designer"); G.add_person(st, "Lee", "Author"); pid = None
+for name, data in (("Flow v2.png", V2), ("Flow v3.png", V3)):
+    t = store.take_bytes(eid, data); a = (name, t["file"], t["w"], t["h"], "Dana")
+    pid = G.add_version(st, pid, *a) and pid if pid else G.add_picture(st, *a)
+G.version(st, pid, 2)["decisions"]["Lee"] = G.APPROVED_AS_IS; store.save(eid, st)
+
+
+def pic(name, data, doc="", volume=""):
+    d, how = DO.file_draft(lib, with_pictures(sent, name, [data], lines=of(7, D1)), doc)
+    if volume:
+        d["volume"] = volume; lib.save()
+    return d
+
+
+h = pic("Volume VII.docx", V2, volume="Volume VII")
+r = IN.arrived(ws, lib, h)
+check("an old picture in a first draft is said", r and not r["edits"] and IN.headline(r) == "Draft 1 has 1 picture older than the approved one" and IN.row_words(ws, h) == "1 old picture", r)
+v = IN.make_next(ws, lib, h["id"], IN.make_copy(ws, r))
+check("a copy with only its picture put right is still made the next draft", v and v["label"] == "Draft 2" and IN.check(ws, lib, lib.doc(h["id"])) is None, v)
+k = add(of(8, D1), "Volume VIII.docx", volume="Volume VIII"); add(of(8, D2), "VIII b.docx", k["id"]); add(of(8, D3), "VIII c.docx", k["id"])
+c = IN.make_copy(ws, IN.arrived(ws, lib, k))
+DO.file_draft(lib, c, k["id"]); k = lib.doc(k["id"])
+check("the copy added to Documents by hand answers it too", len(k["versions"]) == 4 and IN.arrived(ws, lib, k) is None and IN.row_words(ws, k) == "", IN.row_words(ws, k))
+
 print(f"INCOMING {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

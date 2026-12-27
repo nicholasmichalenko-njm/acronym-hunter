@@ -44,7 +44,10 @@ class Looker(QObject):
         def job(_progress, _stop):
             import draftvols as DVO
             lib = DVO._library(ws)                         # the job's own copy
-            return IN.arrived(ws, lib, lib.doc(i))
+            d = lib.doc(i)
+            was = IN.row_words(ws, d) if d else ""
+            r = IN.arrived(ws, lib, d)
+            return r, bool(d) and IN.row_words(ws, d) != was
         self.worker = PR.JobWorker(job)
         self.worker.done.connect(self._done)
         self.worker.start()
@@ -56,7 +59,9 @@ class Looker(QObject):
             if isinstance(r, Exception):
                 page.host.status("The new draft could not be compared with the earlier ones. The draft itself is added.")
             else:
-                page.fill()
+                r, changed = r
+                if changed:                                # else the list stays as it is, with what was just added picked
+                    page.fill()
                 if r is not None:
                     diag.activity("draft_missing_edits", n=len(r["edits"]) + len(r["pictures"]))
                     self.found.append(r)
@@ -70,6 +75,8 @@ class Looker(QObject):
         now = getattr(self.page, "incoming", None)
         if self.found and not (now is not None and now.isVisible()):
             r = self.found.pop(0)
+            if now is not None:
+                now.deleteLater()                          # it holds the drafts' text
             w = self.page.incoming = Window(self.page, r)
             w.finished.connect(self._closed)
             w.open()

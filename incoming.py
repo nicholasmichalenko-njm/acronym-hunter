@@ -218,7 +218,10 @@ def make_next(ws, lib, doc_id, copy):
     shutil.copy2(copy, clean)
     try:
         SC.strip(clean)
-        got = DO.file_next(ws, {"path": clean, "doc": doc_id, "volume": ""}, lib)
+        entry = DO.plan_one(lib, clean)
+        if entry is not None and entry.get("dup_how"):     # the same words as the draft before (only a picture changed): his pick stands
+            entry["dup"] = None
+        got = DO.file_draft(lib, clean, doc_id, entry) if entry is not None else None
     except Exception:
         os.remove(clean)
         raise
@@ -226,6 +229,7 @@ def make_next(ws, lib, doc_id, copy):
         os.remove(clean)
         return None
     d = lib.doc(doc_id)
+    DO._to_its_folder(lib, d, DO.default_place(lib, {"doc": doc_id}))
     v = d["versions"][-1]
     filed = lib.path_of(v) or ""
     settle(ws, d, pictures=False)
