@@ -290,8 +290,8 @@ def case_only(wrong, right):
 
 
 def _hits(w, right, text):
-    """How many times a form stands in the text by itself: not inside the right form ("Kestrel Thermal" in "Kestrel Thermal
-    Subsystem" is right), as written when it differs from it only by capitals."""
+    """How many times a form stands in the text by itself: not inside the right form ("Thermal Control" in "Thermal
+    Control Subsystem" is right), as written when it differs from it only by capitals."""
     w, right, text = (str(x or "").replace("\u2019", "'") for x in (w, right, text))
     if case_only(w, right):
         return len(re.findall(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text))
@@ -379,7 +379,7 @@ def old_uses(t, text):
 
 
 def old_in_name(t, *names):
-    """4.362.0 (call i): what a fact was, in a file's own name ("Whitfield_Dana_Resume"): as old_uses gives it."""
+    """4.362.0 (call i): what a fact was, in a file's own name ("Last_First_Resume"): as old_uses gives it."""
     _want, _olds, words = _before(t)
     said = [set(re.findall(r"[a-z0-9]+", str(n or "").casefold())) for n in names]
     split = lambda w: set(re.findall(r"[a-z0-9]+", w.casefold()))
