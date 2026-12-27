@@ -1078,8 +1078,8 @@ class MainWindow(QMainWindow):
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
-        if step not in ("overview", "home", "library") and self.statusBar().currentMessage() == getattr(self, "_next_said", None):
-            self.statusBar().clearMessage()          # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+        if step not in ("overview", "home", "library") and self.toaster.isVisible() and self.toaster.said == getattr(self, "_next_said", None):
+            self.toaster.hide()                      # 4.356.0 (E18): "Next: add the customer's documents" on Shred
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         SP = __import__("skqt.setplace", fromlist=["x"])
         btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))
