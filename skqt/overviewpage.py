@@ -64,6 +64,10 @@ class OverviewPage(QWidget):
         right = QVBoxLayout(); right.setSpacing(D.SPACE["m"]); cols.addLayout(right, 2)
         # ---- left
         from .standcard import StandCard                      # 4.302.0 (BD-C): in place of the next step and the six steps
+        from .offerline import Offer                          # 4.357.0 (I10): a backup, offered once
+        self.backup_offer = Offer("Choose the backup folder...", lambda: self.set_backup(), "Where every effort's backup is kept",
+                                  no=("Not now", lambda: self.no_backup(), "Not offered again. Effort Backup, in the menu, sets one at any time"))
+        left.addWidget(self.backup_offer)
         from .custqaline import QuestionsLine                 # 4.320.0 (QA-1): the customer questions, until they are sent
         self.questions = QuestionsLine(host); left.addWidget(self.questions)
         self.stand = StandCard(host); left.addWidget(self.stand)
@@ -217,6 +221,7 @@ class OverviewPage(QWidget):
         h.finish_line.flush()
         self.stand.fill(d["board"], SB.stopped(h.ws, h.finish_line.me() or sincelast.me()))
         self.questions.fill(d["questions"])
+        self.backup_offer.show_text(h.safety.offer_text())
         # the counts
         _clear(self.num_row)
         self.num_btns = []
@@ -278,6 +283,16 @@ class OverviewPage(QWidget):
 
     def set_strip(self, key, on):
         return None                                          # the strips are All cards' own; their toggles are hidden here
+
+    def set_backup(self, folder=None):
+        """folder (tests): the folder picked."""
+        got = self.host.settings_page.set_backup(folder)
+        self.backup_offer.show_text(self.host.safety.offer_text())
+        return got
+
+    def no_backup(self):
+        self.host.safety.turn_down()
+        return self.backup_offer.show_text("")
 
     def show_authors(self):
         """4.117.0 (M3): the whole effort's line from Authors ("3 authors: 4 out, 1 back, 1 late (Dana Ruiz)."), which

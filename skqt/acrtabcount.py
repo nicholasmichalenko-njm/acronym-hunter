@@ -38,6 +38,16 @@ def of(main, key):
         return 0
 
 
+def tip(key, n):
+    """4.357.0 (I2): what the number on a tab counts, so it is not taken for a page's or a draft's own count."""
+    if not n:
+        return ""
+    s = "" if n == 1 else "s"
+    return {"acronyms": f"{n} term{s} to decide, in every document read",
+            "acrlist": f"{n} difference{s} between the newest drafts and the effort's list",
+            "draftacr": f"{n} first use finding{s} to fix"}.get(key, "")
+
+
 def refresh(main, known=None):
     keys, bar = (getattr(main, "_tab_keys", None) or []) if main is not None else [], getattr(main, "page_tabs", None)
     if bar is None or "acrlist" not in keys:
@@ -53,6 +63,7 @@ def refresh(main, known=None):
         text = f"{names[k]} ({n})" if n else names[k]
         if bar.tabText(i) != text:
             bar.setTabText(i, text)
+        bar.setTabToolTip(i, tip(k, n))
         out[k] = n
     from . import programdocpick as PDP                   # 4.295.0 (PB-B): each program document's own count
     PDP.count(main)

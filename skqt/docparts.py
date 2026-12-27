@@ -268,7 +268,7 @@ def build(page, v, section):
     for kind in ("header", "footer"):
         row = QHBoxLayout()
         for s in ("left", "center", "right"):
-            e = QLineEdit(); e.setPlaceholderText(s.title()); w[f"{kind}_{s}"] = e; row.addWidget(e)
+            e = QLineEdit(); e.setPlaceholderText(s.title()); e.setAccessibleName(f"{kind.title()}, {s}"); w[f"{kind}_{s}"] = e; row.addWidget(e)
         holder = QWidget(); holder.setLayout(row); row.setContentsMargins(0, 0, 0, 0)
         f2.addRow(kind.title(), holder)
         tw = QLineEdit(); tw.setPlaceholderText("Blank: tab stops. Column widths in inches for a table: 4.5, 2"); w[f"{kind}_table"] = tw

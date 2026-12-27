@@ -246,7 +246,7 @@ def _undo_toast(page, text, fn):
     toaster = getattr(host, "toaster", None)
     if toaster is not None:
         toaster.show_text(text, 6000, link="Undo", on_link=lambda: undo(page))
-    if hasattr(host, "status"):
+    elif hasattr(host, "status"):                          # 4.357.0 (I2): said once
         host.status(text)
 
 

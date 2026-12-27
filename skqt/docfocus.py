@@ -106,11 +106,10 @@ def install(page, side="all"):
     page.d_taken.setVisible(False)
     from . import design as D
     lay = page.empty.parentWidget().layout()
-    i = lay.indexOf(page.empty)
     new = D.EmptyState("No documents yet",
                        "Add the customer's files and your own, or drop files or a folder on this page.",
                        "Add Documents...", lambda: page.add())
-    lay.insertWidget(i, new)
+    lay.insertWidget(lay.indexOf(page.table), new, 1)      # 4.357.0 (I11): in the table's place, not under it
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new
     DH.install(page)                                 # 4.170.0 (DH1): one row, no More, the line under the list

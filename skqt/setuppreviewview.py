@@ -139,7 +139,7 @@ def apply(page, has, texting):
     page.preview_pane.setVisible(has and view == "preview")
     page.builder.setVisible((has or texting) and view == "sections")
     for x in (page.p_lead, page.p_due, page.fills):          # who writes what and what fills a section are the Sections view's
-        x.setVisible(view == "sections")
+        x.setVisible(has and view == "sections")          # 4.357.0 (I7): no counts until there are sections
     if has and view == "preview":
         page.preview_pane.refresh()
     return view

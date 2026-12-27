@@ -179,6 +179,7 @@ class Finder(QDialog):
         self.box = QLineEdit(); self.box.setPlaceholderText(placeholder(host))
         v.addWidget(self.box)
         self.list = QListWidget(); v.addWidget(self.list, 1)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)       # a long line ends in "..."; its tip has it all
         v.addWidget(D.label("Enter opens it. Esc closes.", "muted"))
         self.box.textChanged.connect(self.fill)
         self.box.returnPressed.connect(self.go)
@@ -187,9 +188,9 @@ class Finder(QDialog):
         self.fill("")
 
     def collect(self):
-        from .mainwin import TITLES
+        from . import gotopages as GP
         h = self.host
-        out = [("Page", t, sub, ("page", k)) for k, (t, sub) in TITLES.items() if page_now(h, k)]
+        out = [("Page", t, sub, ("page", k)) for t, sub, k in GP.pages(h, lambda k: page_now(h, k))]   # 4.357.0: one line a page
         out += do_entries(h)                 # 4.52.0: the doors, a new effort or program, Connect
         import homes as HM                   # 4.51.0: Unfiled only while it holds work from before, by the name it shows
         out += [(("Program", n, "Open this program", ("effort", n)) if (h.efforts.get(n) or {}).get("program")   # 4.50.0
@@ -210,10 +211,11 @@ class Finder(QDialog):
         q = (text or "").casefold().split()
         self.list.clear()
         shown = 0
-        for kind, title, sub, act in self.entries:
+        from .gotopages import rank                      # 4.357.0: the page named comes before one that only mentions it
+        for kind, title, sub, act in sorted(self.entries, key=lambda e: rank(e[1], text)):
             hay = f"{kind} {title} {sub}".casefold()
             if all(w in hay for w in q):
-                it = QListWidgetItem(f"{kind:<9}{title}    {sub}"); it.setData(Qt.UserRole, act)
+                it = QListWidgetItem(f"{kind:<9}{title}    {sub}"); it.setData(Qt.UserRole, act); it.setToolTip(sub)
                 self.list.addItem(it)
                 shown += 1
                 if shown >= 200:
