@@ -32,7 +32,7 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
         # MP1 (MP-Q2 "Shred, Matrix, Outline, Setup"): one pillar; Outline's second tab, Setup's Effort Formatting and Template
         # Studio and Submission Check's Keywords are buttons on the tab they serve (SHOWN_AS)
         "assign": [("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"), ("setups", "Setup")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
-        "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
+        "redline": [("redline", "Redlining")],   # 4.61.0: an entry of its own; 4.354.0 (RL-A): one page, Check and Exceptions no longer tabs (DETAIL)
         "techedit": [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")],   # MP1; 4.229.0 (TE1)
         "drafts": [("drafts", "Status"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
                      # 4.114.0: the acronyms left for their own menu item
@@ -49,7 +49,7 @@ HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
 HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
 ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced"}   # 4.115.0 (M1): Assign and Check, once Matrix's tabs: Matrix, By requirement
-DETAIL = {"deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
+DETAIL = {"redline": ("rcheck", "exceptions"), "deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"rcheck": "redline", "exceptions": "redline", "requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
 # MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar;
 # it keeps its own title, except Shred's passes and views, which are the Shred page itself
 SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",

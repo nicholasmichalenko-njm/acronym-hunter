@@ -14,17 +14,18 @@ from counted import s as _pl
 
 
 WORD = (".docx", ".docm")
+EXCEL = (".xlsx", ".xlsm", ".xls")                 # 4.354.0 (RL-A; his words 2026-12-26: "Needs to work on word and excel")
 
 
 def kind(path):
-    """"pdf", "picture", "word" (4.228.0), or "" for a file Redlining cannot prepare."""
+    """"pdf", "picture", "word" (4.228.0), "excel" (4.354.0), or "" for a file Redlining cannot prepare."""
     import ocrpdf
     low = (path or "").lower()
     if low.endswith(".pdf"):
         return "pdf"
     if ocrpdf.is_image(low):
         return "picture"
-    return "word" if low.endswith(WORD) else ""
+    return "word" if low.endswith(WORD) else "excel" if low.endswith(EXCEL) else ""
 
 
 def sources(lib, marked=True):
@@ -94,6 +95,8 @@ def copies_of(folder, path):
 def state(folder, path):
     """{"copy", "when", "comments", "changes", "listed", "into"} of the newest prepared file of a source; "copy" is ""
     when it has not been prepared."""
+    if (path or "").lower().endswith((".xlsx", ".xlsm")):   # 4.354.0: an Excel file is redlined from the file itself
+        return {"copy": path, "when": "", "comments": 0, "changes": 0, "listed": 0, "into": ""}
     got = copies_of(folder, path)
     if not got:
         return {"copy": "", "when": "", "comments": 0, "changes": 0, "listed": 0, "into": ""}
@@ -108,6 +111,8 @@ def said(st):
     """A row's state in words."""
     if not st["copy"]:
         return "Not prepared"
+    if not st["when"]:
+        return "Ready"
     out = f"Prepared {st['when']}"
     if st["into"]:
         out += f", into {st['into']}"
@@ -180,6 +185,23 @@ def word_copy(path, folder):
             "word": True}
 
 
+def excel_copy(path, folder, convert=None):
+    """4.354.0 (RL-A): an Excel file needs no copy (path is given back); an old one (.xls) is saved as today's kind by
+    Excel, with the sidecar that names its source."""
+    if not path.lower().endswith(".xls"):
+        return {"path": path, "paragraphs": 0, "headings": 0, "tables": 0, "set_aside": 0, "pictures": 0, "excel": True}
+    import oldexcel
+    import workspace as W
+    new = (convert or oldexcel.convert)(path)
+    W.make_folder(folder)
+    out = _unused(os.path.join(folder, os.path.splitext(RC.copy_name(path))[0] + os.path.splitext(new)[1]))
+    shutil.copyfile(new, out)
+    with open(out + RC.SIDE, "w", encoding="utf-8") as f:
+        json.dump({"format": RC.FORMAT, "layout": "excel", "source": os.path.basename(path), "source_sha256": RC._sha(path),
+                   "made": datetime.datetime.now().isoformat(timespec="microseconds"), "paragraphs": [], "set_aside": []}, f, indent=1)
+    return {"path": out, "paragraphs": 0, "headings": 0, "tables": 0, "set_aside": 0, "pictures": 0, "excel": True}
+
+
 def prepare(path, folder, copies_folder="", layout=None, comments=True):
     """Routes 1 and 2: the Word copy of a PDF or a picture, in folder, with the PDF's comments placed. Returns
     redlinecopy.build's result. Raises ValueError when the file has no words to read. 4.228.0: a Word file gets its
@@ -187,6 +209,8 @@ def prepare(path, folder, copies_folder="", layout=None, comments=True):
     import ocrpdf
     if kind(path) == "word":
         return word_copy(path, folder)
+    if kind(path) == "excel":
+        return excel_copy(path, folder)
     if not copies_folder and ocrpdf.needs_copy(path):       # a file outside any effort: its page copy is not kept
         import tempfile
         copies_folder = tempfile.mkdtemp(prefix="sk_redline_")

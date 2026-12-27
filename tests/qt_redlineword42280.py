@@ -61,7 +61,7 @@ pg = w.redline_page
 names = [pg.table.item(r, 0).text() for r in range(pg.table.rowCount())]
 check("Redlining lists the marked Word file at once, not the empty page", "Terms" in names and pg.table.isVisibleTo(w)
       and not pg.empty.isVisibleTo(w), names)
-check("... with its parts shown", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
+check("... on one page with no tabs (4.354.0)", w._tab_keys == [], w._tab_keys)
 rG = next(i for i, r in enumerate(pg.rows) if r[0] == dG)
 check("the document whose file is gone says so", "not on this PC" in pg.table.item(rG, 2).text(), pg.table.item(rG, 2).text())
 check("... and Prepare on it says so, making nothing", pg.prepare(rG) is None and "not on this PC" in w.statusBar().currentMessage(), w.statusBar().currentMessage())

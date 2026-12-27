@@ -97,8 +97,7 @@ check("added marked Redlined Deliverable: the document carries the mark and read
       and DV.use_key(lib.role_of(d)) == "reference", (d and lib.returns_of(d), d and lib.role_of(d)))
 check("... and has its tile on Deliverables", d is not None and DR.tile_of(RR.Record(ws.root), d["id"]) is not None)
 w.go("redline"); app.processEvents()
-check("... so Redlining shows Prepare, Check and Exceptions", w._tab_keys == ["redline", "rcheck", "exceptions"]
-      and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())] == ["Prepare", "Check", "Exceptions"], w._tab_keys)
+check("... Redlining is one page, no tabs (4.354.0)", w._tab_keys == [] and w.redline_page.table.isVisibleTo(w), w._tab_keys)
 
 # Quick tools
 check("Reviewer markups is a Quick tool, pinned for every role", TH.TOOLS["markups"][0] == "Reviewer markups" and all("markups" in p for p in TH.ROLE_PINS.values()))

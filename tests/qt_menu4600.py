@@ -95,7 +95,7 @@ for d in DV.Library(ws.p("documents")).load().all:
     DV.Library(ws.p("documents")).load().set_returns(d["id"], ["redline"])
     __import__("toollists").add(ws, "redline", [d["id"]])      # 4.235.0 (NR2): marked, then added on Redlining's list
 w.go("redline"); app.processEvents()
-check("a document marked: Check and Exceptions show", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
+check("a document marked: still one page, no tabs (4.354.0)", w._tab_keys == [], w._tab_keys)
 w.go("settings"); app.processEvents()
 sp = w.settings_page
 check("Team defaults is on Settings", "team_card" in dict(sp.SECTIONS)["Global data and training"] and sp.MOVED == ())

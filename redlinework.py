@@ -33,6 +33,7 @@ class Keeper:
     def __init__(self, path, owner, ws, who, made_by=""):
         self.path, self.owner, self.ws, self.who, self.made_by = path, owner, ws, who, made_by
         got = W.read_json(ws.p(WAIT), {}) or {}
+        self.why = ""                                      # why the last save waits: "open" or "newer"
         self.puts, self.drops = dict(got.get("put") or {}), list(got.get("drop") or [])
 
     @property
@@ -64,7 +65,8 @@ class Keeper:
             return True
         try:
             RB.write(self.path, self.owner, list(self.puts.values()), self.drops, self.made_by, self.who)
-        except (RB.Locked, RB.Newer):
+        except (RB.Locked, RB.Newer) as e:
+            self.why = "newer" if isinstance(e, RB.Newer) else "open"
             self._hold()
             return False
         except OSError:
@@ -408,7 +410,7 @@ class Work:
 
     def export(self, kind="plain", color=None):
         import redlineprep as RP
-        os.makedirs(self.folder, exist_ok=True)
+        W.make_folder(self.folder)
         ext = os.path.splitext(self.base)[1].lower() if self.excel else _word_kind(self.base)
         out = RP._unused(os.path.join(self.folder, RW.out_name(self.source, kind, ext=ext)))
         color = color or self.state().get("color") or RW.RED
