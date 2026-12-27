@@ -136,7 +136,7 @@ class ReviewWindow(Packs, SendBack, Typed, QMainWindow):
         row.addLayout(mid)
         self.saved = QLabel(""); self.saved.setObjectName("saved"); self.saved.setStyleSheet("border: none;")
         row.addWidget(self.saved, 1, Qt.AlignRight | Qt.AlignVCenter)
-        row.addWidget(self.send_button())
+        row.addWidget(self.send_button(), 0, Qt.AlignVCenter)     # aligned: else its fixed height holds the whole row to its own
         return bar
 
     def _middle(self):

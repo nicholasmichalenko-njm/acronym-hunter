@@ -216,8 +216,12 @@ check("the designer's side has the same button", d.send_btn.isVisible() and d.se
 kept = json.load(open(os.path.join(tmp, "r", H.FILE), encoding="utf-8"))
 state = open(os.path.join(r.store.folder(first), "review.json"), encoding="utf-8").read()
 check("the folder is kept on this PC, never in the review or a pack", share in json.dumps(kept, ensure_ascii=False).replace("\\\\", "\\") and "SharePoint" not in state)
+for w in (d, r):
+    app.processEvents()
+    check("Reviewing as shows both its lines beside Send Review (%s)" % w.edition, w.person_btn.height() >= w.person_btn.sizeHint().height(), (w.person_btn.size(), w.person_btn.sizeHint()))
 for w in (d, e, r):
     check("Help says how it is sent (%s)" % w.edition, "Send Review" in w.help_text)
 
 ok = sum(checks); print(f"QT GR SEND BACK {'OK' if ok == len(checks) else 'FAIL'} ({ok}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if ok == len(checks) else 1)
+sys.path.insert(0, os.path.join(ROOT, "tests")); import hangguard
+hangguard.end(0 if ok == len(checks) else 1)
