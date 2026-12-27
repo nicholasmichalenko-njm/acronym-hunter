@@ -59,15 +59,15 @@ w.go("redline"); app.processEvents()
 pp = w.redline_page; pp.refresh(); app.processEvents()
 names = [pp.table.item(r, 0).text() for r in range(pp.table.rowCount())]
 check("every PDF and picture marked Redlined Deliverable is a row (4.228.0: and a Word file)", sorted(names) == ["A page as a picture", "Section L in Word", "Section L, reviewed"], names)
-check("each row says Not prepared and has its own Prepare button", all(pp.table.item(r, 2).text() == "Not prepared"
-      and pp.table.cellWidget(r, 3).text() == "Prepare" for r in range(pp.table.rowCount())))
-check("no More menu and no main button in the bar: one command", not pp.bar.more_menu.actions() and pp.bar.main is None
-      and pp.bar.labels() == ["Put its comments into my Word file..."], pp.bar.labels())
+check("each row says Not prepared and has its own Redline button (4.354.0)", all(pp.table.item(r, 2).text() == "Not prepared"
+      and pp.table.cellWidget(r, 3).text() == "Redline" for r in range(pp.table.rowCount())))
+check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File..."]
+      and not pp.bar.visible_commands(), pp.bar.labels())
 rP, rI = names.index("Section L, reviewed"), names.index("A page as a picture")
 pp.table.cellWidget(rP, 3).click(); app.processEvents()
 st = pp.table.item(rP, 2).text()
-check("Prepare on the row: the Word file is made and the row says so, with its comments", st.startswith("Prepared 20") and "comments placed" in st
-      and pp.table.cellWidget(rP, 3).text() == "Prepare again", st)
+check("Redline on the row: the Word file is made, it opens on its page and the row says so, with its comments", st.startswith("Prepared 20") and "comments placed" in st
+      and pp.table.cellWidget(rP, 3).text() == "Redline" and pp.doc_id == pp.rows[rP][0], st)
 check("... and the message says what the comments became", toasts and "tracked change" in toasts[-1] and "Word comment" in toasts[-1], toasts[-1:])
 made = RP.state(pp._folders()[0], pp.rows[rP][2])["copy"]
 check("... in the effort's Redlines folder", os.path.basename(os.path.dirname(made)) == "Redlines")

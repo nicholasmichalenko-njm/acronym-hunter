@@ -76,10 +76,10 @@ class PreparePage(QWidget):
         self.host = host
         self.setObjectName("page")
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        top = QHBoxLayout(); v.addLayout(top)
+        top = self.top = QHBoxLayout(); v.addLayout(top)
         self.say = D.label("", "muted"); top.addWidget(self.say, 1)
         self.bar = CommandBar()
-        self.bar.add("Put its comments into my Word file...", lambda: self.into_word(), "You already have the Word file "
+        self.bar.more("Put Its Comments into My Word File...", lambda: self.into_word(), "You already have the Word file "
                      "of the selected PDF: its comments go into a dated copy of your file, as tracked changes and Word "
                      "comments. Your file is not changed.")
         top.addWidget(self.bar)
@@ -125,19 +125,20 @@ class PreparePage(QWidget):
             st = RP.state(f, p) if k not in ("missing", "file") else RP.state("", "")
             done += bool(st["copy"])
             said = {"missing": "The file is not on this PC: add it again in Documents",
-                    "file": "Not a PDF, picture or Word file: redline it in its own program"}.get(k) or RP.said(st)
+                    "file": "Not a PDF, picture, Word or Excel file: redline it in its own program"}.get(k) or RP.said(st)
             for c, val in enumerate((name, os.path.basename(p) if p else "", said)):
                 it = QTableWidgetItem(val); it.setData(Qt.UserRole, did); self.table.setItem(r, c, it)
             if k == "missing":
                 self.table.removeCellWidget(r, 3)
                 continue
-            if k == "file":
+            if st["copy"]:                                   # 4.354.0 (RL-A): a prepared document opens on its page
+                b = D.button("Redline", "primary" if not lead else None, lambda _=False, did=did: self.open_doc(did), "Opens it on its page, to redline")
+                lead = True
+            elif k == "file":
                 b = D.button("Open", None, lambda _=False, p=p: _open(p), "Opens the file in its own program")
             else:
-                first = not st["copy"] and not lead              # 4.309.0: one orange button, on the next document to prepare
-                lead = lead or first
-                b = D.button("Prepare again" if st["copy"] else "Prepare", "primary" if first else None,
-                             lambda _=False, r=r: self.prepare(r), WORD_TIP if k == "word" else
+                first, lead = not lead, True                     # 4.309.0: one orange button
+                b = D.button("Redline", "primary" if first else None, lambda _=False, did=did: self.open_doc(did), WORD_TIP if k == "word" else
                              "A Word file of this document that reads like it: its pictures, headers and footers, fonts and "
                              "tables, as text that flows. A reviewer's comments on the PDF come in where they were made, as "
                              "tracked changes and Word comments.")
@@ -148,8 +149,7 @@ class PreparePage(QWidget):
             self.table.selectRow(keep if 0 <= keep < len(self.rows) else 0)
         anyr = bool(self.rows or self.sugg)
         self.table.setVisible(anyr); self.empty.setVisible(not anyr); self.bar.setVisible(anyr); self.say.setVisible(anyr)
-        self.say.setText(f"{len(self.rows)} document{_pl(len(self.rows))} on Redlining's list, {done} prepared. Prepared files go to "
-                         "the effort's Redlines folder." + (f" {len(self.sugg)} more marked Redline are suggested."
+        self.say.setText(f"{len(self.rows)} document{_pl(len(self.rows))} on Redlining's list, {done} ready to redline." + (f" {len(self.sugg)} more marked Redline are suggested."
                                                             if self.sugg else "") if anyr else "")
 
     def take_in(self, doc_id):
@@ -180,9 +180,11 @@ class PreparePage(QWidget):
         if row is None:
             return None
         from PySide6.QtWidgets import QMenu
-        if row[3] in ("missing", "file", "word"):
+        if row[3] in ("missing", "file", "word", "excel"):
             st = RP.state(folder(self.host), row[2]) if row[3] == "word" else RP.state("", "")
             acts = [("Open the file", lambda: _open(row[2]))] if row[2] else []
+            if row[3] == "word" and st["copy"]:
+                acts.append(("Prepare again", lambda: self.prepare(r)))
             if st["copy"]:
                 acts += [("Open the prepared file", lambda: _open(st["copy"])),
                          ("Show it in its folder", lambda: _open(os.path.dirname(st["copy"])))]
@@ -196,7 +198,8 @@ class PreparePage(QWidget):
                 m.exec(pos)
             return None
         st = RP.state(folder(self.host), row[2])
-        acts = [("Prepare it anyway (pages still to look at)", lambda: self.prepare(r, anyway=True)),
+        acts = [("Prepare again", lambda: self.prepare(r))] if st["copy"] else []
+        acts += [("Prepare it anyway (pages still to look at)", lambda: self.prepare(r, anyway=True)),
                 ("Prepare it as slides", lambda: self.prepare(r, layout="slides")),
                 ("Prepare it as a document", lambda: self.prepare(r, layout="document")),
                 ("Prepare it without the comments", lambda: self.prepare(r, comments=False))]
@@ -245,9 +248,9 @@ class PreparePage(QWidget):
                 self.host.status(f"{row[1]}: its file is not on this PC. Add it again in Documents.")
                 return None
             if row[3] == "file":
-                self.host.status(f"{row[1]} is not a PDF, picture or Word file: open it and redline it in its own program.")
+                self.host.status(f"{row[1]} is not a PDF, picture, Word or Excel file: open it and redline it in its own program.")
                 return None
-            look = 0 if anyway or row[3] == "word" else self.to_look_at(path)
+            look = 0 if anyway or row[3] in ("word", "excel") else self.to_look_at(path)
             if look:
                 self.host.status(f"{row[1]} has {look} page{_pl(look)} to look at first: the Word file is made from that reading. "
                                  "Look at them in Shred (Fix text), or right-click the row: Prepare it anyway.")
@@ -261,8 +264,13 @@ class PreparePage(QWidget):
         try:
             if RP.kind(path) == "word":
                 res = RP.prepare(path, f, cf)
-                self.host.toast(f"Working copy made: {os.path.basename(res['path'])}. Mark it up in Word with Track Changes.")
+                self.host.toast(f"Word copy made: {os.path.basename(res['path'])}")
                 diag.activity("redline_copy_made", n=res["paragraphs"])
+                self.refresh()
+                return res["path"]
+            if RP.kind(path) == "excel":
+                from . import offthread as OT
+                res = OT.run(self.host, "Opening the Excel file", os.path.basename(path), lambda: RP.prepare(path, f, cf))
                 self.refresh()
                 return res["path"]
             if RP.kind(path) == "picture" or RP.page_form(path, cf, make=False) == "":
@@ -271,7 +279,7 @@ class PreparePage(QWidget):
             res = OT.run(self.host, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
                          lambda: RP.prepare(path, f, cf, layout=layout, comments=comments))
         except ValueError as e:
-            self.host.status(RP.told(e))
+            self.host.status(str(e) if RP.kind(path) == "excel" else RP.told(e))
             return None
         except PermissionError:
             self.host.status("The prepared file is open in Word: close it, then prepare it again.")
@@ -366,7 +374,7 @@ class CheckPage(QWidget):
         keep = self.copy.currentData()
         self.copy.clear()
         f = folder(self.host)
-        for p in RC.copies(f) if f else []:
+        for p in [x for x in RC.copies(f) if x.lower().endswith(".docx")] if f else []:
             self.copy.addItem(os.path.basename(p), p)
         if keep and self.copy.findData(keep) >= 0:
             self.copy.setCurrentIndex(self.copy.findData(keep))

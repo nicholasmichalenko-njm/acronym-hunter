@@ -223,7 +223,17 @@ check("note topics", json.load(open(os.path.join(_rcfg, NTO.FILE), encoding="utf
 import globalsets as GSS                                                              # 4.332.0 (TS-1)
 GSS.ensure(_gsc := os.path.join(tmp, "gs_cfg"))
 check("template sets", json.load(open(os.path.join(_gsc, GSS.FILE), encoding="utf-8"))["format"] == F.number("template sets") == GSS.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 65, len(F.FORMATS))   # 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+import redlinesbook as RLB, redlinework as RLW, workspace as WKS                    # 4.354.0 (RL-A)
+_rk = RLW.Keeper(os.path.join(tmp, "Kestrel Effort Redlines.xlsx"), "Kestrel", WKS.Workspace(os.path.join(tmp, "rl"), "Kestrel"), "A")
+_row = {RLB.ID: "RL1-a-0-0-1-00000000-0", RLB.DOC: "SOW", RLB.VERSION: 1, RLB.MARK: "Strike"}
+_rk.change([_row])
+_rm = {r[0]: r[1] for r in _OX.load_workbook(_rk.path)["Read me"].iter_rows(values_only=True) if r and len(r) > 1}
+check("effort redlines workbook", _rm.get("Format") == F.number("effort redlines workbook") == RLB.FORMAT, _rm)
+_was = RLB.write
+RLB.write = lambda *a, **k: (_ for _ in ()).throw(RLB.Locked())
+_rk.change([_row]); RLB.write = _was
+check("redlines waiting", json.load(open(_rk.ws.p(RLW.WAIT), encoding="utf-8"))["format"] == F.number("redlines waiting"))
+check("every kind is checked here", len(F.FORMATS) == 67, len(F.FORMATS))   # 4.354.0: the effort's redlines and those waiting; 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

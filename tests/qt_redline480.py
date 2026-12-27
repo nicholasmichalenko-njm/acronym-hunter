@@ -41,14 +41,14 @@ w.open_effort("Kestrel"); app.processEvents()
 check("4.61.0: Redlining is an entry of the effort's list, not one of the counted steps", "redline" in w.step_btns
       and "redline" not in MW.STEP_KEYS and MW.RAIL_OF["redline"] == "redline" and MW.GROUP_OF["redline"] == "")
 w.go("redline"); app.processEvents()
-check("its tabs, beside the Deliverables list: Prepare, Check, Exceptions", w._tab_keys == ["redline", "rcheck", "exceptions"] and w.page_title.text() == "Redlining"
+check("one page, no tabs (4.354.0, RL-A)", w._tab_keys == [] and w.page_title.text() == "Redlining"
       and w.step_btns["redline"].isChecked(),
       (w._tab_keys, w.page_title.text()))
 check("every role sees it", all(RA.allowed(r, k) for r in ("Production", "Author", "Reviewer", "Capture") for k in ("redline", "rcheck", "exceptions")))
 pp = w.redline_page
 pp.refresh(); app.processEvents()
-check("Prepare lists the PDFs in Documents, none prepared yet (4.22.0: a Prepare button on the row)", pp.table.rowCount() == 1
-      and pp.table.item(0, 2).text() == "Not prepared" and pp.table.cellWidget(0, 3).text() == "Prepare")
+check("Prepare lists the PDFs in Documents, none prepared yet (4.354.0: a Redline button on the row)", pp.table.rowCount() == 1
+      and pp.table.item(0, 2).text() == "Not prepared" and pp.table.cellWidget(0, 3).text() == "Redline")
 copy = pp.make(); app.processEvents()
 check("Make the Word copy writes it in the effort's Redlines folder", copy and os.path.isfile(copy)
       and os.path.basename(os.path.dirname(copy)) == "Redlines" and " - redline copy - " in copy, copy)

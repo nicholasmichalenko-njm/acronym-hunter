@@ -42,8 +42,8 @@ w.toast = lambda msg, *a, **k: toasts.append(msg)
 w.go("redline"); app.processEvents()
 pp = w.redline_page
 pp.refresh(); app.processEvents()
-check("4.22.0: no More menu; the bar has one command, for a Word file you already have", not pp.bar.more_menu.actions()
-      and pp.bar.labels() == ["Put its comments into my Word file..."], pp.bar.labels())
+check("4.354.0: on the list, the bar is its More menu", [a.text() for a in pp.bar.more_menu.actions() if a.isVisible()] == ["Put Its Comments into My Word File..."]
+      and not pp.bar.visible_commands(), pp.bar.labels())
 copy = pp.make(); app.processEvents()
 said = toasts[-1] if toasts else ""
 check("Prepare says what the PDF's comments became", copy and "comments from the PDF" in said

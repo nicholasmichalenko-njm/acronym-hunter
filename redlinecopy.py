@@ -454,7 +454,7 @@ def sidecar(copy):
 def copies(folder, pdf_name=None):
     """The redline copies in a folder (newest first), or those of one PDF."""
     try:
-        fs = [f for f in os.listdir(folder) if f.lower().endswith(".docx") and " - redline copy - " in f and not f.startswith("~$")]
+        fs = [f for f in os.listdir(folder) if f.lower().endswith((".docx", ".xlsx", ".xlsm")) and " - redline copy - " in f and not f.startswith("~$")]
     except OSError:
         return []
     if pdf_name:

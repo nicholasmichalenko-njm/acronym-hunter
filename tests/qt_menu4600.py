@@ -95,7 +95,7 @@ for d in DV.Library(ws.p("documents")).load().all:
     DV.Library(ws.p("documents")).load().set_returns(d["id"], ["redline"])
     __import__("toollists").add(ws, "redline", [d["id"]])      # 4.235.0 (NR2): marked, then added on Redlining's list
 w.go("redline"); app.processEvents()
-check("a document marked: Check and Exceptions show", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
+check("a document marked: still one page, no tabs (4.354.0)", w._tab_keys == [], w._tab_keys)
 w.go("settings"); app.processEvents()
 sp = w.settings_page
 check("Team defaults is on Settings", "team_card" in dict(sp.SECTIONS)["Global data and training"] and sp.MOVED == ())
@@ -109,7 +109,7 @@ check("pins saved before 4.60.0 gain it once", TH.load_pins(cfg) == ["acrfinder"
 TH.save_pins(cfg, ["acrfinder"])
 check("... and unpinning it stays", TH.load_pins(cfg) == ["acrfinder"], TH.load_pins(cfg))
 made = []                                               # 4.106.0 (Nicholas 2026-12-02 23:09 MT, "In the work"): the tool works in the
-w.redline_page.prepare = lambda r=None, path=None, **k: made.append((r, path)) or P     # effort open now; before, the file went to Prepare by its path
+w.redline_page.prepare = lambda r=None, path=None, **k: made.append((r, path))         # effort open now; before, the file went to Prepare by its path
 out = w.tools_page.open("redline", paths=[P])
 libq = DV.Library(ws.p("documents")).load()
 dq = next((d for d in libq.all for v in d["versions"] if v.get("sha256") == DV.sha256(P)), {})

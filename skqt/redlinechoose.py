@@ -56,14 +56,14 @@ def choose(page, pick=None):
     rows = candidates(host)
     if pick is None:
         if not rows:
-            host.status("No PDF, picture or Word file is in Documents yet. Add the file there first.")
+            host.status("No PDF, picture, Word or Excel file is in Documents yet. Add the file there first.")
             host.go("library")
             return None
         import docchoice as DC
         from . import docpicker as DP                     # 4.338.0 (AD-3): the list every tool has
         may = {r[0] for r in rows}
         got = DP.choose(page, "redline", rows=[r for r in DC.rows(host.ws, "redline") if r.id in may], many=False, go="Select",
-                        line="PDFs, pictures and Word files. The one you pick is marked Redline.")
+                        line="PDFs, pictures, Word and Excel files. The one you pick is marked Redline.")
         pick = got[0].id if got else None
     if pick == "add":
         host.go("library")

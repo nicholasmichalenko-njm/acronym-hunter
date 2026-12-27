@@ -589,6 +589,12 @@
     "s": "Pick the draft and press Read. Each section is a row, in the",
     "why": "Readability Guide topic: grammar sentence"
    }
+  ],
+  "compare-page": [
+   {
+    "s": "With two versions or more, pick one beside the document's na",
+    "why": "menu entry that compares two redline versions (verb)"
+   }
   ]
  },
  "skqt/guidetopics.py": {
@@ -1432,6 +1438,22 @@
    {
     "s": "sentence",
     "why": "key of a finding in tech_edit_open.json, the file the macros read (format 1)"
+   }
+  ]
+ },
+ "skqt/redlinecome.py": {
+  "compare-page": [
+   {
+    "s": "Compare",
+    "why": "label before the two versions picked to compare (verb)"
+   }
+  ]
+ },
+ "skqt/redlinemarkpage.py": {
+  "compare-page": [
+   {
+    "s": "Compare Versions",
+    "why": "menu entry that compares two redline versions (verb)"
    }
   ]
  }

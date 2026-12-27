@@ -345,7 +345,14 @@ class FinalCheckPage(QWidget):
             eff = EF.root(h.effort_path) if getattr(h, "effort_path", "") else ""
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        return SS.deliverables(rec, lib, copies(h), vols, eff)
+        sent = None
+        try:
+            import redlinework as RK                                 # 4.354.0 (RL-A): what Redlining knows of each copy to send
+            k = h.redline_page.keeper()
+            sent = RK.sent(k) if k is not None else None
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        return SS.deliverables(rec, lib, copies(h), vols, eff, sent)
 
     def whole_context(self, vols, ctx):
         """What the whole effort's lines read (4.91.0): the written rules, the response elements, the package folder."""

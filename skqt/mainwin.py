@@ -239,8 +239,8 @@ class MainWindow(QMainWindow):
         self.effortfmt_page = EffortFormatPage(self); self.tplsets_page = __import__("skqt.tplsetspage", fromlist=["x"]).SetsPage(self)   # 3.36.0; 4.333.0 (TS-2)
         from .datacallspage import DataCallsPage
         self.datacalls_page = DataCallsPage(self)      # 3.39.0: internal data calls
-        from .redlinepage import CheckPage, ExceptionsPage, PreparePage      # 4.8.0: Redline
-        self.redline_page, self.rcheck_page, self.exceptions_page = PreparePage(self), CheckPage(self), ExceptionsPage(self)
+        from .redlinepage import CheckPage, ExceptionsPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
+        self.redline_page, self.rcheck_page, self.exceptions_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self), ExceptionsPage(self)
         from .markupspage import MarkupsPage              # 4.25.3: a reviewer's commented PDF of one of our drafts
         self.markups_page = MarkupsPage(self)
         self.graphics_page = __import__("skqt.graphicspage", fromlist=["x"]).GraphicsPage(self)     # 4.25.5
@@ -1130,8 +1130,8 @@ class MainWindow(QMainWindow):
             from .modes import settings
             aside = MF.hidden(settings()) - {step}
             tabs = [t for t in tabs if t[0] not in aside]
-        if head == "redline" and tabs and not __import__("skqt.redlinechoose", fromlist=["x"]).listed(self):     # 4.59.2 (226): Check and Exceptions wait for a document
-            tabs = [x for x in tabs if x[0] == step and step != "redline"]   # 4.62.0: no bar for one tab
+        if step == "redline":                      # 4.62.0: no bar for one tab; 4.354.0 (RL-A): Redlining is one page
+            tabs = []
         self._tab_sync = True
         try:
             while self.page_tabs.count():

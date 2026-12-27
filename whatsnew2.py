@@ -1,6 +1,15 @@
-"""What changed in 4.37.0 to 4.41.0 (moved in 4.350.0 and 4.353.0), the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.36.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in 4.37.0 to 4.47.0 (moved in 4.350.0 to 4.354.1), the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.36.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.47.0": ["The Production Datum: the name for what a PC installs to work the way the team does (the Global Standards, the acronym database and the custom dictionaries). A mark in the top bar, on every page, says which one this PC is on: No Production Datum installed, Production Datum 14, or Production Datum 14, 15 is ready.", "Click the mark for one small panel: with nothing installed, one sentence and Connect; installed, its number, when, and what it holds with counts; a newer one ready, which parts will change and Install Production Datum 15. Connect is two actions: Connect from a file... and Connect to a folder... Settings has the same two.", "Nothing is restricted without one. The number is the Global Standards version number, continued. The exported acronym list names the Production Datum it was made from."],
+    "4.42.0": ["Page layouts and numbering are named components a template picks, beside its style sets and Quick Part set. "
+               "Template > More > Page layouts and numbering... keeps them.",
+               "New... takes a page layout or a numbering from the Global Standards or from a profile, so nothing is typed "
+               "twice. Change the page... sets a page layout's paper and four margins.",
+               "What goes in has two new picks: Page layout and Numbering. With no pick the template reads the Global "
+               "Standards, as before.",
+               "Setup > Templates for the volumes says when a volume's template and the volume's own standards differ on "
+               "margins, paper or numbering, since the checks read the volume's standards."],
     "4.41.0": ["An effort type names its templates. In Effort types..., Templates... sets the template each of its profiles "
                "starts with: style sets, Quick Part set and starting pages come together.",
                "Start an effort says what the chosen effort type starts with, before you create it.",
