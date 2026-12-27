@@ -102,7 +102,7 @@ class WallPage(QWidget):
         root = r.folder if r is not None else ""
         if root != self.of:                              # 4.355.0: another effort: the last check was not of its drafts
             self.of, self.findings, self.got = root, [], None
-            self.show_findings(); self.summary.setText("Not checked yet."); self.summary.setToolTip("")
+            self.show_findings(); self.summary.setToolTip("")
         keep = set(self.selected_ids())                  # the selection stays after Confirm or Put on the Global Wall
         self.table.setRowCount(0)
         if r is None:
@@ -321,9 +321,10 @@ class WallPage(QWidget):
     @staticmethod
     def said(sure, look, got):
         """The line over the findings: what disagrees, what to look at, what was checked, and what could not be."""
-        if got and not got["read"] and not got["unread"]:
+        if got is None:
+            return "Not checked yet."
+        if not got["read"] and not got["unread"]:
             return "No drafts yet: add each volume's Word file on Documents, with the type Draft."
-        got = got or {"facts": 0, "read": [], "unread": [], "absent": []}
         n, m = len(got["read"]), got["facts"]
         what = f"{n} draft{_pl(n)} and {m} fact{_pl(m)} checked."
         if sure or look:
