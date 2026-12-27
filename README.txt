@@ -1560,6 +1560,18 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Global Standards folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+GRAPHICS REVIEW FOR PEOPLE WHO ONLY REVIEW (4.360.0)
+  - Send Review, at the top right, saves this effort's Review Pack and shows the file in its folder. The first time it asks
+    for the folder; after that it uses the same one, and the small arrow changes it. Each effort has its own folder.
+  - The folder can be one OneDrive keeps in step with SharePoint, so everyone finds the packs in one place. OneDrive does
+    the upload. This program reaches no network, so it says where the pack was saved and never that it was sent.
+  - Two packs saved in the same minute are both kept: the second one's name ends in (2).
+  - Open a Review Pack goes to the first picture that needs your look. On the others, Files says New Picture, New Version
+    or New Reply until you open them. A new reply counts when it is in a thread you are in.
+  - Not Approved, Changes Required on a picture where you have said nothing asks what needs to change. What you write is
+    posted as your comment on a Pin. You can also decide without a comment, or go back.
+  - The folder and what you have not looked at yet stay on this PC (review_here.json), never in a review or a pack.
+
 GRAPHICS REVIEW: CHECK THE LAST ROUND (4.323.0)
   - Comments still open on v1 show on v2: first in Comments, faint on the picture. Whoever opened one, or a designer,
     presses Fixed or Not Fixed. Not Fixed keeps it open, and it is asked again on the next version.

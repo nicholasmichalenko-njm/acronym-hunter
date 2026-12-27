@@ -32,7 +32,8 @@ def show_file(path):
     path = os.path.normpath(path)
     if sys.platform.startswith("win"):
         try:
-            subprocess.Popen('explorer /select,"%s"' % path)    # Explorer reads its own quotes, so this is one string
+            exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe")    # Windows' own, by its full path
+            subprocess.Popen('"%s" /select,"%s"' % (exe, path))    # Explorer reads its own quotes, so this is one string
             return
         except OSError:
             pass
