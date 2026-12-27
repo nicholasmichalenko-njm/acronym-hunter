@@ -10,6 +10,7 @@ from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequ
 from PySide6.QtWidgets import (QButtonGroup, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton,
                                QSplitter, QToolButton, QVBoxLayout, QWidget)
 
+import grhere as H
 import grjoin as J
 import grmodel as M
 import grstore
@@ -20,6 +21,7 @@ from .grcanvas import TOOL_NAMES, TOOLS, ReviewCanvas, tool_icon
 from .grcompare import Compare
 from .grfiles import FilesPanel, FilesStrip
 from .grpacks import ERRORS, News, Packs
+from .grsendback import SendBack
 from .grtyped import Typed
 from .grthreads import CommentsPanel, FloatingThread, ThreadBus
 
@@ -67,13 +69,14 @@ class Stage(QWidget):
         tb.raise_(); zb.raise_()
 
 
-class ReviewWindow(Packs, Typed, QMainWindow):
+class ReviewWindow(Packs, SendBack, Typed, QMainWindow):
     def __init__(self, store=None, version_text="", edition="full", me="", designer=False):
         super().__init__()
         self.store = store or grstore.Store()
         self.version_text = version_text
         self.edition, self.designer = edition, designer      # 4.285.0/4.286.0: skqt/gredition.py
         self.me = me or self.store.me()
+        self.here = H.Here(os.path.join(self.store.here or self.store.home, H.FILE))   # 4.360.0: kept on this PC
         self.bus = ThreadBus()
         self.undo_stack = []
         self.cache = {}
@@ -133,6 +136,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         row.addLayout(mid)
         self.saved = QLabel(""); self.saved.setObjectName("saved"); self.saved.setStyleSheet("border: none;")
         row.addWidget(self.saved, 1, Qt.AlignRight | Qt.AlignVCenter)
+        row.addWidget(self.send_button())
         return bar
 
     def _middle(self):
@@ -359,6 +363,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         self.saved.style().unpolish(self.saved); self.saved.style().polish(self.saved)
         if self.store.folded:
             self._folded(ids, step)
+        return not self.saved.property("bad")
 
     def _folded(self, ids, step):
         """Another PC's work came in with this save (gredition.shared): keep showing the same version whatever its number
@@ -424,7 +429,8 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         self.person_btn.setIcon(dot_icon(M.color_of(st, me)))
         if "saved" in st and not self.saved.text():
             self.save()
-        self.files.fill(st, me, self.pid, self.shown)
+        self.files.fill(st, me, self.pid, self.shown, self.looks())
+        self.send_state()
         v = self.version()
         live = bool(v) and M.live(st, self.pid, self.n, me)
         mine = M.my_decision(v, me) if v else None
@@ -712,7 +718,11 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         if not self.settle("Decide", pid=self.pid):
             self.refresh()
             return
-        self.commit(M.decide, self.st, self.pid, self.n, self.me, word)
+        words = self.why_not(word)
+        if words is None:
+            self.refresh()
+            return
+        self.commit(J.decide_saying, self.st, self.pid, self.n, self.me, word, words)
 
     # ---------------------------------------------------------------- people and efforts
     def _fill_people(self):

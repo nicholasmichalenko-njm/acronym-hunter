@@ -15,6 +15,7 @@ import json
 import os
 import re
 import struct
+import time
 import zipfile
 
 import grjoin as J
@@ -121,6 +122,27 @@ def fingerprint_name(data):
     return hashlib.sha256(data).hexdigest() + "." + kind
 
 
+def free_path(path):
+    """path, or the same name with (2), (3)... when a file is already there: a pack never replaces another (4.360.0)."""
+    stem, ext = os.path.splitext(path)
+    n = 1
+    while os.path.exists(path):
+        n += 1
+        path = "%s (%d)%s" % (stem, n, ext)
+    return path
+
+
+def _put(tmp, path):
+    """tmp under its own name. A folder kept in step with SharePoint can hold a new file for a moment: it is tried again."""
+    for wait in (0.2, 0.5, 1.0, None):
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
+
 def _write(path, data):
     tmp = path + ".saving"
     with open(tmp, "wb") as f:
@@ -129,6 +151,7 @@ def _write(path, data):
 
 
 class Store:
+    here = None                              # where this PC's own notes go (grhere.py); None: beside the settings
     folded = None                            # what another PC saved, folded in by the last save (skqt/gredition.shared)
 
     def __init__(self, folder=None):
@@ -294,19 +317,26 @@ class Store:
         st = self.load(eid)
         head = {"kind": PACK_KIND, "format": PACK_FORMAT, "effort": dict(self.effort(eid)), "from": me,
                 "role": g.role_of(st, me), "at": g.now(), "state": g.pack_state(st)}
-        tmp = path + ".saving"
-        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr("pack.json", json.dumps(head, ensure_ascii=False))
-            for name in sorted(g.files_used(st)):
-                p = self.picture_path(eid, name)
-                if os.path.exists(p):
-                    z.write(p, "pictures/" + name, zipfile.ZIP_STORED)
-        os.replace(tmp, path)
+        tmp = path + ".tmp"
+        try:
+            with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("pack.json", json.dumps(head, ensure_ascii=False))
+                for name in sorted(g.files_used(st)):
+                    p = self.picture_path(eid, name)
+                    if os.path.exists(p):
+                        z.write(p, "pictures/" + name, zipfile.ZIP_STORED)
+            _put(tmp, path)
+        except OSError:                          # a full disk, a folder gone: no half of a pack is left there
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
         return path
 
     def export_packs(self, eids, me, folder, stamp=None):
         when = stamp or now_stamp()
-        return [self.export_pack(e, me, os.path.join(folder, pack_name(self.effort(e)["name"], me, when)))
+        return [self.export_pack(e, me, free_path(os.path.join(folder, pack_name(self.effort(e)["name"], me, when))))
                 for e in eids]
 
     @staticmethod
@@ -359,6 +389,9 @@ class Store:
         except (zipfile.BadZipFile, KeyError, ValueError, OSError, UnicodeDecodeError) as e:
             if isinstance(e, NotAPack):
                 raise
+            if isinstance(e, OSError):           # 4.360.0: still in the cloud, or its folder is away
+                raise NotAPack("it could not be read. If it is in a OneDrive or SharePoint folder, let it finish downloading, "
+                               "then open it again") from e
             raise NotAPack("not a Review Pack") from e
         src = head["state"]
         src.setdefault("people", [])
@@ -382,6 +415,7 @@ class Store:
         before = g.clone(st)
         counts = J.merge(st, src, sender=sender)
         counts["news"] = self._notes(head, eid, src) + J.news(before, st, src)
+        counts["before"] = before
         self.save(eid, st)
         return eid, counts
 
