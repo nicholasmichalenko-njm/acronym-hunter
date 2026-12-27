@@ -9,7 +9,7 @@ that was only added, and is missing with nothing else lost, is "maybe" (it may h
 Numbers Word writes itself (a reference, a caption's number, a page) are read as one mark, so renumbering is no edit; curly
 and straight quotes are the same. Formatting alone is no edit. The drafts are only read.
 
-read(path) -> {"path", "sents": [{"key", "text", "para", "a", "b", "section", "table"}], "fields": {para: [(a, b)]}}
+read(path) -> {"path", "sents": [{"key", "text", "raw", "para", "a", "b", "section", "table", "style"}], "fields": {para: [(a, b)]}}
 made_from(reads) -> for each draft, oldest first, the index of the one it was made from (None for the first)
 lost(reads, open_=()) -> {"made_from": index or None, "edits": [...]} for the last draft
   open_: earlier drafts whose own lost edits are not settled yet; what the new draft took over from them is said again
@@ -107,6 +107,8 @@ def read(path):
         if spans:
             fields[i] = spans
         table = F._in_table(p)
+        ps = p.find("w:pPr/w:pStyle", F.NS)
+        style = ps.get(F._w("val")) if ps is not None else ""
         cuts = [0] + [m.end() for m in _END.finditer(tx)] + [len(tx)]
         for a, b in zip(cuts, cuts[1:]):
             piece = tx[a:b]
@@ -114,8 +116,8 @@ def read(path):
             a += len(piece) - len(piece.lstrip())
             key = key_of(tx[a:b], spans, a)
             if re.search(r"\w", key):
-                sents.append({"key": key, "text": " ".join(F.show(tx[a:b]).split()), "para": i, "a": a, "b": b,
-                              "section": section, "table": table})
+                sents.append({"key": key, "text": " ".join(F.show(tx[a:b]).split()), "raw": tx[a:b], "para": i, "a": a, "b": b,
+                              "section": section, "table": table, "style": style})
     return {"path": path, "sents": sents, "fields": fields}
 
 

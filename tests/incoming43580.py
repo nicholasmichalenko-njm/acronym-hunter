@@ -53,3 +53,58 @@ def swap(lines, *pairs):
         assert n == 1, (a, n)
         out = [x.replace(a, b) for x in out]
     return [x for x in out if x]
+
+
+def answered(path, accept=True):
+    """The body's paragraphs [text] after Word's Accept All (or Reject All) on the file, read from its own XML. Raises when
+    a tracked piece is not one Word can settle."""
+    import zipfile
+    from lxml import etree
+    import acrfix as F
+    w = F._w
+    with zipfile.ZipFile(path) as z:
+        root = etree.fromstring(z.read("word/document.xml"))
+    gone, stays = (w("del"), w("ins")) if accept else (w("ins"), w("del"))
+    body = root.find(w("body"))
+    for p in list(body.iter(w("p"))):                       # a paragraph's own mark: it goes with its paragraph
+        mark = p.find(f"{w('pPr')}/{w('rPr')}/{gone}")
+        if mark is not None:
+            left = [t for t in p.iter(w("t")) if not any(a.tag == gone for a in t.iterancestors())]
+            left = [t for t in left if t.text]
+            assert not left, "a paragraph whose mark goes still has words"
+            p.getparent().remove(p)
+    for el in list(body.iter(gone)):
+        if el.getparent() is not None:
+            el.getparent().remove(el)
+    for el in list(body.iter(stays)):
+        if el.getparent().tag == w("rPr"):
+            continue
+        for k in list(el):
+            el.addprevious(k)
+        el.getparent().remove(el)
+    out = []
+    for p in body.iter(w("p")):
+        tx = "".join(t.text or "" for t in p.iter(w("t"), w("delText")))
+        if tx.strip():
+            out.append(tx.strip())
+    for tc in body.iter(w("tc")):
+        assert len(tc) and tc[-1].tag == w("p"), "a cell must end in a paragraph"
+    return out
+
+
+def remarks(path):
+    """[(the paragraph's words, the comment)] of a file, in the text's order."""
+    import zipfile
+    from lxml import etree
+    import acrfix as F
+    w = F._w
+    with zipfile.ZipFile(path) as z:
+        if "word/comments.xml" not in z.namelist():
+            return []
+        root, com = etree.fromstring(z.read("word/document.xml")), etree.fromstring(z.read("word/comments.xml"))
+    said = {c.get(w("id")): "\n".join("".join(t.text or "" for t in p.iter(w("t"))) for p in c.iter(w("p"))) for c in com}
+    out = []
+    for r in root.iter(w("commentReference")):
+        p = next(r.iterancestors(w("p")))
+        out.append((F._text(p), said[r.get(w("id"))]))
+    return out
