@@ -120,6 +120,13 @@ bar = [b.text() for b in sp.bar.visible_commands()]
 check("I7: with sections, Make the setup is the one main button and the rest is back", primaries(sp) == ["Make the setup"] and len(bar) == 5
       and sp.bar.b_more.isVisible() and sp.bar.b_export.isVisible() and sp.p_secs.isVisible() and sp.p_secs.text() == "3 sections",
       (primaries(sp), bar, sp.p_secs.text()))
+sp.show_view("sections"); pump()
+check("... the Sections view counts who writes what", sp.p_lead.isVisible() and sp.p_due.isVisible(), (sp.p_lead.text(), sp.p_due.text()))
+kept, w.review.M.outline = w.review.M.outline, []
+sp.refresh(); pump()
+check("... the last section taken out: the counts go again", not [p.text() for p in (sp.p_secs, sp.p_lead, sp.p_due) if p.isVisible()]
+      and primaries(sp) == ["Use these sections"], ([p.text() for p in (sp.p_secs, sp.p_lead, sp.p_due) if p.isVisible()], primaries(sp)))
+w.review.M.outline = kept; sp.refresh(); sp.show_view("preview"); pump()
 
 # ---- I9: every field has a name
 bare = []

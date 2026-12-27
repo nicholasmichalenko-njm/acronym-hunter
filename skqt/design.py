@@ -583,7 +583,7 @@ class Toast(QLabel):
 
     def show_text(self, text, ms=0, link="", on_link=None):
         """4.176.0 (DC1): link, when given, is shown after the text as a link that calls on_link (Open Changes).
-        4.357.0 (I2): with no ms it stays as long as it takes to read (nothing else says it)."""
+        4.357.0 (I2): with no ms a longer notice stays longer, up to the 9 seconds the status bar gives a message."""
         ms = ms or min(9000, max(2600, 60 * len(text)))
         self._on_link, self.said = on_link if link else None, text
         if link:
