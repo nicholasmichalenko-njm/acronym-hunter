@@ -7,6 +7,8 @@ that gives the approved number and a different one beside the same words. The Gl
 effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
 import datetime, getpass, hashlib, json, os, re, uuid, zipfile, zlib
 
+import numwords as NW
+
 KINDS = ("Number", "Fact", "Name", "Term")
 TEAM_FILE = "wall_of_truth.json"
 NEAR = 6                                     # words between a truth's context words and a number beside them
@@ -217,6 +219,10 @@ def _near_places(sentence, phrase):
             dist = (wi - ni) if ni < wi else (ni - we) if ni > we else 0
             if 0 <= dist <= NEAR:
                 out.append((dist, norm_number(n.group(0)), n.group(0).strip(), n.start(), n.end()))
+        for a, b, n in NW.spelled(sentence):             # 4.362.0: "four ground sites", only when it counts these very words
+            between = sentence[b:m.start()].split()
+            if b < m.start() and len(between) < 4 and all(w.isalpha() and w.lower() not in _STOP for w in between):
+                out.append((len(between) + 1, n, sentence[a:b], a, b))
     out.sort()
     return out
 
@@ -332,6 +338,22 @@ def drafts_to_read(ws, M, also=()):
             continue
         have.add(os.path.normcase(os.path.abspath(path)))
         out.append((vol, path))
+    return out
+
+
+def read_drafts(drafts, labels=()):
+    """4.362.0: the drafts' text, read once for the wall and for the pairs: {"parts": [(volume, {section: text})], "paras":
+    the same with each paragraph on its own line, "unread": [volume]}."""
+    import themes as TH
+    out = {"parts": [], "paras": [], "unread": []}
+    for vol, path in drafts:
+        try:
+            secs = TH.draft_sections(path, list(labels), "\n")
+        except Exception:  # noqa: BLE001  damaged, or open in Word: said, not passed over
+            out["unread"].append(vol)
+            continue
+        out["paras"].append((vol, secs))
+        out["parts"].append((vol, {k: x.replace("\n", " ") for k, x in secs.items()}))
     return out
 
 
