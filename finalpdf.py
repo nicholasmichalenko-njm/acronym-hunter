@@ -205,7 +205,13 @@ def lines(docx, pdf, line, marking="", words=True):
             diag.swallowed()
             add(WORDS, FC.HUMAN, f"The PDF could not be compared with the Word file ({type(e).__name__}).")
             is_word = False
-    a = alone(pdf, docx if is_word else "", doc)
+    try:
+        a = alone(pdf, docx if is_word else "", doc)
+    except Exception as e:  # noqa: BLE001  a PDF one of the readers cannot follow: the rest of the report still comes
+        import diag
+        diag.swallowed()
+        add("What the PDF alone can tell", FC.HUMAN, f"Comments, blank pages and bookmarks could not be read ({type(e).__name__}). Look for them in the PDF.")
+        return out
     cs = a["comments"]
     who = [f"page {c['page']}" + (f", {c['author']}" if c["author"] else "") for c in cs]
     add(COMMENTS, FC.FAIL if cs else FC.PASS, f"{len(cs)} comment{'' if len(cs) == 1 else 's'} left in: " + "; ".join(who[:8]) + (f" and {len(who) - 8} more" if len(who) > 8 else "") + "."

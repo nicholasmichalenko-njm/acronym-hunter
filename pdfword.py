@@ -495,18 +495,29 @@ def _words(doc, w, pages, order, starts, out, loose):
 
     def page_at(k):
         return flow[min(max(k, 0), len(flow) - 1)][1] if flow else 0
+
+    def prose(ks):
+        """Whether 8 of the words or more stand on one line of the page: a sentence, not the labels of a picture."""
+        n = 0
+        for k, last in zip(ks, [None] + ks):
+            gap = last is not None and flow[k][1] == flow[last][1] and "\n" not in doc["pages"][flow[k][1]]["text"][flow[last][3]:flow[k][2]]
+            n = n + 1 if gap else 1
+            if n >= 8:
+                return True
+        return False
     found = []
     for a1, a2, b1, b2 in align(A, B):
         if "".join(A[a1:a2]) == "".join(B[b1:b2]):                     # a hyphen at a line's end, a word set in two pieces
             continue
-        ks = _only_pdf(w, A, a1, a2, B, b1, b2, loose)
+        ks = _only_pdf(w, A, a1, a2, B, b1, b2, loose, prose)
         if not ks and b1 == b2 or ks and _same(w, A, a1, a2, B, b1, b2):
             continue
         if not ks:                                                     # only in Word
             if _gone(w, order, first, len(flow), doc, B, a1, b1, b2, usual, out, a1 == a2):
                 continue
             say = " " + " ".join(B[b1:b2]) + " "
-            if any(say in edge_words(page_at(a1) + d) for d in (0, 1, -1)):
+            whole_line = b2 - b1 >= 4 or b1 in w.start and (b2 in w.start or b2 >= len(B))     # never a word or two a header has too
+            if whole_line and any(say in edge_words(page_at(a1) + d) for d in (0, 1, -1)):
                 continue                                               # a line taken for a header: it is on the page
         paras = [w.paras[w.para[q]] for q in range(b1, min(b2, len(B)))] or [w.paras[w.para[min(b1, len(B) - 1)]]] if B else []
         if any(p["math"] for p in paras):
@@ -583,7 +594,7 @@ def _gone(w, order, first, end, doc, B, a1, b1, b2, usual, out, slide):
     return False
 
 
-def _only_pdf(w, A, a1, a2, B, b1, b2, loose):
+def _only_pdf(w, A, a1, a2, B, b1, b2, loose, prose):
     """The words of the PDF in a difference that Word does not account for (their places in A)."""
     if a1 == a2:
         return []
@@ -639,7 +650,7 @@ def _only_pdf(w, A, a1, a2, B, b1, b2, loose):
             return []                                                  # a note's raised number
         prev = w.para[b1 - 1] if b1 else 0
         if (b1 in w.start or b1 >= len(B)) and any(p["picture"] or p["loose"] for p in w.paras[max(0, prev - 1):here + 2]) \
-                and not (b1 >= len(B) and not any(p["picture"] for p in w.paras[max(0, prev - 1):])):
+                and not (b1 >= len(B) and not any(p["picture"] for p in w.paras[max(0, prev - 1):])) and not prose(ks):
             return []                                                  # words drawn inside a picture: Word's text does not hold them
     return ks
 

@@ -249,6 +249,36 @@ import ruleguard as RG   # noqa: E402
 ids = [x["id"] for x in RG.submission(tmp)]
 check("three rows on Rules", {"S-pdf_word", "S-pdf_comments", "S-pdf_marks"} <= set(ids), ids)
 from openpyxl import load_workbook   # noqa: E402
+# ------------------------------------------------------------------ the review of 4.361.0: nothing is passed over in silence
+H0 = [["Volume I Technical", "Kestrel Works answers the call for cargo service"], toc_word]
+tail = "Every crew keeps a written log."
+long = "The night crew walks the pad with the safety lead before each cargo flight."
+src = [list(p) for p in sheets]
+at = next(i for i, x in enumerate(src[4]) if i > 3 and not x.strip())            # the first empty line under page 5's text
+src[4][at:at + 2] = [tail.replace("written", "technical written"), long]
+said_pdf = marked(os.path.join(tmp, "said.pdf"), src)
+both = [list(p) for p in content]; both[2] = both[2] + [tail.replace("written", "technical written"), long]
+rows = report(word(os.path.join(tmp, "both.docx"), H0 + both), said_pdf)
+check("the longer page is clean", not bad(rows), said(rows))
+src2 = [list(p) for p in src]; src2[4][at] = tail
+gone_pdf = marked(os.path.join(tmp, "gone.pdf"), src2)
+rows = report(os.path.join(tmp, "both.docx"), gone_pdf)
+check("one word gone from the PDF is named, though the page's header has the same word", "Different words in 1 place: page 5." in said(rows), said(rows))
+pic = ("raw", "<w:p><w:r><w:drawing><a:blip xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/></w:drawing></w:r></w:p>")
+cut = [list(p) for p in both]; cut[2] = cut[2][:-1] + [pic]
+rows = report(word(os.path.join(tmp, "cut.docx"), H0 + cut), said_pdf)
+check("a sentence taken out of Word beside a picture is named, not taken for words in the picture", "Different words in 1 place: page 5." in said(rows), said(rows))
+src3 = [list(p) for p in src]; src3[4][at + 1] = "Pad   Crew   Lead"
+rows = report(os.path.join(tmp, "cut.docx"), marked(os.path.join(tmp, "labels.pdf"), src3))
+check("... and the short words inside a picture still raise nothing", not bad(rows), said(rows))
+import pdfcomments as PCM
+keep = PCM.read
+PCM.read = lambda p: 1 / 0
+try:
+    rows = report(docx, clean)
+finally:
+    PCM.read = keep
+check("a PDF whose comments cannot be read still gives the report, and asks a person", rows and any(x["status"] == FC.HUMAN for x in rows) and rows[0]["status"] == FC.PASS, said(rows))
 res = FC.run({"name": "Volume I", "docx": one, "pdf": clean}, {"first": False})
 x = FC.export(os.path.join(tmp, "r.xlsx"), [res])
 check("the section is in the Excel export", any(row[0] == "PDF against Word" for sh in load_workbook(x) for row in sh.iter_rows(values_only=True)))
