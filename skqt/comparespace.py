@@ -62,7 +62,12 @@ class FilesCompare(QWidget):
         cb.setCurrentIndex(cb.findData(path))
         return path
 
-    def set_files(self, older, newer, run=True):
+    def set_files(self, older, newer, run=True, offer=()):
+        """offer: [(words, path)] the versions both choosers list, in place of what they held (4.361.0, G8)."""
+        for cb in (self.older, self.newer):
+            cb.clear()
+            for words, path in offer:
+                cb.addItem(words, path)
         self.pick(self.older, older); self.pick(self.newer, newer)
         return self.run() if run else None
 
@@ -173,7 +178,7 @@ class CompareSpace(QWidget):
         if self.tabs.currentIndex() == 0:
             self.customer.refresh()
 
-    def show_files(self, older, newer):
-        """Opens Any two files with both picked and compared (Final Checks, Quick tools)."""
+    def show_files(self, older, newer, offer=()):
+        """Opens Any two files with both picked and compared (Final Checks, Quick tools, a draft's versions on Documents)."""
         self.tabs.setCurrentIndex(1)
-        return self.files.set_files(older, newer)
+        return self.files.set_files(older, newer, offer=offer)
