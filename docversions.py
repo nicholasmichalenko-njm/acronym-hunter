@@ -644,9 +644,9 @@ class Library(PathsMixin, MarksMixin):
 
     def search(self, query, docs=None, limit=200, more=None):
         """Every document (latest version) whose name, tags or text holds all the words: [(doc, hits)] with hits =
-        [(sentence index, sentence)] for up to 3 sentences that hold them all; name and tag matches first. 4.356.0 (E24): a sentence that runs on to the next
-        line of a scanned page is read with it; more {file: [words]}: what Shred shows of a file, searched when the kept text
-        has nothing."""
+        [(sentence index, sentence)] for up to 3 sentences that hold them all (docsearch.lines; more: {file: [words]}, what
+        Shred shows of a file); name and tag matches first."""
+        import docsearch as DS
         words = [w for w in re.findall(r"[\w&-]+", (query or "").lower()) if w]
         if not words:
             return []
@@ -663,19 +663,7 @@ class Library(PathsMixin, MarksMixin):
                 if low is None:
                     sents = self.text(v)
                     low = _TEXTS[key] = [(x.get("x") or "") for x in sents]
-                for i, x in enumerate(low):
-                    xl = x.lower()
-                    if all(w in xl for w in words):
-                        hits.append((i, x))
-                        if len(hits) >= 3:
-                            break
-                    elif i + 1 < len(low) and x.rstrip()[-1:] not in ".!?:;" and all(w in xl + " " + low[i + 1].lower() for w in words) \
-                            and not all(w in low[i + 1].lower() for w in words):
-                        hits.append((i, x.rstrip() + " " + low[i + 1].lstrip()))
-                        if len(hits) >= 3:
-                            break
-                if not hits:
-                    hits = [(i, x) for i, x in enumerate((more or {}).get(v.get("file", "")) or ()) if all(w in x.lower() for w in words)][:3]
+                hits = DS.lines(low, words, (more or {}).get(v.get("file", "")))
             if in_meta or hits:
                 out.append((d, hits, in_meta))
             if len(out) >= limit:

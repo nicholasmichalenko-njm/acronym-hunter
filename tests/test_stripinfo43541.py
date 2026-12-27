@@ -71,5 +71,27 @@ check("a title and a company the pages show stay, so a page never goes blank", p
       (p.title, SH.docx_props(shown)))
 check("... the rest is gone there too", (p.author, p.last_modified_by, p.subject) == ("", "", ""), (p.author, p.last_modified_by, p.subject))
 
+# 4.356.0 (open item D51): a Word file remembers the folder and name of its template
+RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/attachedTemplate" '
+        'Target="file:///C:\\Users\\rvale\\Kestrel\\Kestrel_Volumes_v3.dotx" TargetMode="External"/></Relationships>')
+tied = os.path.join(tmp, "Volume III.docx")
+with zipfile.ZipFile(volume("Volume III start.docx")) as z, zipfile.ZipFile(tied, "w") as o:
+    for i in z.infolist():
+        data = z.read(i.filename)
+        if i.filename == "word/settings.xml":
+            k = data.index(b"<w:zoom")
+            data = data[:k] + b'<w:attachedTemplate xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/>' + data[k:]
+        o.writestr(i, data)
+    o.writestr("word/_rels/settings.xml.rels", RELS)
+got = SS.strip(tied)
+with zipfile.ZipFile(got["out"]) as z:
+    everything = b"".join(z.read(n) for n in z.namelist())
+    names = z.namelist()
+check("the folder and the name of the attached template are gone from the copy", b"rvale" not in everything and b"Kestrel_Volumes_v3" not in everything)
+check("... and nothing in it still points to the template", b"attachedTemplate" not in everything, names)
+check("... the copy still opens", docx.Document(got["out"]).paragraphs[0].text.startswith("Our approach"))
+check("... and it counts as a detail taken out", got["details"] == res["details"] + 1, got["details"])
+
 print(f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)

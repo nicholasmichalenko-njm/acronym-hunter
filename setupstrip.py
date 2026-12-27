@@ -123,6 +123,26 @@ def _details(data):
     return n
 
 
+def _template(data):
+    """4.356.0 (open item D51): the folder and name of the attached template, which Word keeps beside the settings. A copy
+    with none is on Word's own Normal; its styles are already in the file. Returns how many were taken out."""
+    rels, n = "word/_rels/settings.xml.rels", 0
+    if "word/settings.xml" not in data:
+        return 0
+    if rels in data:
+        root = etree.fromstring(data[rels], parser=_parser())
+        for el in list(root):
+            if (el.get("Type") or "").endswith("/attachedTemplate"):
+                root.remove(el); n += 1
+        data[rels] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    if b"attachedTemplate" in data["word/settings.xml"]:
+        root = etree.fromstring(data["word/settings.xml"], parser=_parser())
+        for el in list(root.iter(W + "attachedTemplate")):
+            el.getparent().remove(el)
+        data["word/settings.xml"] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    return n
+
+
 def strip(src, out=None):
     import filesafety as FS
     out = out or FS.new_path(src, "stripped")
@@ -174,7 +194,7 @@ def strip(src, out=None):
         for i, pr in enumerate(croot, 2):                 # property ids stay 2, 3, 4... as Word expects
             pr.set("pid", str(i))
         data["docProps/custom.xml"] = etree.tostring(croot, xml_declaration=True, encoding="UTF-8", standalone=True)
-    details = _details(data)
+    details = _details(data) + _template(data)
     tmp = out + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for n in names:
