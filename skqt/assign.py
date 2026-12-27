@@ -18,6 +18,7 @@ from . import shredfocus as SF
 import diag
 import effortrec as R_
 import pagemarks as PM
+import keydatemark as KDM
 import pagebudget as PB
 import structparts as SP
 import compliance as C
@@ -1433,7 +1434,7 @@ class AssignPage(QWidget):
             return lab
         import topics as TP                                          # 3.28.0: topics on the right, Show one topic
         trec = self._trec() if hasattr(self, "topic_show") else None
-        tlist = TP.topics(trec) if trec is not None else []
+        tlist = TP.topics(trec) if trec is not None and TP.shown() else []
         tnum = {t["id"]: n for n, t in enumerate(tlist)}
         tags = trec.data.get("topic_tags", {}) if trec is not None else {}
         want = self.topic_show.currentData() if hasattr(self, "topic_show") else ""
@@ -1468,7 +1469,7 @@ class AssignPage(QWidget):
             rec = self.sg.get(iid) if self.sg_on and not nr else None          # 3.18.0: a suggestion still waiting shows on the page
             box.sg = rec["cat"] if rec and rec.get("cat") and rec.get("state") == "shown" and not dec else ""
             box.lm = (it.get("lm") or "" if dec == "Keep" else _first_piece(it) if _first_piece(it) in D.PAGE_PIECE else "")   # 4.1.0
-            kinds = self.marks.get(iid) or []
+            kinds = self.marks.get(iid) or (["keydate"] if KDM.of_piece(self.M, it) is not None else [])     # 4.356.0 (E25): a Key Date says DATE
             box.mark = bool(kinds)
             box.style(dec if dec in D.PAGE_DEC else "", iid == self.cur)
             tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or ("not a requirement" if nr else D.decision(dec)[2])      # 4.1.0: a Rule or a Date says so
@@ -1852,7 +1853,7 @@ class AssignPage(QWidget):
         rec = R_.Record(self.host.ws.root) if self.host.ws is not None else None
         if rec is not None:
             tps = [t["name"] for t in TP.of(rec, it["id"])]
-            if tps:
+            if tps and TP.shown():
                 lines.append("<b>Topics:</b> " + ", ".join(tps))
             names = {b["id"]: b["name"] for b in EX.bins(rec, self.host.config_dir)}
             cfg = (getattr(self, "items_cfg", None) or {}).get("captures") or {}
@@ -2367,7 +2368,7 @@ class AssignPage(QWidget):
         tid = EX.promote(R_.Record(self.host.ws.root), xid)
         if tid:
             diag.activity("excerpt_promoted")
-            self.host.status("On the Wall of Truth (Effort > Wall of Truth): confirm or change its words there.")
+            self.host.status("On the Wall of Truth (Technical Editing > Facts and Numbers): confirm or change its words there.")
             self.after_bins()
         return tid
 

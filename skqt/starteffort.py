@@ -286,7 +286,7 @@ def start_effort(host, v):
         diag.swallowed()
     host.go("overview")
     try:
-        host.toast(f"{name} is ready. Next: add the customer's documents in Documents.")
+        getattr(host, "next_status", host.toast)(f"{name} is ready. Next: add the customer's documents in Documents.")
     except Exception:
         pass
     return name

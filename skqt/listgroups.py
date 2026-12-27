@@ -102,9 +102,10 @@ def group_of(page, term):
     return page.groups.get(term)
 
 
-def arrange(page, terms, rows, show_all=True, q=""):
+def arrange(page, terms, rows, show_all=True, q="", also=()):
     """The rows in their groups: [None (a heading), term, ...]; page.heads {row: group}, page.groups {term: group}.
-    No draft read yet: the list as it was, no groups."""
+    No draft read yet: the list as it was, no groups. also: the draft's own terms shown when show_all is not (4.356.0:
+    those marked Author review with no meaning yet)."""
     from . import listsvol as VOL
     got = page.dl = state(page, rows)
     page.heads, page.groups = {}, {}
@@ -112,8 +113,8 @@ def arrange(page, terms, rows, show_all=True, q=""):
     if not got["drafts"]:
         return list(terms)
     import acrtypelists as TL
-    green = [] if getattr(page, "vol_pick", VOL.ALL) == VOL.NONE or not show_all else \
-        sorted((t for t in got["green"] if not q or q in t.casefold()), key=lambda t: TL.sort_key(t))
+    green = [] if getattr(page, "vol_pick", VOL.ALL) == VOL.NONE else \
+        sorted((t for t in got["green"] if (show_all or t in also) and (not q or q in t.casefold())), key=lambda t: TL.sort_key(t))
     red = [t for t in terms if t in got["red"]]
     plain = [t for t in terms if t not in got["red"]]
     out = []

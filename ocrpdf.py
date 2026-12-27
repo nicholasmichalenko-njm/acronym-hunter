@@ -213,9 +213,8 @@ def make(path, folder, lines_of=None, progress=None):
                     read[str(i + 1)] = _readings(lines, DPI)
         finally:
             pdf.close()
-    got = write(out, pages)
-    save_readings(out, read)
-    return got
+    save_readings(out, read)                              # 4.354.1: first, so a copy that is there always has its readings
+    return write(out, pages)
 
 
 # ------------------------------------------------------------------ 3.84.0: the reader's lines, kept for Verify

@@ -258,6 +258,9 @@ def page_now(h, key):
     import programs as PG
     from .mainwin import MainWindow
     from . import programsview as PV
+    import menufocus as MF
+    if key in MF.OFF:                                      # 4.355.0: a page turned off is not found either
+        return False
     if key not in getattr(h, "pages", {}) or h.blocked(key) is not None or key in RETIRED:
         return False
     if h.ws is None:

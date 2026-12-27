@@ -1,0 +1,29 @@
+# 4.356.0 (error E11): words the word list from SCOWL leaves out, added by hand to assets/spelling_words.txt by
+# tools/make_spelling_words.py. First the forms of common words that SCOWL lists with another spelling beside them,
+# then words of the trade. American spellings only: a British spelling stays a finding.
+was were been has had did is would shown shrank shrunk sank sprang sprung spun blew borne crept driest drier dug digging
+dreamt dwelt feet forbade getting gotten knelt leapt learnt quitting rebuilt ridding sawn sped spelt spilt spoilt stank
+striven strove strewn trod trodden wetting woke woken awoke awoken swelled among afterward downward downwards upward upwards inward inwards
+farther farthest online offline okay formatted untrusted unparalleled cafe cliche protege entree
+addenda antenna antennas antennae appendix appendices appendixes consortia criteria curricula dwarves foci formulae hooves
+loaves maxima memoranda minima nuclei optima phenomena radii scarves spectra stimuli strata symposia syntheses vertices
+vortices wolves inquiry inquiries conveyor conveyors advisor advisors minuscule propellant propellants licensor promisor
+kidnapped kidnapping diagrammed diagramming inputting outputting patrolled patrolling programmatic programmatically
+reprogram reprogrammed reprogramming replan replans replanned replanning resetting refitted refitting
+graphic analytic analytics lifecycle lifecycles timeframe timeframes roadmap roadmaps walkthrough walkthroughs signoff
+signoffs cutover cutovers teardown teardowns callout callouts lookahead standdown underrun underruns writeup writeups
+wrapup toolset toolsets testbed testbeds testbench codebase codebases frontend backend backends serverless subfolder
+subfolders config configs subtask subtasks subtier subtiers subfactor subfactors subelement subelements subcomponent
+subcomponents superset supersets rescope rescoped descope descoped derisk derisked derisking downselect downselected
+downselection rebaseline rebaselined rebaselining recalibrate recalibrated recalibrating recalibration recertify
+recertified requalify requalified requalification prequalified misconfigured misconfiguration misconfigurations
+offboard offboarding telework teleworking groundstation enterprisewide companywide multimission multivendor multicore
+multimode multiband multibeam multipath multispectral hyperspectral nonfederal nonflight testability manufacturability
+reusability solderability virtualized microservice microservices colocate colocated colocating colocation cyber
+cybersecurity codec codecs uncrewed postflight microgravity rotorcraft hovercraft spaceborne shipborne geospatial
+cleanroom cleanrooms crosslink crosslinks crosslinked smallsat smallsats cubesat cubesats nanosatellite nanosatellites deorbit deorbited
+deorbiting periapsis apoapsis lidar monopropellant pressurant pressurants cryocooler cryocoolers turbopump turbopumps
+heatsink heatsinks isogrid facesheet facesheets aeroshell aeroshells ablator ablators aerobraking aerocapture
+magnetorquer magnetorquers optomechanical optoelectronic beamforming beamwidth beamwidths boresight boresights boresighted
+sidelobe sidelobes backhaul baseband wideband ultrawideband antijam antispoofing antitamper bakeout outgas outgassing
+milliwatt milliwatts connectorized unpressurized uncalibrated prototyper prototypers onsite offsite

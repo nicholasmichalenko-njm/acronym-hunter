@@ -65,6 +65,10 @@ check("a Q&A file in Documents: the Overview says so", ov.questions.text() == "Q
 check("... and nothing read it by itself", not Q.get(rec(), ids[0]).get("answer"))
 ov.questions.btn.click(); app.processEvents()
 av = cp.answers
+was_rows = av.none.text()
+from skqt.doctypeui import type_box
+check("empty: it says where a document's kind is set, by the words the app has for it (4.356.0, D58)", "Details..." in was_rows and "Kind" in was_rows
+      and "Q&A" in [x.itemText(i) for x in [type_box("")] for i in range(x.count())] and "with the type Q&A" not in was_rows, was_rows)
 check("Open goes to the answers", w.stack.currentWidget() is cp and av.isVisibleTo(w) and not cp.table.isVisibleTo(w))
 check("the file is offered", cp.offer.isVisibleTo(w) and "Q&A Set 1.xlsx" in cp.offer.says.text(), cp.offer.says.text())
 cp.offer.read_btn.click(); app.processEvents()

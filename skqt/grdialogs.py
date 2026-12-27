@@ -222,8 +222,8 @@ HELP = """<h3>How Graphics Review works</h3>
 <li><b>Mark up</b>: pick a tool above the picture and draw. Drag a mark's edge to move it; hover for its trash can.</li>
 <li><b>Talk it through</b>: every mark has a thread in Comments. Post replies; press the thumbs-up to say you saw one.</li>
 <li><b>Resolve</b>: the Designer resolves a thread from its menu at the card's top right.</li>
-<li><b>Decide</b> with the three buttons above the picture. Your decision closes the picture for you only;
-Undo Decision is in the file's three-dot menu.</li>
+<li><b>Decide</b> with the three buttons above the picture. After that you can still reply to comments. To mark it up
+again, use Undo Decision in the file's three-dot menu.</li>
 <li><b>New versions</b>: Upload new version on the file's card. Earlier versions are locked; pick them in the version
 dropdown to look back.</li>
 <li><b>Check the last round</b>: comments still open on an earlier version show on the newest one. Whoever opened a

@@ -3,6 +3,8 @@ Volume, Title, Page limit, Copies, one row for each volume. The reader hands a t
 (each with "table" in its place), so the rows are put back together here from the Page limit heading.
 
 find(sentences) -> [("Page limit", "Volume I", "40 pages", "Volume: I; Title: Technical; Page limit: 40 pages", loc)]
+volumes(sentences) -> [("Deliverable", "Volume I", "Volume I: Technical", words, loc)], every volume of a table of
+volumes, or of the headings that name them (4.356.0, D56).
 "No limit" sets none. Where an empty cell has moved the columns, only a cell that says pages is taken, for the volume
 named before it. Rules only (No AI); standard library only; nothing leaves the PC."""
 import re
@@ -16,6 +18,8 @@ _LIMIT = re.compile(r"^(?:(?:not\s+(?:to\s+)?exceed|no\s+more\s+than|up\s+to|max
                     r"single-sided\s+|double-sided\s+)?(pages?|pgs?\.?))?(?:\s*(?:max(?:imum)?|or\s+(?:less|fewer)))?\s*\*?(?:\s*\([^)]*\))?$", re.I)
 _NONE = re.compile(r"^(?:no(?:ne|t\s+limited|t\s+applicable|\s+(?:page\s+)?limit(?:ation)?)\b.*|unlimited|n/?a|as\s+(?:needed|required)|-|\u2013|\u2014)$", re.I)
 _ROMAN = re.compile(r"^(?:vol(?:ume)?\.?\s*)?(viii|vii|vi|iv|v|iii|ii|i|[1-8])\b\s*[-\u2013\u2014:.]?\s*(.*)$", re.I)
+_TITLED = re.compile(r"^volume\s+(?:viii|vii|vi|iv|v|iii|ii|i|[1-8])\s*[-\u2013\u2014:.,(]\s*([A-Za-z][^:;]{2,70}?)\)?$", re.I)
+_OTHER = re.compile(r"\b(?:pages?|cop(?:y|ies)|electronic|limit(?:ed)?|unlimited|n/?a|none|not\s+applicable)\b", re.I)    # a cell that is no title
 MOST = 8                                         # columns looked for after the Page limit one
 
 
@@ -91,3 +95,47 @@ def _one(table):
 
 def find(sents):
     return [x for t in _tables(sents) for x in _one(t)]
+
+
+def _title(cell):
+    c = " ".join((cell or "").split())
+    return c if len(c) <= 70 and re.search(r"[A-Za-z]{3}", c) and not _OTHER.search(c) else ""
+
+
+def _named(table):
+    """A table's volumes in order, each with its title: the numbers run from the first one, so a count of copies is
+    never taken for a volume."""
+    cells = [" ".join((s.get("x") or "").split()) for s in table]
+    head = next((i for i, c in enumerate(cells[:MOST]) if re.search(r"\bvol(?:umes?|\.)?(?:\s|$)", c, re.I) and not _volume(c, False)), None)
+    got, start, last = [], 0 if head is None else head + 1, 0
+    keys = [SR.volume_key(f"Volume {k}") for k in range(1, 9)]
+    for i in range(start, len(cells)):
+        want = _volume(cells[i], head is not None)
+        k = keys.index(want) + 1 if want in keys else 0
+        plain = cells[i].isdigit()                       # "2" may be a count of copies: only the very next number is a volume
+        if not k or k <= last or plain and k != last + 1:
+            continue
+        m = _TITLED.match(cells[i])
+        after = cells[i + 1] if i + 1 < len(cells) and not _volume(cells[i + 1], True) else ""
+        title = m.group(1).strip() if m else _title(after)
+        if title or not plain:
+            last = k                                     # one with no title in its row is passed, and the rest still read
+        if title:
+            got.append((want, title, table[i].get("l", "")))
+    return got if len(got) > 1 else []
+
+
+def volumes(sents):
+    got = {}
+    for t in _tables(sents):
+        for vol, title, loc in _named(t):
+            got.setdefault(vol, (title, loc))
+    heads = {}
+    for s in sents or ():
+        m = _TITLED.match(" ".join((s.get("t") or "").split()))
+        if m:
+            heads.setdefault(SR.volume_key(s["t"]), (m.group(1).strip(), s.get("l", "")))
+    if len(heads) > 1:
+        for vol, x in heads.items():
+            got.setdefault(vol, x)
+    return [("Deliverable", vol, f"{vol}: {title}", f"{vol}: {title}", loc) for vol, (title, loc) in got.items()]

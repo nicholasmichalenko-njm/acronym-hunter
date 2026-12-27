@@ -412,7 +412,8 @@ class AcronymPage(QWidget):
     def _actions(self, terms):
         """3.76.0: two decisions (Add to effort list, Not a term), what the picture says, and the rest under More."""
         from . import acrpart as AP
-        r1 = QHBoxLayout(); r1.setSpacing(D.SPACE["s"])
+        from .adaptive import FlowLayout                     # 4.356.0 (D58, 12): a narrow card wraps its buttons, never cut
+        r1 = FlowLayout(spacing=D.SPACE["s"])
         r1.addWidget(D.button("Add to effort list", "primary", lambda: self.add(terms)))
         not_term = all((self.session.results[t].get("effort") == "Not a term" or self.session.results[t].get("excluded"))
                        for t in terms)

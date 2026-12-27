@@ -68,7 +68,10 @@ def fill(page, f, col, it, sug, fmt):
     c = f.sec = _List(); c.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); c.setMinimumContentsLength(18)
     c.setAccessibleName("Goes to section")
     now = secs[0] if secs else want
-    if not now:
+    submits = __import__("howsubmit").heading(title)         # 4.356.0 (D62 5): General Instructions is no section of ours
+    if not now and submits:
+        c.addItem("No section: it says how to submit", "")
+    elif not now:
         c.addItem(f"No section matches {_short(head)}" if head else "Not in a section yet", "")
     for o, lab in zip(M.outline, O.labels(M)):
         c.addItem("    " * (o.get("level", 1) - 1) + lab, lab)
@@ -91,7 +94,7 @@ def fill(page, f, col, it, sug, fmt):
         b.toggled.connect(lambda on, x=it: _keep(page, x, every=on))
         col.addWidget(b)
     if not now and head:
-        f.goes_add = _btn(f"Add {_short(title or num, 28)} as a New Section", _add_tip(M, it), lambda: add(page, it["id"]), lead=marked)
+        f.goes_add = _btn(f"Add {_short(title or num, 28)} as a New Section", _add_tip(M, it), lambda: add(page, it["id"]), lead=marked and not submits)
         col.addWidget(f.goes_add)
     if secs:
         f.show = _btn("Show in Matrix", "Its row in the compliance matrix", lambda: show_matrix(page, it["id"]))

@@ -22,8 +22,8 @@ single set holds with its Set, the other with a blank Set (every set). A name wi
 sets cannot be told apart by one Set cell, and still waits, kept in the app only. A Set a person typed on the tab is
 left as it is.
 
-Only the Global library is joined to the Global Standards: while an effort is open its own library is not written to
-its workbook (not built). Who made a change is the Windows user name, as the macros stamp it (B16).
+While an effort is open its own library is joined to its own set the same way, never to the Global Standards (4.354.1,
+error E21); effortstyles takes the set's styles on to the effort's workbook. Who made a change is the Windows user name, as the macros stamp it (B16).
 Rules only (No AI); nothing leaves the PC."""
 import getpass, hashlib, json, os
 
@@ -395,32 +395,41 @@ def _write_row(company, name, values, row=None, approve=False, draft=False, set_
     return new
 
 
+def _global_ids(config_dir):
+    """With an effort's own set open: the ids of the styles in the Global set it starts from. None on a Global set."""
+    if global_now():
+        return None
+    import effortset as ES
+    import templatelib as TL
+    with ES.as_set(ES.starts(config_dir, os.path.dirname(ES.active()))):
+        return {i["id"] for i in TL.Library(config_dir).items if i["kind"] == "style"}
+
+
 def apply(config_dir, lib, who=None, data=None):
     """Join the library and the Styles tab as plan says (the clashes and the waiting names are left for the person).
     Saves the standard when it changed (the workbook is written on the next tick). Returns the plan with counts."""
     import prodrules as PRL
     import stylelib as SL
     import templatelib as TL
-    if not global_now():
-        return {"effort": True}
     data = data or PRL.load(config_dir)
     c = data["company"]
     st = load(lib)
     p = plan(lib, c, st)
     changed = False
     first = not st.get("_joined")                           # the first join: a style only the app had is offered as a Draft
+    copied = _global_ids(config_dir) if first else None      # 4.354.1: in an effort, only one that came with its Global set
     with lib.transaction():
         for it, row in p["write"]:
             v = lib.values(it) or {}
             name = lib.base_of(it)
             if it["id"] in p["own"]:                         # 4.130.0: a set's own row
                 sn = p["own"][it["id"]]
-                new = _write_own(c, name, sn, v, draft=first and row is None)
+                new = _write_own(c, name, sn, v, draft=first and row is None and (copied is None or it["id"] in copied))
                 st[_key(name, sn)] = {"lib": it["id"], "row": sig(new)}
                 changed = True
                 continue
             want = p["set"].get(it["id"])
-            new = _write_row(c, name, v, row, draft=first and row is None, set_name=want)
+            new = _write_row(c, name, v, row, draft=first and row is None and (copied is None or it["id"] in copied), set_name=want)
             for x in lib.items:                              # the row now has the style's name: no version needs another
                 if x.get("family") == it.get("family"):
                     x.pop("tab_name", None)
@@ -437,7 +446,7 @@ def apply(config_dir, lib, who=None, data=None):
             v = dict(row["values"])
             v["_xml"] = SL._xml_for(row["name"], {}, v)
             v["_made"] = "tab"
-            it, _s = lib.add("style", row["name"], v, source=FROM_TAB, summary=TL._summary_style(v), who=_who(who))
+            it, _s = lib.add("style", row["name"], v, source=v.get("added") or FROM_TAB, summary=TL._summary_style(v), who=_who(who))
             st[row["name"].casefold()] = {"lib": it["id"], "row": sig(row["values"])}
         for name in p["remove"]:
             if isinstance(name, tuple):                      # a set's own row (4.130.0)
@@ -469,7 +478,7 @@ def answer(config_dir, lib, iid, choice, new_name=None, who=None):
     data = PRL.load(config_dir)
     c = data["company"]
     it = lib.get(iid)
-    if it is None or not global_now():
+    if it is None:
         return None, "missing"
     name = lib.base_of(it)
     tab = SK.tab(company=c)
@@ -554,7 +563,7 @@ def approve(config_dir, name, who=None):
     meta = c.setdefault("book_meta", {}).setdefault("Styles", {})
     held = meta.get("_held") or {}
     key = next((n for n in held if n.casefold() == str(name).casefold()), None)
-    if key is None or not global_now():
+    if key is None:
         return False
     import standardsbook as SB
     c.setdefault("style_defs", {})[key] = SB._unflat(held.pop(key))

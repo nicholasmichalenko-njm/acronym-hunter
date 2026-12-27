@@ -25,6 +25,7 @@ VERSION_WORDS = re.compile(
     r"(?<![a-z])(?:draft|final|updated?|conformed|clean|redline|copy)(?![a-z])|\(\d+\)|"
     r"\b\d{4}[-_.]\d{2}[-_.]\d{2}\b|\b\d{1,2}[-_.]\d{1,2}[-_.]\d{2,4}\b|"
     r"(?<![a-z])(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s_-]*\d{1,4}(?![a-z])", re.I)
+_LEADS = re.compile(r"\W*(?!draft[\s_-]+(?:rfp|rfq|solicitation)\b)(?:draft|copy|final|updated?|conformed|clean|redline)(?=[\s_-]+[a-z])[\s_-]+(?!v?\d)", re.I)
 PAGE_LIMIT = re.compile(r"\b(?:exceed|limit(?:ed)?|maximum|no more than|up to)\b[^.]{0,40}\b\d{1,3}\s*(?:-\s*)?pages?\b|"
                         r"\b\d{1,3}[- ]page (?:limit|maximum)\b", re.I)
 STRONG, POSSIBLE = 0.6, 0.3
@@ -87,7 +88,9 @@ def display_name(name, numbers=()):
         pat = number_pattern(n)
         if pat is not None:
             s = pat.sub(" ", s)
-    s = VERSION_WORDS.sub(" ", s)
+    s = re.sub(r"^\W*copy\s+(?:\(\d+\)\s+)?of\s+", "", s, flags=re.I)
+    first = _LEADS.match(s)                              # 4.356.0 (D58): Draft SOW, Copy Editing Guide: part of the name; Draft RFP is the release it came in
+    s = (first.group(0) if first else "") + VERSION_WORDS.sub(" ", s[first.end():] if first else s)
     s = re.sub(r"[_]+", " ", s)
     return " ".join(s.split()).strip(" -.") or os.path.basename(name or "")
 
@@ -642,10 +645,12 @@ class Library(PathsMixin, MarksMixin):
         """Documents whose role is only suggested (nobody confirmed it)."""
         return [d for d in self.all if (d.get("role_by") or {}).get("suggested", True)]
 
-    def search(self, query, docs=None, limit=200):
+    def search(self, query, docs=None, limit=200, more=None):
         """Every document (latest version) whose name, tags or text holds all the words: [(doc, hits)] with hits =
-        [(sentence index, sentence)] for up to 3 sentences that hold them all; name and tag matches first."""
-        words = [w for w in re.findall(r"[\w&-]+", (query or "").lower()) if w]
+        [(sentence index, sentence)] for up to 3 sentences that hold them all (docsearch.lines; more: {file: [words]}, what
+        Shred shows of a file); name and tag matches first."""
+        import docsearch as DS
+        words, more = [w for w in re.findall(r"[\w&-]+", (query or "").lower()) if w], DS.own(more, self.all)
         if not words:
             return []
         out = []
@@ -661,12 +666,7 @@ class Library(PathsMixin, MarksMixin):
                 if low is None:
                     sents = self.text(v)
                     low = _TEXTS[key] = [(x.get("x") or "") for x in sents]
-                for i, x in enumerate(low):
-                    xl = x.lower()
-                    if all(w in xl for w in words):
-                        hits.append((i, x))
-                        if len(hits) >= 3:
-                            break
+                hits = DS.lines(low, words, more.get(v.get("file", "")))
             if in_meta or hits:
                 out.append((d, hits, in_meta))
             if len(out) >= limit:

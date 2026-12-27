@@ -1,10 +1,23 @@
 """Builds assets\\spelling_words.txt (3.54.0) from the English Speller Database (SCOWL, Kevin Atkinson, US; permissive
 license in the file): data/scowl-pre.txt from github.com/en-wl/wordlist, American spellings, sizes up to 70, with their
-inflections. Reads the data file only: python tools/make_spelling_words.py <scowl-pre.txt> assets/spelling_words.txt"""
+inflections. Reads the data file only: python tools/make_spelling_words.py <scowl-pre.txt> assets/spelling_words.txt
+4.356.0: the words of tools/spelling_more.txt are added (what this reading of the data leaves out). With no data file the
+words are added to the list as it is: python tools/make_spelling_words.py --more assets/spelling_words.txt"""
 import os, re, sys
 
 src, dst = sys.argv[1], sys.argv[2]
 words = set()
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spelling_more.txt"), encoding="utf-8") as fh:
+    more = {w for line in fh if not line.startswith("#") for w in line.split()}
+if src == "--more":
+    with open(dst, encoding="utf-8") as fh:
+        text = fh.read()
+    head = [x for x in text.splitlines() if x.startswith("#")]
+    have = {x for x in text.splitlines() if x and not x.startswith("#")}
+    with open(dst, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(head + sorted(have | more)) + "\n")
+    print(len(have), "words,", len(more - have), "added")
+    raise SystemExit
 with open(src, encoding="utf-8") as fh:
     for line in fh:
         line = line.strip()
@@ -26,6 +39,7 @@ with open(src, encoding="utf-8") as fh:
         for w in cands:
             if w and w != "-" and re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w):
                 words.add(w.lower())
+words |= more
 check = ["program", "manager", "reliability", "validated", "engineers", "telemetry", "payload", "colour", "color"]
 print(len(words), [w for w in check if w not in words])
 with open(dst, "w", encoding="utf-8") as f:

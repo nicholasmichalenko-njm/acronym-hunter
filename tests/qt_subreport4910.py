@@ -62,8 +62,8 @@ pdf = make_pdf(os.path.join(pkg, "Volume I Technical.pdf"), PAGES)
 fp.add_volumes([v1, v2]); app.processEvents()
 check("with volumes: the bar, the volumes and the report show; the sentence is gone",
       not fp.none.isVisibleTo(w) and all(x.isVisibleTo(w) for x in (fp.top, fp.vcard, fp.rcard)) and fp.vols.rowCount() == 2)
-check("one main button, Check now, and Keywords... (MP1); Add volumes and Export are under More", fp.bar.main.text() == "Check now"
-      and [b.text() for b in fp.bar.visible_commands()] == ["Keywords...", "Check now"]
+check("one main button, Check now, alone on the bar (4.355.0: no Keywords...); Add volumes and Export are under More", fp.bar.main.text() == "Check now"
+      and [b.text() for b in fp.bar.visible_commands()] == ["Check now"]
       and [a.text() for a in fp.bar.more_menu.actions()] == ["Add volumes...", "Export the report..."] and not fp.bar.b_export.isVisibleTo(w))
 check("not checked yet says so", fp.asof.text() == "Not checked yet." and fp.tree.topLevelItemCount() == 0)
 fp.set_pdf(pdf, v1)

@@ -118,6 +118,7 @@ import threading
 import subprocess
 import imgops as IO   # 3.47.0: picture steps in NumPy, Pillow and our own imgcore (OpenCV only in the legacy edition)
 import wordparts as WPT   # 4.141.0 (WD1): letters inside a plain word are not the term
+import acrshapes as SHP   # 4.356.0: Isp, Ka-band, IPv6, p.m.
 import mixedcase as MXC   # 4.210.0: mixed-case terms (DoD, PoP, ConMon, DevSecOps)
 import pypdfium2 as pdfium        # Google PDFium (BSD-3 / Apache-2.0): PDF text, pictures, page images
 import pypdfium2.raw as _pdfium_raw
@@ -189,6 +190,7 @@ _FOLD = str.maketrans({
     "\u212a": "K",        # kelvin sign -> K
     "\u2212": "-", "\u2010": "-", "\u2011": "-", "\u2013": "-",   # minus, hyphens, en dash -> hyphen
     "\u00a0": " ", "\u202f": " ",                                  # non-breaking spaces -> space
+    **{c: None for c in "\u200b\u200c\u200d\u2060\ufeff\u00ad"},    # 4.356.0 (D57): marks that do not show
     "\ufb01": "fi", "\ufb02": "fl",                                # typographic ligatures
 })
 
@@ -1892,7 +1894,7 @@ def apply_client_overlay(findings, m):
 
 # 4.24.0: the scan's four further shapes
 BARE_UNITS = ("mAh", "mA", "mV", "mW", "kVA", "MVA", "kV", "kWh", "MWh", "GWh", "kW", "kHz", "MHz", "GHz", "THz", "dBm", "dBi",
-              "dBW", "dB", "pH", "kPa", "MPa", "GPa", "hPa", "mL", "kN", "kbps", "Mbps", "Gbps")
+              "dBW", "dB", "pH", "kPa", "MPa", "GPa", "hPa", "mL", "kN", "kbps", "Mbps", "Gbps") + SHP.MICRO
 DIGIT_TERMS = {"2G", "3G", "4G", "5G", "6G", "2D", "3D", "4D", "4K", "8K"}       # known names, whatever stands around them
 _UNIT_LETTERS = set("AVWKNJCFTGLMSH")        # 4A, 5V, 9G: a number and a unit written without the space
 _LABEL_WORDS = {"section", "appendix", "table", "figure", "option", "phase", "part", "item", "step", "annex", "attachment",
@@ -1942,10 +1944,7 @@ def build_matcher():
         "long_re": re.compile(r'(?<![\w/&.])(?<![A-Z0-9]-)([A-Z][A-Z0-9]{8,14}s?)(?![\w/&]|-[A-Z0-9])'),
         # Codes and designators kept whole: PCU-28V, MIL-STD-1553B, RS-422, PN 4521-003A, ST-200X, J1-P3, SN77X2
         "designator_re": re.compile(r'(?<![\w/-])((?:(?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?:(?:/[0-9][A-Z0-9]*|\.[0-9][A-Z0-9]*)(?:-[A-Z0-9]+)*)*)(?![\w/-])'),   # DN-A: KF-0207/51190/316 whole
-        # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
-        "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
-        # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, FedRAMP (PowerPoint, JavaScript: a piece too long)
-        "camel_re": re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4}|(?:[A-Z][a-z]{1,3}){1,3}[A-Z]{2,6})(?![\w-])'),   # and FedRAMP
+        "mixed_re": MXC.MIXED, "camel_re": MXC.CAMEL,     # DoD, ConMon (mixedcase)
         "unit_re": re.compile(r'(?<!\w)\d+(?:\.\d+)?\s*([a-zA-Z\u00b0\u03bc\u03a9\u00c5]{1,5}(?:/[a-zA-Z0-9\^]{1,4})?)(?!\w)'),
         "common_words": common_words(), "part_rules": WPT.rules(),     # 4.141.0 (WD1): Part of a word marks
         "symbol_defs": {}, "number_rx": __import__("docnumbers").pattern(),     # 4.275.0 (DN-A): numbers under a KF# rule
@@ -2220,6 +2219,7 @@ def match_chunks(findings, chunks, m):
         held = whole + J.hold(text, loc_label, m, in_caps_run, whole)    # 4.30.8: joined runs, settled when every file is matched
         held = __import__("unitpower").hold(text, loc_label, m, findings, __import__("docnumbers").hold(text, loc_label, m, findings, held + __import__("labelref").spans(text)))   # LB1; DN-A; UP-A
         in_held = lambda span: any(a < span[1] and span[0] < b for a, b in held)
+        held = held + SHP.record(findings, text, loc_label, m, in_held, record_candidate)    # 4.356.0 (D57)
 
         # Gate 1 & 2: Unified Database (Exclusions & Inclusions)
         if m['direct_pattern']:
@@ -2259,7 +2259,7 @@ def match_chunks(findings, chunks, m):
         # Gate 3: Heuristic Candidate Discovery (Items not in DB)
         joined_to = 0
         for match in m['acronym_re'].finditer(text):
-            if match.start(1) < joined_to or (held and in_held(match.span(1))) or match.span(1) in code_spans:   # DN-A: once a place
+            if match.start(1) < joined_to or (held and in_held(match.span(1))) or match.span(1) in code_spans or SHP.part_of_number(match.group(1), match.span(1), code_spans):   # DN-A: once a place
                 continue                                    # 4.30.8: inside a joined term already taken whole
             raw, joined_to = J.whole(text, match.start(1), match.group(1))
             if not raw or J.roman(text, match.start(1), raw):
@@ -2335,7 +2335,7 @@ def match_chunks(findings, chunks, m):
             ucand = match.group(1)
             if any(a <= match.start() < b for a, b in digit_spans):
                 continue   # 4.24.0: the G of 5G is not a unit
-            if in_code(match.span()) or any(a <= match.start() < b for a, b in code_spans):
+            if in_code(match.span()) or in_code(match.span(1)) or any(a <= match.start() < b for a, b in code_spans):
                 continue   # "28V" inside PCU-28V is part of a code, not a measurement; nor is the word after F-35 (4.23.3)
             if ucand in m['ocr_fixes']:
                 apply_ocr_fix(findings, ucand, m['ocr_fixes'][ucand], "Unit (Candidate)", loc_label, m['include_db'], m['exclude_db'])
@@ -2907,7 +2907,7 @@ def mark_heading_words(findings, m):
         wordlike = structure or low in common or (len(low) >= 7 and low.endswith(_ENGLISH_ENDINGS))   # list: 2-6 letters
         if (d.get("status") == "NEW CANDIDATE" and d.get("category") == "Acronym (Candidate)" and not d.get("in_db")
                 and term.isalpha() and len(term) >= 2 and wordlike
-                and (structure or d.get("caps_run", 0) >= d.get("count", 0) > 0)):
+                and (structure or low in SHP.EMPHASIS and not d.get("spelled") or d.get("caps_run", 0) >= d.get("count", 0) > 0)):
             d["excluded"] = True
             d["status"] = "EXCLUDED: heading word in capitals"
             d["selected_definition"] = "An ordinary word that only appears in all-capital headings"

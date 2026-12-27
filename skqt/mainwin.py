@@ -440,7 +440,7 @@ class MainWindow(QMainWindow):
             who = ws.locked_by or {}
             QMessageBox.information(self, "Effort open elsewhere", f"{name} is open in another window"
                                     + (f" ({who.get('user', '')} on {who.get('computer', '')})" if who else "")
-                                    + ". Close it there first: both editions work on the same files.")
+                                    + ". Close it there first: both windows would change the same files.")
             self.fill_efforts()
             return False
         self.ws, self.effort_name, self.effort_path = ws, name, info["path"]
@@ -620,6 +620,9 @@ class MainWindow(QMainWindow):
             __import__("skqt.watchauto", fromlist=["x"]).came_in(self, found)
         except Exception:
             diag.swallowed()
+        if found and found.get("missing"):          # 4.356.0 (D49): the app may have moved the file while the check ran
+            import watch as WA
+            found = WA.still_missing(found, self.watch_lib_rec()[0])
         self.watch_found = found
         self.watch_strip.show_found(found)
         try:                                        # 3.16.0: the Library shows the new files too, with Add and Ignore
@@ -1075,6 +1078,11 @@ class MainWindow(QMainWindow):
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
+        if step not in ("overview", "home", "library") and getattr(self, "_next_said", None):
+            if self.toaster.isVisible() and self.toaster.said == self._next_said:
+                self.toaster.hide()                  # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+            if self.statusBar().currentMessage() == self._next_said:
+                self.statusBar().clearMessage()      # 4.357.0: where a notice goes that a job's cover hid (offthread._hide_note)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         SP = __import__("skqt.setplace", fromlist=["x"])
         btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))
@@ -1184,6 +1192,11 @@ class MainWindow(QMainWindow):
     def status(self, text):
         self.statusBar().showMessage(text, 9000)
 
+    def next_status(self, text):
+        """4.356.0 (E18): a message that says what to do on Documents: it goes when a page after that one opens."""
+        self.toast(text)
+        self._next_said = text
+
     # 2.82.0: the running job in the status bar (TaskPanel calls these)
     def task_start(self, title):
         self.task.start(title)
@@ -1292,7 +1305,7 @@ class MainWindow(QMainWindow):
             __import__("skqt.macrotake", fromlist=["x"]).run(self)
 
     def closeEvent(self, e):
-        if not self.read_page.confirm_stop():         # 2.82.0: a read is running
+        if not self.read_page.confirm_stop() or not __import__("skqt.closing", fromlist=["x"]).may_stop_adding(self):   # 2.82.0: a read is running
             e.ignore()
             return
         self.keep_window()                            # 4.205.0 (WS1): opens as it was closed, on this PC
@@ -1301,12 +1314,7 @@ class MainWindow(QMainWindow):
             e.ignore()
             return
         self.close_effort(asked=True)
-        from .readpage import _ORPHANS
-        if _ORPHANS:                                  # stopped reads end after their current file; wait so none is cut off
-            self.hide()
-            for wk in list(_ORPHANS):
-                wk.wait(600000)
-        self.finish_background()
+        self.finish_background()                      # 4.354.1: a stopped read (readpage._ORPHANS) is one of them
         e.accept()
 
     def keep_window(self):
@@ -1317,26 +1325,5 @@ class MainWindow(QMainWindow):
             diag.swallowed()
 
     def finish_background(self, wait_ms=600000):
-        """3.14.3: before the window closes, every background job ends: Office PDF copies stop at once (the Office they
-        started is ended and no half-made copy is kept); other jobs are asked to stop and waited for, so none is cut off
-        mid-file and Stationkeeper never ends with a job still running. Returns how many were running."""
-        import gc
-        from PySide6.QtCore import QThread
-        running = []
-        for o in gc.get_objects():
-            try:
-                if isinstance(o, QThread) and o.isRunning():
-                    running.append(o)
-            except Exception:
-                pass
-        if not running:
-            return 0
-        self.hide()
-        for t in running:
-            if hasattr(t, "stop_asked"):
-                t.stop_asked = True
-            t.requestInterruption()
-        for t in running:
-            t.wait(wait_ms)
-        diag.activity("background_jobs_finished_at_close", n=len(running))
-        return len(running)
+        """3.14.3: before the window closes, every background job ends (4.354.1: skqt/closing). Returns how many ran."""
+        return __import__("skqt.closing", fromlist=["x"]).finish(self, wait_ms)

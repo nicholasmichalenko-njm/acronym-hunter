@@ -122,9 +122,9 @@ w.go("finalcheck"); app.processEvents()
 check("the old key finalcheck opens Submission Check under Submit", w.stack.currentWidget() is w.finalcheck_page
       and lit() == "Submission Check" and w.step_btns["deliverables"].isChecked())
 fc = w.finalcheck_page
-check("Submission Check's bar has Keywords...", fc.b_keywords in fc.bar.commands and len(fc.bar.commands) <= 5)
-fc.b_keywords.click(); app.processEvents()
-check("... which opens Keywords, lighting Submission Check", w.stack.currentWidget() is w.keywords_page and lit() == "Submission Check"
+check("Submission Check's bar has no Keywords... (4.355.0, LU-5: out of sight)", "Keywords..." not in [b.text() for b in fc.bar.commands] and len(fc.bar.commands) <= 5)
+w.go("keywords"); app.processEvents()
+check("... and its page, opened from code, lights Submission Check", w.stack.currentWidget() is w.keywords_page and lit() == "Submission Check"
       and w.page_title.text() == "Keywords", (lit(), w.page_title.text()))
 w.go("qa"); app.processEvents()
 check("a report line's page is a tab after Submission Check while open (DETAIL)",
@@ -137,8 +137,8 @@ check("Submit is no pillar: it opens on Deliverables each time", lit() == "Deliv
 
 if TE:
     w.rail_go("techedit"); app.processEvents()
-    check("Technical Editing is one entry: Copy Review, Style Sheet, Readability as tabs",
-          tabs() == ["Copy Review", "Style Sheet", "Readability"] and lit() == "Copy Review" and w.page_title.text() == "Technical Editing"
+    check("Technical Editing is one entry: Copy Review, Style Sheet, Readability, Facts and Numbers as tabs",
+          tabs() == ["Copy Review", "Style Sheet", "Readability", "Facts and Numbers"] and lit() == "Copy Review" and w.page_title.text() == "Technical Editing"
           and w.step_btns["techedit"].isChecked() and not {"stylesheet", "readability"} & set(w.step_btns), (tabs(), w.page_title.text()))
     w.go("readability"); app.processEvents()
     check("... the old key readability opens its tab", lit() == "Readability" and w.step_btns["techedit"].isChecked())

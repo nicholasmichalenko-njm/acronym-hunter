@@ -158,7 +158,7 @@ wait(lambda: not RP._ORPHANS)
 app.processEvents()
 check("the thrown-away read writes nothing", w.effort_name == "Osprey" and w.review is None and len(C.Matrix(out).load().items) == n_before)
 src = open(os.path.join(A.BASE_DIR, "skqt", "mainwin.py"), encoding="utf-8").read()
-check("closing the window during a read asks, then waits for it", "self.read_page.confirm_stop()" in src and "wk.wait(" in src)
+check("closing the window during a read asks, then waits for it", "self.read_page.confirm_stop()" in src and "self.finish_background()" in src)   # 4.354.1: qt_closeread43541 closes one
 # 3.14.3: closing ends every background job first (an Office PDF copy stops at once; nothing runs on after the window)
 from PySide6.QtCore import QThread
 class StandIn(QThread):

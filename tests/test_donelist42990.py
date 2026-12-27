@@ -124,4 +124,11 @@ DL.leave_out(w, "matrix", "leads", True)
 check("a line left out is kept with the effort", DL.left_out(w) == {"matrix": ["leads"]})
 DL.leave_out(w, "matrix", "leads", False)
 check("and put back", DL.left_out(w) == {})
+# 4.356.0 (E18): two answers given and no line finished yet: the line says so, not only 0 of 3
+import draftread as DR
+import standboard as SB
+s = DL.status("documents", {"typed": {"left": 3, "total": 4}, "changes": {"left": 4, "total": 5}}, WR.Record(WS()))
+check("answers given count before a line is finished", s["says"] == "In progress: 0 of 3 done, 2 answered so far" and SB.says_of(s).startswith("0 of 3 done, 2 answered so far."), (s["says"], SB.says_of(s)))
+said = DR.said(WS(), {"label": "Draft 1", "volume": "Volume I", "at": "2026-12-26T10:00"}, finds=71)
+check("the count after a reading is the draft's own", said.endswith("71 finds to decide in this draft are on Decide."), said)
 print(f"{sum(checks)}/{len(checks)}"); sys.exit(0 if all(checks) else 1)

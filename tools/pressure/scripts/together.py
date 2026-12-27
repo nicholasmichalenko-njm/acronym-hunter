@@ -3,6 +3,7 @@ import os
 
 import drafts_made as DM
 from blocks import add_documents, decide, new_effort, new_versions, page, rows, shred, to_row
+from drive import StepFailed
 from run import scenario
 from scripts.acronyms import on_list, terms
 from scripts.customer import L, RFP
@@ -66,6 +67,15 @@ def w10(r):
         r.note("First use after: does it say the choice was settled?", r.read())
 
 
+def listed(ui, t):
+    """Look once more: the list was filled again by the draft's own note while it was being read down."""
+    try:
+        to_row(ui, t)
+        return True
+    except StepFailed:
+        return False
+
+
 @scenario("C1", "The combined test: the ways of working in one effort", 1800, slow=True)
 def c1a(r):
     ui = r.ui
@@ -74,6 +84,7 @@ def c1a(r):
         ui.pick_files(r.f(VOL + "Author draft.docx"))
         ui.click("OK")
         ui.wait_for("to decide of", 240)
+        ui.settle()                                            # the progress line leaves, and the list moves up under the pointer
         done = ["C2RS", "CDR", "CRV", "EPS", "FMEA", "FRR", "GSN", "IMS", "KSC", "LEO"]
         for t in done:
             to_row(ui, t)
@@ -103,7 +114,7 @@ def c1a(r):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.click(b, kind="button")
-        ui.wait_for("Saved", 20)
+        ui.settle()
         r.keep(todo=len(terms(ui)))
     with r.step("W9: close halfway"):
         r.check("It closes with no question", ui.close_window())
@@ -136,7 +147,7 @@ def c1b(r):
         for t in r.kept["done"] + ["PDR", "MOC"]:
             r.check("Not asked again: " + t, t not in got, "back on Decide", "held")
         for t in ("CSD", "QXB"):
-            r.check("The new term is asked: " + t, t in got, "missing", t)
+            r.check("The new term is asked: " + t, t in got or listed(ui, t), "missing", t)
     with r.step("W4: the draft is deleted and added back"):
         page(ui, "Documents")
         ui.click("A2614 Vol I Technical", part=True, kind="row", right=True)

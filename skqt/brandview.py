@@ -324,7 +324,7 @@ class EffortBanner(QFrame):
         if "stages" in aside:
             self.stage_hex = ""
         self.all_ov.setVisible("alloverviews" not in aside)
-        for k, key in (("themes", "winthemes"), ("truth", "truth")):
+        for k, key in (("themes", "winthemes"), ("truth", "truthstrip")):
             for tg in (self.toggles, self.c_toggles):          # 3.71.0: the condensed line's copies too
                 if k in tg:
                     tg[k].setVisible(key not in aside)

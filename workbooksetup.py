@@ -26,7 +26,7 @@ TAGS = (("heading", "Heading"), ("guidance", "Guidance"), ("source", "Source"), 
 TAG = dict(TAGS)
 ROLE_TAG = {"section_number": "heading", "section_name": "heading", "reference": "source", "reference_l": "source",
             "reference_m": "source", "requirement": "rfp", "requirement_l": "rfp", "requirement_m": "rfp", "support": "support",
-            "guidance": "guidance", "authors": "skip", "lm": "skip", "ignore": "skip"}
+            "guidance": "guidance", "authors": "skip", "lm": "skip", "volume": "skip", "level": "skip", "ignore": "skip"}
 ORDER = ("heading", "guidance", "source", "rfp", "support", "authors")
 STYLES = {"guidance": "SK PM Direction", "source": "SK Source", "rfp": "SK RFP Requirement", "support": "SK RFP Support",
           "authors": "SK Setup Note"}

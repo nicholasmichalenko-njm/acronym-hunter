@@ -83,6 +83,7 @@ NOT_DOCUMENTS = (".tmp", ".lnk", ".ini", ".db", ".url", ".skeffort", ".skpkg", "
 
 
 APP_DATA = "Stationkeeper Data"   # 4.30.3: what the app publishes for the Word macros (effortdata.FOLDER) is never a document
+APP_FOLDERS = (APP_DATA, __import__("matrixhistory").FOLDER)     # 4.356.0 (D58, 7): nor are the dated copies kept of the matrix
 
 
 def app_data_docs(lib):
@@ -90,7 +91,8 @@ def app_data_docs(lib):
     and dictionary under Stationkeeper Data), added by mistake before 4.30.3. 4.329.1: only what is in the effort's own
     Stationkeeper Data folder, beside its list. Programs and Quick work are kept inside a folder of that name, so
     every program document was taken for the app's, dropped, and added again as the customer's."""
-    pub = _key(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(lib.folder))), APP_DATA)) + os.sep
+    home = os.path.dirname(os.path.dirname(os.path.abspath(lib.folder)))
+    pub = tuple(_key(os.path.join(home, n)) + os.sep for n in APP_FOLDERS)
 
     def own(v):
         return bool(v.get("path")) and _key(v["path"]).startswith(pub)
@@ -144,7 +146,7 @@ def walk(folder, data_dir="", skip=(), any_kind=False, not_in=()):
     skip_dirs = ({_key(data_dir)} if data_dir else set()) | {_key(x) for x in skip if x}
     own = {_key(x) for x in not_in if x}
     for root, dirs, files in os.walk(folder):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and _key(os.path.join(root, d)) not in skip_dirs and d != APP_DATA
+        dirs[:] = [d for d in dirs if not d.startswith(".") and _key(os.path.join(root, d)) not in skip_dirs and d not in APP_FOLDERS
                    and not d.endswith((" - app data", "- readable copy (Stationkeeper)")) and "readable copy" not in d.lower()]
         if _key(root) in own:
             continue
@@ -281,6 +283,24 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
     st["last"] = _now()
     save(data_dir, st)
     return out
+
+
+def still_missing(found, lib):
+    """4.356.0 (open item D49): what a check found, with "missing" looked at once more against the documents as they are
+    now (lib, just loaded). The check runs beside the add: a file the app moved to its own folder meanwhile was read as
+    gone, and stayed so on the screen until the next check."""
+    if not found or not found.get("missing"):
+        return found
+    left = []
+    for d, v, p in found["missing"]:
+        now = lib.doc(d["id"])
+        if not now or not now["versions"] or now.get("withdrawn") or now["versions"][-1].get("missing_kept"):
+            continue
+        last = now["versions"][-1]
+        if _key(p) in [_key(q) for q in (lib.path_of(last), last.get("source")) if q] and not os.path.isfile(p):
+            left.append((d, v, p))
+    found["missing"] = left
+    return found
 
 
 def set_aside(data_dir, paths):

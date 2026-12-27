@@ -93,18 +93,19 @@ def clear(layout):
 
 
 def readable(color, bg=None):
-    """A person's color as words on the dark panels: the same hue, lifted toward white until it reads (WCAG AA 4.5)
-    on bg (the thread card by default). Marks on the picture keep the color itself."""
+    """A person's color as words on a panel: the same hue, lifted toward white on a dark panel, or toward black on a light
+    one (4.356.0, open item D58), until it reads (WCAG AA 4.5) on bg (the thread card by default). Marks on the picture keep the color itself."""
     from skqt.design import contrast
     bg = bg or TOKENS["surface2"]
     h = color.lstrip("#")
     rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
-    out = "#%02x%02x%02x" % tuple(rgb)
+    out, to = "#%02x%02x%02x" % tuple(rgb), 255 if contrast("#ffffff", bg) >= contrast("#000000", bg) else 0
+    also = TOKENS["surface"] if (contrast("#ffffff", TOKENS["surface"]) >= 4.5) == (to == 255) else bg
     for step in range(10):
-        if contrast(out, bg) >= 4.5 and contrast(out, TOKENS["surface"]) >= 4.5:
+        if contrast(out, bg) >= 4.5 and contrast(out, also) >= 4.5:
             return out
         k = (step + 1) / 10
-        out = "#%02x%02x%02x" % tuple(round(c + (255 - c) * k) for c in rgb)
+        out = "#%02x%02x%02x" % tuple(round(c + (to - c) * k) for c in rgb)
     return out
 
 
