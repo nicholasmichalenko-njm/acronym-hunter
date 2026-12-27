@@ -107,7 +107,7 @@ w2 = window()
 w2.open_effort("Heron")
 cc = w2.review.item(c["id"])
 check("the next opening puts the unsaved change back and saves it", cc.get("decision") == "Keep" and not w2.review.M.pending
-      and "put back" in w2.statusBar().currentMessage(), (cc.get("decision"), w2.statusBar().currentMessage()))
+      and "put back" in w2.toaster.said, (cc.get("decision"), w2.toaster.said))
 # restore points
 pts = w2.safety.points()
 kinds = {p["kind"] for p in pts}
