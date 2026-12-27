@@ -3,7 +3,7 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 
 WHATS_NEW = {
     "4.354.1": ["A style you change or capture for an effort reaches that effort's standards workbook, so the Word macros use it. A style captured in Word opens on the Styles page like any other, and says it was added from Macro.",
-                "Closing Stationkeeper while it reads a document ends the program at once. Nothing opens by itself later, and the next start is a normal one.",
+                "Closing Stationkeeper while it reads a document ends the program at once. Nothing opens by itself later, and the next start is a normal one. A very large Excel file also reads much faster.",
                 "A damaged PDF in Reviewer Markups or Redlining is named, with the reason. It is no longer added to Documents, and Stationkeeper stays open.",
                 "The copy Strip Setup makes no longer carries the author, the title, the company or the name of the last person who saved it.",
                 "With Stationkeeper Macros 1.70.0: the font checks in Word, PowerPoint and Excel use your Fonts allowed list, and Metadata Clean Copy never replaces an earlier clean copy."],

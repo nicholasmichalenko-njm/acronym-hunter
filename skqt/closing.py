@@ -13,7 +13,7 @@ import gc
 import os
 import threading
 
-from PySide6.QtCore import QThread
+from PySide6.QtCore import QThread, QTimer
 
 import diag
 
@@ -56,20 +56,39 @@ def done(win):
     return bool(getattr(win, "closed_for_good", False))
 
 
-def may_stop_adding(win, answer=None):
-    """Before the window closes while files the person picked are read to be added. True to go on. answer: tests."""
+def may_stop_adding(win, ask=None):
+    """Before the window closes while files the person picked are read to be added. True to go on. ask: tests."""
     page = getattr(win, "library_page", None)
     w = getattr(page, "worker", None)
     if w is None or not getattr(w, "reads", False) or not w.isRunning() or getattr(page, "_land_auto", False):
         return True                                       # nothing is read, or the watch found it: it finds it again
-    if answer is None:
+    if ask is None:
         if os.environ.get("AH_TEST"):
             return True
-        from PySide6.QtWidgets import QMessageBox
-        answer = QMessageBox.question(win, "Documents are being read", "The documents you picked are still being read.\n\nClose "
-                                      "Stationkeeper anyway? They are not added; add them again next time.",
-                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
-    return bool(answer)
+        ask = lambda: _ask_adding(win)  # noqa: E731
+    win.close_held = held = []                            # a reading that ends now waits, so no window opens over the question
+    try:
+        return bool(ask())
+    finally:
+        win.close_held = None
+        for go_on in held:                                # after a Yes too: once the window has closed it does nothing (done)
+            QTimer.singleShot(0, go_on)
+
+
+def _ask_adding(win):
+    from PySide6.QtWidgets import QMessageBox
+    return QMessageBox.question(win, "Documents are being read", "The documents you picked are still being read.\n\nClose "
+                                "Stationkeeper anyway? They are not added; add them again next time.",
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+
+
+def hold(win, go_on):
+    """True when the question about closing is on the screen: go_on() runs once it is answered."""
+    held = getattr(win, "close_held", None)
+    if held is None:
+        return False
+    held.append(go_on)
+    return True
 
 
 def finish(win, wait_ms=600000):

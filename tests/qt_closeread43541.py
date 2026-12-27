@@ -130,6 +130,40 @@ SF._write(A.SANDBOX_DIR, other)
 SF.ended(A.SANDBOX_DIR)
 check("the end of one program is not written over another's start", SF._read(A.SANDBOX_DIR)["clean"] is False)
 
+# ---- the reading ends while the question about closing is up: the Add Documents window waits for the answer
+from skqt import closing as CL
+w = fresh("Merlin")
+w.go("library")
+page = w.library_page
+gate = threading.Event()
+DI.read = lambda p: (inside.set(), gate.wait(60), DV.snapshot(os.path.basename(p), [("p.1", "The contractor shall report.")]))[-1]
+page.add([paper("Merlin note.txt")]); wait(inside.is_set)
+seen = {}
+
+
+def no():
+    gate.set(); wait(lambda: False, 2.0)                  # the reading ends now, with the question on the screen
+    seen["over it"] = list(opened)
+    return False
+
+
+check("No keeps the window open", CL.may_stop_adding(w, ask=no) is False)
+check("nothing opens over the question", seen["over it"] == [], seen)
+check("after No the Add Documents window comes, once", wait(lambda: opened, 10) and len(opened) == 1, opened)
+DI.read = read
+
+# ---- one big sheet: the lines after each line are not gone through again for every line of it
+import compliance as C
+
+
+def rows(n):
+    text = "\n".join(f"3.{i % 40 + 1} The contractor shall keep ground station {i} on the air." for i in range(n))
+    t = time.process_time(); got = C.read_items([("Sheet1", text)], "Kestrel matrix.xlsx"); return time.process_time() - t, len(got)
+
+
+(t1, _n1), (t2, n2) = rows(15000), rows(60000)
+check("four times the rows take about four times as long, not sixteen", n2 >= 60000 and t2 < 8 * t1, (round(t1, 2), round(t2, 2), n2))
+
 # ---- Stop, and a read that ends by itself, as before
 res = []
 j = JobWorker(lambda _p, _s: 7, reads=True); j.done.connect(res.append); j.start(); wait(lambda: res)

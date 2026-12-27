@@ -24,7 +24,7 @@ from . import design as D
 from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
-from .closing import done
+from .closing import done, hold
 from .progress import JobWorker, TaskPanel
 from counted import s as _pl
 from saydate import day as say_day
@@ -913,6 +913,8 @@ class LibraryPage(QWidget):
 
     def _planned(self, res):
         """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
+        if hold(self.host, lambda: self._planned(res)):   # 4.354.1: the question about closing is on the screen
+            return
         self.worker = PR.let_go(self.worker)
         if done(self.host):                               # 4.354.1 (error E20): the window has closed: nothing opens
             return
