@@ -65,6 +65,7 @@ for name, vol, text in (("one.docx", "Volume I", (ONE, "Dana Whitfield leads. We
 lib.save()
 pg.refresh(); app.processEvents()
 check("an empty wall with drafts: they can be checked", pg.check_card.isVisibleTo(pg))
+check("nothing found yet: no empty list, and nothing to call right", not pg.found.isVisibleTo(pg) and not pg.right_btn.isVisibleTo(pg))
 pg.check(); settle(pg)
 box = pg.finds.pairs_box
 check("two pairs, side by side", box.isVisibleTo(pg) and len(pg.finds.pairs) == 2, pg.finds.pairs)

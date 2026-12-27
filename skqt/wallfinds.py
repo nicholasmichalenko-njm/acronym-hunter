@@ -284,4 +284,4 @@ class Finds(QObject):
     @staticmethod
     def read_words(got):
         n, m = len(got["files"]), got["pictures"]
-        return f"{n} other file{_pl(n)} and {m} picture{_pl(m)} read."
+        return " and ".join([f"{n} other file{_pl(n)}"] * bool(n) + [f"{m} picture{_pl(m)}"] * bool(m)).capitalize() + " read." if n or m else ""

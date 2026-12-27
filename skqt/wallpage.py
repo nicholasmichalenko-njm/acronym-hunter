@@ -89,7 +89,8 @@ class WallPage(QWidget):
         self.look.cellDoubleClicked.connect(lambda k, _c: self.open_look(k))
         self.check_card.add(self.finds.files_box)
         frow = QHBoxLayout()
-        frow.addWidget(D.button("Right as written", "ghost", lambda: self.ignore(), "Leave the selected findings out of the next check"))
+        self.right_btn = D.button("Right as written", "ghost", lambda: self.ignore(), "Leave the selected findings out of the next check")
+        frow.addWidget(self.right_btn)
         frow.addStretch(1)
         self.check_card.body.addLayout(frow)
         v.addWidget(self.check_card)
@@ -338,7 +339,8 @@ class WallPage(QWidget):
                         it.setForeground(D.color(tone))
                     t.setItem(k, c, it)
             t.resizeRowsToContents()
-        self.look_box.setVisible(bool(look))
+        self.found.setVisible(bool(sure)); self.look_box.setVisible(bool(look))          # each group shows only when it has something
+        self.right_btn.setVisible(bool(sure or look or self.finds.rows()))
         self.summary.setText(self.said(len(sure), len(look), got, len(self.finds.pairs), self.finds.rows(), self.finds.more, self.finds.busy()))
 
     @staticmethod

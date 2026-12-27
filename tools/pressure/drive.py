@@ -610,8 +610,14 @@ class Ui:
                 w = hit[1] if hit else (top.childAt(top.rect().center()) or top)
                 p = hit[2] if hit else w.rect().center()
                 for _ in range(abs(turns)):
-                    self.app.sendEvent(w, QWheelEvent(QPointF(p), QPointF(w.mapToGlobal(p)), QPoint(), QPoint(0, -120 if turns > 0 else 120),
-                                                      Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+                    at, to = w.mapToGlobal(p), w
+                    while to is not None:            # as with a real wheel: what does not scroll hands it to what holds it
+                        ev = QWheelEvent(QPointF(to.mapFromGlobal(at)), QPointF(at), QPoint(), QPoint(0, -120 if turns > 0 else 120),
+                                         Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
+                        ev.ignore()
+                        if self.app.sendEvent(to, ev) and ev.isAccepted() or to.isWindow():
+                            break
+                        to = to.parentWidget()
             self.ask(run)
         self._step("scroll", str(turns), go)
 

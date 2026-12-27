@@ -1450,5 +1450,29 @@
     "why": "menu entry that compares two redline versions (verb)"
    }
   ]
+ },
+ "factfiles.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
+ },
+ "factpairs.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
+ },
+ "skqt/wallfinds.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
  }
 }

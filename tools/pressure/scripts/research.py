@@ -18,7 +18,6 @@ V2 = "A2614 Vol II Management - Red team.docx"
 V3 = "A2614 Vol III Past Performance - Gold team.docx"
 V5 = "A2614 Vol V Contract Documentation - draft.docx"
 FINAL = "_VolI.pdf"
-WALL = "Wall of Truth"
 BESIDE = "Stress - 340 page"
 
 
@@ -70,13 +69,25 @@ def report(r):
     return got
 
 
-def aside_pages(r):
-    """Wall of Truth and Color Reviews were taken off the menu on purpose (2026-11-05). They are tried with them shown."""
+def facts(r):
+    """The Facts and Numbers tab (4.355.0; the Wall of Truth page set aside before it)."""
+    page(r.ui, "Facts and Numbers")
+    r.ui.settle()
+
+
+def check_facts(r, over):
+    """Check the drafts, to its end; the line, the pairs and every row of the lists named."""
     ui = r.ui
-    page(ui, "Settings")
-    ui.click("Roles", kind="row", part=True)
-    ui.click("Show the pages set aside for now", part=True)
+    ui.click("Check the drafts", kind="button")
     ui.settle()
+    ui.wait_for("still being read", 120, gone=True)
+    ui.settle()
+    got = r.read()
+    for on in over:
+        ui.wheel(12, "Check the drafts")              # the lists are under the wall, down the page
+        if on in rows(ui):
+            got += " | " + " | ".join(every_row(ui, on))
+    return got
 
 
 def truth(r, what, value, beside="", never="", kind="Number"):
@@ -224,17 +235,12 @@ def w15(r):
         r.note("Found on Documents", got)
         for f in ("A2614 Vol II Management", "Resume - Dana Whitfield", "Program office chart"):
             r.check("Found: " + f, f in got, got, f)
-    with r.step("The name is changed on the Wall of Truth, a page set aside today"):
-        aside_pages(r)
-        page(ui, "Drafts")
-        ui.click(WALL, kind="tab")
-        ui.settle()
+    with r.step("The name is changed on Facts and Numbers"):
+        facts(r)
         r.note("The wall, empty", r.read())
         truth(r, "Program Manager", new, never=old, kind="Name")
         r.note("The wall", r.read())
-        ui.click("Check the drafts", kind="button")
-        ui.settle()
-        got = all_words(r)
+        got = check_facts(r, ("Volume II", "Program office chart"))
         r.note("What it found", got)
         r.check("The new sentence and the new table's row are listed", "leads the program office" in got and "Program Manager " + old in got, got, "both")
         r.check("The resume is listed", "Resume - Dana" in got, got, "the resume file")
@@ -252,18 +258,16 @@ def w16(r):
         in_volume(r, one, "Volume I:")
         in_volume(r, two, "Volume II:")
     with r.step("The app says so with no fact set by anyone"):
-        got = report(r)
+        facts(r)
+        got = check_facts(r, ())
+        r.note("What it says", got)
         r.check("The two counts are shown together", "3 ground station sites" in got and "4 ground station sites" in got, got, "both sentences, side by side")
-    with r.step("With the fact on the Wall of Truth, a page set aside today"):
-        aside_pages(r)
-        page(ui, "Drafts")
-        ui.click(WALL, kind="tab")
-        truth(r, "Ground station sites", "3", beside="ground station sites")
-        ui.click("Check the drafts", kind="button")
+    with r.step("Use This puts Volume I's 3 on the wall"):
+        ui.click("Use This", kind="button")
         ui.settle()
-        got = all_words(r)
+        got = all_words(r, "Volume II")
         r.note("What it found", got)
-        r.check("Volume II's 4 is found", "4 ground station sites" in got and "Vol II" in got, got, "4 beside ground station sites, Volume II", "Wall of Truth key")
+        r.check("Volume II's 4 is found", "4 ground station sites" in got and "Volume II" in got, got, "4 beside ground station sites, Volume II", "Wall of Truth key")
         r.check("Volume I's 3 is not called wrong", "has 3 ground station sites" not in got, got, "only the wrong one")
 
 
