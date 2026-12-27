@@ -214,6 +214,7 @@ class EffortListPage(QWidget):
         from . import acrtag as TG, listsvol as VOL
         VOL.counts(self, rows)                              # 4.213.0 (AM4, C34)
         rev = AR.marked(PDP.ws_of(self.host))                     # 4.168.3 (AR1): the terms marked Author review
+        asked = __import__("acrlater").asked(self.session) if st == REVIEW else ()     # 4.356.0 (D58, 16): marked with no meaning yet
         tabd = LM.table_diffs(self) if st == LM.TABLEDIFF else {}   # T9: each volume's own Acronyms table
         if st == LM.TABLEDIFF:
             st, flagged = FLAGGED, set(tabd)
@@ -244,10 +245,11 @@ class EffortListPage(QWidget):
         import acrtypelists as ALT                          # 4.227.0: the exported list's own A to Z, never the plain one
         self.terms.sort(key=lambda t: ALT.sort_key(t, rows[t].get("Definition", "")))
         from . import listgroups as LG                      # 4.230.0 (DL1; DL-Q5): three groups with counts
-        self.slots = LG.arrange(self, self.terms, rows, q=q, show_all=plain_show and not kind and use == 0
+        self.slots = LG.arrange(self, self.terms, rows, q=q, also=asked, show_all=plain_show and not kind and use == 0
                                 and self.f_found.currentIndex() == 0 and not (getattr(self, "doc_box", None) and self.doc_box.currentData()))
         self.table.clearSpans()
-        self.empty.setVisible(not rows); self.table.setVisible(bool(rows)); self.split.setVisible(bool(rows))
+        some = bool(rows or self.slots)                     # 4.356.0 (D58, 3): a draft's finds show with nothing added yet
+        self.empty.setVisible(not some); self.table.setVisible(some); self.split.setVisible(some)
         self.terms = [t for t in self.slots if t is not None and t in rows]     # the listed terms, as shown
         self.table.setRowCount(len(self.slots))
         for i, t in enumerate(self.slots):

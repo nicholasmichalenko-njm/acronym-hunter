@@ -95,6 +95,7 @@ def install(page):
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
     from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
     page.show_box.addItem(f"Show: {DOUBT}", DOUBT)        # 4.350.0 (HP-D): the terms with a place held, hardest first
+    page.show_box.addItem(f"Show: {ASKED}", ASKED)        # 4.356.0 (D58, 16): marked for its author, a meaning or not
     page.show_box.addItem(f"Show: {CAPS}", CAPS)          # SF9 (4.167.4): ordinary words in capitals, to mark at once
     page.show_box.addItem(f"Show: {LEFT}", LEFT)          # 4.168.2 (LO2): the terms left out always, in place
     page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
@@ -210,6 +211,7 @@ def fill_counts(page):
 
 CAPS = "Ordinary words in capitals"
 DOUBT = "Doubtful"                                      # 4.350.0 (HP-D; his card 2026-12-24: "A Doubtful filter, hardest first")
+ASKED = "Author review"
 LEFT = "Excluded"                                       # 4.192.0 (EL3, design 4): was Left out always
 
 
@@ -225,6 +227,17 @@ def excluded_terms(s):
         if d.get("skipped_always") or d.get("excluded_here") or d.get("excluded_listed"):
             out.append(t)
     return out
+
+
+def for_author(page):
+    """4.356.0 (D58, 16): every term marked for its author: still to decide with no meaning yet, or on the list."""
+    import acrlater as LT, acrreview as AR
+    s = page.session
+    if s is None:
+        return []
+    ws = __import__("skqt.programdocpick", fromlist=["x"]).ws_of(page.host)
+    asked = LT.asked(s) | set(AR.marked(ws))
+    return [t for t in s.results if t in asked]
 
 
 def caps_words(page):
@@ -315,6 +328,11 @@ def show(page, name):
         return sorted(page.only)
     if name == CAPS:                                       # SF9: still to decide, an ordinary word in capitals
         page.only, page.only_name = set(caps_words(page)), CAPS
+        page.fill()
+        return sorted(page.only)
+    if name == ASKED:
+        page.only, page.only_name = set(for_author(page)), ASKED
+        page.f_status.blockSignals(True); page.f_status.setCurrentIndex(0); page.f_status.blockSignals(False)   # to decide or on the list
         page.fill()
         return sorted(page.only)
     if name == DOUBT:                                      # HP-D: its rows are worked out as it fills, so one answered leaves

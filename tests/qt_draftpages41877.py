@@ -122,19 +122,20 @@ paras = [parse_loc(k)[2] for k in keys if DV.SEP in k]
 check("... in the order of the draft", paras == sorted(paras), keys)
 
 import acrmore as AM
+said = lambda: op.text.toPlainText() + op.empty.text()
 AM.add_manual(s, "KFIG", "Acronym", "", f"{DV.FROM}: {NAME}", ("results",))
 s.results["KFIG"]["from_drafts"], s.results["KFIG"]["from_figures"] = [NAME], {NAME: "In Figure 4"}
 op.fill(keep=False); pump(3)
 op.go(f"{DV.FROM}: {NAME}"); pump(3)
 check("a term only in the draft's figures: its page says which figure, not 'cannot be shown'",
-      op.state == "none" and "Figure 4" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
+      op.state == "text" and "Figure 4" in said() and "cannot" not in said(), (op.state, said()))     # 4.356.0 (D55): as text, each find with its card
 held = {t: dd.pop("from_figures") for t, dd in s.results.items()          # every find at the draft's name (on the PC the
         if f"{DV.FROM}: {NAME}" in (dd.get("locations") or []) and dd.get("from_figures")}   # figures are read, too)
 op.fill(keep=False); pump(3)
 keys2 = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
 op.go(f"{DV.FROM}: {NAME}"); pump(3)
 check("a term at the draft's name with no figure named (read on the PC): says where, not 'cannot be shown'",
-      op.state == "none" and "text boxes" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
+      op.state == "text" and "text boxes" in said() and "cannot" not in said(), (op.state, said()))
 check("... and the draft's sections still list in order beside it",
       [parse_loc(k)[2] for k in keys2 if DV.SEP in k] == sorted(parse_loc(k)[2] for k in keys2 if DV.SEP in k), keys2)
 for t, ff in held.items():
@@ -182,13 +183,13 @@ from skqt import listgroups as LGD                    # 4.230.0 (DL1): Lists cou
 check("a first draft: the Lists tab counts green plus red", TC.of(w, "acrlist") == LGD.count(w), (TC.of(w, "acrlist"), LGD.count(w)))
 w.grab().save(os.path.join(tmp, "decide.png"))
 
-# ---- List with nothing in it yet: its rows stay together (his words, 10:31 MT: "spacing and nav is weird on the List tab")
+# ---- List with nothing added yet (4.356.0, D58: the draft's own finds show, never "The list is empty" over them): its rows stay together (his words, 10:31 MT: "spacing and nav is weird on the List tab")
 w.go("acrlist"); pump(10)
 lp = w.acrlist_page
 lp.fill(); pump(5)
 y_bar = lp.bar.mapTo(w, lp.bar.rect().bottomLeft()).y()
 y_f = lp.f_status.mapTo(w, lp.f_status.rect().topLeft()).y()
-check("List, empty: the filters sit just under the bar, no wide gaps", lp.empty.isVisibleTo(w) and 0 <= y_f - y_bar < 110, (y_bar, y_f))
+check("List, nothing added: the filters sit just under the bar, no wide gaps", lp.table.isVisibleTo(w) and not lp.empty.isVisibleTo(w) and 0 <= y_f - y_bar < 110, (y_bar, y_f))
 
 print(f"QT DRAFT PAGES 41877 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1)

@@ -381,6 +381,12 @@ def places(path, volume, terms):
             if d.get("spelled"):
                 out.spelled.setdefault(t, []).extend(d["spelled"])
         said.append((f"{FROM}: {volume}{SEP}{inner}", text))
+    import listtables as LT                                # 4.356.0 (D58, 14): the draft's own acronym table says it too
+    listed = {t: {} for t in out}
+    LT.note(listed, path, [(w, x) for w, x in said if LT.is_label(w)])
+    for t, d in listed.items():
+        if d.get("spelled"):
+            out.spelled.setdefault(t, []).extend(d["spelled"])
     out.phrases = __import__("acrphrase").of(said, {t: [] for t in out})
     return out
 
@@ -451,6 +457,7 @@ def send_unlisted(s, volume, report, path=None, where=None):
                         + [dict(x) for x in getattr(where, "spelled", {}).get(t, [])]        # 4.348.0 (HP-A)
                     d["phrases"] = [x for x in d.get("phrases") or [] if not _this_volume(x["where"], volume)] \
                         + [dict(x) for x in getattr(where, "phrases", {}).get(t, [])]        # 4.348.0 (HP-C)
+                    __import__("acrtextdef").offer(d, lambda x: _this_volume(x, volume), getattr(where, "spelled", {}).get(t, []))
                     sure = {k: v for k, v in (d.get("read_conf") or {}).items() if not _this_volume(k, volume)}
                     if f.get("read") and not where.get(t):                     # 4.348.0 (HP-B): only in a figure's picture
                         sure[f"{FROM}: {volume}"] = list(f["read"])

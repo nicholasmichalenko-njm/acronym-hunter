@@ -8,7 +8,7 @@ its list's own workspace the same way, so no saved file changes shape.
 
 marks(s) {term: {"reason", "note", "when"}}   only terms still to decide
 mark(s, terms, reason, note) / unmark(s, terms) -> what each term held before (for Undo) / put_back(s, was)
-reason_of(s, term) / counts(s, terms=None) {reason key: n} / words(to_decide, counts) "12 to decide, 3 for author review"
+asked(s) {the terms marked for their author} / reason_of(s, term) / counts(s, terms=None) {reason key: n} / words(to_decide, counts) "12 to decide, 3 for author review"
 Rules only (No AI); nothing leaves the PC."""
 import datetime
 
@@ -45,6 +45,11 @@ def marks(s):
     """{term: mark} for the terms marked Later that are still to decide. A mark on a term decided since is not shown
     (deciding a term takes its mark off; it is cleared from the store at the next change)."""
     return {t: m for t, m in _all(s).items() if _open(s, t)}
+
+
+def asked(s):
+    """The terms still to decide that are marked for their author (4.356.0)."""
+    return {t for t, m in marks(s).items() if m.get("reason") == "author"}
 
 
 def reason_of(s, t):

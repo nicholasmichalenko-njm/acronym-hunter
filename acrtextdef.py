@@ -76,6 +76,21 @@ def note(findings, label, text):
             d.pop("text_defs", None)
 
 
+def offer(d, mine, rows):
+    """4.356.0 (D58, 14): the meanings a filed draft spells out (rows, as spell keeps them) are the card's suggestions too,
+    in place of those its volume's draft before gave: mine(where) tells them. A term with none keeps no empty list."""
+    out = [x for x in d.get("text_defs") or [] if not mine(x.get("where", ""))]
+    for x in rows:
+        if len(out) >= MOST:
+            break
+        if not any(_same(y["definition"], x["definition"]) for y in out):
+            out.append({"definition": x["definition"], "where": x["where"]})
+    if out:
+        d["text_defs"] = out
+    else:
+        d.pop("text_defs", None)
+
+
 def place(label):
     t = str(label or "")
     m = re.search(r"\(\s*(?:p\.|page)\s*(\d+)", t, re.I)
@@ -84,7 +99,7 @@ def place(label):
     m = re.search(r"\(\s*(slide|sheet)\s*(\d+)", t, re.I)
     if m:
         return f"{m.group(1).lower()} {m.group(2)}"
-    m = re.search(r"\(section '(.+?)'[,)]", t)
+    m = re.search(r"(?:\(|\| )section '(.+?)'[,)]", t)      # 4.356.0: a filed draft's place too
     if m:
         return f"under {m.group(1)}"
     return t.split(" (", 1)[0]

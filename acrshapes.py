@@ -15,8 +15,9 @@ NAMED = re.compile(r"(?<![\w-])(Isp|K[au]-[Bb]and|[A-Z]{2,4}[a-rt-z][0-9]{1,2})(
 CLOCK = re.compile(r"(?<![\w.])([ap]\.m\.)(?!\w)|(?<=\d)([ap]\.m\.)(?!\w)")
 TAIL = re.compile(r"(?<![\w/&.-])([A-Z]{2,6})-[A-Z](?![\w/&-])")
 KIND_OF_DOC = frozenset(("STD", "HDBK", "SPEC", "DTL", "PRF"))
-EMPHASIS = frozenset("""must shall will should not note notes warning caution important only never always the and each before after until
-unless required mandatory optional attention""".split())
+EMPHASIS = frozenset("""must shall will should not note notes important only never always the and each before after until unless required mandatory
+optional""".split())
+SIGNS = frozenset("warning caution attention".split())     # a scan still asks (SF9); our own draft's are words
 MICRO = ("\u03bcm", "\u03bcs", "\u03bcV", "\u03bcA", "\u03bcW", "\u03bcF", "\u03bcg")      # as fold() writes them
 
 
@@ -57,7 +58,7 @@ def draft(text, listed, skipped=()):
 
 
 def stands_alone(term, texts):
-    if term.lower() in EMPHASIS or not term.isalpha():
+    if term.lower() in EMPHASIS | SIGNS or not term.isalpha():
         return False
     from app_gui import in_caps_run                       # the scan's own rule for a heading's capitals
     small = re.compile(r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)|(?<!\w)" + re.escape(term.capitalize()) + r"(?!\w)")

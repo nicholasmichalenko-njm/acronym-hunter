@@ -83,6 +83,7 @@ NOT_DOCUMENTS = (".tmp", ".lnk", ".ini", ".db", ".url", ".skeffort", ".skpkg", "
 
 
 APP_DATA = "Stationkeeper Data"   # 4.30.3: what the app publishes for the Word macros (effortdata.FOLDER) is never a document
+APP_FOLDERS = (APP_DATA, __import__("matrixhistory").FOLDER)     # 4.356.0 (D58, 7): nor are the dated copies kept of the matrix
 
 
 def app_data_docs(lib):
@@ -90,7 +91,8 @@ def app_data_docs(lib):
     and dictionary under Stationkeeper Data), added by mistake before 4.30.3. 4.329.1: only what is in the effort's own
     Stationkeeper Data folder, beside its list. Programs and Quick work are kept inside a folder of that name, so
     every program document was taken for the app's, dropped, and added again as the customer's."""
-    pub = _key(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(lib.folder))), APP_DATA)) + os.sep
+    home = os.path.dirname(os.path.dirname(os.path.abspath(lib.folder)))
+    pub = tuple(_key(os.path.join(home, n)) + os.sep for n in APP_FOLDERS)
 
     def own(v):
         return bool(v.get("path")) and _key(v["path"]).startswith(pub)
@@ -144,7 +146,7 @@ def walk(folder, data_dir="", skip=(), any_kind=False, not_in=()):
     skip_dirs = ({_key(data_dir)} if data_dir else set()) | {_key(x) for x in skip if x}
     own = {_key(x) for x in not_in if x}
     for root, dirs, files in os.walk(folder):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and _key(os.path.join(root, d)) not in skip_dirs and d != APP_DATA
+        dirs[:] = [d for d in dirs if not d.startswith(".") and _key(os.path.join(root, d)) not in skip_dirs and d not in APP_FOLDERS
                    and not d.endswith((" - app data", "- readable copy (Stationkeeper)")) and "readable copy" not in d.lower()]
         if _key(root) in own:
             continue

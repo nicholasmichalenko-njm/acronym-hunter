@@ -49,6 +49,20 @@ for p, nm in ((os.path.join(home, "Program Documents", "Heron Manual.txt"), "Her
     hlib.add(p, S(nm + " text."), doc_name=nm)
 check("a program's own documents are never taken for the app's files; its published files still are", WA.drop_app_data(hlib) == ["README"]
       and [d["name"] for d in hlib.all] == ["Heron Manual"], [d["name"] for d in hlib.all])
+# 4.356.0 (D58, 7): the dated copies the app keeps of the compliance matrix
+import matrixhistory as MH
+mx = os.path.join(eff, "Osprey_Compliance_Matrix.xlsx"); open(mx, "w").write("matrix")
+copy = MH.keep(mx)
+f = WA.check(lib2, data, cust, effort_root=eff, not_in=[eff])
+check("the app's own dated matrix copy is not offered, added or read", os.path.basename(copy) not in [os.path.basename(x[0]) for k in f for x in f[k]], f)
+lib2.add(copy, S("Matrix row."), doc_name="Osprey_Compliance_Matrix", category="ours")
+open(copy, "w").write("matrix, saved again today")
+f = WA.check(lib2, data, cust, effort_root=eff, not_in=[eff])
+check("one added before is not reported as changed or missing", not f["changed"] and not f["missing"], f)
+check("... and is taken off Documents; the copy stays", WA.drop_app_data(lib2) == ["Osprey_Compliance_Matrix"] and os.path.isfile(copy), [d["name"] for d in lib2.all])
+theirs = os.path.join(tmp, "Desk", MH.FOLDER, "Osprey matrix.xlsx"); os.makedirs(os.path.dirname(theirs)); open(theirs, "w").write("x")
+lib2.add(theirs, S("Row."), doc_name="Osprey matrix")
+check("a file someone keeps in a folder of that name elsewhere stays", WA.drop_app_data(lib2) == [])
 n = sum(checks)
 print(f"APP FILES 4303 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
