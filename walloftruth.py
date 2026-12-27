@@ -2,7 +2,8 @@
 years supporting the customer, facility square footage, contract values, team size) and the one way to write names
 and terms. Each truth has the words it appears beside in a draft; Check the drafts reads the Word drafts sentence by
 sentence and lists every number beside those words that does not match, every old value still in use after the
-truth changed, and every wrong form written, with the volume and section. The Global facts (company facts for every
+truth changed, and every wrong form written, with the volume and section, and apart from those (4.355.0) each sentence
+that gives the approved number and a different one beside the same words. The Global facts (company facts for every
 effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
 import datetime, getpass, hashlib, json, os, re, uuid, zipfile
 
@@ -200,8 +201,8 @@ def _words(s):
     return [(m.start(), m.end()) for m in re.finditer(r"\S+", s)]
 
 
-def _near_numbers(sentence, phrase):
-    """Numbers within NEAR words of the phrase in the sentence: [(normalized, as written)], nearest first."""
+def _near_places(sentence, phrase):
+    """Numbers within NEAR words of the phrase in the sentence: [(words away, normalized, as written, start, end)], nearest first."""
     low = sentence.lower()
     words = _words(sentence)
     out = []
@@ -216,9 +217,53 @@ def _near_numbers(sentence, phrase):
                 continue
             dist = (wi - ni) if ni < wi else (ni - we) if ni > we else 0
             if 0 <= dist <= NEAR:
-                out.append((dist, norm_number(n.group(0)), n.group(0).strip()))
+                out.append((dist, norm_number(n.group(0)), n.group(0).strip(), n.start(), n.end()))
     out.sort()
-    return [(n, w) for _d, n, w in out]
+    return out
+
+
+def _near_numbers(sentence, phrase):
+    """[(normalized, as written)] of the numbers near the phrase, nearest first."""
+    return [(n, w) for _d, n, w, _a, _b in _near_places(sentence, phrase)]
+
+
+_REFERS = re.compile(r"\b(?:section|table|figure|fig\.|volume|vol\.|page|exhibit|appendix|attachment|phase|chapter|step|item|note)\s*$", re.I)
+_STOP = {"a", "an", "and", "are", "as", "at", "by", "for", "from", "in", "is", "of", "on", "or", "our", "over", "that", "the", "to",
+         "up", "was", "were", "with"}
+
+
+def _units(sentence, end):
+    """What a number counts: the next two words that matter after it ("kg", "pressurized"), up to a stop or another number."""
+    out = set()
+    for m in re.finditer(r"[^\s,;:.()]+|[,;:.()]", sentence[end:]):
+        w = m.group(0).lower()
+        if w in ",;:.()" or w[0].isdigit() or w[0] == "$":
+            break
+        if w not in _STOP:
+            out.add(w)
+            if len(out) == 2:
+                break
+    return out
+
+
+def _also(sentence, phrase, want, olds):
+    """4.355.0 (LU-1): the approved number stands near the words and so does a different one, and nothing says which of
+    them states the fact: that other number as written, "" when there is none. A number that plainly counts something
+    else ("3,500 kg across 12 racks"), a year, a reference (Table 4) and a share beside a plain number are left out."""
+    near = _near_places(sentence, phrase)
+    right = [x for x in near if x[1] == want]
+    if not right:
+        return ""
+    units = set().union(*(_units(sentence, x[4]) for x in right))
+    for dist, n, w, a, b in near:
+        if n == want or n.endswith("%") != want.endswith("%"):
+            continue
+        if re.fullmatch(r"(?:19|20)\d\d", w) or _REFERS.search(sentence[:a]):
+            continue
+        mine = _units(sentence, b)
+        if n in olds or not mine or mine & units or dist <= right[0][0]:
+            return w
+    return ""
 
 
 def _key(tid, vol, sentence):
@@ -261,18 +306,47 @@ def picture_texts(path, kept=None):
     return out
 
 
+def drafts_to_read(ws, M, also=()):
+    """4.355.0 (LU-1): [(volume, .docx path)] the check reads: each volume's newest draft on Documents (draftvols.drafts),
+    then the files in also (the Volumes folder, the deliverables) that are not one of those drafts or an earlier version."""
+    if ws is None:
+        return list(also)
+    import draftvols as DV
+    import newestdraft as ND
+    rows = [r for r in DV.drafts(ws, M) if r.get("file")]
+    out = [(r["volume"], r["file"]) for r in rows]
+    docs, have = {r.get("doc") for r in rows}, {os.path.normcase(os.path.abspath(p)) for _v, p in out}
+    lib = DV._library(ws)
+    for vol, path in also:
+        held = ND._held(lib, path)
+        if (held and held[0]["id"] in docs) or os.path.normcase(os.path.abspath(path)) in have:
+            continue
+        have.add(os.path.normcase(os.path.abspath(path)))
+        out.append((vol, path))
+    return out
+
+
 def check(rec, drafts, labels=(), pictures=None):
+    """The findings alone (checked)."""
+    return checked(rec, drafts, labels, pictures)["findings"]
+
+
+def checked(rec, drafts, labels=(), pictures=None):
     """Every place a draft disagrees with the wall. drafts: [(volume, .docx path)]. Returns [{"id", "label", "value",
     "volume", "section", "sentence", "problem", "found", "key"}], the ignored ones left out. 4.247.0 (WT1): a case-only
     wrong form counts capitals, and the text kept for each draft's pictures is checked for wrong forms too ("picture":
-    True); pictures: {path: [(name, text)]} given, else read with picture_texts."""
+    True); pictures: {path: [(name, text)]} given, else read with picture_texts.
+    4.355.0 (LU-1): returned as {"findings", "facts": how many truths, "read": [volume], "unread": [volume] (the file could
+    not be opened), "absent": [label] (found in no draft read)}. A finding with "look": True is one to look at: the sentence
+    gives the approved number and a different one beside the same words."""
     import themes as TH
     ignored = set(rec.data.get("truth_ignored", []))
-    parts, pics = [], []
+    parts, pics, unread, absent = [], [], [], []
     for vol, path in drafts:
         try:
             parts.append((vol, TH.draft_sections(path, list(labels))))
-        except Exception:
+        except Exception:  # noqa: BLE001  damaged, or open in Word: said, not passed over
+            unread.append(vol)
             continue
         got = pictures.get(path, []) if isinstance(pictures, dict) else picture_texts(path)
         pics += [(vol, name, text) for name, text in got]
@@ -284,7 +358,7 @@ def check(rec, drafts, labels=(), pictures=None):
         for vol, secs in parts:
             for sec, text in secs.items():
                 for s in sentences(text):
-                    probs = []
+                    probs, sure = [], False
                     low = s.lower()
                     for w in t.get("wrong", []):
                         if _wrong_hit(w, t["value"], s):
@@ -299,13 +373,21 @@ def check(rec, drafts, labels=(), pictures=None):
                                 continue
                             n, w = near[0]
                             probs.append((f"old value {w}; now {t['value']}" if n in olds else f"says {w}; the wall says {t['value']}", w))
+                            sure = True
                             break
+                    said = ""
+                    if want and not sure:
+                        w = next((x for x in (_also(s, ph, want, olds) for ph in t.get("context", [])) if x), "")
+                        if w:
+                            said = (f"also gives the old value {w}; now {t['value']}" if norm_number(w) in olds
+                                    else f"also says {w}; the wall says {t['value']}")
+                            probs.append((said, w))
                     for p, w in dict.fromkeys(probs):
                         k = _key(t["id"], vol, s)
                         if k in ignored:
                             continue
                         out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": sec,
-                                    "sentence": s[:600], "problem": p, "found": w, "key": k})
+                                    "sentence": s[:600], "problem": p, "found": w, "key": k, **({"look": True} if p == said else {})})
         for vol, name, text in pics:                    # 4.247.0 (WT1): wrong forms in our drafts' pictures
             for w in t.get("wrong", []):
                 if not _wrong_hit(w, t["value"], text):
@@ -315,7 +397,19 @@ def check(rec, drafts, labels=(), pictures=None):
                     out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": name,
                                 "sentence": text[:600], "problem": "in a picture: " + _says(w, t["value"]), "found": w,
                                 "key": k, "picture": True})
-    return out
+        if not _in_drafts(t, [x for _v, secs in parts for x in secs.values()] + [x for _v, _n, x in pics]):
+            absent.append(t["label"])
+    return {"findings": out, "facts": len(items(rec)), "read": [v for v, _s in parts], "unread": unread, "absent": absent}
+
+
+def _in_drafts(t, texts):
+    """Whether any draft mentions a truth: by the words it stands beside, or for a name, a term or a fact in words by
+    how it is written, rightly or wrongly."""
+    words = list(t.get("context", [])) + [t["label"]]
+    if t.get("kind") in ("Name", "Term") or not norm_number(t["value"]):
+        words += [t["value"], *t.get("wrong", []), *(o["value"] for o in t.get("old", []))]
+    seek = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(w) for w in words if w) + r")(?!\w)", re.I)
+    return any(seek.search(x) for x in texts)
 
 
 def _says(w, right):
@@ -364,12 +458,12 @@ def export_findings(path, findings, effort=""):
     wb = Workbook()
     ws = wb.active
     ws.title = "Wall of Truth check"
-    ws.append(["Truth", "Approved", "Volume", "Section", "Problem", "Sentence"])
+    ws.append(["Result", "Truth", "Approved", "Volume", "Section", "Problem", "Sentence"])
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
     for f in findings:
-        ws.append([f["label"], f["value"], f["volume"], f["section"], f["problem"], f["sentence"]])
-    for i, w in enumerate([24, 18, 22, 24, 40, 90], 1):
+        ws.append(["To look at" if f.get("look") else "Disagrees", f["label"], f["value"], f["volume"], f["section"], f["problem"], f["sentence"]])
+    for i, w in enumerate([14, 24, 18, 22, 24, 40, 90], 1):
         ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = w
     for row in ws.iter_rows(min_row=2):
         for c in row:
