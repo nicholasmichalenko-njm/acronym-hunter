@@ -30,8 +30,9 @@ class Typed:
             if (eids is not None and eid not in eids) or (pid is not None and (eid, at) != (self.eid, pid)):
                 continue
             st, home = self._home(mid, eid, at)
-            if st is None:
+            if st is None:                                # closed or taken out meanwhile: the words are shown, so they can be kept
                 del self.bus.typed[mid]
+                D.tell(self, title, "You typed a comment and did not post it, and its thread has been closed or taken out since. You typed: " + words.strip())
                 continue
             short = words.strip() if len(words.strip()) <= 80 else words.strip()[:77] + "..."
             said = D.ask(self, title, "You typed a comment on %s in %s and it is not posted: %s" % (

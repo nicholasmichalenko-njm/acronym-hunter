@@ -186,6 +186,9 @@ check("a reply to an earlier version's thread is still kept as said on the newes
 M.resolve(y.st, X, 1, mine, SAM) if M.is_designer(y.st, SAM) else M.mark(y.st, X, 1, mine).update(resolved={"by": JO, "at": tick()})
 y.comments_view() if hasattr(y, "comments_view") else y._comments_view()
 check("a resolved thread takes none", not y.comments.cards[mine].reply.isEnabled())
+y.bus.typed[mine] = (y.eid, X, "Typed before it was resolved."); told.clear()
+check("words typed in a thread that was closed meanwhile are shown before they go", y.settle("Close") and not y.bus.typed
+      and any("Typed before it was resolved." in m for _t, m in told), told)
 
 print(f"QT GRAPHICS REVIEWER {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 __import__("hangguard").end(0 if all(checks) else 1) if os.path.exists(os.path.join(ROOT, "tests", "hangguard.py")) or os.path.exists(os.path.join(ROOT, "hangguard.py")) else sys.exit(0 if all(checks) else 1)

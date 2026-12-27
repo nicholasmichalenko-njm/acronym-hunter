@@ -60,4 +60,14 @@ xl2 = os.path.join(tmp, "Plain.xlsx"); wb.save(xl2)
 b2 = OX.read(xl2); p2 = OX.parse(b2, OL.profile(cfg, b2))
 check("an outline with no Volume column keeps its levels", [(s["num"], s["title"], s["level"]) for s in p2["sections"]] ==
       [("1", "Technical Approach", 1), ("1.1", "Architecture", 2)], p2["sections"])
+wb = Workbook(); ws = wb.active                          # a section of the same number and name in each volume
+ws.append(HEAD)
+for r in (("I", "1", 1, "Introduction", "L.5", None, None, "J. Okafor"), ("II", "1", 1, "Introduction", "L.6", None, None, "A. Reyes"),
+          ("II", "1", 1, "Introduction", "L.7", None, None, "S. Patel"), ("I", "1", 1, "Introduction", "L.8", None, None, "R. Diaz")):
+    ws.append(r)
+xl3 = os.path.join(tmp, "Twice.xlsx"); wb.save(xl3)
+b3 = OX.read(xl3); p3 = OX.parse(b3, OL.profile(cfg, b3))
+check("the same section in two volumes is two sections, each with its own people and references",
+      [(s["num"], s["title"], s["authors"], s.get("ref", "")) for s in p3["sections"] if s["num"]] ==
+      [("1", "Introduction", ["J. Okafor", "R. Diaz"], "L.5; L.8"), ("1", "Introduction (Volume II)", ["A. Reyes", "S. Patel"], "L.6; L.7")], p3["sections"])
 print(f"{sum(checks)}/{len(checks)}"); sys.exit(0 if all(checks) else 1)
