@@ -82,7 +82,7 @@ class WallPage(QWidget):
         self.check_card.add(self.finds.pairs_box)
         self.look_box = QWidget(); lv = QVBoxLayout(self.look_box); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["xs"])
         lv.addWidget(D.label("To Look At", "label"))
-        lv.addWidget(D.label("The approved number is there and so is a different one. The app cannot tell which of them states the fact.", "muted"))
+        lv.addWidget(D.label("The approved number beside a different one, or an old last name by itself. The app cannot tell whether it is wrong.", "muted"))
         self.look = _table(["Truth", "Volume", "Section", "What it says", "Sentence"], [160, 150, 150, 230, 0], 4)
         self.look.setMinimumHeight(160); lv.addWidget(self.look)
         self.look_box.setVisible(False); self.check_card.add(self.look_box)
