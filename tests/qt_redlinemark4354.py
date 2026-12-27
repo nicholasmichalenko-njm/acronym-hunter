@@ -18,6 +18,8 @@ from skqt import design as theme
 from skqt.mainwin import MainWindow
 import hangguard
 
+oops = []
+sys.excepthook = lambda k, v, tb: (oops.append(v), sys.__excepthook__(k, v, tb))
 checks = []
 
 
@@ -177,5 +179,6 @@ check("the Word document's redlines are there too", len(p2.work.marks) == 6 and 
 p2.pick_doc.setCurrentIndex(0); p2.pick_doc.activated.emit(0); app.processEvents()
 check("All documents goes back to the list", p2.table.isVisibleTo(w2) and not p2.desk.isVisibleTo(w2) and "ready to redline" in p2.say.text(), p2.say.text())
 w2.close()
+check("nothing went wrong unseen", not oops, oops)
 print(f"REDLINEMARK4354 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1)

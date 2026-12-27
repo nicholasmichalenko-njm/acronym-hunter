@@ -61,7 +61,7 @@ def _outside(path, effort_folder):
         return True
 
 
-def _one(d, lib, folder, vols, effort_folder):
+def _one(d, lib, folder, vols, effort_folder, sent=None):
     import delivnext as DN
     k = DN.kind_key(d)
     nx = DN.next_of(d, lib, folder)
@@ -96,6 +96,18 @@ def _one(d, lib, folder, vols, effort_folder):
             return out(FAIL, f"No file yet: the customer's {what} is not attached.")
         if not cpath or not os.path.isfile(cpath):
             return out(FAIL, f"{cust.get('name', 'Its file')} is not where Documents keeps it.")
+        st = None
+        if k == "redline":                                       # 4.354.0 (RL-A): the copy to send is its file
+            import redlinedeliv as RV
+            st = sent(cust.get("name", "")) if sent is not None else None
+            if opath:
+                if not os.path.isfile(opath):
+                    return out(FAIL, f"{os.path.basename(opath)} is not where it was made. Export it again in Redlining.")
+                fine, said = RV.look(opath, st)
+                return out(PASS if fine and not away(opath) else HUMAN, said + away(opath))
+            got = RV.none_yet(st, cpath.lower().endswith((".xls", ".xlsx", ".xlsm")))
+            if got is not None:
+                return out(FAIL if got[0] else HUMAN, got[1])
         work = cpath
         if os.path.splitext(cpath)[1].lower() in DN.PDFISH:
             work = DN.copy_of(cpath, folder)
@@ -109,7 +121,8 @@ def _one(d, lib, folder, vols, effort_folder):
                 return out(HUMAN, f"{os.path.basename(work)} could not be read for tracked changes." + away(work))
             if not (m[0] or m[1]):
                 return out(HUMAN, f"{os.path.basename(work)} has no tracked change or comment in it yet." + away(work))
-            return out(PASS, f"{os.path.basename(work)} holds {_n(m[0], 'tracked change')} and {_n(m[1], 'comment')}." + away(work))
+            return out(HUMAN, f"{os.path.basename(work)} holds {_n(m[0], 'tracked change')} and {_n(m[1], 'comment')}. Export to Word in "
+                              "Redlining makes the copy to send." + away(work))
         blank = ((cust.get("versions") or [{}])[-1]).get("sha256", "")
         if work == cpath and blank:
             try:
@@ -131,8 +144,9 @@ def _one(d, lib, folder, vols, effort_folder):
     return out(HUMAN if away(path) else PASS, f"File is here: {os.path.basename(path)}." + away(path))
 
 
-def deliverables(rec, lib=None, folder="", vols=(), effort_folder=""):
-    """The report's leading part: one line per deliverable on the list, under its kind."""
+def deliverables(rec, lib=None, folder="", vols=(), effort_folder="", sent=None):
+    """The report's leading part: one line per deliverable on the list, under its kind. sent: redlinework.sent, what Redlining
+    knows of a document's last copy to send (4.354.0)."""
     import deliverables as DL
     lines = []
     try:
@@ -144,7 +158,7 @@ def deliverables(rec, lib=None, folder="", vols=(), effort_folder=""):
                            "customer asks us to send.", "deliverables"))
     for d in items:
         try:
-            lines.append(_one(d, lib, folder, list(vols), effort_folder))
+            lines.append(_one(d, lib, folder, list(vols), effort_folder, sent))
         except Exception as e:  # noqa: BLE001
             lines.append(_line(LEAD, d.get("name") or "Deliverable", HUMAN, f"Not checked ({type(e).__name__}).", "deliverables"))
     counts = {s: sum(1 for x in lines if x["status"] == s) for s in (PASS, FAIL, HUMAN, "Needs the PDF")}

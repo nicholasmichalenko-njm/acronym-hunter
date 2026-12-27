@@ -4,7 +4,8 @@ never set by hand: one action, named for the next thing to do (Redline it, Make 
 file..., Open in Outline), or none when there is nothing to do ("File is here").
 
 Its file lives once, in Documents, and the deliverable points at it: the customer's file (the form to fill in, the document
-to redline) as doc_id, as the 4.25.3 tiles already do; ours (the file we submit) as our_doc. A file added from the Shred
+to redline) as doc_id, as the 4.25.3 tiles already do; ours (the file we submit) as our_doc, or as file for the copy to
+send Redlining made (4.354.0, redlinedeliv). A file added from the Shred
 bar's "Add a file now..." goes through Documents' own Add and is attached once it is in (file_wanted). The state is worked
 out too: Nothing yet; In work (it has our file, a Word copy was made, or the team moved it on); Ready is not reached until
 the Submission Check reads this list. Rules only (No AI); nothing leaves the PC. Standard library only."""
@@ -18,7 +19,7 @@ STATES = ("Nothing yet", "In work", "Ready")
 PDFISH = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp")
 LABEL = {"redline": "Redline it", "word": "Make a Word file", "form": "Open the form", "attach": "Attach a file...",
          "outline": "Open in Outline"}
-TIP = {"redline": "Opens the Word file to mark up",
+TIP = {"redline": "Opens Redlining on this document",
        "word": "A Word file of the customer's PDF, made in the effort's Redlines folder (Redlining > Prepare)",
        "form": "Opens the form where it is in Documents. No copy is made",
        "attach": "Pick its file from Documents",
@@ -97,7 +98,10 @@ def next_of(d, lib=None, folder="", volume="", due=""):
             out["file_line"] = (out["file_line"] + ". File is here") if names else "File is here"
         else:
             out["action"] = "attach"
-    elif k in ("form", "redline"):
+    elif k == "redline":                                     # 4.354.0 (RL-A): Redlining, which prepares it when it opens it
+        out["action"], out["path"] = ("attach", "") if cust is None else ("redline", cpath)
+        copy = copy_of(cpath, folder) if cust is not None and os.path.splitext(cpath or "")[1].lower() in PDFISH else ""
+    elif k == "form":
         if cust is None:
             out["action"] = "attach"
         elif os.path.splitext(cpath or "")[1].lower() in PDFISH:

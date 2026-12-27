@@ -1,5 +1,5 @@
-"""The one action on a Deliverables row, on the screen (4.81.0; step D2; rules in delivnext.py). Redline it and Open the
-form open the file where it is (no copy is made, the tabled rule of decision 189's points T1 to T4); Make a Word file
+"""The one action on a Deliverables row, on the screen (4.81.0; step D2; rules in delivnext.py). Redline it opens Redlining
+on the document (4.354.0, RL-A; it opened the copy in Word); Open the form opens the file where it is (no copy is made, the tabled rule of decision 189's points T1 to T4); Make a Word file
 goes through Redlining's Prepare, so the Word copy is where Redlining keeps it; Attach a file... picks from Documents,
 never from a path; Open in Outline goes to the Outline. Rules only; nothing leaves the PC."""
 import os
@@ -90,20 +90,28 @@ def attach(page, did, choose=None):
     return slot
 
 
+def redline(page, d):
+    """Redlining, open on the deliverable's document, prepared first when it is not (the pages still to look at stop it
+    there, on its row). True when it opened."""
+    host = _host(page)
+    rp = getattr(host, "redline_page", None)
+    if rp is None or not d.get("doc_id"):
+        return False
+    import toollists as TL
+    if d["doc_id"] not in TL.on(host.ws, "redline"):
+        TL.add(host.ws, "redline", [d["doc_id"]])
+    host.go("redline")
+    rp.refresh(select=d["doc_id"])
+    return rp.open_doc(d["doc_id"])
+
+
 def make_word(page, d, path):
-    """Make a Word file of the customer's PDF through Redlining's Prepare. A redline goes to its row on Prepare (the
-    pages still to look at stop it there, as they do on Prepare); a form is prepared the same way into the same
-    Redlines folder. Returns the Word file's path, or None."""
+    """Make a Word file of the customer's PDF through Redlining's Prepare, for a form, in the effort's Redlines folder.
+    Returns the Word file's path, or None."""
     host = _host(page)
     rp = getattr(host, "redline_page", None)
     if rp is None:
         return None
-    rp.refresh()
-    row = next((i for i, r in enumerate(rp.rows) if r[0] == d.get("doc_id")), -1)
-    if row >= 0:
-        host.go("redline")
-        rp.select(d.get("doc_id"))
-        return rp.prepare(row)
     import redlineprep as RP
     f, cf = rp._folders()
     try:
@@ -140,13 +148,15 @@ def run(page, did, action=None, choose=None):
         done = "attach" if attach(page, did, choose) else ""
     elif act == "word":
         done = "word" if make_word(page, d, nx["path"]) else ""
-    elif act in ("redline", "form"):
+    elif act == "redline":
+        done = "redline" if redline(page, d) else ""
+    elif act == "form":
         p = nx["path"]
         if not p or not os.path.isfile(p):
             host.status("The file is not on this PC. Find it in Documents.")
         else:
             _open(p)
-            host.status(f"Opened {os.path.basename(p)}." + (" Mark it up in Word with Track Changes on." if act == "redline" else ""))
+            host.status(f"Opened {os.path.basename(p)}.")
             done = act
     elif act == "outline":
         host.go("outline")

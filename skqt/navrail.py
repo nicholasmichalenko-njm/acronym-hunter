@@ -41,7 +41,7 @@ STEP_TITLES = {"home": ("Overview", "Where the effort is, and where every job st
                "authors": ("Authors", "Who has what out, what is back and what is late"),
                "drafts": ("Drafts", "The team's drafts read back: where each section stands"),
                "finalcheck": ("Submission Check", "Everything done so far, checked before it goes"),
-               "redline": ("Redlining", "A customer's document as a Word file to mark up and return"),
+               "redline": ("Redlining", "Mark up the customer's Word, PDF or Excel file and export the copy to send"),
                "tools": ("Quick tools", "Any tool on any file, with no effort needed; and what is not filed yet"),
                "calendar": ("Calendar", "The month, the day's list and the next dated things"),
                "tasks": ("Tasks", "This effort's tasks by gate, and yours across efforts"),

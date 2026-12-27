@@ -104,5 +104,7 @@ def make(host, paths):
         r = next(i for i, row in enumerate(rp.rows) if row[0] == did)
         out.append(rp.prepare(r, anyway=True))            # as read, as the tool always did; Redlining's own button still checks
         rp.select(did)
+    if len(out) == 1 and out[0]:
+        rp.open_doc(ids[0], anyway=True)                  # 4.354.0 (RL-A): on its page, ready to mark
     diag.activity("quick_word_made", n=sum(1 for x in out if x))
     return out

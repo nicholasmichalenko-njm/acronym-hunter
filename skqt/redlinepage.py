@@ -264,7 +264,7 @@ class PreparePage(QWidget):
         try:
             if RP.kind(path) == "word":
                 res = RP.prepare(path, f, cf)
-                self.host.toast(f"Working copy made: {os.path.basename(res['path'])}. Mark it up in Word with Track Changes.")
+                self.host.toast(f"Word copy made: {os.path.basename(res['path'])}")
                 diag.activity("redline_copy_made", n=res["paragraphs"])
                 self.refresh()
                 return res["path"]

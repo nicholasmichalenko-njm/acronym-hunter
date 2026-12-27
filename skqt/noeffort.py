@@ -21,7 +21,7 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
        "authors": "Authors says what each author of an effort has out, what is back and what is late.",
        "drafts": "Drafts reads an effort's drafts back and says where each section stands.",
        "acronyms": "Acronyms keeps an effort's terms: a head start from the customer's documents, then each draft against the list.",   # 4.114.0
-       "redline": "Redlining makes a Word file of a customer's PDF for an effort, to mark up and return. For one file "
+       "redline": "Redlining marks up a customer's document for an effort and exports the copy to send. For a Word file of one PDF "
                   "without an effort, use Make a Word File from a PDF... on the Overview.",
        "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file, use Submission Check "
                      "of a file... on Drafts or on a program's Documents.",   # 4.108.0; 4.158.0 (QT2)

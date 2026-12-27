@@ -189,6 +189,7 @@ class RedlinePage(PreparePage):
     def _read(self, k, row, base):
         import redlinecopy as RC
         side = RC.sidecar(base) or {}
+        RK.named(k, row[0], row[1])
         w = RK.Work(k, row[1], base, folder(self.host), source=os.path.basename(row[2]))
         if not w.excel and side.get("layout") not in ("word", "existing"):
             w.pages = RK.pages_of(w.doc, side)
@@ -338,7 +339,7 @@ class RedlinePage(PreparePage):
             got = []
         if got:
             self.last = None
-            self._changed(got[0]["id"])
+            self._changed(""); self.list.pick(got[0]["id"])     # not lit on the page: its own red or yellow is what to see
             diag.activity("redline_made", kind=kind)
         self.view.clear_selection(); self.view.setFocus()
         return got
@@ -446,6 +447,13 @@ class RedlinePage(PreparePage):
             diag.swallowed()
             self.host.status(str(e) if str(e).startswith("This ") else "The copy could not be written in the effort's Redlines folder. Nothing was changed.")
             return None
+        if kind == "plain":
+            try:
+                import effortrec as RR
+                import redlinedeliv as RV
+                res["deliverable"] = RV.take(RR.Record(self.host.ws.root), self.doc_id, res, who=self.who())
+            except Exception:  # noqa: BLE001 (the copy is made either way)
+                diag.swallowed()
         self.last = res
         self._say()
         self.host.finish_line.soon()
@@ -494,6 +502,8 @@ def said_export(r):
     n, name = r["made"], html.escape(os.path.basename(r["path"]))
     out = [f"<a href='file'>{name}</a> made with {n} redline{_pl(n)}"
            + (f" and {r['comments']} comment{_pl(r['comments'])}." if r.get("comments") else ".")]
+    if r.get("deliverable"):
+        out.append(f"It is now the file of {html.escape(' and '.join(r['deliverable']))} on Deliverables.")
     k = len(r["differences"])
     out.append("It matches the page, word for word." if not k else f"<a href='found'>{k} difference{_pl(k)}</a> from the page: look before you use it.")
     if r["not_placed"]:

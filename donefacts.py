@@ -330,7 +330,7 @@ def _redline(ws, effort_path, M):
     for _id, _name, p, kind in rows:
         c = RP.state(folder, p)["copy"] if p and kind != "file" and os.path.isdir(folder) else ""
         side = (RC.sidecar(c) or {}) if c else {}
-        ok = bool(c) and (side.get("layout") == "word" or (side.get("checked") or {}).get("left") == 0)   # a Word file's working copy holds every word
+        ok = bool(c) and (kind == "excel" or side.get("layout") == "word" or (side.get("checked") or {}).get("left") == 0)   # a Word file's working copy holds every word; an Excel file is redlined from itself (4.354.0)
         bad += not ok
         copies.append(os.path.basename(c))
     return {"prepared": {"left": bad, "total": len(rows)}, "basis": {"agreed": _sig(sorted(copies))}}

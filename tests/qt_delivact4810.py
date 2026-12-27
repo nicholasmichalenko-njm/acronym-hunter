@@ -1,6 +1,6 @@
 """4.81.0 (D2): a deliverable's file, and rows that act. After a mark in Shred > Deliverables the bar asks Its file (the
 document the app suggests on Enter, another from Documents, Add a file now, None yet); each Deliverables row then says
-what has to happen to it and does it: Make a Word file, Redline it, Open the form, Attach a file..., Open in Outline,
+what has to happen to it and does it: Redline it (4.354.0: opens Redlining on the document), Make a Word file, Open the form, Attach a file..., Open in Outline,
 or "File is here". Fictional (Kestrel)."""
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, shutil, sys, tempfile, time
@@ -115,11 +115,11 @@ nx = {n: c["next"] for n, c in cards.items()}
 check("each row names its kind the pass's way", nx["SOW"]["kind"] == "Redline We Return" and nx["Pricing Form"]["kind"] == "Form We Fill In"
       and nx["Technical Volume"]["kind"] == "Document We Write" and nx["Signed Certification"]["kind"] == "File We Submit", {n: x["kind"] for n, x in nx.items()})
 check("one action each, worked out from the kind and the file", (nx["SOW"]["label"], nx["Pricing Form"]["label"], nx["Technical Volume"]["label"],
-      nx["Signed Certification"]["label"]) == ("Make a Word file", "Attach a file...", "Open in Outline", "Attach a file..."), {n: x["label"] for n, x in nx.items()})
+      nx["Signed Certification"]["label"]) == ("Redline it", "Attach a file...", "Open in Outline", "Attach a file..."), {n: x["label"] for n, x in nx.items()})
 check("the line: Nothing yet, its file, the proposal's due date", DN.line(nx["SOW"]).startswith("Nothing yet  ·  Its file: ")
       and "Due Apr 2, 2027" in DN.line(nx["SOW"]) and "No file yet" in DN.line(nx["Pricing Form"]), DN.line(nx["SOW"]))
 btns = {c: dp.board.cards[cards[c]["id"]].act for c in cards}
-check("each card carries its one action as a button", btns["SOW"] is not None and btns["SOW"].text() == "Make a Word file"
+check("each card carries its one action as a button", btns["SOW"] is not None and btns["SOW"].text() == "Redline it"
       and btns["Technical Volume"].text() == "Open in Outline")
 dp.view.setCurrentIndex(1); app.processEvents()
 col = [dp.table.horizontalHeaderItem(i).text() for i in range(dp.table.columnCount())]
@@ -148,10 +148,15 @@ check("Make a Word file makes it in the Redlines folder, and the row then says O
       and c["next"]["state"] == "In work", c["next"])
 check("Open the form opens it (no copy)", dp.act(did) == "form")
 sid = by_name("SOW")["id"]
-check("a redline's Make a Word file goes to Redlining's Prepare, on its row", dp.act(sid) == "word" and w.stack.currentWidget() is w.redline_page)
+check("Redline it opens Redlining on that document, prepared on the way (4.354.0)", dp.act(sid) == "redline" and w.stack.currentWidget() is w.redline_page
+      and w.redline_page.work is not None and w.redline_page.doc_id == by_name("SOW")["doc_id"])
+_t = w.redline_page.work.text(0); w.redline_page.mark("Strike", [(0, 0, len(_t.split()[0]))]); _res = w.redline_page.export("plain")
+check("... and the copy to send becomes the deliverable's file by itself", by_name("SOW")["file"] == _res["path"] and "the file of SOW" in w.redline_page.say.text(), w.redline_page.say.text())
+w.redline_page.export("tracked")
+check("... the tracked copy does not", by_name("SOW")["file"] == _res["path"])
 w.go("deliverables"); app.processEvents(); dp.refresh(); app.processEvents()
 c = next(x for x in dp.cards if x["id"] == sid)
-check("... then Redline it, on the Word copy", c["next"]["label"] == "Redline it" and dp.act(sid) == "redline", c["next"])
+check("... it still says Redline it, ours beside the customer's", c["next"]["label"] == "Redline it" and "ours: " in c["next"]["file"] and dp.act(sid) == "redline", c["next"])
 check("Open in Outline goes to the Outline", dp.act(by_name("Technical Volume")["id"]) == "outline" and w.stack.currentWidget() is w.outline_page)
 w.go("deliverables"); app.processEvents(); dp.refresh(); dp.pick(did); app.processEvents()
 names = [b.text() for b in dp.detail.findChildren(QPushButton)]

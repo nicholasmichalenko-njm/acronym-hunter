@@ -114,7 +114,12 @@ class MarkList(QFrame):
         self.none.setContentsMargins(12, 4, 12, 12); v.addWidget(self.none)
         self.list = _List(self); v.addWidget(self.list, 1)
         self.end = D.label(""); v.addWidget(self.end, 1)      # keeps the head at the top while there is no list
-        self.list.itemClicked.connect(lambda it: None if it.data(Qt.UserRole).get("lost") else self.went.emit(it.data(Qt.UserRole)["id"]))
+        self.list.itemClicked.connect(self._clicked)
+
+    def _clicked(self, it):
+        m = it.data(Qt.UserRole) if it is not None else None          # None: Take It Off made the list again under the click
+        if m and not m.get("lost"):
+            self.went.emit(m["id"])
 
     def fill(self, work, me=""):
         keep = self.current()

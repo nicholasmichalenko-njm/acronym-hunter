@@ -208,25 +208,30 @@ TEAMLIB = ("teamlib", "Team", "Global Standards folder: the standards as files",
   ["A copy from another PC (Global Standards-PCNAME.xlsx) is reported, never read. Nothing is deleted."])
 
 REDLINE = ("redline", "The effort", "Redlining",
-  "A Word file of each PDF and picture in Documents that reads like it, with a reviewer's comments placed as tracked "
-  "changes and Word comments; checked word for word; and the exceptions table from the redline.",
+  "Mark up a customer's Word, PDF or Excel file here: strike words, replace them, add some or comment, then export the "
+  "copy to send.",
   "When the customer issues a draft RFP, Q&A, the final RFP's terms, an amendment or a model contract to comment on, "
   "or a reviewer sends back a commented PDF.",
-  ["Prepare: every document marked Redline is a row (Documents, the Type on its row). Redlining is "
-   "in the menu below the steps; the document's tile on Deliverables also opens it. With none marked, Choose a "
-   "document... lists the effort's PDFs and pictures; the one you pick is marked. Press Prepare on its row. The Word file keeps the pictures, "
-   "the headers and footers, the fonts and the tables, as text that flows; it goes to the effort's Redlines folder. "
-   "Fix text in Shred first if a page needs it.",
-   "A PDF with a reviewer's comments: each cross-out, insert and replacement becomes a tracked change, each highlight "
-   "and note a Word comment, where it was made. Check lists any that had to be placed by position.",
-   "You already have the Word file: select the PDF and press Put its comments into my Word file.... The comments go "
-   "into a dated copy of your file; your file is not changed.",
-   "Right-click a row to prepare it as slides or as a document, or without the comments, and to find the file. "
-   "Documents, under the list: Make a Word File from a PDF... does all of this for a file in one step, with no effort needed.",
-   "Check: Check the copy lists every word added, dropped or changed against the PDF. Check the returned redline... lists "
-   "the edits made with Track Changes off. Double-click a finding to see it on the page.",
-   "Exceptions: Read the redline's changes... then Export to Excel or Word."],
-  ["Authors redline in Word with Track Changes; there is no editor here."])
+  ["Every document marked Redline is on the list (Documents, the Type on its row); Select a Document... adds one. Press "
+   "Redline on its row, or pick it at the top. A PDF or a picture is made into a Word file first, which keeps its pictures, "
+   "headers and footers, fonts and tables as text that flows, and is checked word for word. Fix Text in Shred first if a page needs it.",
+   "Select words, then press Strike, Replace, Insert After or Comment, or 1, 2, 3 or 4. Click between two words to insert "
+   "there. Enter puts your words in and Esc cancels. The page shows each redline at once and the list beside it is in page order: "
+   "click one to go to it, Edit or Take It Off on its row. Undo takes back the last change.",
+   "In Excel you select in a cell the same way. A cell with a number or a formula is marked whole: the struck number stays beside "
+   "the new one, so a total that uses it can show an error or leave it out. The export lists every one.",
+   "Every redline is a row of the effort's Effort Redlines workbook, saved as it is made. While the workbook is open in Excel "
+   "a change waits here and is saved when it is closed.",
+   "Export to Word: the first choice is red text and strikethrough, the copy to send, with no tracked changes, comments or names. "
+   "It becomes the file of the document's Redline We Return on Deliverables. The second is real tracked changes and "
+   "comments, for your team to review; the color of tracked changes is each PC's own Word setting. Excel has no tracked "
+   "changes, so its copy is red text and strikethrough only. Each export is a new dated file in the Redlines folder, checked against the page.",
+   "The Export menu also makes the exceptions table, in Excel or Word: one row for each redline, with the customer's number, their words and ours.",
+   "A PDF with a reviewer's comments: each cross-out, insert, replacement, highlight and note becomes a redline where it was "
+   "made. More > Put Its Comments into My Word File... places them in a dated copy of a Word file you have.",
+   "More also reads a redline made in Word: Read a Redline's Changes... and Check a Returned Redline..., which lists the "
+   "edits made with Track Changes off."],
+  ["The page shows the document's words as they flow, not its pages. Move, add or remove rows, pages and pictures in Word or Excel."])
 
 GRAPHICS = ("graphics", "Drafts", "Graphics",
   "A tab of Drafts. One row per graphic, the customer's and ours: a picture in Documents, every picture the reader "

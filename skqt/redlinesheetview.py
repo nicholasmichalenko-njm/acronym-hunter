@@ -3,8 +3,8 @@ are selected inside a text cell as on a page; a cell that holds a number or a fo
 
 SheetView has the same signals and functions as redlineview.PageView (picked, touched, let_go, key; show_work, redraw,
 light, select, rect_of); its spans are [((sheet, cell), start, end)]."""
-from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPointF, QRect, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QPalette, QTextCursor, QTextDocument
+from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPointF, QRect, QRectF, Qt, Signal, QSize
+from PySide6.QtGui import QColor, QFont, QMouseEvent, QPalette, QTextCursor, QTextDocument, QFontMetricsF
 from PySide6.QtWidgets import QAbstractItemView, QFrame, QStyledItemDelegate, QTabBar, QTableView, QTextEdit, QVBoxLayout, QWidget
 
 import redlinesheet as RS
@@ -12,6 +12,7 @@ from counted import s as _pl
 from openpyxl.utils import get_column_letter
 from . import design as D, redlineink as INK
 from .redlineview import KEYS
+from .titlecase import keep
 
 WIDEST = 420
 _LINE = QColor("#D5DAE0")
@@ -52,6 +53,8 @@ class _Drawn(QStyledItemDelegate):
     def __init__(self, view):
         super().__init__(view)
         self.view = view
+        self._fm = QFontMetricsF(_font())
+        self._one = 0                                             # the height of a cell with one line
 
     def doc(self, i, wide):
         c = i.model().cell(i)
@@ -65,8 +68,15 @@ class _Drawn(QStyledItemDelegate):
         p.restore()
 
     def sizeHint(self, opt, i):
-        w = self.view.table.columnWidth(i.column())
-        return self.doc(i, w).size().toSize() if i.model().cell(i)["text"] or self.view.marks_at(i.model().cell(i)["ref"]) else super().sizeHint(opt, i)
+        c, w = i.model().cell(i), self.view.table.columnWidth(i.column())
+        if self.view.marks_at(c["ref"]):
+            return self.doc(i, w).size().toSize()
+        if not c["text"]:
+            return super().sizeHint(opt, i)
+        if "\n" not in c["text"] and self._fm.horizontalAdvance(c["text"]) < w - 14:      # most cells: no need to lay them out
+            self._one = self._one or self.doc(i, 10000).size().toSize().height()
+            return QSize(w, self._one)
+        return self.doc(i, w).size().toSize()
 
 
 class _Cell(QTextEdit):
@@ -132,7 +142,7 @@ class SheetView(QWidget):
         self.table.setItemDelegate(_Drawn(self))
         v.addWidget(self.table, 1)
         self.more = D.label("", "muted"); v.addWidget(self.more); self.more.hide()
-        self.tabs = QTabBar(); self.tabs.setObjectName("sectionbar"); self.tabs.setExpanding(False); self.tabs.setUsesScrollButtons(True)
+        self.tabs = QTabBar(); self.tabs.setObjectName("sectionbar"); self.tabs.setExpanding(False); self.tabs.setUsesScrollButtons(True); keep(self.tabs)
         self.tabs.currentChanged.connect(self._sheet); v.addWidget(self.tabs)
         self.cell_view = _Cell(self)
         self.table.viewport().installEventFilter(self); self.table.installEventFilter(self)

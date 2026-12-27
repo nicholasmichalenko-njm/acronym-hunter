@@ -52,7 +52,9 @@ class Line:
         for i, a in enumerate(cuts):
             for m in late.get(a, ()):
                 sp = RW.gap(text, m) if m["kind"] == "Replace" else ""
-                self.pieces.append(Piece((sp or "") + m["new"], None, ours=m["id"]))
+                if sp:
+                    self.pieces.append(Piece(sp))              # the space between the struck words and ours is no redline
+                self.pieces.append(Piece(m["new"], None, ours=m["id"]))
             b = cuts[i + 1] if i + 1 < len(cuts) else a
             if b > a:
                 on = [m for m in marks if m["s"] <= a and b <= m["e"]]

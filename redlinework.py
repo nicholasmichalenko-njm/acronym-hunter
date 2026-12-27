@@ -22,6 +22,7 @@ import redlinewrite as RW
 import workspace as W
 
 WAIT = "redlines_waiting.json"                   # formats.py "redlines waiting"
+NAMES = "redline_names"                          # {document id: the name its rows carry}
 STATE = "redline_documents"                      # the effort's setting: each document's last exports and what was read in
 AROUND = 12
 PICTURE = "(a picture)"
@@ -82,6 +83,54 @@ class Keeper:
             self.ws._put(p, {"format": 1, "put": self.puts, "drop": self.drops})
         elif os.path.isfile(p):
             os.remove(p)
+
+
+def _rows_sum(rows):
+    """The redlines of a document as the workbook has them, comments left out, in one short sum."""
+    return _sum(repr(sorted((str(r[RB.ID]), r[RB.MARK], str(r[RB.THEIRS]), str(r[RB.OURS])) for r in rows if r[RB.MARK] != "Comment")))
+
+
+def _rows_of(rows, name, version=1):
+    def mine(r):
+        try:
+            v = int(float(r[RB.VERSION] or 1))
+        except (TypeError, ValueError):
+            v = 1
+        gone = str(r[RB.REPLACED]).strip().upper() == "TRUE"
+        return str(r[RB.DOC]).strip() == name and v == version and not gone and r[RB.MARK] in RB.CHOICES[RB.MARK]
+    return [r for r in rows if mine(r)]
+
+
+def sent(keeper):
+    """Without opening a document: name -> {"last": its last copy to send or None, "stale": redlines changed since, "rows":
+    how many redlines it has, comments left out}."""
+    rows, states = keeper.rows(), keeper.ws.get(STATE) or {}
+
+    def of(name):
+        mine = _rows_of(rows, name)
+        last = next((x for x in reversed((states.get(name) or {}).get("exports") or []) if x["kind"] == "plain"), None)
+        return {"last": last, "stale": last is not None and last.get("rows") != _rows_sum(mine),
+                "rows": sum(1 for r in mine if r[RB.MARK] != "Comment")}
+    return of
+
+
+def named(keeper, doc_id, name):
+    """A document renamed in Documents keeps its redlines and what is remembered beside them."""
+    known = dict(keeper.ws.get(NAMES) or {})
+    was = known.get(doc_id)
+    if was == name:
+        return
+    if was and not any(n == was for i, n in known.items() if i != doc_id):
+        put = [{RB.ID: r[RB.ID], RB.DOC: name} for r in keeper.rows() if str(r[RB.DOC]).strip() == was]
+        if put:
+            keeper.change(put)
+        with W.saving(keeper.ws.p("settings.json")):
+            every = dict(keeper.ws.get(STATE) or {})
+            if was in every:
+                every[name] = every.pop(was)
+                keeper.ws.set(STATE, every)
+    known[doc_id] = name
+    keeper.ws.set(NAMES, known)
 
 
 def _sum(t):
@@ -206,17 +255,12 @@ class Work:
         m.update({"sheet": where[0], "cell": where[1]} if self.excel else {"para": where})
         return m
 
-    def _mine(self, r):
-        try:
-            v = int(float(r[RB.VERSION] or 1))
-        except (TypeError, ValueError):
-            v = 1
-        gone = str(r[RB.REPLACED]).strip().upper() == "TRUE"
-        return str(r[RB.DOC]).strip() == self.name and v == self.version and not gone and r[RB.MARK] in RB.CHOICES[RB.MARK]
+    def _mine(self):
+        return _rows_of(self.keeper.rows(), self.name, self.version)
 
     def refresh(self):
         """Reads the rows again. True when the page changed."""
-        rows = [r for r in self.keeper.rows() if self._mine(r)]
+        rows = self._mine()
         seen = json.dumps(rows, default=str, sort_keys=True)
         if seen == self._seen:
             return False
@@ -247,7 +291,7 @@ class Work:
                 self.set_state(read=sha)
             return
         key = lambda r: (r[RB.MARK], str(r[RB.THEIRS]), str(r[RB.OURS]), str(r[RB.ASKED]))   # noqa: E731
-        have = [key(r) for r in self.keeper.rows() if self._mine(r)]
+        have = [key(r) for r in self._mine()]
         put, groups = [], {}
         for m in self.doc.found:
             g = groups.setdefault(m["group"], _new_group()) if m["group"] else _new_group()
@@ -419,7 +463,7 @@ class Work:
         else:
             res = RW.plain(self.base, self.marks, out, color) if kind == "plain" else RW.tracked(self.base, self.marks, out)
         res["not_placed"] = list(res["not_placed"]) + self.unplaced
-        rec = {"path": os.path.basename(out), "kind": kind, "at": RB.now(), "signature": self.signature(kind == "tracked"), "color": color,
+        rec = {"path": os.path.basename(out), "kind": kind, "at": RB.now(), "signature": self.signature(kind == "tracked"), "rows": _rows_sum(self._mine()), "color": color,
                "errors": len(res.get("errors") or ()), "leaves_out": len(res.get("leaves_out") or ()), "differences": len(res["differences"]),
                "not_placed": len(res["not_placed"])}
         self.set_state(exports=(self.state().get("exports") or [])[-49:] + [rec])
@@ -435,7 +479,7 @@ class Work:
                 num, head = where[1], where[0]
             else:
                 b, head = self.doc.blocks[where], self.doc.heading(where)
-                num = b["label"] if b["label"] not in ("", "\u2022") else EX.number_of(head)
+                num = b["label"] if b["label"] not in ("", "\u2022") else RD.typed(b["text"]) or EX.number_of(head)
             out.append({"Number": num, "Original text": m["words"].replace(RD.OBJ, PICTURE), "Our text": m["new"],
                         "Kind": {"Strike": "Deleted", "Insert": "Inserted", "Replace": "Replaced"}.get(m["kind"], m["kind"]), "Author": m["author"],
                         "Date": m["date"][:10], "Comment": m["note"], "Heading": head})

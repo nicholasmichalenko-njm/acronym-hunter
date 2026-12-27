@@ -29,8 +29,15 @@ _KEPT = {W + x for x in ("footnoteReference", "endnoteReference", "fldChar", "in
                          "footnoteRef", "endnoteRef", "separator", "continuationSeparator")}
 _IN, _OUT = {W + "ins", W + "moveTo"}, {W + "del", W + "moveFrom"}
 _STORY = re.compile(r"word/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$")
+_TYPED = re.compile(r"\s*((?:[A-Z]\.|[A-Z]-)?\d+(?:[.\-]\d+)+[a-z]?|(?:[A-Z]\.)\d+|\([a-z0-9]{1,4}\))[.)]?\s")
 _NOTES = re.compile(r"word/(comments\w*|people)\.xml$")
 _NOTE_RELS = ("/comments", "/commentsExtended", "/commentsIds", "/commentsExtensible", "/people")
+
+
+def typed(text):
+    """The number a paragraph starts with when it was typed as words ("H.4.1 The Contractor ..."), or ""."""
+    m = _TYPED.match(text)
+    return m.group(1) if m else ""
 
 
 def letters(el):
@@ -452,6 +459,9 @@ class Doc:
             return f"{h}, {spot}" if h else spot[0].upper() + spot[1:]
         if b["kind"] != "heading" and b["label"] and b["label"] != "\u2022":
             return f"{h}, {b['label']}" if h else b["label"]
+        num = typed(b["text"]) if b["kind"] != "heading" else ""
+        if num:
+            return f"{h}, {num}" if h else num
         return h or f"Paragraph {n + 1}"
 
     def own_red(self):
