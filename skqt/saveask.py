@@ -212,5 +212,8 @@ class SaveStrip(QWidget):
                               "and saved as soon as they can be." if rows else f"{why} Nothing can be saved until it is back.")
         elif self.isVisibleTo(self.parentWidget()) and h.ws is not None:
             h.status("Saved.")
+        if not any(what == TERMS for what, _e in rows):
+            from . import acrfast as AF
+            AF.unsay(getattr(h, "acronym_page", None))
         self.setVisible(on)
         return on

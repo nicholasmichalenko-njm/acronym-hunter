@@ -95,7 +95,7 @@ del said[:]
 p.add(u[1:4], ""); p.set_status(u[4:6], "Not a term")
 AX.add_term(p, "QZK", "Acronym", "Quartz Zinc Kiln", "", ["results", "list"])
 pump(2.5)
-check("the line says the list file could not be saved yet", "open in another program" in p.progress.text(), p.progress.text())
+check("the line says the list file could not be saved yet", "open in another program" in p.progress.text() and len(p.progress.text()) < 60, p.progress.text())
 del said[:]
 p.add([u[7]], "")
 check("once a save was refused, the next add says NOT SAVED", any("NOT SAVED" in x for x in said), said)

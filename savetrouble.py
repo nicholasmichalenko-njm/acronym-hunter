@@ -58,6 +58,10 @@ def folder_trouble(error, root):
     return k if k in ("gone", "refused") or (k == "full" and probe(root) is not None) else ""
 
 
+SHORT = {"gone": "the effort's folder is not where it was.", "full": "the disk is full.", "refused": "the folder can't be written to.",
+         "open": "a file is open in another program."}          # beside the tabs, in a window with no line under its header
+
+
 def reason(k, folder):
     return {
         "gone": f"The effort's folder is not where it was: {folder}. It was moved or renamed, or its drive is offline. "

@@ -65,11 +65,16 @@ class FolderGone(FileNotFoundError):
 _HELD = set()                 # the app data folders of the efforts open in this program
 
 
+def _plain(path):
+    """The path as _HELD keeps it, without long_path's form."""
+    p = path.replace("\\\\?\\UNC\\", "\\\\", 1) if path.startswith("\\\\?\\UNC\\") else path.replace("\\\\?\\", "", 1)     # long_path's form
+    return os.path.normcase(os.path.abspath(p))
+
+
 def gone(path):
     """4.353.3 (E10): True when path is in the folder of an open effort whose app data folder is not there any more. What
     is written then must not make the folder again at its old place: that hid the move and lost what was decided."""
-    p = path.replace("\\\\?\\UNC\\", "\\\\", 1) if path.startswith("\\\\?\\UNC\\") else path.replace("\\\\?\\", "", 1)     # long_path's form
-    p = os.path.normcase(os.path.abspath(p))
+    p = _plain(path)
     inside = lambda folder: p == folder or p.startswith(folder.rstrip(os.sep) + os.sep)
     held = {root: os.path.isdir(long_path(root)) for root in list(_HELD) if inside(os.path.dirname(root))}
     if any(inside(root) and not there for root, there in held.items()):
@@ -84,13 +89,20 @@ def make_folder(folder):
     os.makedirs(folder, exist_ok=True)
 
 
+def _above_gone(path):
+    """True when path is a missing folder above an open effort that is away: made again, even empty, it takes the name and
+    Windows will not let the real one be put back."""
+    p = _plain(path).rstrip(os.sep) + os.sep
+    return any(root.startswith(p) and not os.path.isdir(long_path(root)) for root in list(_HELD)) and not os.path.isdir(p)
+
+
 _mkdir = os.mkdir
 
 
 def _guarded_mkdir(path, *a, **k):
     """Every folder this program makes goes through here (os.makedirs, tempfile and shutil use it): some 300 places make
     one, and any of them (the job that copies Word pages did) could make a moved effort's folder again. 4.353.3 (E10)."""
-    if _HELD and not k.get("dir_fd") and gone(os.fsdecode(path)):
+    if _HELD and not k.get("dir_fd") and (gone(os.fsdecode(path)) or _above_gone(os.fsdecode(path))):
         raise FolderGone(2, "The effort's folder is not where it was", path)
     return _mkdir(path, *a, **k)
 

@@ -152,8 +152,19 @@ def _done(page, s, snap, result, error):
             page._save_timer.start()
 
 
+NOT_YET = "Not saved yet: "
+
+
+def unsay(page):
+    """What waited is saved, by whichever way: beside the tabs it no longer says otherwise."""
+    import datetime
+    if page is not None and getattr(page, "progress", None) is not None and page.progress.text().startswith(NOT_YET):
+        say(page, f"Decisions saved {datetime.datetime.now().strftime('%H:%M:%S')}")
+
+
 def went(page):
     """Saved: the line under the header goes when it was there."""
+    unsay(page)
     strip = getattr(getattr(page, "host", None), "save_strip", None)
     if strip is not None and not strip.isHidden():
         strip.refresh()
@@ -161,9 +172,11 @@ def went(page):
 
 def failed(page, s):
     """4.353.3: a write was refused. Said beside the tabs, and in the line under the header until it goes through."""
-    import savetrouble as ST
-    say(page, "Not saved yet. " + ST.reason(ST.kind(s.save_error, s.ws.root), s.ws.root) + " Your decisions are kept here and saved again.")
     host = getattr(page, "host", None)
+    import savetrouble as ST
+    k = ST.kind(s.save_error, s.ws.root)                    # short: a long line here pushed the page's buttons out of the window
+    line = getattr(host, "save_strip", None) is not None    # the page in its own window has no line above it
+    say(page, NOT_YET + ("see the line above." if line else ST.SHORT.get(k, "something stopped the save.")))
     if getattr(host, "save_strip", None) is not None:
         host.save_strip.refresh()
 

@@ -156,6 +156,7 @@ decide(w, "KGS", "Kestrel Ground Station"); wait(lambda: settled(w)); wait(lambd
 text = w.save_strip.text.text()
 check("full disk: the line under the header says what is not saved and that the disk is full", not w.save_strip.isHidden() and "acronym decisions" in text and "full" in text, text)
 check("... and does not say another program has the file", "another program" not in text + w.acronym_page.progress.text(), w.acronym_page.progress.text())
+check("... beside the tabs it is one short line: a long one pushed the buttons out of the window", w.acronym_page.progress.text().startswith("Not saved yet") and len(w.acronym_page.progress.text()) < 45, w.acronym_page.progress.text())
 check("... no half-written copy is left", not [f for r, _d, fs in os.walk(HOME) for f in fs if f.endswith(".tmp")])
 answers(w, "stay"); w.close(); app.processEvents()
 check("closing asks, and Keep Working keeps the window and the effort open", w.isVisible() and w.ws is not None and len(asked) == 1 and "full" in asked[0], asked)
@@ -163,6 +164,7 @@ answers(w, "stay")
 check("opening another effort asks too, and stays", w.open_effort("Osprey") is False and w.effort_name == "Heron" and len(asked) == 1, (w.effort_name, asked))
 R.on = None
 w.safety.tick(); app.processEvents()
+check("... and beside the tabs it no longer says Not saved yet", "Not saved" not in w.acronym_page.progress.text(), w.acronym_page.progress.text())
 check("space again: it is saved by itself and the line goes", on_disk("KGS") == ("Kestrel Ground Station", True) and w.save_strip.isHidden(), (on_disk("KGS"), w.save_strip.text.text()))
 answers(w); w.close(); app.processEvents()
 check("nothing is asked when all is saved", not asked and not w.isVisible(), asked)
@@ -230,6 +232,7 @@ answers(w, "stay"); w.close(); app.processEvents()
 check("... closing asks", w.isVisible() and len(asked) == 1 and "not where it was" in asked[0], asked)
 os.rename(AWAY, HOME)
 w.safety.tick(); wait(lambda: not w.review.M.pending); w.safety.tick(); app.processEvents()
+check("... and beside the tabs too", "Not saved" not in w.acronym_page.progress.text(), w.acronym_page.progress.text())
 check("put back: everything is saved by itself and the line goes", on_disk("KLV") == ("Kestrel Launch Vehicle", True) and not w.review.M.pending and w.save_strip.isHidden(),
       (on_disk("KLV"), w.review.M.pending, w.save_strip.text.text()))
 os.rename(HOME, AWAY)
@@ -287,6 +290,18 @@ import glob, re
 own = [os.path.basename(p) for p in glob.glob(os.path.join(os.path.dirname(HERE), "*.py")) + glob.glob(os.path.join(os.path.dirname(HERE), "skqt", "*.py"))
        if re.search(r"tempfile\.mk(stemp|dtemp)\([^)\n]*dir=", open(p, encoding="utf-8").read())]
 check("no page or module makes a temporary file in an effort's folder by Python's own way", set(own) <= {"graphicsreview_main.py", "skqt_main.py"}, own)
+
+above = os.path.join(tmp, "Above"); c = W.Workspace(os.path.join(above, "Kestrel", "C - app data"), "C"); c.acquire_lock()
+os.rename(above, above + " away")
+for make in (lambda: os.makedirs(c.p("pages"), exist_ok=True), lambda: os.makedirs(above, exist_ok=True), lambda: c.set("k", 1), lambda: W.Workspace(c.root)):
+    try:
+        make()
+    except OSError:
+        pass
+check("the folder above the effort gone too: it is not made again, not even empty", not os.path.exists(above))
+os.rename(above + " away", above); os.makedirs(above, exist_ok=True); c.set("k", 2)
+check("... and once it is back, saves go through", c.get("k") == 2)
+c.release_lock()
 
 n = sum(checks)
 print(f"QT NOT SAVED 43533 {'OK' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})", flush=True)
