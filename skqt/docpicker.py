@@ -70,6 +70,8 @@ def _on(main):
     if page is getattr(main, "assign_page", None):
         return DC.of_name(main.ws, page.file or "")
     if page is getattr(main, "redline_page", None):
+        if page.work is not None:                              # 4.354.0: open on its page
+            return page.doc_id
         r = page.table.currentRow()
         return page.rows[r][0] if 0 <= r < len(page.rows) and page.table.selectedItems() else ""
     if page is getattr(main, "audit_page", None):

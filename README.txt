@@ -1015,7 +1015,9 @@ QUICK TOOLS: SHRED WITH NO QUESTION, AND MOVE TO AN EFFORT (4.93.0)
 
 SUBMISSION CHECK: DELIVERABLES, OUTLINE AND TEMPLATE (4.92.0)
   - The report leads with Deliverables: one line for each deliverable on the list, under its kind. No file is a fail.
-    A Redline We Return with no tracked change or comment yet, and a Form We Fill In that is still as it arrived,
+    A Redline We Return is read from its copy to send (4.354.0): one that still holds tracked changes, comments or a
+    person's name, that is older than the last redline, or that holds a formula our numbers broke needs a person; one
+    with redlines and no copy to send is a fail. A Redline We Return with nothing redlined yet, and a Form We Fill In that is still as it arrived,
     need a person. A Document We Write passes once its Word file is a volume of the report. Nothing on the list is
     changed by the check. With no deliverable on the list, one line says so and needs a person.
   - Each volume's part leads with Outline: its headings against our outline (not in the volume, renamed, out of
@@ -2433,8 +2435,9 @@ EFFORT DATA FOR STATIONKEEPER MACROS (4.9.0)
 
 REDLINE (4.8.0)
   - A menu item of its own, below the six steps and with no number: redlining happens at any point (the draft RFP, Q&A,
-    the final RFP's terms, amendments, a model contract). Authors redline in Word with Track Changes; there is no
-    editor here. Every role sees it. Its files go to the effort's Redlines folder.
+    the final RFP's terms, amendments, a model contract). Every role sees it. Since 4.354.0 the redlining itself is
+    done here (Redline on the Page, at the end of this file); Prepare is the list of documents, and a document is
+    prepared when you open it. Its files go to the effort's Redlines folder.
   - Prepare for Redline (4.22.0; the menu's name for this page, under Documents): every PDF and picture in Documents
     is a row with its state (Not prepared; Prepared, with the comments placed) and one Prepare button. The Word file
     reads like the PDF: its pictures (a cover's banner and logo, figures), its headers and footers as Word's own
@@ -4603,9 +4606,9 @@ BRANDED EFFORT HOME AND THE CALENDAR AS A FILE (2.88.0)
 DELIVERABLES THAT ACT (4.81.0)
   - Each card (and each row of the List view, in Its file and Next) says the deliverable's kind, its file or No file
     yet, the customer's reference and the due date (its own, else the proposal's), and has one button for the next
-    thing to do, worked out from the kind and the file: Redline We Return and Form We Fill In with a PDF: Make a Word
-    file (Redlining's Prepare makes it, in the Redlines folder); then Redline it or Open the form, on that Word file; with
-    a Word or Excel file: Redline it or Open the form, on the file itself (no copy). File We Submit: File is here, or
+    thing to do, worked out from the kind and the file: Redline We Return: Redline it, which opens Redlining on the
+    document (4.354.0). Form We Fill In with a PDF: Make a Word file, in the Redlines folder, then Open the form, on that
+    Word file; with a Word or Excel file: Open the form, on the file itself (no copy). File We Submit: File is here, or
     Attach a file.... Document We Write: Open in Outline. No file: Attach a file..., which picks from Documents.
   - Its state is worked out too: Nothing yet, or In work (it has our file, a Word copy was made, or its status moved on).
   - Shred > Deliverables: once a mark puts a new row on the list, the bar asks Its file: the document in Documents
@@ -6115,3 +6118,26 @@ SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.1)
     tags documents made before this version, where a heading matches our outline exactly.
   - Strip setup takes the tags and the template's name out of the copy you send. Leftovers lists the ones in a file that was
     not stripped. Word's own bookmarks stay, so the contents and cross-references still work.
+
+REDLINE ON THE PAGE (4.354.0)
+  - Redlining opens on the document. Pick one of its list at the top, or press Redline on its row. A PDF or a picture is
+    made into a Word file first; an Excel file is shown as its sheets. An old Excel file (.xls) is saved as .xlsx by Excel
+    on this PC first.
+  - Select words and press Strike, Replace, Insert After or Comment, or 1, 2, 3, 4. A click between two words offers Insert
+    Here. The page shows each redline at once; the list beside it holds them in page order, with Edit and Take It Off.
+  - Every redline is a row of <effort> Effort Redlines.xlsx in the effort's folder, saved as it is made. While that
+    workbook is open in Excel a change waits here and is saved when it is closed.
+  - Export to Word: red text and strikethrough is the copy to send (no names, comments or tracked changes), and becomes
+    the file of the document's Redline We Return on Deliverables. The second choice holds real tracked changes and
+    comments, for your team; their color is set in each PC's Word. Export to Excel makes red text and strikethrough.
+    Each copy is a new dated file in the Redlines folder, checked against the page word for word.
+  - In Excel a cell with a number or a formula is redlined whole, and the struck number stays beside the new one. A formula
+    that then shows an error, or a total that leaves the number out, is listed after the export.
+  - If the customer's own file has red or struck words, the page says so and another color can be picked for ours.
+  - More > Bring In a Returned Copy...: a Word file's tracked changes and comments, or an Excel file's red and struck
+    words, are read and compared with the current version. Update makes the next version; Replacement takes the place of a
+    version, which is kept under Replaced. Nothing is merged and nothing is deleted. Each version's file is in the
+    Redlines folder.
+  - More > Compare Versions shows any two side by side: New, Changed, No longer there, Unchanged. Double-click a row to open
+    the page there. A redline that did not change keeps its state in the workbook; one that did goes back to Answered.
+  - An edit made without Track Changes, or in black in Excel, is listed and not taken in.

@@ -239,7 +239,7 @@ class RedlinePage(PreparePage):
                 a.setChecked(a.data() == self.color())
             self._say()
 
-    # -------------------------------------------------------------- versions (4.355.0, RL-B)
+    # -------------------------------------------------------------- versions (4.354.0, RL-B)
     def is_current(self):
         return self.work is not None and self.work.version == self.work.have[-1]["n"]
 
@@ -309,8 +309,9 @@ class RedlinePage(PreparePage):
         self.open_doc(self.doc_id)
         self.came = dict(back, name=name)
         if how != "first":
-            self.compare(n - 1, n)
-        self._say()
+            self._say(); self.compare(n - 1, n)
+        else:
+            self._say()
         return n
 
     def compare(self, a=None, b=None):
@@ -325,7 +326,7 @@ class RedlinePage(PreparePage):
         rows = RV.compare(of[a].marks, of[b].marks, w.order)
         self.mark_bar.shut()
         self.pane.show_rows(w.have, a, b, rows, lambda m: w.place(w.where(m)))
-        self.desk.hide(); self.b_undo.hide(); self.b_export.hide(); self.pane.show()
+        self.desk.hide(); self.b_undo.hide(); self.b_export.hide(); self.say.setText(""); self.pane.show(); self.pane.table.resizeRowsToContents()
         self._pair = (a, b)
         return rows
 
@@ -385,7 +386,7 @@ class RedlinePage(PreparePage):
         else:
             side = self._side()
             left = (side.get("checked") or {}).get("left")
-            if side.get("layout") == "word" or left == 0:
+            if (side.get("layout") == "word" or left == 0) and len(w.have) == 1:
                 out.append("Word copy matches the customer's document.")
             elif left:
                 out.append(f"<a href='check'>{left} difference{_pl(left)}</a> between the Word copy and the customer's document.")

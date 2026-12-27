@@ -1,4 +1,4 @@
-"""The versions of a document's redlines (4.355.0, RL-B, open item 275; section 5 of claude/stationkeeper-redlining-in-the-
+"""The versions of a document's redlines (4.354.0, RL-B, open item 275; section 5 of claude/stationkeeper-redlining-in-the-
 app-direction-2026-11-25.md; Nicholas 2026-11-25: "If another copy comes in with different redlines, the app asks if it is
 an update (version) or a replacement. In either circumstance, the versions are saved").
 

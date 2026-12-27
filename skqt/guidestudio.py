@@ -229,8 +229,12 @@ REDLINE = ("redline", "The effort", "Redlining",
    "The Export menu also makes the exceptions table, in Excel or Word: one row for each redline, with the customer's number, their words and ours.",
    "A PDF with a reviewer's comments: each cross-out, insert, replacement, highlight and note becomes a redline where it was "
    "made. More > Put Its Comments into My Word File... places them in a dated copy of a Word file you have.",
-   "More also reads a redline made in Word: Read a Redline's Changes... and Check a Returned Redline..., which lists the "
-   "edits made with Track Changes off."],
+   "When a redlined copy comes back: More > Bring In a Returned Copy... reads a Word file's tracked changes and comments, or an "
+   "Excel file's red and struck words, and says how they differ from the current version. Update makes the next version. "
+   "Replacement takes the place of a version that was wrong, which is kept under Replaced. Nothing is merged or deleted.",
+   "With two versions or more, pick one beside the document's name to look at it; only the current one can be changed. "
+   "More > Compare Versions shows any two: New, Changed, No longer there, Unchanged. Double-click a row to go to it on the page.",
+   "An edit made in a returned copy without Track Changes, or in black in Excel, is listed for you and not taken in."],
   ["The page shows the document's words as they flow, not its pages. Move, add or remove rows, pages and pictures in Word or Excel."])
 
 GRAPHICS = ("graphics", "Drafts", "Graphics",

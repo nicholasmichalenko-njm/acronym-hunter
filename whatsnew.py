@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
+                "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
+                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "
+                "Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
+                "The copy to send becomes the file of its Redline We Return on Deliverables by itself, and Submission Check says when it is out of date or still holds something that must not go out.",
+                "When a redlined copy comes back, More > Bring In a Returned Copy... asks if it is an update or a replacement. Every version is kept, and any two can be compared: new, changed, no longer there, unchanged.",
+                "Every redline is a row of the effort's new workbook, Effort Redlines."],
     "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
                 "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
                 "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
@@ -782,14 +789,6 @@ WHATS_NEW = {
     "4.48.0": ["For whoever keeps the Production Datum: the next time a change you save becomes a version, the rules, effort folders, stages, phrase list, topics, effort types and page numbering scheme that Stationkeeper has carried inside the program are written into the Datum as one more part, exactly as they are. It happens once, by itself. Nothing changes on screen and nothing has left the program yet; this makes sure the Datum holds them first."],
     "4.47.1": ["Where something is made, the app says which Production Datum it worked from: in Make the setup's Ready to make list, on the template builder's line, and as a Working from line in the Final Checks (a person's look when none is installed).", "A new effort remembers the Production Datum it was started on; Edit details... shows it. Efforts started earlier say nothing, since nothing is guessed."],
     "4.47.0": ["The Production Datum: the name for what a PC installs to work the way the team does (the Global Standards, the acronym database and the custom dictionaries). A mark in the top bar, on every page, says which one this PC is on: No Production Datum installed, Production Datum 14, or Production Datum 14, 15 is ready.", "Click the mark for one small panel: with nothing installed, one sentence and Connect; installed, its number, when, and what it holds with counts; a newer one ready, which parts will change and Install Production Datum 15. Connect is two actions: Connect from a file... and Connect to a folder... Settings has the same two.", "Nothing is restricted without one. The number is the Global Standards version number, continued. The exported acronym list names the Production Datum it was made from."],
-    "4.42.0": ["Page layouts and numbering are named components a template picks, beside its style sets and Quick Part set. "
-               "Template > More > Page layouts and numbering... keeps them.",
-               "New... takes a page layout or a numbering from the Global Standards or from a profile, so nothing is typed "
-               "twice. Change the page... sets a page layout's paper and four margins.",
-               "What goes in has two new picks: Page layout and Numbering. With no pick the template reads the Global "
-               "Standards, as before.",
-               "Setup > Templates for the volumes says when a volume's template and the volume's own standards differ on "
-               "margins, paper or numbering, since the checks read the volume's standards."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

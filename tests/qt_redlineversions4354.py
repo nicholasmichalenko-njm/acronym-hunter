@@ -1,4 +1,4 @@
-"""4.355.0 offscreen (RL-B, open item 275; his decision of 2026-11-25 14:21): a returned copy comes into Redlining, the app
+"""4.354.0 offscreen (RL-B, open item 275; his decision of 2026-11-25 14:21): a returned copy comes into Redlining, the app
 asks Update or Replacement, every version is kept and opens, and any two are compared. Fictional (Kestrel)."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -105,5 +105,5 @@ n0 = len(said); pg.bring_in(WD)
 check("a copy with nothing in it is refused, in words", "no tracked changes or comments" in said[-1], said[n0:])
 w.close()
 check("nothing went wrong unseen", not oops, oops)
-print(f"REDLINEVERSIONS4355 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
+print(f"REDLINEVERSIONS4354 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1)

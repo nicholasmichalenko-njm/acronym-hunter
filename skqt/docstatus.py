@@ -158,7 +158,7 @@ def status(page, d, st=None):
         p = path_of(page, d)
         at = RLP.folder(page.host, make=False) if RP.kind(p) else ""      # 4.337.0: looking makes no folder
         st = RP.state(at, p) if at else None
-        if st and st["copy"]:
+        if st and st["copy"] and st["when"]:                   # 4.354.0: an Excel file needs none, so it says nothing
             out.append(("For redline", RP.said(st), OK))
     except Exception:  # noqa: BLE001
         diag.swallowed()

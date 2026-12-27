@@ -1,4 +1,4 @@
-"""Bringing a returned copy into Redlining, and comparing two versions (4.355.0, RL-B, open item 275; his decision of
+"""Bringing a returned copy into Redlining, and comparing two versions (4.354.0, RL-B, open item 275; his decision of
 2026-11-25 14:21, section 5 of claude/stationkeeper-redlining-in-the-app-direction-2026-11-25.md).
 
 ask           one question, "Is this an update or a replacement?", with one line under each answer
@@ -6,7 +6,7 @@ ComparePane   two versions beside each other: New, Changed, No longer there, Unc
 Rules only (No AI); nothing leaves the PC."""
 import html, os
 
-from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QTextDocument
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QStyle,
                                QStyledItemDelegate, QTableWidget, QTableWidgetItem, QVBoxLayout)
@@ -15,6 +15,7 @@ import redlineversions as RV
 from counted import s as _pl
 from . import design as D
 from .redlinelist import NAME, _cut
+from .titlecase import keep
 
 COLS = ("What", "Place", "", "")
 
@@ -32,7 +33,7 @@ class Ask(QDialog):
         self.how, self.of = "", have[-1]["n"]
         self.setWindowTitle("Returned Copy"); self.setMinimumWidth(560)
         v = QVBoxLayout(self); v.setContentsMargins(*[D.SPACE["l"]] * 4); v.setSpacing(D.SPACE["m"])
-        v.addWidget(D.label("Is this an update or a replacement?", "title"))
+        v.addWidget(keep(D.label("Is this an update or a replacement?", "title")))
         t = D.label(f"{file}, against Version {have[-1]['n']} of {name}: {line}.", "muted"); t.setWordWrap(True); v.addWidget(t)
         for n in notes:
             x = D.label(n, "muted"); x.setWordWrap(True); v.addWidget(x)
@@ -124,6 +125,10 @@ class ComparePane(QFrame):
             hh.setSectionResizeMode(c, QHeaderView.Fixed); t.setColumnWidth(c, w)
         t.cellActivated.connect(lambda r, _c: self._go(r)); t.cellDoubleClicked.connect(lambda r, _c: self._go(r))
         self.rows = []
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        QTimer.singleShot(0, self.table.resizeRowsToContents)
 
     def _go(self, r):
         m = self.rows[r]["b"]

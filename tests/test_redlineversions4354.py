@@ -1,4 +1,4 @@
-"""4.355.0 (RL-B): a returned copy is read, compared and kept as the next version, an update or a replacement. Fictional."""
+"""4.354.0 (RL-B): a returned copy is read, compared and kept as the next version, an update or a replacement. Fictional."""
 import os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.join(ROOT, "tests"))
@@ -140,5 +140,5 @@ q = lambda k, s, e, new="": {"kind": k, "para": 0, "s": s, "e": e, "words": "x" 
 check("a strike and an insert beside it are the replace Word makes of them", [x["what"] for x in RV.compare([q("Strike", 0, 3), q("Insert", 3, 3, "abc")], [q("Replace", 0, 3, "abc")])] == ["Unchanged"])
 
 ok = all(checks)
-print(f"REDLINEVERSIONS4355 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
+print(f"REDLINEVERSIONS4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)
