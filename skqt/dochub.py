@@ -22,6 +22,7 @@ import diag
 from saydate import day as say_day
 
 VERSION = Qt.UserRole + 2            # on an older version's row: the version's id
+STATUS = 5                        # docfocus.COLUMNS: what the document needs
 ARROW = Qt.UserRole + 3              # on a document's row with older versions: "open" or "closed"
 SIDE_SHOWS = (("", "Everything"), ("side:customer", "From the customer"), ("side:ours", "Internal"))
 INDENT = "        "
@@ -284,6 +285,8 @@ def _clicked(page, r, c):
         return compare(page, r)
     if v is None and c == 0 and page.table.item(r, 0).data(ARROW) and page._hub_keys.on_arrow(r):
         return toggle(page, d["id"])
+    if v is None and c == STATUS and d.get("draft") and __import__("incoming").row_words(page.host.ws, d):
+        return __import__("skqt.incomingwin", fromlist=["x"]).see(page, d["id"])      # 4.358.0 (ID-1): what the draft is missing
     return None
 
 

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, 
 
 import grjoin as J
 import grmodel as M
+import grnum
 
 from . import grstyle as S
 
@@ -134,7 +135,7 @@ class FileCard(QFrame):
         title.setMinimumWidth(40)
         self.title = title
         self.badge = QToolButton(); self.badge.setObjectName("badge")
-        self.badge.setText("v%d" % shown_n + (" ▾" if len(p["versions"]) > 1 else ""))
+        self.badge.setText(grnum.word(p, shown_n) + (" ▾" if len(p["versions"]) > 1 else ""))
         if len(p["versions"]) > 1:              # a plain badge until a v2 exists (his ask 22:06 MT)
             self.badge.setPopupMode(QToolButton.InstantPopup)
             self.badge.setMenu(self._versions_menu(st, p, shown_n, me))
@@ -142,9 +143,9 @@ class FileCard(QFrame):
             self.badge.setToolTip("Pick a version")
         else:
             self.badge.setEnabled(True); self.badge.setFocusPolicy(Qt.NoFocus)
-            self.badge.setToolTip("Version 1")
-        if own_no not in (None, shown_n):
-            self.badge.setToolTip("Version %d in this review; the file's name says v%d" % (shown_n, own_no))
+            self.badge.setToolTip("Version %d" % grnum.no(p, shown_n))
+        if own_no not in (None, grnum.no(p, shown_n)):
+            self.badge.setToolTip("Version %d in this review; the file's name says v%d" % (grnum.no(p, shown_n), own_no))
         dots = QToolButton(); dots.setObjectName("dots"); dots.setText("⋮"); dots.setAccessibleName("File menu")
         dots.setPopupMode(QToolButton.InstantPopup); dots.setMenu(self._card_menu(st, p, cur, v, me))
         dots.setCursor(Qt.PointingHandCursor)
@@ -187,19 +188,19 @@ class FileCard(QFrame):
         cur = M.newest(p)
         designer = M.is_designer(st, me)
         for v in reversed(p["versions"]):
-            n = v["n"]
+            n, vn = v["n"], grnum.word(p, v["n"])          # 4.358.0: shown by the number in the file's name
             if v.get("deleted"):
-                menu.addAction(_menu_label(menu, '<span style="color:%s">v%d Deleted</span>' % (S.TOKENS["faint"], n)))
+                menu.addAction(_menu_label(menu, '<span style="color:%s">%s Deleted</span>' % (S.TOKENS["faint"], vn)))
                 if designer:
-                    menu.addAction("Restore v%d" % n, lambda n=n: self.panel.restore_version.emit(self.pid, n))
+                    menu.addAction("Restore " + vn, lambda n=n: self.panel.restore_version.emit(self.pid, n))
                 continue
             state = ('<span style="color:%s; font-weight:600">Current</span>' % S.CURRENT if v is cur else
                      '<span style="color:%s; font-weight:600">Locked</span>' % S.LOCKED)
             mark = "✓ " if n == shown_n else "&nbsp;&nbsp;&nbsp;"
-            menu.addAction(_menu_label(menu, "%s<b>v%d</b> &middot; %s &nbsp; %s" % (mark, n, S.esc(v["name"]), state),
+            menu.addAction(_menu_label(menu, "%s<b>%s</b> &middot; %s &nbsp; %s" % (mark, vn, S.esc(v["name"]), state),
                                        lambda n=n: self.panel.version_picked.emit(self.pid, n)))
             if designer and v is not cur:
-                menu.addAction("Delete v%d..." % n, lambda n=n: self.panel.delete_version.emit(self.pid, n))
+                menu.addAction("Delete %s..." % vn, lambda n=n: self.panel.delete_version.emit(self.pid, n))
         return menu
 
     def _card_menu(self, st, p, cur, v, me):
@@ -207,14 +208,14 @@ class FileCard(QFrame):
         showing_current = v is cur
         designer = M.is_designer(st, me)          # 4.287.0 (call b, review): versions are the designer's
         if showing_current and M.may_replace(st, cur, me):   # on any card that shows its current version (his ask 23:52 MT)
-            a = menu.addAction("Replace v%d file..." % cur["n"], lambda: self.panel.replace.emit(self.pid))
+            a = menu.addAction("Replace %s file..." % grnum.word(p, cur["n"]), lambda: self.panel.replace.emit(self.pid))
             a.setEnabled(not M.decided(cur))
             if M.decided(cur):
-                a.setToolTip("Someone has decided on v%d." % cur["n"])
+                a.setToolTip("Someone has decided on %s." % grnum.word(p, cur["n"]))
             if designer and M.earlier(p, cur):
                 menu.addAction("Revert to previous version...", lambda: self.panel.revert.emit(self.pid, 0))
         elif designer and not showing_current and not v.get("deleted"):
-            menu.addAction("Revert to v%d..." % v["n"], lambda n=v["n"]: self.panel.revert.emit(self.pid, n))
+            menu.addAction("Revert to %s..." % grnum.word(p, v["n"]), lambda n=v["n"]: self.panel.revert.emit(self.pid, n))
         if M.my_decision(v, me) and not M.locked(st, p["id"], v["n"]):
             menu.addAction("Undo Decision", lambda: self.panel.undo_decision.emit(self.pid))
         if M.may_delete_picture(st, p["id"], me):
@@ -281,7 +282,7 @@ class DecisionList(QWidget):
             if r["at"]:
                 t = QLabel(S.when(r["at"])); t.setObjectName("dlWhen"); g.addWidget(t, 1, 1, 1, 2)
             if r.get("was"):                              # 4.323.0: shown, never counted for this version
-                self.was[r["by"]] = "On v%d: %s" % r["was"]
+                self.was[r["by"]] = "On %s: %s" % (r["was_on"], r["was"][1])
                 t = QLabel(self.was[r["by"]]); t.setObjectName("dlWhen"); t.setWordWrap(True); g.addWidget(t, 1, 1, 1, 2)
             g.setColumnStretch(1, 1)
             self.rows.addWidget(row)

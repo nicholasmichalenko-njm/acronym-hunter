@@ -75,6 +75,8 @@ class Line(QFrame):
         if ws is None:
             return 0
         n = 0
+        from . import incomingwin as IW
+        before = IW.newest(ws)
         try:
             lib = DO.DV._library(ws)
             n = DO.file_all(ws, self._m(), ask=lambda o, first: ask_place(self, lib, o, first))
@@ -91,6 +93,7 @@ class Line(QFrame):
             self.host.toast(f"{n} draft{'' if n == 1 else 's'} filed on Documents. Acronyms offers "
                             f"{'it' if n == 1 else 'them'} to check: press Check it there.")
             diag.activity("draft_filed", n=n)
+            IW.after_filed(self.host, before)            # 4.358.0 (ID-1): edits it lost, old pictures
         self.refresh()
         if self.after is not None:
             self.after()

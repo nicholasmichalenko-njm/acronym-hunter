@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit
 
 import grjoin as J
 import grmodel as M
+import grnum
 
 from . import grstyle as S
 
@@ -109,7 +110,7 @@ class ThreadCard(QFrame):
         if resolved and r and not (a and a["at"] > r["at"]):
             self.checked = QLabel("✓ Resolved by %s, %s" % (r["by"], S.when(r["at"])))
         elif a:
-            n = next((J.number_of(x, a["on"]) for x in st["pics"] if J.home_of(x, m["id"])), None)
+            n = next((J.shown_of(x, a["on"]) for x in st["pics"] if J.home_of(x, m["id"])), None)
             self.checked = QLabel("%s%s by %s, %s" % ("✓ Fixed" if a["fixed"] else "Not fixed", " on v%d" % n if n else "",
                                                       a["by"], S.when(a["at"])))
         if self.checked:
@@ -346,7 +347,7 @@ class CommentsPanel(QWidget):
                 groups.setdefault(J.closed_word(p, m), []).append(m)
             for word in sorted(groups):
                 self._fold(word, groups[word], p)
-            self._line("New on v%d" % M.newest(p)["n"])
+            self._line("New on " + grnum.word(p, M.newest(p)["n"]))
         shown = self._show(fresh)
         if not shown:
             word = {"open": "No open comments.", "resolved": "No resolved comments."}.get(
