@@ -39,13 +39,31 @@ def set_mark(M, ids, mark):
     return n
 
 
-def pieces(M):
-    """Every kept requirement and evaluation criterion, once, in matrix order."""
-    seen, out = set(), []
+def suggest(M, it):
+    """(section, why) suggested for a piece with none, or ("", ""). A customer heading he matched, the requirement it
+    supports and a reference it makes come first (homesuggest); then its own number, title and words, and the crosswalk."""
+    import goesto as GT
+    import homesuggest as HS
+    h = HS.home(M, it) or {}
+    if GT.matched(M, it) and h.get("kind") not in ("map", "parent"):          # the heading marked above it in Shred
+        lab = GT.matched(M, it)
+        return lab, f"{GT.name(*GT.heading(M, it))} is answered by {lab}"
+    if h.get("kind") in ("support", "map", "parent", "ref"):
+        return h["label"], h["why"]
+    lab = __import__("crossplace").section_for(M, it)      # MP3 (4.261.0): an M or work piece from the crosswalk
+    if lab:
+        return lab, h["why"] if h.get("label") == lab else "Its number, title or words match this section, or the instruction it goes with is there"
+    return h.get("label", ""), h.get("why", "")
+
+
+def pieces(M, out=False):
+    """Every kept requirement and evaluation criterion, once, in matrix order. out: the ones left out of the matrix
+    instead (leaveout.py), which nothing counts as not assigned (4.363.0)."""
+    seen, got = set(), []
     for it in SD.all_items(M):
-        if SD.kind_of(it) in KINDS and it["id"] not in seen:
-            seen.add(it["id"]); out.append(it)
-    return out
+        if SD.kind_of(it) in KINDS and it["id"] not in seen and bool(it.get("left_out")) == out:
+            seen.add(it["id"]); got.append(it)
+    return got
 
 
 def ref_of(it):
@@ -54,26 +72,25 @@ def ref_of(it):
 
 
 def rows(M, show="unplaced", kind="", find=""):
-    """The list. show: 'unplaced', 'all', or a section's label (what is assigned to it). kind: '' or one of KINDS.
-    find: words in the text or the reference. Each row: {id, ref, text, kind, sections, suggested}."""
+    """The list. show: 'unplaced', 'all', 'out' (left out of the matrix), or a section's label (what is assigned to it). kind: '' or one of KINDS.
+    find: words in the text or the reference. Each row: {id, ref, text, kind, sections, suggested, why}."""
     out = []
     words = [w for w in (find or "").lower().split() if w]
-    for it in pieces(M):
+    for it in pieces(M, show == "out"):
         k = SD.kind_of(it)
         if kind and k != kind:
             continue
         secs = SD.item_sections(M, it)
         if show == "unplaced" and secs:
             continue
-        if show not in ("unplaced", "all") and show not in secs:
+        if show not in ("unplaced", "all", "out") and show not in secs:
             continue
         text = it.get("text", "")
         if words and not all(w in (text + " " + ref_of(it)).lower() for w in words):
             continue
-        sug = ""
-        if not secs:
-            sug = __import__("crossplace").section_for(M, it)   # MP3 (4.261.0): an M or work piece from the crosswalk
-        out.append({"id": it["id"], "ref": ref_of(it), "text": text, "kind": k, "sections": secs, "suggested": sug, "mark": mark_name(it)})
+        sug, why = suggest(M, it) if not secs and show != "out" else ("", "")
+        out.append({"id": it["id"], "ref": ref_of(it), "text": text, "kind": k, "sections": secs, "suggested": sug, "why": why,
+                    "mark": mark_name(it) if show != "out" else "Left out: " + str(it.get("left_out"))})
     return out
 
 

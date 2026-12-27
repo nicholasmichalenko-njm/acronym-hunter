@@ -46,6 +46,8 @@ class CrosswalkPage(QWidget):
         for i, wd in enumerate((90, 220, 240, 240)):
             self.table.setColumnWidth(i, wd)
         self.table.itemSelectionChanged.connect(self.show_detail)
+        self.table.cellDoubleClicked.connect(lambda _r, _c: self.show_page())      # 4.363.0: once beside Shred's page
+        self.table.setToolTip("Double-click a row to show it on the customer's page")
         card.add(self.table)
         split.addWidget(card)
         self.detail = D.Card("Links")
@@ -88,6 +90,11 @@ class CrosswalkPage(QWidget):
     def current(self):
         i = self.table.currentRow()
         return self.rows[i]["num"] if 0 <= i < len(self.rows) else None
+
+    def show_page(self):
+        """The row's sentences on the customer's page, in Shred."""
+        num = self.current()
+        return self.host.assign_page.show_heading(num) if num and self.host.go("assign") is not False else None
 
     def select(self, num):
         for i, r in enumerate(self.rows):

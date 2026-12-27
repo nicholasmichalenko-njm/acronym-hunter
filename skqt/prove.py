@@ -1,4 +1,4 @@
-"""Prove in Qt (2.60.0): that every line of every RFP file was read and decided. Coverage per file (requirements,
+"""Matrix's Coverage view (2.60.0; 4.363.0, LU-4: once beside Shred's page): that every line of every RFP file was read and decided. Coverage per file (requirements,
 context, the customer's, not used, assigned without a section) and the text check (every word of each file is in the
 review), with any missing line added to the review in its place."""
 from PySide6.QtCore import Qt
@@ -37,9 +37,11 @@ class ProvePage(QWidget):
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.table.cellDoubleClicked.connect(lambda r, _c: self.open_file(r))
+        self.table.setToolTip("Double-click a file to open it in Shred")
         cov.add(self.table)
         v.addWidget(cov, 1)
-        self.check_btn = D.button("Run the text check", "primary", self.run_check, "Compare each file word for word with the shred")
+        self.check_btn = D.button("Run the text check", None, self.run_check, "Compare each file word for word with the shred")
         self.add_btn = D.button("Add the missing lines", None, self.add_missing, "Each goes into the shred where it is in the document")
         self.add_btn.setEnabled(False)
         tc = D.Card("Text check", "Every word of each RFP file, read straight from the file, compared with the shred.",
@@ -83,6 +85,13 @@ class ProvePage(QWidget):
                 p.set_tone("warn" if n else "ok")
             if key == "missing":
                 p.set_tone("crit" if n else "ok")
+
+    def open_file(self, r):
+        """A file's row: that file in Shred."""
+        f = self.table.item(r, 0).text() if self.table.item(r, 0) is not None else ""
+        if f and f != "Total" and self.host.go("assign") is not False:
+            self.host.assign_page.files.setCurrentText(f)
+        return f
 
     def run_check(self):
         R = self.host.review

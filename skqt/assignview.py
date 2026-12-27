@@ -3,8 +3,7 @@ to the section of the outline that answers it. On the left the pieces (Not assig
 picked); on the right the outline with how many each section holds. Pick pieces, pick a section, Assign to section.
 Also in this section keeps a piece where it is and adds it here; Take out removes it; Take the suggestions places
 every piece that has a suggested section. Nothing else is decided here: what a piece is comes from Shred, the sections
-from Outline. The same links as Place on the customer's page (More), the matrix and the setup. The logic is
-assignlinks; this is its page.
+from Outline. The same links as the matrix and the setup. The logic is assignlinks; this is its page.
 
 4.115.0 (M1 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): no longer a tab.
 It is the Matrix page's By requirement grid. A row's Section cell is where it is assigned (double-click it and pick a
@@ -23,9 +22,10 @@ import diag
 import lastchanged as LC
 from . import design as D
 from .commandbar import CommandBar
+from .matrixplace import Placing
 from counted import s as _pl
 
-SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"), ("open", "Not yet addressed"))
+SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"), ("open", "Not yet addressed"), ("out", "Left out"))
 NONE = "(not assigned)"
 SEC_COL, LEAD_COL = 2, 3
 
@@ -55,7 +55,7 @@ class SectionCell(QStyledItemDelegate):
         self.view.set_section(index.row(), box.currentData() or "")
 
 
-class AssignView(QWidget):
+class AssignView(Placing, QWidget):
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
@@ -115,6 +115,7 @@ class AssignView(QWidget):
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)                # 4.68.0: the mark, on the row
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.table.viewport().mapToGlobal(pos)))
         self.table.itemSelectionChanged.connect(self.enable)
+        self.table.installEventFilter(self)                                 # 4.363.0: Enter takes the suggestion (matrixplace)
         lv.addWidget(self.table, 1)
         self.said = D.label("", "muted"); lv.addWidget(self.said)
 
@@ -185,12 +186,13 @@ class AssignView(QWidget):
                 it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 6 else
                                                            imp.get(d["id"], ("", ""))[1] if c == 7 else
                                                            (f"Leads {d['sections'][0]}" if text else "Nobody leads it yet: double-click to name the lead")
-                                                           if c == LEAD_COL and d["sections"] else text))
+                                                           if c == LEAD_COL and d["sections"] else
+                                                           d["why"] + ". Enter takes it." if c == 4 and text and d["why"] else text))
                 t.setItem(r, c, it)
         t.blockSignals(False)
         t.clearSelection()
         un, n = getattr(self, "total", (0, 0))
-        self.said.setText((f"{un} of {n} not assigned." if un else f"All {n} assigned.") + "  Double-click a Section cell to assign the row.")
+        self.said.setText((f"{un} of {n} not assigned." if un else f"All {n} assigned.") + "  Double-click a Section cell to assign the row, or press Enter to take its suggestion.")
         self.enable()
         return len(self.data)
 
@@ -267,6 +269,7 @@ class AssignView(QWidget):
         return self._done(n, (f"{label}: led by {name}." if name else f"{label}: no lead.") if n else "No change.")
 
     def ask_section(self, title):
+        """The section picked from the outline's, or ""."""
         from PySide6.QtWidgets import QInputDialog
         labs = self.labels()
         if not labs:
@@ -313,8 +316,8 @@ class AssignView(QWidget):
     def row_menu(self):
         from PySide6.QtWidgets import QMenu
         m = QMenu(self)
-        m.addAction("Also in this section...", lambda: self.also())          # 4.115.0: the row's own buttons, again on the row
-        m.addAction("Take out", lambda: self.take_out())
+        if self.place_menu(m):                                               # 4.363.0: what Place did (matrixplace); left out: no marks
+            return m
         m.addSeparator()
         for mk, nm in AL.MARKS:
             m.addAction(f"Mark {nm}", lambda k=mk: self.mark(k))

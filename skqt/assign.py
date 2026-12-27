@@ -834,9 +834,8 @@ class AssignPage(QWidget):
         self.side_area = QScrollArea(); self.side_area.setWidgetResizable(True)      # 3.18.2: the decide panel and the
         self.side_area.setFrameShape(QFrame.NoFrame); self.side_area.setWidget(sw)    # structure scroll on their own
         self.side_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        from .reviewviews import ReviewViews               # 3.90.0: Our structure, L to M and Coverage beside the page
-        self.views = ReviewViews(self, self.side_area)
-        right.addWidget(self.card_area); right.addWidget(self.views)   # 3.34.1: the decide tools are at the bottom
+        right.addWidget(self.card_area); right.addWidget(self.side_area)   # 3.34.1: the decide tools are at the bottom
+        self.side_area.setVisible(False)                   # 4.363.0 (LU-4): Place is Matrix, By Requirement; Shred never shows it
         right.setSizes([380, 520]); right.setChildrenCollapsible(False)
         self.right = right
         # 3.28.0: topics: Sort mode (keys 1 to 9), the topics, show one, and how far each has come
@@ -870,9 +869,6 @@ class AssignPage(QWidget):
         self.rfi = False
         self.topic_labels = []
         split = self.page_split = QSplitter(Qt.Horizontal); split.addWidget(pagew); split.addWidget(right); self.page_side = right; split.setSizes([1100, 470])
-        from .reviewplace import Placer                     # 3.85.0: their text and our structure, joined by lines
-        self._offer_off = False
-        self.placer = Placer(self, split, self._dv)
         # 3.34.1: the decisions and captures, permanently at the bottom across the page, so the sentence's details and
         # the structure on the right have the room; drag the line above them to give them more or less
         self.bottom_split = QSplitter(Qt.Vertical)
@@ -981,7 +977,7 @@ class AssignPage(QWidget):
         self.done_btn.setText("Shredded \u2713" if here else "Mark shredded")
         self.done_btn.setToolTip(f"Marked shredded {done[self.file]}. Click to take the mark off." if here else
                                  "Every piece of this document is looked at")
-        __import__("skqt.shredfocus", fromlist=["x"]).place_row(self)     # 4.55.0: Place shows none of this row
+        __import__("skqt.shredfocus", fromlist=["x"]).pass_row(self)      # 4.74.0: a pass shows none of this row
 
     def mark_reviewed(self, on=None):
         if self.host.ws is None or not self.file:
@@ -1547,11 +1543,21 @@ class AssignPage(QWidget):
             self.R.last_req = rows[0]["id"]
         self.restyle()
         self.show_card(rows)
-        self.placer.on_select(rows)
 
-    def show_view(self, key):
-        """3.90.0: Our structure, L to M (the crosswalk) or Coverage beside the page."""
-        return self.views.show_view(key)
+    def map_selected(self, label=None):
+        """3.85.0: the customer headings of the pieces picked go to label (else the target); "" clears their map."""
+        import homesuggest as HS
+        label = label if label is not None else (self.target or "")
+        nums = sorted({HS.heading_of(it)[0] for it in self.selected() if HS.heading_of(it)[0]})
+        if not nums:
+            self.host.status("The selected pieces sit under no customer heading.")
+            return 0
+        self.R.snap()
+        for n in nums:
+            HS.map_heading(self.M, n, label)
+        self.after((f"{', '.join(nums)} goes to {label}." if label else f"{', '.join(nums)}: map cleared.")
+                   + " Placed pieces stay where they are.")
+        return len(nums)
 
     def show_heading(self, num):
         """3.90.0: an L to M row on the page: the first sentence under that customer heading (or under its subsections)."""
@@ -1781,8 +1787,6 @@ class AssignPage(QWidget):
                 m.addAction(text, b.click).setEnabled(b.isEnabled())
         from . import complmark as CLM                      # 4.18.0: the dragged words are compliance language
         CLM.add_actions(self, m, iid)
-        from . import leaveoutview as LOV                  # 4.3.0: Leave out of the matrix, on Place
-        LOV.add_actions(self, m, rows)
         m.addSeparator()
         decided = [it for it in rows if it.get("decision")]
         if len(rows) == 1:
@@ -1812,9 +1816,9 @@ class AssignPage(QWidget):
         if nums:
             m.addSeparator()
             if self.target:
-                m.addAction(f"Map {', '.join(nums)} to the target: {self.target}", lambda: self.placer.map_selected())
-            if any(self.placer and HS_mapped(self.M, n) for n in nums):
-                m.addAction(f"Clear the map of {', '.join(nums)}", lambda: self.placer.map_selected(""))
+                m.addAction(f"Map {', '.join(nums)} to the target: {self.target}", lambda: self.map_selected())
+            if any(HS_mapped(self.M, n) for n in nums):
+                m.addAction(f"Clear the map of {', '.join(nums)}", lambda: self.map_selected(""))
         m.addSeparator()
         if len(rows) > 1:
             m.addAction("Deselect this piece", lambda: self.deselect(iid))
@@ -2227,11 +2231,6 @@ class AssignPage(QWidget):
         m.addAction("+ Capture...", lambda: self.new_bin())
         m.addAction("Captures of this effort...", lambda: self.manage_bins())
         m.addAction("Decisions and captures (Settings)...", lambda: self.host.go("settings"))
-        m.addSeparator()                                   # 3.85.0: the customer's headings and our sections
-        a = m.addAction("Lines for headings"); a.setCheckable(True); a.setChecked(self.placer.gutter.heads_on)
-        a.setToolTip("A faint line from each customer heading on the page to the section that answers it")
-        a.toggled.connect(self.placer.toggle_heads)
-        m.addAction("Export cross-reference table...", lambda: self.placer.export_crossref())
         return m
 
     def _bind_keys(self, cfg):
@@ -2795,8 +2794,6 @@ class AssignPage(QWidget):
             SF.flag(self, it)                                           # 4.5.0: Changed by <version>, New in <version>
         if F == "shred":
             __import__("skqt.typechips", fromlist=["x"]).add(self, rows)
-        elif F == "place":
-            __import__("skqt.placepane", fromlist=["x"]).add(self, rows)
         if len(rows) == 1 and not F:                                    # 3.29.0: what was decided and captured, first
             try:
                 self.decided_box(it)
@@ -3357,8 +3354,6 @@ class AssignPage(QWidget):
             self.host.status(msg)
         if self.sg_on:
             self.show_score()
-        self.placer.show_left()
-        self.placer.gutter.update()
         __import__("skqt.custtree", fromlist=["x"]).refresh(self, sync=bool(getattr(self, "_undoing", False)))   # 4.88.0
 
     def do_req(self):
@@ -3549,6 +3544,7 @@ class AssignPage(QWidget):
 
     def place_reqs(self, rows):
         """3.28.0: requirements go to the section their topic maps to; the rest to the target section (or none yet)."""
+        import homesuggest as HS
         import topics as TP
         rec = R_.Record(self.host.ws.root) if self.host.ws is not None else None
         labels = set(self.R.labels())
@@ -3559,7 +3555,7 @@ class AssignPage(QWidget):
         if getattr(self, "_accepting", False):             # 3.85.0: Enter takes the suggested home too
             homes, still = {}, []
             for it in rest:
-                h = self.placer.home_for(it)
+                h = (HS.home(self.M, it) or {}).get("label", "")
                 (homes.setdefault(h, []) if h else still).append(it)
             by.update({h: by.get(h, []) + its for h, its in homes.items()})
             rest = still
@@ -3569,9 +3565,6 @@ class AssignPage(QWidget):
                 n += self.R.req(its, sec) or 0
             if rest:
                 n += self.R.req(rest, self.target or "") or 0
-        first = next(iter(by.items()), None) or ((self.target, rest) if rest and self.target else None)
-        if first and first[1]:
-            self.placer.after_place(first[1], first[0])
         return n
 
     # ------------------------------------------------------------ building the structure as you go (2.68.0)

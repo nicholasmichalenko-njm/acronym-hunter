@@ -23,9 +23,10 @@ from . import design as D, notelinks as NL
 
 PREVIEW_ROWS = 400
 BY_REQ = MD.LAYOUTS[1][0]                                             # 4.115.0: the layout of one row per piece
-VIEWS = (("outline", "By section", "One row per item of your outline, Section L and M side by side: the matrix as it will be"),
-         (BY_REQ, "By requirement", "One row per kept requirement and criterion; double-click its Section cell to assign it"),
-         ("lm", "Crosswalk", "Each Section L instruction beside the Section M factor that scores it and the work it describes"))
+VIEWS = (("outline", "By Section", "One row per item of your outline, Section L and M side by side: the matrix as it will be"),
+         (BY_REQ, "By Requirement", "One row per kept requirement and criterion; double-click its Section cell to assign it"),
+         ("lm", "Crosswalk", "Each Section L instruction beside the Section M factor that scores it and the work it describes"),
+         ("cov", "Coverage", "Every piece of every customer file by decision, and the word-for-word text check"))   # 4.363.0 (LU-4)
 
 
 class MatrixPage(QWidget):
@@ -92,7 +93,7 @@ class MatrixPage(QWidget):
         prev = D.Card("As it will be", actions=())
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"])                  # 4.69.0: the two layouts, on the page itself
         self.layout_btns = {}
-        self.view = ""                                                    # 4.115.0: "lm" when Crosswalk is showing
+        self.view = ""                                                    # 4.115.0: "lm" or "cov" when Crosswalk or Coverage is showing
         self.only = None                                                  # 4.115.0: By section showing only these sections
         for key, text, tip in VIEWS:
             b = D.button(text, None, None, tip); b.setCheckable(True); b.setProperty("sk_switch", True)
@@ -118,11 +119,13 @@ class MatrixPage(QWidget):
         self.lead_cell = LeadCell(self.table, host, self._lead_label, self.set_lead)
         from .assignview import AssignView                                # 4.115.0: Assign, the By requirement grid
         from .crosswalkpage import CrosswalkPage                          # 4.115.0: the crosswalk, Crosswalk
-        self.grid, self.lm = AssignView(host), CrosswalkPage(host)
+        from .prove import ProvePage                                      # 4.363.0 (LU-4): Coverage, once beside Shred's page
+        self.grid, self.lm, self.cov = AssignView(host), CrosswalkPage(host), ProvePage(host)
         self.grid.layout().setContentsMargins(0, 0, 0, 0); self.lm.layout().setContentsMargins(0, 0, 0, 0)
+        self.cov.layout().setContentsMargins(0, 0, 0, 0)
         self.grid.on_done = lambda: (self.show_counts(), self.timer.start())
         self.grids = QStackedWidget()
-        for x in (self.table, self.grid, self.lm):
+        for x in (self.table, self.grid, self.lm, self.cov):
             self.grids.addWidget(x)
         prev.add(self.grids)
         __import__("skqt.matrixformat", fromlist=["x"]).add(self, prev)   # 4.305.0 (SF-3): the Formatting group
@@ -155,6 +158,7 @@ class MatrixPage(QWidget):
         self.bar.more("Use the team default", self.team_use)
         self.bar.export("The compliance package...", self.export_package,
                         "Matrix, Response Setup, coverage report and L/M crosswalk in one dated folder")
+        self.bar.export("Cross-Reference Table...", self.export_crossref, "Each customer heading, its title and where we answer it")
         v.insertWidget(0, self.bar)
         v.insertWidget(1, self.live_line)
         self.timer = QTimer(self, singleShot=True, interval=250, timeout=self.preview)
@@ -173,9 +177,9 @@ class MatrixPage(QWidget):
         """By section or By requirement (4.69.0): the same choice as Design > Rows, so the export is laid out as shown.
         The other layout starts from its own columns, as it always has. 4.115.0: Crosswalk shows the crosswalk; By
         requirement shows the grid where rows are assigned."""
-        if key == "lm":
-            self.view = "lm"
-            self.lm.refresh()
+        if key in ("lm", "cov"):
+            self.view = key
+            (self.lm if key == "lm" else self.cov).refresh()
         else:
             self.view = ""
             i = self.layout_box.findData(key)
@@ -184,16 +188,25 @@ class MatrixPage(QWidget):
             if key != "outline":
                 self.grid.refresh()
         self.mark_layout()
-        return "lm" if self.view == "lm" else self.d.get("layout")
+        return self.view or self.d.get("layout")
 
     def open_on(self, show):
-        """go("assignto") and go("linkcheck"), once Matrix's tabs: the matrix By requirement, showing show."""
+        """go("assignto") and go("linkcheck"), once Matrix's tabs, and go("place"): By Requirement, showing show. "lm" and
+        "cov" (4.363.0): go("crosswalk") and go("prove"), on that view."""
         ok = self.host.go("matrix")
         if ok is not False and self.host.review is not None:
-            self.show_layout(BY_REQ)
-            self.grid.show_only(show)
-            self.show_counts()
+            if show in ("lm", "cov"):
+                self.switch(show)
+            else:
+                self.only = None
+                self.show_layout(BY_REQ)
+                self.grid.show_only(show)
+                self.show_counts()
         return ok
+
+    def export_crossref(self, path=None):
+        from .matrixplace import export_crossref
+        return export_crossref(self, path)
 
     def switch(self, key):
         """The switch clicked: that view, with every row (a count's filter is put down)."""
@@ -206,10 +219,10 @@ class MatrixPage(QWidget):
         return r
 
     def mark_layout(self):
-        on = "lm" if self.view == "lm" else self.d.get("layout", "outline")
+        on = self.view or self.d.get("layout", "outline")
         for k, b in self.layout_btns.items():
             b.setChecked(k == on)
-        self.grids.setCurrentIndex({"outline": 0, "lm": 2}.get(on, 1))
+        self.grids.setCurrentIndex({"outline": 0, "lm": 2, "cov": 3}.get(on, 1))
         self.info.setVisible(on == "outline")
 
     # ------------------------------------------------------------ 4.115.0: Check, folded in
@@ -224,9 +237,12 @@ class MatrixPage(QWidget):
         g = AL.gaps(M)
         n = {"unplaced": len(g["requirements"]) + len(g["criteria"]), "empty": len(g["empty"]), "open": len(g["open"])}
         words = {"unplaced": "not assigned", "empty": "section" + ("" if n["empty"] == 1 else "s") + " with nothing", "open": "not yet addressed"}
+        out = len(AL.pieces(M, True))                                        # 4.363.0: left out of the matrix, with a reason
         parts = [(f'<a href="{k}">{n[k]} {words[k]}</a>' if n[k] else f"0 {words[k]}") for k in ("unplaced", "empty", "open")]
-        by_req = self.view != "lm" and self.d.get("layout", "outline") != "outline"   # 4.187.5 (MX3): the filter of the view shown
-        if self.only is not None or (by_req and self.grid.show_box.currentData() in ("unplaced", "open")):
+        if out:
+            parts.append(f'<a href="out">{out} left out</a>')
+        by_req = not self.view and self.d.get("layout", "outline") != "outline"   # 4.187.5 (MX3): the filter of the view shown
+        if self.only is not None or (by_req and self.grid.show_box.currentData() in ("unplaced", "open", "out")):
             parts.append('<a href="all">Show all</a>')
         self.counts.setText("  ·  ".join(parts))
         self.counts.setVisible(True)
@@ -243,7 +259,7 @@ class MatrixPage(QWidget):
             self.only = set(AL.gaps(M)["empty"])
             self.show_layout("outline")
             self.preview()
-        elif key in ("unplaced", "open"):
+        elif key in ("unplaced", "open", "out"):
             self.only = None
             self.show_layout(BY_REQ)
             self.grid.show_only(key)
@@ -267,8 +283,8 @@ class MatrixPage(QWidget):
         self.live_line.fill()
         self.show_design()
         self.preview()
-        if self.view == "lm":                                             # 4.115.0
-            self.lm.refresh()
+        if self.view:                                                     # 4.115.0
+            (self.lm if self.view == "lm" else self.cov).refresh()
         elif self.d.get("layout") != "outline":
             self.grid.refresh()
         self.show_counts()

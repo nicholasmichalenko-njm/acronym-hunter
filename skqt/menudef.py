@@ -48,12 +48,13 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
 HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
-ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced"}   # 4.115.0 (M1): Assign and Check, once Matrix's tabs: Matrix, By requirement
+# 4.115.0 (M1): Assign and Check, once Matrix's tabs; 4.363.0 (LU-4): Place, Coverage and Crosswalk, once views of the Shred page
+ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced", "place": "unplaced", "prove": "cov", "crosswalk": "lm"}
 DETAIL = {"redline": ("rcheck", "exceptions"), "deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"rcheck": "redline", "exceptions": "redline", "requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
 # MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar;
 # it keeps its own title, except Shred's passes and views, which are the Shred page itself
 SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
-            "verify": "assign", "place": "matrix", "prove": "matrix", "crosswalk": "matrix", "structpass": "outline",
+            "verify": "assign", "structpass": "outline",
             "setup": "setups", "structure": "setups", "storyboards": "setups", "studio": "setups",
             "calendar": "schedule", "tasks": "schedule", "meetings": "schedule",   # 4.326.0 (OS-1)
             "keywords": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "requirements": "finalcheck"}
@@ -69,12 +70,11 @@ RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
 RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.0 (QT2): Themes and Accuracy are Shred's
 RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "assign", "setup": "assign", "structure": "assign", "exportall": "home", "lists": "acronyms",
-                "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "assign", "prove": "assign"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
+                "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
 RAIL_OF.update({"effortfmt": "prodstd", "setfmt": "tplsets", "globalstd": "tplsets", "qpstd": "designs", "layoutstd": "prodstd", "formatstd": "prodstd", "pagenums": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
 RAIL_OF.update({k: "prodstd" for k in ("templates", "tplprofiles", "profiles")})   # 4.333.0: reached from a set
-MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
+MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
-VIEWS = {}                     # 3.90.0 views of Review's maps; 4.3.0: place, crosswalk and prove are the Shred page (placemode)
 BETA = {"fixcopy", "applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
 STANDARDS = tuple(k for g, items in RAIL if g == FORMATTING for k, _t in items)   # 4.229.0: by name
 GROUP_OF = {k: (FORMATTING if e in STANDARDS else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; 4.333.0: setplace.crumb says it

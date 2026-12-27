@@ -16,9 +16,7 @@ from . import design as D; from .navrail import FORMATTING   # 4.46.0: the menu 
 from .readpage import ReadPage
 from .assign import AssignPage
 from .builder import BuilderPage          # 3.30.0: the Structure Builder (with the structure text inside)
-from .prove import ProvePage
 from .verifypage import VerifyPage
-from .crosswalkpage import CrosswalkPage
 from .matrixpage import MatrixPage
 from .setuppage import SetupPage
 from .homepage import HomePage
@@ -45,7 +43,7 @@ def _WAU():
 
 
 from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, SHOWN_AS, STANDARDS,
-                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members, remember)   # 4.175.0: the menu as data
+                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, members, remember)   # 4.175.0: the menu as data
 from .pagetitles import TITLES                    # 3.53.0: every page's title and line
 
 
@@ -213,9 +211,7 @@ class MainWindow(QMainWindow):
         self.structure_page = BuilderPage(self)
         self.assign_page = AssignPage(self)
         self.assign_page.task_slot.addWidget(self.read_page.panel)      # 4.1.0: the extract's progress shows on Shred
-        self.prove_page = ProvePage(self)
         self.verify_page = VerifyPage(self)
-        self.crosswalk_page = CrosswalkPage(self)
         from .outlinepage import OutlinePage; self.outline_page = OutlinePage(self)       # 4.3.0
         self.matrix_page = MatrixPage(self)
         self.setup_page = SetupPage(self)
@@ -282,8 +278,8 @@ class MainWindow(QMainWindow):
         self.team_page = TeamPage(self)                # 3.96.0: the team's tools, one page of tiles
         self.pages = {"team": self.team_page, "efforts": self.efforts_page, "mywork": self.mywork_page, "home": self.home_page, "dashboard": self.dash_page, "record": self.record_page, "meetings": self.meetings_page, "reviews": self.review_page, "library": self.library_page, "ours": self.ours_page, "docs": self.docs_page, "requirements": self.requirements_page, "compare": self.compare_space, "custqa": self.custqa_page,
                       "impact": self.impact_page, "deliverables": self.deliverables_page, "evalcrit": self.evalcrit_page, "sort": self.sort_page, "studio": self.studio_page, "applyword": self.applyword_page, "qa": self.qa_page, "keywords": self.keywords_page, "exportall": self.exportall_page,
-                      "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "prove": self.assign_page, "verify": self.verify_page,
-                      "crosswalk": self.assign_page, "place": self.assign_page, "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
+                      "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "verify": self.verify_page,
+                      "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "pagenums": __import__("skqt.pagenumspage", fromlist=["x"]).PageNumbersPage(self), "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
@@ -1041,11 +1037,6 @@ class MainWindow(QMainWindow):
             if ok is not False:
                 self.acrlist_page.show_view("submit")
             return ok
-        if step in VIEWS:                            # 3.90.0: Coverage and the L/M Crosswalk are views beside Review's page
-            ok = self.go("assign")
-            if ok is not False:
-                self.assign_page.show_view(VIEWS[step])
-            return ok
         step = {"format": "fixcopy", "dashboard": "home", "setup": "setups", "structure": "setups", "layoutstd": "formatstd",
                 "read": "assign", "shredreq": "assign"}.get(step, step)   # 3.74.0: one Setup page; 3.9.0, 3.12.0, 3.30.0; 4.1.0: no Extract tab; 4.54.0: Quick shred is Shred
         if step in TABS and self.blocked(step) is not None:     # 3.16.0: a menu item opens on a tab the role has
@@ -1107,8 +1098,8 @@ class MainWindow(QMainWindow):
         self.show_tabs(step)
         self.std_bar.show_for(step)                  # 4.175.0: on a standards page, which set a change goes to
         self.finish_line.show_for(step)              # 4.299.0 (BD-B): where this tool's job stands
-        if pg is self.assign_page:                   # 4.3.0: Shred types; Place places (placemode)
-            __import__("skqt.placemode", fromlist=["x"]).apply(self, step); __import__("skqt.structpass", fromlist=["x"]).apply(self, step)   # 4.70.0: the Response Structure pass
+        if pg is self.assign_page:                   # Shred types; Matrix places (4.363.0)
+            __import__("skqt.shredfocus", fromlist=["x"]).apply(pg, "shred"); __import__("skqt.structpass", fromlist=["x"]).apply(self, step)   # 4.70.0: the Response Structure pass
         self.next_bar.show_for(step, RAIL_OF)      # 3.96.0: the step's next step at the bottom
         __import__("skqt.qadrawer", fromlist=["x"]).on_page(self, step, RAIL_OF)
         __import__("skqt.frame", fromlist=["x"]).on_page(self, step)    # 3.75.0: Find a sentence where sentences are

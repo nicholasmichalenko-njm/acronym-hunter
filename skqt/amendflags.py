@@ -45,10 +45,7 @@ def mark_page(page):
     from PySide6.QtWidgets import QGraphicsSimpleTextItem
     from . import design as D
     fl = flags(page.host)
-    changed = set(fl) != set(getattr(page, "amend_flags", None) or {})
     page.amend_flags = fl
-    if changed and getattr(page, "placer", None) is not None:
-        page.placer.show_left()                          # the Left line counts them
     if not fl:
         return 0
     sc = page.view.scene()

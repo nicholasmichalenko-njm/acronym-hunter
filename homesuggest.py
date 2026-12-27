@@ -118,10 +118,16 @@ def offer(M, it, label):
     S = _S(M)
     if not num or not label or S["rfp_map"].get(num) or num in S["map_declined"]:
         return None
-    rest = [x["id"] for x in M.items if x is not it and heading_of(x)[0] == num and x.get("file") == it.get("file")
-            and x.get("type") != "Heading" and not x.get("map") and x.get("decision") in ("", None, "Keep")
+    return {"num": num, "title": title, "label": label, "rest": rest_of(M, it)}
+
+
+def rest_of(M, it):
+    """The ids of the other pieces under the same customer heading that could follow it: not placed, not left out, and
+    with no reason to have a home of their own."""
+    num = heading_of(it)[0]
+    return [x["id"] for x in M.items if num and x is not it and heading_of(x)[0] == num and x.get("file") == it.get("file")
+            and x.get("type") != "Heading" and not x.get("map") and not x.get("left_out") and x.get("decision") in ("", None, "Keep")
             and not _own_reason(x, num)]
-    return {"num": num, "title": title, "label": label, "rest": rest}
 
 
 def map_heading(M, num, label):
