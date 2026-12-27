@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 from . import design as D
 from . import progress as PR
 from .doctypeui import follow, type_box
+from .closing import Reads
 from .progress import TaskPanel
 import diag
 import compliance_read as CR
@@ -18,8 +19,8 @@ import structstart as SS
 from counted import s as _pl
 
 
-class ReadWorker(QThread):
-    """2.82.0: reports progress (fraction, text) and stops between files when asked."""
+class ReadWorker(Reads, QThread):
+    """2.82.0: reports progress (fraction, text) and stops between files when asked; at once when the window closes."""
     done = Signal(object)
     progress = Signal(float, str)
 
@@ -32,9 +33,11 @@ class ReadWorker(QThread):
     def run(self):
         try:
             import ocrpdf
-            res = CR.read_files(self.paths, self.chunks_of, progress=lambda f, t: self.progress.emit(float(f), t),
-                                stop=lambda: self.stop_asked or self.abandoned,
-                                page_copy=(lambda p, say: ocrpdf.page_copy(p, self.copies, say)) if self.copies else None)
+            whole, res = self.reading(lambda: CR.read_files(
+                self.paths, self.chunks_of, progress=lambda f, t: self.progress.emit(float(f), t), stop=lambda: self.stop_asked or self.abandoned,
+                page_copy=(lambda p, say: ocrpdf.page_copy(p, self.copies, say)) if self.copies else None))
+            if not whole:
+                return
         except Exception as ex:
             if not isinstance(ex, (CR.Stopped, CR.ReadFailed, CR.S.Spill)):
                 diag.swallowed()

@@ -6,11 +6,12 @@ Bookmarks, comment anchors and section breaks inside a removed paragraph are kep
 so the TOC's bookmarks and the page layout stay whole. The volume read is never changed: the result is a new file.
 
 strip(src, out=None) -> {"out", "paragraphs", "styles", "properties", "by_style": {style name: n}, "comments": n, "tags": n,
-                          "references": n}
+                          "references": n, "details": n}
 3.86.0: the references and notes for authors Make the setup put on the headings as Word comments (by Stationkeeper)
 come out too; a person's own comments stay. 4.347.0: so does what Update Field Codes remembers of the references (refmemory)
 and, from 4.353.0, of the headings (sectiontags).
-4.353.0 (HT-1): and Stationkeeper's hidden tags with the template's name (sktags); Word's own bookmarks stay."""
+4.353.0 (HT-1): and Stationkeeper's hidden tags with the template's name (sktags); Word's own bookmarks stay.
+4.354.1 (error E27): and the names in the file's own details (_details)."""
 import os, re, zipfile
 
 from lxml import etree
@@ -80,6 +81,48 @@ def _strip_tree(root, ids, counts):
     return n
 
 
+# the file's own details that name people, the company or the work, with the words a field shows each one by
+_DETAILS = {"docProps/core.xml": {"creator": "", "lastModifiedBy": "", "title": "Title", "subject": "Subject", "keywords": "Keywords",
+                                  "description": "Comments", "category": "Category"},
+            "docProps/app.xml": {"Company": "Company", "Manager": "Manager", "Template": ""}}
+
+
+def _shown(data):
+    """The details the pages themselves show, by their element's name: a DOCPROPERTY or TITLE field, or a content control
+    tied to one. Word fills these in again from the file's details, so taking one out would leave a blank or an error."""
+    said, tied = [], []                                   # each field's instruction on its own line; the controls' paths
+    for n, b in data.items():
+        if re.match(r"word/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$", n):
+            for el in etree.fromstring(b, parser=_parser()).iter(W + "fldChar", W + "instrText", W + "fldSimple", W + "dataBinding"):
+                if el.tag == W + "instrText":
+                    said.append(el.text or "")
+                elif el.tag == W + "dataBinding":
+                    tied.append(el.get(W + "xpath") or "")
+                else:
+                    said.append("\n" + (el.get(W + "instr") or ""))
+    text = "".join(said)
+    return {tag for names in _DETAILS.values() for tag, word in names.items()
+            if (word and re.search(rf'^\s*((DOCPROPERTY|INFO)\s+"?)?{word}\b', text, re.I | re.M))
+            or (word and any(re.search(rf"[:/]{tag}\[", x) for x in tied))}
+
+
+def _details(data):
+    """4.354.1 (error E27): the author, who saved it last, the title and the other details that name someone come out of the
+    copy. One the pages show stays (_shown). Returns how many were taken out."""
+    n, shown = 0, _shown(data)
+    for part, names in _DETAILS.items():
+        if part not in data:
+            continue
+        root = etree.fromstring(data[part], parser=_parser())
+        for el in list(root):
+            tag = etree.QName(el).localname if isinstance(el.tag, str) else ""
+            if tag in names and tag not in shown:
+                n += bool((el.text or "").strip())
+                root.remove(el)
+        data[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    return n
+
+
 def strip(src, out=None):
     import filesafety as FS
     out = out or FS.new_path(src, "stripped")
@@ -131,10 +174,11 @@ def strip(src, out=None):
         for i, pr in enumerate(croot, 2):                 # property ids stay 2, 3, 4... as Word expects
             pr.set("pid", str(i))
         data["docProps/custom.xml"] = etree.tostring(croot, xml_declaration=True, encoding="UTF-8", standalone=True)
+    details = _details(data)
     tmp = out + ".tmp"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for n in names:
             zout.writestr(n, data[n])
     os.replace(tmp, out)
     return {"out": out, "paragraphs": total, "styles": gone_styles, "properties": props, "by_style": counts, "comments": comments,
-            "tags": tags, "references": references}
+            "tags": tags, "references": references, "details": details}

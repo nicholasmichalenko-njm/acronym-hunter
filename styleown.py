@@ -154,6 +154,8 @@ def source_words(lib, it, v=None, version=False):
         bits.append("made in the app")
     elif v.get("_copy_of"):
         bits.append(f"copied from {v['_copy_of']}")
+    elif str(it.get("source") or "").startswith("Added from "):          # 4.354.1: captured in Word, for this effort
+        bits.append(it["source"])
     elif v.get("_from") or it.get("source"):
         bits.append(f"from {v.get('_from') or it.get('source')}")
         first = __import__("stylepull").first_from(lib, it, v)       # 4.98.0 (FS2): where the style first came from is kept

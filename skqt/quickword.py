@@ -80,11 +80,16 @@ def add(host, paths):
 def make(host, paths):
     """Make a Word file from each PDF or picture, kept in a home. Returns [the Word file's path, or None], or None when
     there is no home to keep it in."""
+    import redlineprep as RP
     from . import redlinechoose as RCH
     h = host
-    if not home_for(h, paths):
+    good = [p for p in paths if not RP.unreadable(p)]     # 4.354.1 (error E19): one that does not open is said, not kept
+    if not good:
+        h.status(RP.unreadable(*paths))
+        return [None for _p in paths]
+    if not home_for(h, good):
         return None
-    ids = add(h, paths)
+    ids = dict(zip(good, add(h, good)))
     try:
         h.library_page.refresh()                          # Documents shows what joined it, if it is looked at next
     except Exception:  # noqa: BLE001
@@ -92,7 +97,11 @@ def make(host, paths):
     out = []
     h.go("redline")
     rp = h.redline_page
-    for p, did in zip(paths, ids):
+    for p in paths:
+        did = ids.get(p)
+        if p not in ids:
+            out.append(None)
+            continue
         if not did:
             h.status(f"{os.path.basename(p)} could not be added to Documents, so no Word file was made of it.")
             out.append(None)
@@ -104,5 +113,7 @@ def make(host, paths):
         r = next(i for i, row in enumerate(rp.rows) if row[0] == did)
         out.append(rp.prepare(r, anyway=True))            # as read, as the tool always did; Redlining's own button still checks
         rp.select(did)
+    if len(good) < len(paths):                           # said last, so it is what the status line keeps
+        h.status(RP.unreadable(*paths))
     diag.activity("quick_word_made", n=sum(1 for x in out if x))
     return out

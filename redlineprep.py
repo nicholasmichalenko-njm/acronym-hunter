@@ -7,7 +7,7 @@ Three routes, all from the same reading of the PDF:
 - a PDF's comments go into a Word file you already have (into_word): a dated copy of your file, never the file itself.
 A picture or a scanned PDF is read from its page copy with words (ocrpdf), made when it is missing.
 Rules only (No AI); nothing leaves the PC."""
-import datetime, json, os, re, shutil
+import contextlib, datetime, json, os, re, shutil
 
 import redlinecopy as RC
 from counted import s as _pl
@@ -180,10 +180,44 @@ def word_copy(path, folder):
             "word": True}
 
 
+class Unreadable(ValueError):
+    """4.354.1 (error E19): a file that does not open (damaged, cut short, locked). Its words name the file and say why."""
+
+
+def unreadable(*paths):
+    """Why the first of these files that cannot be read cannot be, in words for the person, or "" when all open."""
+    import filecheck
+    return next((f"{os.path.basename(p)} can't be used: {w}. Nothing was made of it." for p in paths for w in (filecheck.why(p),) if w), "")
+
+
+def told(e):
+    """What to say of a ValueError from here: a file with no words yet is read in Shred; one that does not open is not."""
+    return str(e) + ("" if isinstance(e, Unreadable) else " Read its pages in Shred first.")
+
+
+@contextlib.contextmanager
+def _opens(*paths):
+    """Stops with Unreadable when one of the files does not open, or when one of the PDF's pages does not."""
+    import filecheck
+    import pypdfium2 as pdfium
+    why = unreadable(*paths)
+    if why:
+        raise Unreadable(why)
+    try:
+        yield
+    except pdfium.PdfiumError:
+        raise Unreadable(f"{os.path.basename(paths[0])} can't be used: {filecheck.DAMAGED}. Nothing was made of it.") from None
+
+
 def prepare(path, folder, copies_folder="", layout=None, comments=True):
     """Routes 1 and 2: the Word copy of a PDF or a picture, in folder, with the PDF's comments placed. Returns
-    redlinecopy.build's result. Raises ValueError when the file has no words to read. 4.228.0: a Word file gets its
-    working copy (word_copy)."""
+    redlinecopy.build's result. Raises ValueError when the file has no words to read (Unreadable when it does not open).
+    4.228.0: a Word file gets its working copy (word_copy)."""
+    with _opens(path):
+        return _prepare(path, folder, copies_folder, layout, comments)
+
+
+def _prepare(path, folder, copies_folder, layout, comments):
     import ocrpdf
     if kind(path) == "word":
         return word_copy(path, folder)
@@ -208,6 +242,11 @@ def into_word(path, docx, folder, copies_folder=""):
     """Route 3: the PDF's comments into a dated copy of a Word file you already have (the same text as the PDF).
     Returns {"path", "comments": [what each became], "changes", "word_comments", "listed", "nearby", "words": (in the
     PDF, found in the Word file)}; "comments" is empty when the PDF has none (nothing is written then)."""
+    with _opens(path, docx):
+        return _into_word(path, docx, folder, copies_folder)
+
+
+def _into_word(path, docx, folder, copies_folder):
     import pdfcomments as PC
     import pagesent as PS
     import redlinecheck as CK

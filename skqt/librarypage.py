@@ -24,6 +24,7 @@ from . import design as D
 from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
+from .closing import done
 from .progress import JobWorker, TaskPanel
 from counted import s as _pl
 from saydate import day as say_day
@@ -901,7 +902,7 @@ class LibraryPage(QWidget):
         self._choices = choices
         self._preset = preset or {}
         # 4.17.0: edited "replace": Add files and a drop (the person edited the file); the watch passes "version"
-        self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness))
+        self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness), reads=True)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(self._planned)
         self.panel.start(f"Reading {len(paths)} document{_pl(len(paths))}", "Getting ready")
@@ -913,6 +914,8 @@ class LibraryPage(QWidget):
     def _planned(self, res):
         """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
         self.worker = PR.let_go(self.worker)
+        if done(self.host):                               # 4.354.1 (error E20): the window has closed: nothing opens
+            return
         self._adding = True
         try:
             self._ask_then_add(res)
@@ -981,6 +984,8 @@ class LibraryPage(QWidget):
 
     def _added(self, made, lines):
         self.worker = PR.let_go(self.worker)
+        if done(self.host):                               # added, and the window has closed since
+            return
         self.lock(False)
         self._log_lines(lines)
         if isinstance(made, Exception):

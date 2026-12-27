@@ -36,6 +36,7 @@ def _start_path(folder):
 
 SOON = 600                 # seconds: a run that reopened the last effort and ended badly sooner than this makes the next start safe
 REASON = ""                # why the last begin() said safe: "twice" (two starts never finished) or "soon"
+BEGAN = None               # 4.354.1: when this program's own start was counted
 
 
 def _read(folder):
@@ -60,7 +61,7 @@ def begin(folder):
     """Count this start. Returns True when this start should be safe: the last two never finished starting, or
     (4.59.3; Nicholas 2026-11-23, the crash loop) the last run reopened the last effort and then ended without being
     closed, less than ten minutes after it began. A start that reopens the same effort would do the same work again."""
-    global REASON
+    global REASON, BEGAN
     import time
     d = _read(folder)
     pending = int(d.get("pending", 0) or 0)
@@ -71,7 +72,8 @@ def begin(folder):
     soon = bool(d.get("began")) and bool(d.get("opened")) and not d.get("clean") and lived < SOON
     safe = pending >= SAFE_AFTER or soon
     REASON = ("twice" if pending >= SAFE_AFTER else "soon") if safe else ""
-    _write(folder, {"pending": pending + 1, "at": datetime.datetime.now().isoformat(timespec="seconds"), "began": time.time(),
+    BEGAN = time.time()
+    _write(folder, {"pending": pending + 1, "at": datetime.datetime.now().isoformat(timespec="seconds"), "began": BEGAN,
                     "opened": False, "clean": False})
     return safe
 
@@ -99,8 +101,10 @@ def alive(folder):
 
 
 def ended(folder):
-    """4.59.3: the window was closed by the person."""
-    _mark(folder, clean=True)
+    """4.59.3: the window was closed by the person. 4.354.1: only this program's own start: another may have begun while
+    this one was ending."""
+    if BEGAN is None or _read(folder).get("began") == BEGAN:
+        _mark(folder, clean=True)
 
 
 # ---------------------------------------------------------------- what's new
