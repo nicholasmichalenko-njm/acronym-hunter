@@ -459,6 +459,7 @@ class RedlinePage(PreparePage):
         """Makes a redline of a kind in the places selected. Returns what was made."""
         if self.work is None or self._look_only():
             return []
+        had = {m["id"] for m in self.work.marks}
         try:
             got = self.work.add(kind, spans, new=words if kind != "Comment" else "", note=words if kind == "Comment" else "")
         except ValueError as e:
@@ -466,7 +467,7 @@ class RedlinePage(PreparePage):
             return []
         except OSError:
             self._not_saved()
-            got = []
+            got = [m for m in self.work.marks if m["id"] not in had]     # it waits, and shows meanwhile
         if got:
             self.last = None
             self._changed(""); self.list.pick(got[0]["id"])     # not lit on the page: its own red or yellow is what to see

@@ -152,45 +152,75 @@ def _who(el):
 
 
 def _scan(p):
-    """One paragraph's words in order, each piece kept, taken out or put in: [[state, author, date, words, start]] with
-    the places counted without what was put in; and [(id, "start" or "end" or "ref", place)] for its comments."""
+    """One paragraph's words in order, each piece kept, taken out ("out"), put in ("in") or put in and then taken out by
+    another person ("gone", which is nobody's words): [[state, author, date, words, start, whose words they were]] with the places counted
+    without what was put in; and [(id, "start" or "end" or "ref", place)] for its comments."""
     pieces, notes, pos = [], [], [0]
 
-    def go(el, state, who):
+    def go(el, state, who, own):
         for c in el:
             if not isinstance(c.tag, str) or c.tag in (W + "pPr", W + "rPr", W + "sdtPr"):
                 continue
             if c.tag in _IN or c.tag in _OUT:
                 kind = "in" if c.tag in _IN else "out"
-                go(c, "in" if "in" in (state, kind) else kind, _who(c)); continue
+                go(c, "gone" if state and state != kind else kind, _who(c), own if state == "in" else _who(c)[0]); continue
             if c.tag in (W + "commentRangeStart", W + "commentRangeEnd"):
                 notes.append((c.get(W + "id"), "start" if c.tag.endswith("Start") else "end", pos[0])); continue
             if c.tag == W + "commentReference":
                 notes.append((c.get(W + "id"), "ref", pos[0])); continue
             if c.tag == W + "r" or (c.tag != W + "p" and c.tag not in _OBJECTS and not letters(c)):
-                go(c, state, who); continue
+                go(c, state, who, own); continue
             t = letters(c) if c.tag != W + "p" else ""
             if not t:
                 continue
-            if pieces and pieces[-1][:3] == [state, *who]:
+            if pieces and pieces[-1][:3] == [state, *who] and pieces[-1][5] == own:
                 pieces[-1][3] += t
             else:
-                pieces.append([state, *who, t, pos[0]])
-            if state != "in":
+                pieces.append([state, *who, t, pos[0], own])
+            if state not in ("in", "gone"):
                 pos[0] += len(t)
-    go(p, "", ("", ""))
+    go(p, "", ("", ""), "")
     return pieces, notes
+
+
+def _joined(pieces):
+    """The words put in at one place, as the redlines they are: one when a person's words were changed by another (words
+    taken out of them, or put in the middle) or were typed at two times, under the name of the last to change them; else
+    one for each person. The last item of a piece is then everyone whose words were there."""
+    out, i = [], 0
+    while i < len(pieces):
+        if pieces[i][0] not in ("in", "gone"):
+            out.append([*pieces[i][:5], {pieces[i][5]}]); i += 1
+            continue
+        j = i
+        while j < len(pieces) and pieces[j][0] in ("in", "gone"):
+            j += 1
+        run = pieces[i:j]
+        i = j
+        turns = [x[1] for k, x in enumerate(run) if not k or run[k - 1][1] != x[1]]
+        if any(x[0] == "gone" for x in run) or len(turns) != len(set(turns)):
+            groups = [run]
+        else:
+            groups = [[x for x in run if x[1] == who] for who in turns]
+        for g in groups:
+            words = "".join(x[3] for x in g if x[0] == "in")
+            if words:
+                last = max(g, key=lambda x: x[2])
+                out.append(["in", last[1], last[2], words, g[0][4], {x[5] for x in g}])
+    return out
 
 
 def _changes(p):
     pieces, notes = _scan(p)
+    pieces = _joined(pieces)
     out, i = [], 0
     while i < len(pieces):
-        st, who, date, t, at = pieces[i]
+        st, who, date, t, at, by = pieces[i]
         nxt = pieces[i + 1] if i + 1 < len(pieces) else None
         m = {"p": p, "author": who, "date": date, "note": "", "group": ""}
-        if st and nxt is not None and nxt[0] and nxt[0] != st and nxt[1] == who:      # taken out and put in, side by side
+        if st and nxt is not None and nxt[0] and nxt[0] != st and by & nxt[5]:      # taken out and put in, side by side, by one person
             old, new = (pieces[i], nxt) if st == "out" else (nxt, pieces[i])
+            m.update(author=new[1], date=new[2])
             out.append(dict(m, kind="Replace", s=old[4], e=old[4] + len(old[3]), words=old[3], new=new[3])); i += 2
             continue
         if st == "out":

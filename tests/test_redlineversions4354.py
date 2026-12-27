@@ -139,6 +139,21 @@ check("... and is the next version, our comment with it", sorted(m["kind"] for m
 q = lambda k, s, e, new="": {"kind": k, "para": 0, "s": s, "e": e, "words": "x" * (e - s), "new": new, "note": ""}   # noqa: E731
 check("a strike and an insert beside it are the replace Word makes of them", [x["what"] for x in RV.compare([q("Strike", 0, 3), q("Insert", 3, 3, "abc")], [q("Replace", 0, 3, "abc")])] == ["Unchanged"])
 
+# ---- a reviewer changes our added words with Track Changes on (found in real Word, 2026-12-27)
+N0 = docx(os.path.join(F, "nested - redline copy.docx"), "".join(p(x) for x in T))
+NW = RK.Work(KEEP, "Nested", N0, F, source="Nested.docx")
+NW.add("Replace", [(1, T[1].index("five"), T[1].index(" days"))], new="ten (10) business"); NW.add("Strike", [(2, T[2].index("all "), T[2].index("all ") + 4)])
+nested = ins(r("ten (10)").replace("<w:t ", "<w:delText ").replace("</w:t>", "</w:delText>").join(('<w:del w:id="7" w:author="B. Lin" w:date="2026-12-09T09:00:00Z">', "</w:del>")))
+first, last = T[1].split("five (5) calendar")
+body = "".join(p(x) if n != 1 else p(first, dele("five (5) calendar"), nested, ins(r("twelve (12)"), "B. Lin"), ins(r(" business")), last) for n, x in enumerate(T))
+body = body.replace(p(T[2]), p(T[2].split("all ")[0], dele("all "), T[2].split("all ")[1]))
+b = RV.read_back(NW, docx(os.path.join(d, "nested back.docx"), body))
+c = RV.compare(NW.marks, b["marks"], NW.order)
+check("our words changed by a reviewer are one Changed redline, the rest the same", sorted(x["what"] for x in c) == ["Changed", "Unchanged"], [(x["what"], x["a"], x["b"]) for x in c])
+RV.take(NW, os.path.join(d, "nested back.docx"), b, "update")
+NW2 = RK.Work(KEEP, "Nested", N0, F, source="Nested.docx", version=2)
+check("... and the new version reads as the reviewer left it", NW2.after(1) == T[1].replace("five (5) calendar", "twelve (12) business"), NW2.after(1))
+
 # ---- the wrong file is told quickly
 import random, time   # noqa: E402, E401
 random.seed(4); W0 = ["".join(random.choice("abcdefghijklmnop") for _ in range(random.randint(2, 9))) for _ in range(900)]

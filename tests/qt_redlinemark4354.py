@@ -165,6 +165,23 @@ res = pg.export("plain"); app.processEvents()
 check("the Excel copy: checked, and the total it upsets is listed", res["path"].endswith(".xlsx") and not res["differences"] and "1 formula" in pg.say.text() and "shows an error" in pg.say.text()
       and pg.found()[1][0][1] == "Items, C2", pg.say.text())
 
+# the workbook's folder refuses the write: the redline waits, and is on the page and in the list all the same
+import redlinesbook as RB
+kept, n = RB.write, len(pg.work.marks)
+
+
+def _refuse(*a, **k):
+    raise OSError("refused")
+
+
+RB.write = _refuse
+got = pg.mark("Comment", [(("Notes", "A1"), 0, 0)], "Is this right?")
+check("a redline that could not be saved yet is shown", len(got) == 1 and len(pg.list.items()) == n + 1 and pg.b_undo.isEnabled() and pg.retry.isActive() and "wait here" in said[-1],
+      (got, len(pg.list.items()), pg.retry.isActive(), said[-1:]))
+RB.write = kept
+pg._save_waiting(); check("... and saved when it can be", pg.work.keeper.waiting == 0 and len(pg.work.marks) == n + 1)
+pg.undo(); check("... and comes off with Undo", len(pg.work.marks) == n)
+
 # opened again
 w.go("library"); app.processEvents(); w.go("redline"); app.processEvents()
 check("Redlining comes back on the document", pg.doc_id == dX and seen(sv))
