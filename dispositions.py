@@ -4,12 +4,15 @@ a review packet read back (each reviewer comment and Word comment on a requireme
 drafts in the Volumes folder, each placed under the heading it sits beneath. The recovery stages' gate goal is every
 comment dispositioned.
 
+4.359.0 (RL-C): the comments of the copies reviewers marked up (reviewlist, Drafts > Reviewer Markups) are in this record too.
+
 Kept in the effort record (record.json, "review_comments"). A comment read twice (the same stage, file, place and
 words) is kept once. Rules only (No AI); files are only read; nothing leaves the PC."""
 import datetime, getpass, os, uuid, zipfile
 
 KEY = "review_comments"
 DISPOSITIONS = ("Accept", "Reject", "Done")
+MARKUP = "markup"                                # the source of a comment from a marked-up copy (reviewlist, 4.359.0)
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
@@ -38,18 +41,19 @@ def _sig(stage, source, file, where, text):
     return "|".join(_clean(x, 400).casefold() for x in (stage, source, file, where, text))
 
 
-def add(rec, stage, text, author="", where="", source="packet", file="", iid="", save=True):
-    """A reviewer comment. Returns its id; a comment already kept returns the kept one's id; '' without words."""
+def add(rec, stage, text, author="", where="", source="packet", file="", iid="", save=True, sig="", **more):
+    """A reviewer comment. Returns its id; a comment already kept returns the kept one's id; '' without words. sig: what
+    tells it from another, when its words and place do not; more: what a marked-up copy says of it (reviewlist)."""
     text = _clean(text)
     if not text:
         return ""
-    sig = _sig(stage, source, file, where, text)
+    sig = sig or _sig(stage, source, file, where, text)
     old = next((c for c in items(rec) if c.get("sig") == sig), None)
     if old is not None:
         return old["id"]
     c = {"id": uuid.uuid4().hex[:10], "stage": _clean(stage, 80) or "Review", "text": text, "author": _clean(author, 80),
          "where": _clean(where, 300), "source": source, "file": _clean(file, 200), "iid": iid, "disposition": "", "reason": "",
-         "owner": "", "due": "", "sig": sig, "at": _now(), "history": []}
+         "owner": "", "due": "", "sig": sig, "at": _now(), "history": [], **more}
     rec.data.setdefault(KEY, []).append(c)
     if save:
         rec.save()
@@ -58,14 +62,14 @@ def add(rec, stage, text, author="", where="", source="packet", file="", iid="",
 
 def set_disposition(rec, cid, disposition="", reason=None, owner=None, due=None, who=None):
     """Set a comment's disposition (Accept, Reject, Done, or '' to reopen), reason, owner and due date. A Reject needs
-    a reason. Returns '' when saved, else why not."""
+    a reason, but not on Reviewer Markups (4.359.0). Returns '' when saved, else why not."""
     c = get(rec, cid)
     if c is None:
         return "No such comment."
     if disposition and disposition not in DISPOSITIONS:
         return "Choose Accept, Reject or Done."
     reason = c.get("reason", "") if reason is None else _clean(reason, 2000)
-    if disposition == "Reject" and not reason:
+    if disposition == "Reject" and not reason and c.get("source") != MARKUP:
         return "Say why it is rejected."
     if disposition != c.get("disposition"):
         c.setdefault("history", []).append({"disposition": disposition, "was": c.get("disposition", ""), "who": who or getpass.getuser(),
