@@ -14,7 +14,7 @@ EVERY = re.compile(r"^(?:Every|All|Any) (.+)$")
 # a page -> {the field's name in the code: what it is}, where the page itself does not say it beside the field
 NAMES = {
     "techedit": {"f_level": "Fix or check"},
-    "rules": {"new_text": "Your own rule, in one sentence", "new_group": "Group of the new rule"},
+    "rules": {"new_text": "Your own rule, in a few words", "new_group": "Group of the new rule"},
     "checks": {"older": "Earlier version", "newer": "Later version"},
     "activity": {"f_who": "Whose activity", "f_when": "How far back"},
     "home": {"path.type": "Effort type"},

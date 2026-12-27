@@ -74,7 +74,7 @@ check("Shred opens on its Shred tab, with the tab row", w.stack.currentWidget() 
 for key, page, name in (("matrix", "matrix_page", "Matrix"), ("outline", "outline_page", "Outline"), ("setups", "setups_page", "Setup")):
     ok = w.go(key); app.processEvents()
     check(f"the old key {key} opens {name} as Shred's tab (call f)", ok is not False and w.stack.currentWidget() is getattr(w, page)
-          and lit() == name and w.step_btns["assign"].isChecked() and w.page_title.text() == "Shred", (lit(), w.page_title.text()))
+          and lit() == name and w.step_btns["assign"].isChecked() and w.page_title.text() == name, (lit(), w.page_title.text()))
 w.page_tabs.setCurrentIndex(1); app.processEvents()
 check("clicking the Matrix tab opens Matrix", w.stack.currentWidget() is w.matrix_page)
 w.go("home"); app.processEvents()

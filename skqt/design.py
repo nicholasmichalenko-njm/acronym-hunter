@@ -578,14 +578,14 @@ class Toast(QLabel):
         self.anim = QPropertyAnimation(self.eff, b"opacity", self)
         self.anim.setEasingCurve(QEasingCurve.OutCubic)
         self.timer = QTimer(self, singleShot=True, timeout=self._fade)
-        self._on_link = None
+        self._on_link, self.said = None, ""
         self.linkActivated.connect(self._linked)
 
     def show_text(self, text, ms=0, link="", on_link=None):
         """4.176.0 (DC1): link, when given, is shown after the text as a link that calls on_link (Open Changes).
         4.357.0 (I2): with no ms it stays as long as it takes to read (nothing else says it)."""
         ms = ms or min(9000, max(2600, 60 * len(text)))
-        self._on_link = on_link if link else None
+        self._on_link, self.said = on_link if link else None, text
         if link:
             import html
             self.setTextFormat(Qt.RichText)

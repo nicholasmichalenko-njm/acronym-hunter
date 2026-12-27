@@ -59,7 +59,12 @@ short = w.toaster.timer.interval()
 w.toast("Kestrel Program Office added to the effort list. " * 3); pump()
 check("... a long notice stays up longer, as the status bar no longer keeps it", w.toaster.timer.interval() > short >= 2600,
       (short, w.toaster.timer.interval()))
-w.toaster.timer.stop(); w.toaster.hide()
+from skqt import offthread as OT
+w.toast("3 documents added."); OT._hide_note(w); pump()
+check("I2: a notice put away under the cover of a long job is kept in the status bar", not w.toaster.isVisible()
+      and w.statusBar().currentMessage() == "3 documents added.", w.statusBar().currentMessage())
+w.toaster.show_text("2 terms added & kept.", 6000, link="Undo", on_link=lambda: None); OT._hide_note(w); pump()
+check("... one with a link too, in its own words", w.statusBar().currentMessage() == "2 terms added & kept.", w.statusBar().currentMessage())
 from skqt import acrmove as MV
 
 

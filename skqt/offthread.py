@@ -65,6 +65,8 @@ def _hide_note(host):
     try:
         if t is not None and t.isVisible():
             t.timer.stop(); t.anim.stop(); t.hide()
+            if hasattr(host, "status"):
+                host.status(t.said)                      # 4.357.0 (I2): not read yet, and the status bar no longer has it
     except (AttributeError, RuntimeError):
         pass
 
