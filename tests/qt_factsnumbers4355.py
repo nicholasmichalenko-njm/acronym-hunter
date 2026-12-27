@@ -56,6 +56,8 @@ check("the Settings line does not call it a page set aside", "Wall of Truth, Dat
 pg = w.truth_page
 pg.truth_dialog(None, {"label": "Cargo capacity", "kind": "Number", "value": "3,500 kg", "context": "cargo capacity"})
 pg.truth_dialog(None, {"label": "Sites", "kind": "Number", "value": "4", "context": "sites"})
+pg.ignore(); app.processEvents()
+check("Right as Written before any check leaves the line alone", pg.summary.text() == "Not checked yet.", pg.summary.text())
 S = [{"s": "1", "t": "Approach", "x": "Kestrel."}]
 lib = DV._library(w.ws)
 d, _v = lib.add(draft("one.docx", "Our cargo capacity is 3,300 kg."), S, doc_name="Technical", category="ours", draft=True)
