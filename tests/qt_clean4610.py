@@ -100,7 +100,7 @@ w.go("redline"); app.processEvents()
 check("... Redlining is one page, no tabs (4.354.0)", w._tab_keys == [] and w.redline_page.table.isVisibleTo(w), w._tab_keys)
 
 # Quick tools
-check("Reviewer markups is a Quick tool, pinned for every role", TH.TOOLS["markups"][0] == "Reviewer markups" and all("markups" in p for p in TH.ROLE_PINS.values()))
+check("Reviewer markups is a Quick tool, pinned for every role", TH.TOOLS["markups"][0] == "Reviewer Markups" and all("markups" in p for p in TH.ROLE_PINS.values()))
 w.tools_page.open("markups"); app.processEvents()
 check("... and opens the page", w.stack.currentWidget() is w.markups_page)
 w.close()

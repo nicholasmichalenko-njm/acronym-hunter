@@ -77,10 +77,9 @@ pg = go("efforts")
 check("Efforts and Programs: the orange button ends its row", [b.text() for b in orange(pg)] == ["Start an effort"] and last_in_row(pg, orange(pg)[0]))
 w.open_effort("Kestrel"); settle()
 for key, says, button in (("rcheck", "No Word copy to check yet", "Open Prepare"),
-                          ("exceptions", "No redline read yet", "Read the redline's changes..."),
                           ("mywork", "No name picked yet", "Pick your name..."),
                           ("truth", "No truths yet", "+ Truth..."),
-                          ("markups", "No markups yet", "Put a PDF's comments into my Word file..."),
+                          ("markups", "No draft to review yet", "Open Documents"),
                           ("audit", "No files to check yet", "Select a Document..."),
                           ("tasks", "No tasks yet", "Add a task..."),
                           ("datacalls", "No data calls yet", "+ Data call"),

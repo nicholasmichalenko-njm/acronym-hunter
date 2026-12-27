@@ -789,7 +789,7 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
-          "acronyms acrlist lists techedit stylesheet readability rules graphicsreview drafts reviews truth redline rcheck exceptions "
+          "acronyms acrlist lists techedit stylesheet readability rules graphicsreview drafts reviews truth redline rcheck "
           "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs qpstd studio templates profiles tplsets refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0
