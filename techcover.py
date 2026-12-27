@@ -11,7 +11,14 @@ WORDING = ("Plain language", "Chicago style", "Customer language", "Persuasion",
 
 def places(paras):
     """The numbers of the paragraphs that are cover or legend. With no contents list the first page is text; the list's own title goes with the cover."""
-    at = next((k for k, p in enumerate(paras) if _CONTENTS.match(p["text"].strip()) or (p.get("style") or "").lower().startswith("tocheading")), -1)
+    at = -1
+    for k, p in enumerate(paras):
+        style = (p.get("style") or "").lower().replace(" ", "")
+        if _CONTENTS.match(p["text"].strip()) or style.startswith("tocheading"):
+            at = k
+            break
+        if style.startswith("heading"):                    # the text has begun: a later "Contents" is no contents list
+            break
     return {p["i"] for k, p in enumerate(paras) if k <= at or _LEGEND.search(p["text"])}
 
 
