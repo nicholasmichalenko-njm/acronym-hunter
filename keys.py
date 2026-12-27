@@ -21,6 +21,7 @@ KEYS = {
     "note_this": (EVERYWHERE, "Note this: one line about the app, kept on this PC", "Ctrl+Shift+F"),
     "walk_notes": (EVERYWHERE, "Walk notes: the notes kept with Note this", "Ctrl+Shift+I"),
     "shred_fit": ("Shred", "Fit the page to the window", "Ctrl+0"),
+    "shred_note": ("Shred", "Make a note from the pieces selected", ""),      # 4.363.0: was Send to idea tray; no key by default
     "shred_sort": ("Shred", "Sort the pieces into topics, or stop sorting", "Ctrl+T"),
 }
 # 4.256.0 (H3): every option of Shred's one menu, by "shred:" and its key, with no key until the person gives it one (a

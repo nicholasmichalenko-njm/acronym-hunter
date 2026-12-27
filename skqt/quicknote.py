@@ -61,7 +61,7 @@ def _here(host):
 
 
 OPENS = {"truth": ("truth",), "checklist": ("requirements",), "custqa": ("custqa",), "task": ("tasks",), "deliverable": ("deliverables",),
-         "section": ("outline", "setups", "assign")}          # 4.331.0: a role is offered only the places it opens
+         "section": ("outline", "setups", "assign"), "heading": ("outline",)}          # 4.331.0: a role is offered only the places it opens
 
 
 def places(host):
@@ -70,7 +70,8 @@ def places(host):
     if rec is None:
         return []
     shut = {k for k, pages in OPENS.items() if all(host.blocked(p) for p in pages)}
-    return [t for t in QN.targets(rec, _sections(host)) if t[0] != "effort" and t[0].partition(":")[0] not in shut]
+    new = [("heading", "New Heading")] if getattr(host, "review", None) is not None else []      # 4.363.0 (LU-4)
+    return [t for t in QN.targets(rec, _sections(host)) + new if t[0] != "effort" and t[0].partition(":")[0] not in shut]
 
 
 def send(host, nid, target, part="", answer=None):
@@ -78,6 +79,8 @@ def send(host, nid, target, part="", answer=None):
     in, and is sent once it is saved there. answer (tests): what is typed on that form. The note's id, or None."""
     from . import sharedfacts as SF
     who = SF.who() or None
+    if target == "heading":
+        return __import__("skqt.noteheading", fromlist=["x"]).add(host, nid, part, answer)
     if target != "truth":
         return QN.send_from_inbox(_rec(host), nid, target, who=who, part=part)
     pre = NS.prefill(_rec(host), nid, part, who)
@@ -103,7 +106,7 @@ def send_menu(m, host, pick):
             at, name = subs[kind], words.split(": ", 1)[-1]
         else:
             name = words
-        at.addAction(name.replace("&", "&&"), lambda k=k, words=words: pick(k, words))
+        at.addAction(name.replace("&", "&&") + ("..." if kind == "heading" else ""), lambda k=k, words=words: pick(k, words))
     return m
 
 

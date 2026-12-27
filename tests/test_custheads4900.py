@@ -7,7 +7,7 @@ import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 os.environ["AH_TEST"] = "1"
-import compliance as C, custstruct as CS, docversions as DV, ideas as ID, whatchanged as WC
+import compliance as C, custstruct as CS, docversions as DV, whatchanged as WC
 
 checks = []
 F = "Kestrel_Section_L.pdf"
@@ -88,8 +88,6 @@ check("the piece after a line goes: the line is put before the next one", CS.hea
       and CS.heads(M)[kk]["before"] == "K-5" and CS.ref_of(M, it["K-5"]) == "L.3.2" and CS.reanchor(M) == 0)
 last = CS.line_key(F, "2:150-166")
 check("a line after the last piece comes last in the tree", CS.heads(M)[last]["before"] == "" and CS.tree(M, F)[-1]["id"] == last)
-cards = ID.add_heads(M)
-check("the idea tray gets a card for a heading line too", cards == 5 and any(c.get("src") == last for c in ID.store(M)) and ID.add_heads(M) == 0, cards)
 M.save(); M2 = C.Matrix(os.path.join(d, "Kestrel_Matrix.xlsx"), "Kestrel"); M2.load()
 check("saved and opened again: the lines are there, in order", CS.heads(M2) == CS.heads(M) and [r["id"] for r in CS.tree(M2, F)] == [r["id"] for r in CS.tree(M, F)])
 

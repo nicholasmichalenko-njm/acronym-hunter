@@ -17,6 +17,7 @@ import uuid
 
 KEY = "sent_to"
 REQUIREMENT, SECTION, TRUTH = "requirement", "section", "truth"
+IN_OUTLINE = (SECTION, "heading")                  # 4.363.0: a heading made from a note follows its renames too
 
 
 def items(rec):
@@ -67,7 +68,7 @@ def relabel(rec, mapping):
     n = 0
     for x in items(rec):
         p = x["place"]
-        if p.get("kind") == SECTION and p.get("id") in mapping:
+        if p.get("kind") in IN_OUTLINE and p.get("id") in mapping:
             new = mapping[p["id"]] or ""
             p["id"] = new
             p["label"] = new or p.get("label", "")

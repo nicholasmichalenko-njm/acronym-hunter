@@ -104,7 +104,7 @@ set_type("staff the antenna site")
 M = w.review.M
 a_form, a_staff, a_site = piece("pricing form"), piece("antenna site"), piece("Site visits")
 CS.mark(M, a_staff, "3.1", "Staffing", 2)
-ID.from_piece(M, a_site)
+ID.store(M).append({"id": "i1", "title": "Site", "note": "", "tag": "Requirement", "on": "2026-12-01", "src": a_site["id"], "file": a_site["file"]})
 rec = RR.Record(w.ws.root)
 DM.mark(rec, a_form, "form", "Pricing form")
 w.save_now(); pump()
@@ -139,7 +139,7 @@ check("... the type set in the quick work came with its piece, nothing read agai
 check("... the pieces whose numbers Kestrel had taken have new ones", staff["id"] not in k_ids and form["id"] not in k_ids and site["id"] not in k_ids
       and (staff["id"] != old["staff"] or form["id"] != old["form"] or site["id"] != old["site"]), (old, staff["id"], form["id"], site["id"]))
 check("... the customer heading follows its piece", CS.is_head(M, staff) and CS.heads(M)[staff["id"]].get("num") == "3.1", CS.heads(M))
-card = ID.for_piece(M, site["id"])
+card = next((c for c in ID.store(M) if c.get("src") == site["id"]), None)
 check("... the idea card follows its piece", card is not None and card.get("file") == os.path.basename(ANNEX), ID.store(M))
 rec = RR.Record(w.ws.root)
 dl = DM.of_piece(rec, form)

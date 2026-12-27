@@ -186,13 +186,18 @@ def _option_keys(page, row):
     """One shortcut per option (keys.py, "shred:" + the option), on the page and its menu; none has a key until the
     person sets one on Settings > Keyboard shortcuts. Off until the menu is on."""
     import keys as K
-    page.option_keys = []
+    page.option_keys = [K.make("shred_note", row, lambda: _note(page), context=Qt.WidgetWithChildrenShortcut)]
+    page.option_keys[0].setEnabled(False)
     for _g, _n, opts in groups():
         for key, _w, _t in opts:
             sc = K.make(K.SHRED_OPTION + key, row, lambda k=key: key_pressed(page, k), context=Qt.WidgetWithChildrenShortcut)
             sc.setEnabled(False)
             page.option_keys.append(sc)
     return page.option_keys
+
+
+def _note(page):
+    return __import__("skqt.noteheading", fromlist=["x"]).from_pieces(page)
 
 
 def key_of(key):
@@ -700,6 +705,7 @@ def right_menu(page, m, rows):
     for key in ("combine", "split"):
         a = m.addAction(WHAT[key], lambda k=key: pick(page, k))
         a.setEnabled(_enabled(page, key, rows))
+    m.addAction("Make a Note", lambda: _note(page)).setEnabled(bool(rows))      # 4.363.0 (LU-4): was Send to idea tray
     try:
         iid = rows[-1]["id"] if rows else None
         if iid:

@@ -3,7 +3,8 @@ item 259). The note stays as it is; each send is an entry of sendto.py (kind "no
 each place says who added it and from which note.
 
 A target is "section:<label>", "checklist", "custqa", "task", "question", "deliverable:<id>"; "truth" goes through the
-wall's own form (prefill, then truth once it is saved).
+wall's own form (prefill, then truth once it is saved), and "heading" (4.363.0: New Heading, a heading of our outline made
+from the note) asks which heading it follows (ideanotes.heading, then to_heading).
 An entry keeps two things more: "part", the note's words that were sent, and "whole", when they were all of it. That is
 how changed() knows the note is no longer what was sent. "as" is what was made there, so take_back leaves alone what a
 person has changed since.
@@ -17,9 +18,9 @@ import sendto as ST
 from saydate import day as say_day
 
 KIND = "note"
-CHECK, ASK, TASK, QUESTION, DELIV = "checklist", "custqa", "task", "question", "deliverable"
+CHECK, ASK, TASK, QUESTION, DELIV, HEADING = "checklist", "custqa", "task", "question", "deliverable", "heading"
 PLACES = ((ST.TRUTH, "Wall of Truth"), (CHECK, "Submission Checklist"), (ST.SECTION, "Section"), (ASK, "Customer Q&A"), (TASK, "Tasks"),
-          (QUESTION, "Open Question"), (DELIV, "Deliverable"))
+          (QUESTION, "Open Question"), (DELIV, "Deliverable"), (HEADING, "New Heading"))
 NAMES = dict(PLACES)
 TITLE = 60                                             # a task's title is no longer than this; the rest is in its notes
 
@@ -163,7 +164,7 @@ def send(rec, nid, target, part="", who=None):
     already; None when the place cannot take it."""
     n = NB.get(rec, nid)
     kind, _s, to = (target or "").partition(":")
-    if n is None or kind not in NAMES or kind == ST.TRUTH:
+    if n is None or kind not in NAMES or kind in (ST.TRUTH, HEADING):
         return None
     words, whole = _part(n, part)
     for e in of_note(rec, nid):
@@ -196,6 +197,12 @@ def truth(rec, nid, tid, part="", who=None):
     return _kept(rec, n, ST.TRUTH, tid, t["label"], tid, t["value"], words, whole, who)
 
 
+def to_heading(rec, n, label, cid, who=None):
+    """The heading made from the note is in the outline: the note says so. cid: what the outline keeps of the note."""
+    waited = bool(n.get("sort"))
+    return _kept(rec, n, HEADING, label, label, cid, n["text"], n["text"], True, who, waited=waited)
+
+
 def changed(rec, e):
     """The note no longer has the words that were sent."""
     n = NB.get(rec, e["from"].get("id"))
@@ -216,7 +223,7 @@ def take_back(rec, sid, who=None):
 def again(rec, sid, part="", who=None):
     """What was sent is taken back and the note's words now go in its place: all of it, or the part given."""
     e = ST.get(rec, sid)
-    if e is None or NB.get(rec, e["from"].get("id")) is None or e["place"].get("kind") == ST.TRUTH:
+    if e is None or NB.get(rec, e["from"].get("id")) is None or e["place"].get("kind") in (ST.TRUTH, HEADING):
         return None
     p = e["place"]
     if p.get("kind") == ST.SECTION and not p.get("id"):
@@ -293,6 +300,8 @@ def words(rec, e):
     p = e["place"]
     if p.get("kind") == ST.SECTION:
         return p["id"] or f"{p.get('label')} (no longer a section)"
+    if p.get("kind") == HEADING:
+        return p["id"] or f"{p.get('label')} (no longer a heading)"
     if p.get("kind") == QUESTION and (_made(rec, e) or {}).get("resolved"):
         return "Question, Answered"
     return p.get("label") or "" if p.get("kind") == DELIV else NAMES.get(p.get("kind"), p.get("label") or "")

@@ -2114,8 +2114,8 @@ class AssignPage(QWidget):
         return lambda: SB.decide(self, code, act)
 
     def _cap_fn(self, key):
-        if key == "keypoint":                               # 4.89.0: in Shred's passes K sends to the idea tray
-            return lambda: (__import__("skqt.ideatray", fromlist=["x"]).send(self) if getattr(self, "focus", None) in ("comp", "deliv", "subm")
+        if key == "keypoint":                               # 4.89.0, 4.363.0: in Shred's passes K makes a note
+            return lambda: (__import__("skqt.noteheading", fromlist=["x"]).from_pieces(self) if getattr(self, "focus", None) in ("comp", "deliv", "subm")
                             else self.do_bin(key)) if self.cx is None else None
         if key in ("objective", "keypoint", "other"):
             return lambda: self.do_bin(key) if self.cx is None else None

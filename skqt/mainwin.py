@@ -838,8 +838,9 @@ class MainWindow(QMainWindow):
             import effortrec as _RR
             import excerpts as _EX
             root = self.ws.root
-            self.review.extra_get = lambda: _EX.sections_state(_RR.Record(root))
-            self.review.extra_set = lambda st: _EX.restore_sections(_RR.Record(root), st)
+            import ideanotes as _IN                 # 4.363.0: and the headings made from notes
+            self.review.extra_get = lambda: (_EX.sections_state(_RR.Record(root)), _IN.sends(_RR.Record(root)))
+            self.review.extra_set = lambda st: (_EX.restore_sections(_RR.Record(root), st[0]), _IN.put_back(_RR.Record(root), st[1]))
         self.safety.loaded(M.path)                 # 2.80.0: what is on disk now, to notice another copy's save
         __import__("skqt.matrixliveview", fromlist=["x"]).opened(self, M, new)   # 4.185.0 (ER5): rows deleted in Excel while closed are held
         SD.setup_of(M)
@@ -862,6 +863,7 @@ class MainWindow(QMainWindow):
         if new:
             self.save_now()
         self.assign_page.load()
+        __import__("skqt.noteheading", fromlist=["x"]).carry(self)      # 4.363.0 (LU-4): the idea tray's ideas are notes
         self.fill_search()
         self.title()
 

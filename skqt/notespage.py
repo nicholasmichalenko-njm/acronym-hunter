@@ -15,6 +15,7 @@ import diag
 import effortrec as R
 import noteslist as NB
 import notetopics as NT
+import ideanotes as IN
 import notesend as NS
 import quicknote as QN
 from saydate import day as say_day, moment as say_moment
@@ -36,7 +37,7 @@ class SentRow(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(0)
         kind = e["place"].get("kind")
         where = NS.words(rec, e)
-        where = f"{NS.NAMES[kind]}: {where}" if kind in ("section", "deliverable") else where
+        where = f"{NS.NAMES[kind]}: {where}" if kind in ("section", "deliverable", "heading") else where
         self.words = keep(D.label(f"{where}, by {e.get('who', '')}, {say_day(str(e.get('at') or '')[:10])}")); self.words.setTextFormat(Qt.PlainText)
         self.words.setToolTip("What was sent: " + e.get("text", "")[:600]); v.addWidget(self.words)
         r = QHBoxLayout(); r.setSpacing(D.SPACE["xs"]); v.addLayout(r)
@@ -47,7 +48,9 @@ class SentRow(QWidget):
             b.setAccessibleName(f"{what}: {where}")
         r.addStretch(1)
         is_new = NS.changed(rec, e)
-        self.changed.setVisible(is_new); self.again.setVisible(is_new and (kind != "section" or bool(e["place"].get("id"))))
+        self.changed.setVisible(is_new); self.again.setVisible(is_new and kind != "heading" and (kind != "section" or bool(e["place"].get("id"))))
+        if kind == "heading":                               # 4.363.0: the heading is the outline's now
+            self.back.setToolTip("The note no longer lists it. The heading stays on Outline")
 
 
 class NotesPage(QWidget):
@@ -202,7 +205,8 @@ class NotesPage(QWidget):
         self._loaded = (n["id"], n["text"], n.get("name") or "")
         self.name.setText(n.get("name") or ""); self.name.setPlaceholderText(NB.name_of(n))
         self.text.setPlainText(n["text"])
-        self.by_line.setText(", ".join(x for x in (n.get("who") or "", say_moment(n["at"]) if n.get("at") else "") if x))
+        self.by_line.setText(", ".join(x for x in (n.get("who") or "", say_moment(n["at"]) if n.get("at") else "") if x)
+                             + (f". From {IN.came_from(n)}" if IN.came_from(n) else ""))      # 4.363.0: the customer's words
         self.topics.set_ids(n.get("topics") or [])
         self.keep_btn.setVisible(bool(n.get("sort")))
         while self.sent.count():

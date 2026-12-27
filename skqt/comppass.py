@@ -286,9 +286,8 @@ def fill_bar(page, f, rows):
     f.send = D.button("Send to Outline", "ghost", lambda: send_outline(page), "It waits on the Outline page to be marked there. The shred is not interrupted")
     f.send.setCheckable(True); f.send.setChecked(one and it["id"] in [x["id"] for x in CS.sent(M)])
     col.addWidget(f.send)
-    f.tray = D.button("Send to idea tray", "ghost", lambda: __import__("skqt.ideatray", fromlist=["x"]).send(page),
-                      "A card on the Outline page's idea tray, to grow the outline from. The shred is not interrupted")   # 4.89.0
-    f.tray.setCheckable(True); f.tray.setChecked(one and __import__("ideas").for_piece(M, it["id"]) is not None)
+    f.tray = D.button("Make a Note", "ghost", lambda: __import__("skqt.noteheading", fromlist=["x"]).from_pieces(page),
+                      "The customer's words and where they came from, on Overview, Notes. The shred is not interrupted")   # 4.89.0; 4.363.0
     col.addWidget(f.tray)
     f.more = D.button("More", "ghost", None, "Four captures: Customer info, Objective, Hot button, Graphic need (M, then 1 to 4)")
     f.more_menu = more_menu(page, f.more); f.more.setMenu(f.more_menu)
