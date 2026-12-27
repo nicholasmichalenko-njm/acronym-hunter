@@ -112,6 +112,41 @@ except ValueError as e:
     said = str(e)
 check("a file locked with a password says so", said.startswith("This file is locked with a password"), said)
 
+# ---- a reviewer changes words we added (found in real Word, 2026-12-27): Word marks a deletion inside the insertion
+def late(x, day):
+    return x.replace("2026-12-01T", f"2026-12-{day:02d}T")
+
+
+def nest(*inner):
+    """Our insertion, with a reviewer's deletions in it."""
+    return ins("".join(late(dele(x[1:], "B. Lin"), 9) if x.startswith("-") else r(x) for x in inner))
+
+
+def got(*runs):
+    D = RD.Doc(docx(os.path.join(tempfile.mkdtemp(), "x.docx"), p("Within ", *runs, " days.")))
+    return D.blocks[0]["text"], [(m["kind"], m["words"], m["new"], m["author"]) for m in D.found]
+
+
+five, twelve = dele("five (5) calendar"), late(ins(r("twelve (12)"), "B. Lin"), 9)
+one = ("Within five (5) calendar days.", [("Replace", "five (5) calendar", "twelve (12) business", "B. Lin")])
+check("words of ours a reviewer took out do not come back as added", got(five, nest("-ten (10)"), twelve, ins(r(" business"))) == one, got(five, nest("-ten (10)"), twelve, ins(r(" business"))))
+check("... the same with the new words before the ones taken out", got(five, twelve, nest("-ten (10)", " business")) == one, got(five, twelve, nest("-ten (10)", " business")))
+x = got(five, nest("-ten (10) business"), late(ins(r("twelve (12) business"), "B. Lin"), 9))
+check("... and when all of ours was typed over", x == one, x)
+x = got(five, nest("ten (10) ", "-working ", "business"))
+check("... a word taken out of the middle", x[1] == [("Replace", "five (5) calendar", "ten (10) business", "B. Lin")], x)
+x = got(five, ins(r("ten (10) ")), late(ins(r("full "), "B. Lin"), 9), ins(r("business")))
+check("... a word added in the middle", x[1] == [("Replace", "five (5) calendar", "ten (10) full business", "B. Lin")], x)
+x = got(five, nest("-ten (10) business"))
+check("... all of ours taken out leaves the strike", x == ("Within five (5) calendar days.", [("Strike", "five (5) calendar", "", "Avery Cole")]), x)
+check("... and an insert of ours taken out leaves nothing", got("30", nest("- working")) == ("Within 30 days.", []), got("30", nest("- working")))
+x = got("30", ins(r(" working")), late(ins(r(" and paid"), "B. Lin"), 9))
+check("two people's words side by side, neither changed, stay two redlines", x[1] == [("Insert", "", " working", "Avery Cole"), ("Insert", "", " and paid", "B. Lin")], x)
+x = got(five, late(ins(r("ten"), "B. Lin"), 9))
+check("one strikes and another adds beside it: two redlines", [m[0] for m in x[1]] == ["Strike", "Insert"], x)
+x = got(five, ins(r("ten (10)")), late(ins(r(" business")), 2))
+check("one person's words typed at two times are one redline", x[1] == [("Replace", "five (5) calendar", "ten (10) business", "Avery Cole")], x)
+
 ok = all(checks)
 print(f"REDLINEDOC4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)

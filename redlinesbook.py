@@ -34,7 +34,7 @@ LAST = 5000                                      # the row the drop-downs reach,
 TEXT = (
     "Stationkeeper keeps every redline of this effort here, one row each. You can read and edit it in Excel.",
     "Customer's words are the words the redline is on. Our words are what we put in. What was asked is a comment's own words.",
-    "Free to change: any cell but the hidden ID; the order of tabs and columns; colours and widths. You can add tabs and "
+    "Free to change: any cell but the hidden ID; the order of tabs and columns; colors and widths. You can add tabs and "
     "columns of your own; they are kept.",
     "Please do not change: the name of a tab; the first row of the Redlines tab (the column names); the hidden ID column.",
     "A row you delete is a redline taken off the page.",
