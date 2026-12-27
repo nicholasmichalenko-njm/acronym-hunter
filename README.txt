@@ -6191,3 +6191,22 @@ WHEN A NEW DRAFT COMES IN (4.358.0)
     editor, so the next edits start from it.
   - A sentence that was only added, and is missing with nothing else lost, reads "It may have been cut on purpose."
   - A picture that was never reviewed, or not matched with confidence, is not mentioned.
+
+THE FINAL PDF AGAINST ITS WORD FILE, AND THE PACKAGE (4.361.0)
+  - Submission Check has a section PDF against Word for each volume with a PDF. It compares every word, in order, with the
+    volume's Word file. Headers, footers, page markings, numbers Word makes by itself, hidden text and a table's repeated
+    heading rows are left out. Neither file is ever changed.
+  - It names words that differ and their pages, pages swapped, missing or repeated, and comments left in the PDF: these hold
+    Submit. Blank pages, lost bookmarks, wrong page numbers in the contents and pages the Word file does not have are flagged.
+    A page with no text to read asks for a person, and never passes.
+  - Double-click a line: the PDF page opens beside the Word text with the place marked on both. Next and Back go through every
+    place in that volume, and Close goes back to the report.
+  - A volume that is not a .docx or .docm, and one PDF checked from Quick tools, get what the PDF alone can tell. Figures that
+    moved or changed are not compared: look through the final PDF page by page.
+  - Each of the customer's amendments is named, and the report says when its signed form is not among the files. Deliverables
+    offers the form. The app looks for the file; a person looks for the signature.
+  - A section missing from its volume is looked for in the other volumes, and the one that has it is named.
+  - Checks in detail: the customer's file name rule is read into the words every file name must hold. While nobody has
+    confirmed the rule it is offered with Use These Words, and holds nothing.
+  - A picture in a volume older than the version approved in Graphics Review is named.
+  - After Submission: Mark Submitted keeps which drafts went in. Documents marks them, and Compare offers every draft.

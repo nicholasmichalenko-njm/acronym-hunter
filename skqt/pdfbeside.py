@@ -190,5 +190,5 @@ def open_on(parent, report, line):
     dlg = Beside(parent, report, line)
     dlg.setModal(True)
     dlg.show()
-    diag.activity("pdf_beside_word_opened", places=len(dlg.rows))
+    diag.activity("pdf_beside_word_opened")
     return dlg
