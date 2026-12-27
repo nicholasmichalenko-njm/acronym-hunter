@@ -296,6 +296,7 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         ctx["outline_kept"] = SR.kept(self)                          # 4.353.0 (HT-3)
+        ctx["volumes"] = [{"name": v["name"], "docx": v["docx"]} for v in vols]    # 4.361.0 (G2)
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
         try:
             ctx["templates"] = self.templates()
