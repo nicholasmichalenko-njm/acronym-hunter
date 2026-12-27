@@ -47,8 +47,8 @@ with zipfile.ZipFile(p, "r") as zi, zipfile.ZipFile(p2, "w") as zo:
     for it in zi.infolist():
         zo.writestr(it, zi.read(it.filename))
     zo.writestr("word/media/image1.png", png)
-import picreadings as PRD
-key = PRD.key_of_bytes(png)
+import hashlib
+key = hashlib.sha1(png).hexdigest()               # 4.362.0: as the reader keeps it (picpool)
 got_keys = []
 texts = WT.picture_texts(p2, lambda k: (got_keys.append(k), "POP chart")[1])
 check("picture_texts reads each picture's kept text by its key", got_keys == [key] and texts == [("Picture 1", "POP chart")], texts)

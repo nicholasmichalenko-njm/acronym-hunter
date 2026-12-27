@@ -288,16 +288,114 @@ def case_only(wrong, right):
     return bool(wrong) and wrong != right and wrong.casefold() == (right or "").casefold()
 
 
-def _wrong_hit(w, right, text):
+def _hits(w, right, text):
+    """How many times a form stands in the text by itself: not inside the right form ("Kestrel Thermal" in "Kestrel Thermal
+    Subsystem" is right), as written when it differs from it only by capitals."""
+    w, right, text = (str(x or "").replace("\u2019", "'") for x in (w, right, text))
     if case_only(w, right):
-        return re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text) is not None
-    return re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", text.lower()) is not None
+        return len(re.findall(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text))
+    if w.casefold() in right.casefold():
+        text = re.sub(r"(?<!\w)" + re.escape(right) + r"(?!\w)", " ", text, flags=re.I)
+    return len(re.findall(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text, re.I))
+
+
+def _wrong_hit(w, right, text):
+    return _hits(w, right, text) > 0
+
+
+# ------------------------------------------------------------------ what a fact was before (4.362.0, FE-2)
+_ROLE = re.compile(r"\b(?:manager|lead|leader|director|engineer|officer|chief|head|president|deputy|investigator|scientist|architect|analyst|"
+                   r"coordinator|specialist|principal|personnel|person|name of|owner|contact|pm|pi|ceo|cto|coo|cfo)\b", re.I)
+_AFTER_NAME = re.compile(r",.*$|\s+(?:Jr\.?|Sr\.?|II|III|IV|Ph\.?D\.?|PMP|P\.?E\.?|MBA)$")
+
+
+def _person(value):
+    """The words of a person's name, without a title or what follows it; [] when it is not written as one."""
+    v = _AFTER_NAME.sub("", re.sub(r"^(?:Dr|Mr|Mrs|Ms|Col|Maj|Capt|Gen|Lt)\.?\s+", "", _clean(value)))
+    w = v.split()
+    return w if 2 <= len(w) <= 4 and all(re.fullmatch(r"[A-Z][A-Za-z'\u2019-]*\.?", x) for x in w) and len(w[-1]) > 2 else []
+
+
+def _last_name(old, t):
+    """The last name of the person a fact named before, "" when the fact is not a person's or the last name is the same."""
+    was, now = _person(old), _person(t["value"])
+    if not was or not now or was[-1].casefold() == now[-1].casefold():
+        return ""
+    if not _ROLE.search(t["label"]):
+        import techedit
+        if was[-1].casefold() in techedit.word_list():   # an ordinary word: a product or a team, not a person
+            return ""
+    return was[-1]
+
+
+def _before(t):
+    """(the approved number or "", the numbers it was, the wordings it had) of a truth. A value is a number only for a Number
+    or a Fact whose value now is one; any other is looked for as it was written."""
+    want = norm_number(t["value"]) if t.get("kind") in ("Number", "Fact") else ""
+    olds = {norm_number(o["value"]) for o in t.get("old", []) if want and norm_number(o["value"])} - {want}
+    words = [o["value"] for o in t.get("old", []) if not (want and norm_number(o["value"])) and o["value"] != t["value"]]
+    return want, olds, list(dict.fromkeys(words))
+
+
+def _old_words(t, words, text):
+    """[(as it was, how many)] for the wordings a fact had, a person's also last name first; then the last name alone as
+    [(last name, whole name)] when the whole one is not there."""
+    out, last = [], []
+    for w in words:
+        n = _hits(w, t["value"], text)
+        who = _person(w)
+        if who and _last_name(w, t):
+            n += _hits(f"{who[-1]}, {who[0]}", t["value"], text)
+        if n:
+            out.append((w, n))
+        elif _last_name(w, t) and re.search(r"(?<!\w)(?:" + re.escape(who[-1]) + "|" + re.escape(who[-1].upper()) + r")(?!\w)", text):
+            last.append((who[-1], w))
+    return out, last
+
+
+def _last_says(last, whole, t):
+    return f"last name of “{whole}”; now “{t['value']}”"
+
+
+def old_uses(t, text):
+    """4.362.0 (FE-2): where a passage of another file, or a picture, still has what a fact was, or a form never to write:
+    [{"found", "problem", "n", "look"}]. A number that only differs is not one."""
+    text = " ".join(str(text or "").split())
+    want, olds, words = _before(t)
+    out = [{"found": w, "problem": _says(w, t["value"]), "n": n, "look": False}
+           for w in t.get("wrong", []) for n in [_hits(w, t["value"], text)] if n]
+    old, last = _old_words(t, words, text)
+    out += [{"found": w, "problem": f"old wording “{w}”; now “{t['value']}”", "n": n, "look": False} for w, n in old]
+    out += [{"found": x, "problem": _last_says(x, w, t), "n": 1, "look": True} for x, w in last]
+    if olds:
+        near = [p for ph in t.get("context", []) for p in _near_places(text, ph)]
+        hits = {p[3]: p for p in near if p[1] in olds}
+        if hits:
+            both = any(p[1] == want for p in near)
+            w = min(hits.values())[2]
+            out.append({"found": w, "problem": f"{'also gives the ' if both else ''}old value {w}; now {t['value']}", "n": len(hits), "look": both})
+    return out
+
+
+def old_in_name(t, *names):
+    """4.362.0 (call i): what a fact was, in a file's own name ("Whitfield_Dana_Resume"): as old_uses gives it."""
+    _want, _olds, words = _before(t)
+    said = [set(re.findall(r"[a-z0-9]+", str(n or "").casefold())) for n in names]
+    split = lambda w: set(re.findall(r"[a-z0-9]+", w.casefold()))
+    for w in [x for x in words + list(t.get("wrong", [])) if not case_only(x, t["value"])]:
+        if split(w) and any(split(w) <= s and not split(t["value"]) <= s for s in said):
+            return [{"found": w, "problem": f"old wording “{w}”; now “{t['value']}”", "n": 1, "look": False}]
+    for w in words:
+        last = _last_name(w, t)
+        if last and any(last.casefold() in s for s in said):
+            return [{"found": last, "problem": _last_says(last, w, t), "n": 1, "look": True}]
+    return []
 
 
 def picture_texts(path, kept=None):
     """4.247.0 (WT1): [(name, text)] for the pictures of a Word draft whose text the reader kept (picture_text.json, read
-    by the acronym scan); a picture never read gives nothing. kept(key) -> text or None (default: picpool.kept)."""
-    import picreadings as PRD
+    by the acronym scan); a picture never read gives nothing. kept(key) -> text or None (default: picpool.kept); key: the
+    sha1 of the picture's bytes, as picpool keeps it (4.362.0: it was another key before, so nothing was ever found)."""
     if kept is None:
         import picpool
         kept = picpool.kept
@@ -307,8 +405,7 @@ def picture_texts(path, kept=None):
             names = sorted(n for n in z.namelist() if n.startswith("word/media/"))
             for i, n in enumerate(names, 1):
                 try:
-                    key = PRD.key_of_bytes(z.read(n))
-                    text = kept(key) if key else None
+                    text = kept(hashlib.sha1(z.read(n)).hexdigest())
                 except (OSError, zipfile.BadZipFile, KeyError, zlib.error):
                     continue                            # 4.355.0: this picture only, not the ones read before it
                 if text and str(text).strip():
@@ -362,41 +459,36 @@ def check(rec, drafts, labels=(), pictures=None):
     return checked(rec, drafts, labels, pictures)["findings"]
 
 
-def checked(rec, drafts, labels=(), pictures=None):
+def checked(rec, drafts, labels=(), pictures=None, read=None):
     """Every place a draft disagrees with the wall. drafts: [(volume, .docx path)]. Returns [{"id", "label", "value",
     "volume", "section", "sentence", "problem", "found", "key"}], the ignored ones left out. 4.247.0 (WT1): a case-only
     wrong form counts capitals, and the text kept for each draft's pictures is checked for wrong forms too ("picture":
     True); pictures: {path: [(name, text)]} given, else read with picture_texts.
     4.355.0 (LU-1): returned as {"findings", "facts": how many truths, "read": [volume], "unread": [volume] (the file could
     not be opened), "absent": [label] (found in no draft read)}. A finding with "look": True is one to look at: the sentence
-    gives the approved number and a different one beside the same words."""
-    import themes as TH
+    gives the approved number and a different one beside the same words.
+    4.362.0 (FE-2): read: what read_drafts gave, when the drafts were read already. A picture is checked for old values and
+    old wordings too, and a changed person's last name alone is one to look at."""
     ignored = set(rec.data.get("truth_ignored", []))
-    parts, pics, unread, absent = [], [], [], []
+    read = read or read_drafts(drafts, labels)
+    parts, unread, pics, absent = read["parts"], read["unread"], [], []
     for vol, path in drafts:
-        try:
-            parts.append((vol, TH.draft_sections(path, list(labels))))
-        except Exception:  # noqa: BLE001  damaged, or open in Word: said, not passed over
-            unread.append(vol)
+        if vol in unread:
             continue
         got = pictures.get(path, []) if isinstance(pictures, dict) else picture_texts(path)
         pics += [(vol, name, text) for name, text in got]
     out = []
     for t in items(rec):
-        want = norm_number(t["value"]) if t.get("kind") in ("Number", "Fact") else ""
-        olds = {norm_number(o["value"]) for o in t.get("old", []) if norm_number(o["value"])} - {want}
-        old_text = [o["value"] for o in t.get("old", []) if not norm_number(o["value"]) and o["value"] != t["value"]]
+        want, olds, old_text = _before(t)
         for vol, secs in parts:
             for sec, text in secs.items():
                 for s in sentences(text):
                     probs, sure = [], False
-                    low = s.lower()
                     for w in t.get("wrong", []):
                         if _wrong_hit(w, t["value"], s):
                             probs.append((_says(w, t["value"]), w))
-                    for w in old_text:
-                        if re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", low):
-                            probs.append((f"old wording “{w}”; now “{t['value']}”", w))
+                    old, last = _old_words(t, old_text, s)
+                    probs += [(f"old wording “{w}”; now “{t['value']}”", w) for w, _n in old]
                     if want:
                         for ph in t.get("context", []):
                             near = _near_numbers(s, ph, want)
@@ -406,28 +498,26 @@ def checked(rec, drafts, labels=(), pictures=None):
                             probs.append((f"old value {w}; now {t['value']}" if n in olds else f"says {w}; the wall says {t['value']}", w))
                             sure = True
                             break
-                    said = ""
+                    said = {_last_says(x, w, t) for x, w in last}
+                    probs += [(_last_says(x, w, t), x) for x, w in last]
                     if want and not sure:
                         w = next((x for x in (_also(s, ph, want, olds) for ph in t.get("context", [])) if x), "")
                         if w:
-                            said = (f"also gives the old value {w}; now {t['value']}" if norm_number(w) in olds
+                            says = (f"also gives the old value {w}; now {t['value']}" if norm_number(w) in olds
                                     else f"also says {w}; the wall says {t['value']}")
-                            probs.append((said, w))
+                            said.add(says); probs.append((says, w))
                     for p, w in dict.fromkeys(probs):
                         k = _key(t["id"], vol, s)
                         if k in ignored:
                             continue
                         out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": sec,
-                                    "sentence": s[:600], "problem": p, "found": w, "key": k, **({"look": True} if p == said else {})})
-        for vol, name, text in pics:                    # 4.247.0 (WT1): wrong forms in our drafts' pictures
-            for w in t.get("wrong", []):
-                if not _wrong_hit(w, t["value"], text):
-                    continue
-                k = _key(t["id"], vol, f"{name}|{text}")
-                if k not in ignored:
-                    out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": name,
-                                "sentence": text[:600], "problem": "in a picture: " + _says(w, t["value"]), "found": w,
-                                "key": k, "picture": True})
+                                    "sentence": s[:600], "problem": p, "found": w, "key": k, **({"look": True} if p in said else {})})
+        for vol, name, text in pics:                    # 4.247.0 (WT1): our drafts' pictures; 4.362.0: old values too
+            k = _key(t["id"], vol, f"{name}|{text}")
+            for u in old_uses(t, text) if k not in ignored else ():
+                out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": name,
+                            "sentence": text[:600], "problem": "in a picture: " + u["problem"], "found": u["found"],
+                            "key": k, "picture": True, **({"look": True} if u["look"] else {})})
         if not _in_drafts(t, [x for _v, secs in parts for x in secs.values()] + [x for _v, _n, x in pics]):
             absent.append(t["label"])
     return {"findings": out, "facts": len(items(rec)), "read": [v for v, _s in parts], "unread": unread, "absent": absent}
