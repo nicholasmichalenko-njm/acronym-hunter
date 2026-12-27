@@ -3,6 +3,7 @@ top bar's Tools menu, 4.158.0: "a tools menu which i dont think I need"). Make a
 Documents' (links under the list) and the start page's; Themes and Shred Accuracy are Shred's (More); the Training Library is Settings'.
 Reviewer Markups stays on Redlining's and Drafts' pages, What Changed on Documents. One a role may not open is not offered.
 Rules only; nothing leaves the PC."""
+import menufocus as MF
 from . import design as D
 
 WORD, FULL = "Make a Word File from a PDF...", "Full Text..."
@@ -24,7 +25,7 @@ def offered(host, key):
     """Whether this person has the tool here: their role opens it, and this copy of the app holds it."""
     if key == "training" and (not __import__("scifbuild").has("skqt.trainlibpage") or __import__("secure").ACTIVE):
         return False                                          # TL1: not in the SCIF build, nor in SCIF-ready
-    return host.blocked(key) is None
+    return key not in MF.OFF and host.blocked(key) is None    # 4.355.0 (LU-5): Themes and Accuracy are out of sight
 
 
 def links(host, gap):
@@ -47,6 +48,7 @@ def fill_shred(page):
         m.aboutToShow.connect(lambda: fill_shred(page))
     for key, a in page.tool_acts.items():
         a.setVisible(offered(page.host, key))
+    page.tool_line.setVisible(any(a.isVisible() for a in page.tool_acts.values()))
 
 
 def training_button(host):

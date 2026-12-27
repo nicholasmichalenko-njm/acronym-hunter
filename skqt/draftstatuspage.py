@@ -59,7 +59,7 @@ class DraftStatusPage(QWidget):
                                 "A Word file you will submit, checked before it goes, as a volume of this effort")
         bar.more("Read another file...", lambda: self.read_other(),
                  "A Word file that is not in a volume's folder")
-        bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (Apply in Word, "      # 3.82.0
+        bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (by "      # 3.82.0
                  "Fix a Copy): each change taken up, still to take, or in a passage that changed")
         bar.more("Acronyms in the drafts", lambda: self.host.go("draftacr"),        # 4.121.0 (AC1): Drafts keeps a link
                  "Acronyms > First use: each volume's draft against the effort's acronym list")

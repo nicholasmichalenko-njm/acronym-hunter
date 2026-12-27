@@ -305,7 +305,7 @@ class Wall(Sheets):
 
     def where(self):
         import teamsheet as TSH
-        return f"Kept in {TSH.BOOK}, on its {TSH.FACTS if self.pick == 'facts' else TSH.TAB} tab. An effort's own is at Drafts > Wall of Truth."
+        return f"Kept in {TSH.BOOK}, on its {TSH.FACTS if self.pick == 'facts' else TSH.TAB} tab. An effort's own is at Technical Editing > Facts and Numbers."
 
     def rows(self):
         import teamsheet as TSH

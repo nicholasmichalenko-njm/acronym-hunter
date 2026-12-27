@@ -260,6 +260,18 @@ def countdown_words(c):
     return f"{d} day{'s' if d != 1 else ''}  {h:02d}:{m:02d}:{s:02d}"
 
 
+def time_left(c):
+    """4.356.0 (D62): the time to the deadline in words, for a line that is read and not watched: "1 hour 59 minutes left"."""
+    if c is None:
+        return ""
+    if c[0] == "passed":
+        return "The due time has passed"
+    d, h, m = c[:3]
+    n = lambda k, w: f"{k} {w}{_pl(k)}"                      # noqa: E731
+    parts = [n(d, "day")] + ([n(h, "hour")] if d == 1 and h else []) if d else [n(k, w) for k, w in ((h, "hour"), (m, "minute")) if k]
+    return " ".join(parts) + " left" if parts else "Less than a minute left"
+
+
 def countdown_tone(c):
     if c is None:
         return "head"

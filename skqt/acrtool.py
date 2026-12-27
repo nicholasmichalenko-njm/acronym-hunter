@@ -111,7 +111,7 @@ class AcronymToolWindow(QMainWindow):
         # QF1 (4.145.0; Nicholas 2026-12-07 07:22 MT: "I also just don't want a 'More' menu"): the title row names the
         # job; under it, what goes in on the left and what comes out on the right. Seven commands, none hidden
         top = QHBoxLayout(); v.addLayout(top)
-        self.head = D.label("Acronym Finder", "title"); top.addWidget(self.head)
+        self.head = D.label("Acronym Finder", "title", wrap=False); top.addWidget(self.head)
         top.addSpacing(D.SPACE["l"])
         self.job_word = D.label("Job", "label"); top.addWidget(self.job_word)
         self.pick = QComboBox(); self.pick.setMinimumWidth(260)

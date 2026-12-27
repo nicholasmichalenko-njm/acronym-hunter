@@ -376,17 +376,17 @@ TOPICS = [
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),
- ("truth", "Drafts", "Wall of Truth",
-  "The one approved way to state every fact the proposal repeats: cleared staff, years with the customer, square "
-  "footage, contract values, names and the customer's terms. Check the drafts finds every place a draft disagrees.",
-  "Start it at kickoff from the team's facts; check the drafts before every color review and before final.",
+ ("truth", "Technical Editing", "Facts and Numbers",
+  "The effort's Wall of Truth: the one approved way to state every fact the proposal repeats (cleared staff, square footage, "
+  "contract values, names, the customer's terms). Check the drafts finds every place a draft disagrees.",
+  "Start it at kickoff; check the drafts before every color review and before final.",
   ["Press + Truth... and fill in what it is, how to write it (142), the words it appears beside in a draft (cleared "
    "staff, cleared employees) and anything never to write. Name the owner who confirms it.",
-   "Add the team's facts brings in the company facts every effort shares; Save to the team's wall shares one.",
-   "When a fact changes, change its value: the old one is kept, and the check finds it wherever it is still written.",
-   "Press Check the drafts. Each finding shows the volume, section and sentence. Right as written leaves one out next time.",
+   "Add the Global facts brings in the company facts every effort shares; Put on the Global Wall shares one. When a fact changes, change its value: the old one is kept, and the check finds it wherever it is still written.",
+   "Press Check the drafts. Each finding shows the volume, section and sentence. Right as written leaves one out next time. "
+   "To Look At holds the sentences that give the approved number and a different one: the app cannot tell which states the fact.",
    "Export the wall... makes the page to post in the war room and hand to writers; Export... gives the editors the findings."],
-  ["The drafts are the Word files in the effort's Volumes folder (and the deliverables' files).",
+  ["It reads each volume's newest draft on Documents, and Word files in the Volumes folder. The line names a fact in no draft.",
    "A date in amber in Confirmed means nobody has checked that truth for 30 days: press Confirm when it is still right."]),
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
@@ -789,7 +789,7 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
-          "acronyms acrlist lists techedit stylesheet readability rules graphicsreview drafts reviews truth redline rcheck exceptions "
+          "acronyms acrlist lists techedit stylesheet readability truth rules graphicsreview drafts reviews redline rcheck exceptions "
           "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs qpstd studio templates profiles tplsets refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0

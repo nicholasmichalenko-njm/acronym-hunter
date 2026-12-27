@@ -233,7 +233,8 @@ class AnswersView(QWidget):
         self.table.resizeRowsToContents(); self.table.blockSignals(False)
         self.table.setVisible(bool(self.rows)); self.none.setVisible(not self.rows)
         self.none.setText("No requirement is waiting for an amendment." if every and k == 4 else "Every answer is reviewed. Show All lists them." if every and k == 0 else "None of these." if every else
-                          "No answers yet. When the customer's Q&A file is in Documents with the type Q&A, it is offered here.")
+                          "No answers yet. Add the customer's Q&A file to Documents as a Customer Doc and it is offered here. If it "
+                          "isn't, right-click it on Documents, choose Details... and set its Kind to Q&A.")
         self.scroll.setVisible(bool(self.rows))
         if self.rows:
             self.select(want if any(x["key"] == want for x in self.rows) else self.rows[0]["key"])

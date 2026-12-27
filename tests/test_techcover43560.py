@@ -45,6 +45,8 @@ r = make((LONG,), ("Approach", "Heading 1"), ("We shall fly it.",))
 check("With no contents list, what comes first is text and is checked", any(a == "long_sentence" for a, _b in r), r)
 r = make(("Approach", "Heading 1"), (LEGEND,), (LONG.replace(" and then again", "\nand then again", 1),))
 check("The legend is left alone wherever it stands", not any(b in ("be duplicated", "in whole") for _a, b in r), r)
+r = make(("Approach", "Heading 1"), (LONG,), ("Contents",), ("We shall fly it.",))
+check("A line that says Contents after the first heading makes no cover of the text before it", any(a == "long_sentence" for a, _b in r), r)
 
 print("test_techcover43560:", "OK" if all(got) else "FAILED", f"({sum(got)}/{len(got)})")
 sys.exit(0 if all(got) else 1)

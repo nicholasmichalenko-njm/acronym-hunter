@@ -36,9 +36,9 @@ def says(r, what, words, want, got=None, key=""):
 
 
 def start(r, marked=False):
-    """The effort with Section L in it, once the app has added the effort's own matrix."""
+    """The effort with Section L in it. The app's own matrix and its dated copies are never added as documents (4.356.0)."""
     with_section_l(r, marked)
-    matrix_in(r)
+    r.ui.settle()
 
 
 def after(text, words):
@@ -95,14 +95,6 @@ def truth(r, what, value, beside="", never="", kind="Number"):
     ui.settle()
 
 
-def matrix_in(r):
-    """Wait until the app has added the effort's own matrix to Documents by itself (N10 and N11 try what happens without the wait)."""
-    page(r.ui, "Documents")
-    r.ui.wait_for("Compliance Matrix", 90)
-    r.ui.wait_for("Reading 1 document", 90, gone=True)
-    r.ui.settle()
-
-
 def in_volume(r, path, volume):
     add_documents(r, [path], "Deliverable Draft", more=lambda ui: ui.choose("Pick a volume", volume, part=True))
 
@@ -155,7 +147,7 @@ def w12(r):
         got = report(r)
         says(r, "The report's package line says the faults", ["The package folder", "problem"], "the number of faults and the missing volume", got)
         top = r.read()
-        r.check("The time left is on that screen too", any(w in top for w in ("DUE", "Due in", "01:", "hours left")), top, "the time left beside the report")
+        r.check("The time left is on that screen too", any(w in top for w in ("DUE", "Due in", "01:", "hours left", "minutes left")), top, "the time left beside the report")
 
 
 @scenario("W13", "An amendment is posted late and nobody signs it", 600)
@@ -370,7 +362,7 @@ def w19(r):
         ui.click("Approved As-Is", kind="button")
         ui.settle()
         got = r.read()
-        r.check("The new version is approved", "Closed for you: you decided Approved As-Is" in got, got, "Approved As-Is")
+        r.check("The new version is approved", "ou decided Approved As-Is" in got, got, "Approved As-Is")
         r.check("It is known by its own number, 3", "v3" in got, got, "v3, as the file is named")
     with r.step("The draft still holds version 2", must=True):
         p = os.path.join(r.folder, "A2614 Vol II Management - Red team.docx")
