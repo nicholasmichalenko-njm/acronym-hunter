@@ -140,6 +140,31 @@ check("a later file made from the older draft is caught the same way", win is no
 win.done_box.setChecked(True); win.b_close.click(); app.processEvents()
 check("Don't show it again: settled without a copy", "lost" not in page.table.item(row_of(), 5).text(), page.table.item(row_of(), 5).text())
 
+# ------------------------------------------------------------------ the same draft asked for again while it is being checked
+late = with_pictures(sent, "Volume II x.docx", [V3], lines=swap(D3, ("every quarter", "every week"), ("a backup", "two backups")))
+add(with_pictures(sent, "Volume II w.docx", [V3], lines=swap(D3, ("every quarter", "every week"), ("each morning", "each night"), ("a day ahead", "a week ahead"), ("four satellites", "five satellites"))), doc)
+if page.incoming is not None:
+    page.incoming.close()
+add(late, doc)
+first = page.incoming
+check("a draft is checked once more for this part", first is not None and first.isVisible(), first)
+first.close(); app.processEvents()
+runs, whole = [], IN.arrived
+IN.arrived = lambda ws, lib, d: (runs.append(d["id"]), time.sleep(0.3), whole(ws, lib, d))[-1]
+opened, make = [], IW.Window.open
+IW.Window.open = lambda self: (opened.append(self), make(self))[-1]
+IW.see(page, doc); app.processEvents(); IW.see(page, doc); IW.see(page, doc); idle()
+check("pressed again while it is being checked: checked once, one window", len(runs) == 1 and len(opened) == 1, (len(runs), len(opened)))
+page.incoming.close(); idle()
+check("... and closing it opens no second one", len(opened) == 1 and not page.incoming.isVisible(), len(opened))
+runs.clear(); opened.clear()
+IW._looker(page).look([doc]); app.processEvents(); IW._looker(page).look([doc]); idle()
+check("filed again while it is being checked: looked at again, still one window", len(runs) == 2 and len(opened) == 1, (len(runs), len(opened)))
+page.incoming.close(); idle()
+check("... and closing it opens no second one", len(opened) == 1 and not page.incoming.isVisible(), len(opened))
+IN.arrived, IW.Window.open = whole, make
+IN.settle(w.ws, page.lib.doc(doc)); page.fill()
+
 # ------------------------------------------------------------------ the other way in: a volume folder's file, filed from the line
 vols = os.path.join(ED, "Their volumes"); os.makedirs(vols)
 w.ws.set(DVO.KEY, {DVO.LOOSE: vols})
@@ -149,7 +174,7 @@ check("the volume folder's file is offered", [o["path"] for o in got] == [late],
 page.incoming = None
 before = IW.newest(w.ws)
 DO.file_next(w.ws, got[0]); page.refresh(); IW.after_filed(w, before); idle()
-check("filed from the offer line, as the same draft: the window opens too", page.incoming is not None and page.incoming.title.text().startswith("Draft 6") and "is missing" in page.incoming.title.text(), page.incoming)
+check("filed from the offer line, as the same draft: the window opens too", page.incoming is not None and page.incoming.title.text().startswith("Draft 8 ") and "is missing" in page.incoming.title.text(), page.incoming and page.incoming.title.text())
 page.incoming.close()
 import inspect
 from skqt import acrtoeffort, draftoffers, editedoffer
