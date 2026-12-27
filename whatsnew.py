@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.359.0": ["Drafts > Reviewer Markups shows a draft beside one list of every reviewer's comments. Add a Reviewed Copy reads a PDF's comments, or a Word file's comments and tracked changes, and finds each one's words in your draft. A copy that comes in late joins the same list.",
+                "Reviewers on the same words are side by side. Accept or Reject each comment. Accepting an edit rejects another reviewer's edit of the same words, and Undo takes it back. An accepted note stays To Do until you mark it done. What is left moves to the next draft, marked with the draft it came from.",
+                "Export to Word writes one copy of the draft: accepted edits as tracked changes and accepted notes as Word comments, under each reviewer's name. Your draft is not changed. A Redline's Changes, the older page behind Redlining, is gone; Redlining's Export menu makes its table."],
     "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
                 "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
                 "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "

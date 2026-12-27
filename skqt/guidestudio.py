@@ -237,6 +237,23 @@ REDLINE = ("redline", "The effort", "Redlining",
    "An edit made in a returned copy without Track Changes, or in black in Excel, is listed for you and not taken in."],
   ["The page shows the document's words as they flow, not its pages. Move, add or remove rows, pages and pictures in Word or Excel."])
 
+MARKUPS = ("markups", "Drafts", "Reviewer Markups",
+  "A tab of Drafts. Your draft beside one list of every reviewer's comments, with a decision on each, then one Word copy with "
+  "what you accepted.",
+  "When reviewers send back copies of a draft with comments, as PDF or Word files.",
+  ["Pick the draft at the top. Add a Reviewed Copy takes one file or several: a PDF's comments, or a Word file's comments and "
+   "tracked changes. One that comes in late joins the list, and the same copy twice adds nothing.",
+   "Click a comment to see its words on the page, or a mark on the page to see its comment. Reviewers on the same words are "
+   "together. Not found in this draft holds the comments whose words are not there; they are never dropped.",
+   "Accept or Reject each one; a reason is up to you. Accepting an edit rejects the others on the same words that are not "
+   "decided yet. Change opens a decision again, and Undo takes back the last one.",
+   "An accepted note is To Do until you press Mark Done. Who does it can be named on its row. Nothing waits for it.",
+   "Export to Word writes a dated copy in the Redlines folder: accepted edits as tracked changes, accepted notes as Word "
+   "comments, under each reviewer's name. Comments not decided are left out and counted. Your draft is not changed.",
+   "When the next draft is added, comments still to decide or to do move to it, marked with the draft they came from.",
+   "More makes a Word file from a reviewer's PDF, or puts one PDF's comments into a copy of a Word file you have."],
+  ["Documents", "Redlining"])
+
 GRAPHICS = ("graphics", "Drafts", "Graphics",
   "A tab of Drafts. One row per graphic, the customer's and ours: a picture in Documents, every picture the reader "
   "saw inside a document (after its next scan), each graphic need tagged in Shred, and each graphic idea an author wrote in a packet. Each row says, for its current version, whether its words "

@@ -6141,3 +6141,22 @@ REDLINE ON THE PAGE (4.354.0)
   - More > Compare Versions shows any two side by side: New, Changed, No longer there, Unchanged. Double-click a row to open
     the page there. A redline that did not change keeps its state in the workbook; one that did goes back to Answered.
   - An edit made without Track Changes, or in black in Excel, is listed and not taken in.
+
+EVERY REVIEWER'S COMMENTS IN ONE LIST (4.359.0)
+  - Drafts > Reviewer Markups shows a draft beside one list of the comments reviewers made on it. Pick the draft at the
+    top. An earlier draft can be looked at; only the newest can be changed.
+  - Add a Reviewed Copy takes PDFs with comments and Word files with comments or tracked changes, one or several at a time.
+    Each comment is placed by its words, not its page. A comment whose words are not in the draft is listed under Not found
+    in this draft and never dropped. The same copy twice adds nothing. A copy of another document is refused by name.
+  - Words a Word copy changed without Track Changes are counted when it is added, and listed. They are not taken in.
+  - Reviewers on the same words are listed together. Accept or Reject each comment; a reason is optional. Accepting an edit
+    rejects the others on those words, another reviewer's note on them too, and says whose was taken. Two notes never clash. Undo takes back the last
+    decision, and Change opens one again.
+  - An accepted note is To Do until it is marked done, and can name who does it. Nothing in the app waits for it.
+  - Export to Word writes "<draft> - reviewer edits - <date>.docx" in the Redlines folder: accepted edits as tracked changes
+    and accepted notes as Word comments, under each reviewer's name. A done note is a resolved comment. Comments not decided
+    are left out and counted. The draft is not changed, and the copy is checked against it word for word.
+  - When the next draft is added, what is still to decide or to do moves to it, marked with the draft it came from.
+  - The reviewed copies are kept in the Redlines folder, under Reviewed Copies. The comments are in the effort's own record.
+  - More holds the page as it was: a Word file made from a reviewer's PDF, and a PDF's comments put into your Word file.
+  - The page A Redline's Changes, behind Redlining, is gone. Redlining's Export menu makes the exceptions table.
