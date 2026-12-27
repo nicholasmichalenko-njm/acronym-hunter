@@ -305,6 +305,7 @@ c.release_lock()
 
 # ---- what a page only looks at is not written: no "not saved" window for a page opened or a decision that moves on
 import postsub as PS, toollists as TL
+from skqt import acrdecidetab as DT
 w = window(); ws = w.ws
 TL.seed(ws, "acronyms", ["d1"], once=False)
 wrote, put = [], W.write_json
@@ -319,7 +320,8 @@ for how in ("moved", "refused"):
     else:
         R.on = (HOME, 13)
     for name, look in (("a tool's list", lambda: TL.seed(ws, "acronyms", ["d1", "d2"], once=False)), ("Redlining's first look", lambda: TL.seed(ws, "redline", ["d1"])),
-                       ("After Submission", lambda: PS.data(R2.Record(ws.root))), ("page redline", lambda: w.redline_page.refresh())):
+                       ("After Submission", lambda: PS.data(R2.Record(ws.root))), ("page redline", lambda: w.redline_page.refresh()),
+                       ("Acronyms opening another section of a document", lambda: w.acronym_page.customer_paths()), ("the Document list", lambda: DT.what_reads(w.acronym_page))):
         try:
             look()
         except OSError as e:
