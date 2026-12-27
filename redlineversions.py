@@ -106,7 +106,7 @@ def _lines(was, now):
             continue
         left = list(range(a1, a2))
         for b in range(b1, b2):
-            best = max(((difflib.SequenceMatcher(None, was[a], now[b], autojunk=False).ratio(), -a) for a in left[:40] if was[a].strip()), default=(0, 0))
+            best = max(((_alike(was[a], now[b]), -a) for a in left[:40] if was[a].strip()), default=(0, 0)) if now[b].strip() else (0, 0)
             if now[b].strip() and best[0] >= 0.5:
                 a = -best[1]
                 pairs[b] = a
@@ -117,6 +117,13 @@ def _lines(was, now):
         met = {pairs.get(b) for b in range(b1, b2)}
         edits += [(None, a, was[a], "") for a in range(a1, a2) if a not in met and was[a].strip()]
     return pairs, edits
+
+
+def _alike(x, y):
+    """How alike two paragraphs are, 0 to 1: by their words, or by their letters when they are short."""
+    if min(len(x), len(y)) >= 60:
+        x, y = x.split(), y.split()
+    return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio()
 
 
 def _span(theirs, ours, s, e):
@@ -315,7 +322,9 @@ def take(work, path, back, how, of=None):
     now = {"n": n, "how": how, "of": 0 if how == "first" else of, "file": file, "by": k.who, "on": RB.now(), "replaced": False}
     try:
         k.change(put)
-    finally:                                              # a workbook that is open waits; the version is there either way
+    except OSError:                                       # the rows wait, as they do while the workbook is open in Excel
+        diag.swallowed()
+    finally:                                              # the version is there either way
         work.set_state(versions=[v for v in have if v["n"] != n] + [now])
     diag.activity("redline_version", how=how, n=n)
     return n

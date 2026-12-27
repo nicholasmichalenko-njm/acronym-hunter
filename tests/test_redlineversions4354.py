@@ -139,6 +139,15 @@ check("... and is the next version, our comment with it", sorted(m["kind"] for m
 q = lambda k, s, e, new="": {"kind": k, "para": 0, "s": s, "e": e, "words": "x" * (e - s), "new": new, "note": ""}   # noqa: E731
 check("a strike and an insert beside it are the replace Word makes of them", [x["what"] for x in RV.compare([q("Strike", 0, 3), q("Insert", 3, 3, "abc")], [q("Replace", 0, 3, "abc")])] == ["Unchanged"])
 
+# ---- the wrong file is told quickly
+import random, time   # noqa: E402, E401
+random.seed(4); W0 = ["".join(random.choice("abcdefghijklmnop") for _ in range(random.randint(2, 9))) for _ in range(900)]
+long = lambda: [" ".join(random.choice(W0) for _ in range(30)) for _ in range(800)]   # noqa: E731
+t0 = time.time(); pairs, edits = RV._lines(long()[:800], long()[:800]); took = time.time() - t0
+check("800 paragraphs of another document are told apart in seconds", took < 12 and not pairs, (round(took, 1), len(pairs)))
+pairs, edits = RV._lines(["Reports", "Send the plan by May 5."], ["Report", "Send the plan by May 6."])
+check("... and a short line with a letter changed is still the same line", pairs == {0: 0, 1: 1}, pairs)
+
 ok = all(checks)
 print(f"REDLINEVERSIONS4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)

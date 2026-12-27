@@ -144,6 +144,21 @@ res = X.export("plain")
 check("exported to Excel, with the formulas it upsets", res["path"].endswith(".xlsx") and [e["cell"] for e in res["errors"]] == ["B3"] and not res["differences"], res)
 check("opened again, the same", [(x["cell"], x["words"], x["new"]) for x in RK.Work(KEEP2, "Item list", xl, F, source="list.xlsx").marks] == [(x["cell"], x["words"], x["new"]) for x in X.marks])
 
+# ---- a workbook that cannot be read or is not ours: the redline waits, and is not lost
+bad = os.path.join(d, "Bad Effort Redlines.xlsx")
+with open(bad, "wb") as f:
+    f.write(b"not a workbook")
+ws3 = W.Workspace(os.path.join(d, "app data 3"), "Bad"); KEEP3 = RK.Keeper(bad, "Bad", ws3, "Avery Cole")
+B3 = RK.Work(KEEP3, "SOW", docx(os.path.join(F, "third.docx"), "".join(BODY)), F, source="SOW.pdf")
+try:
+    B3.add("Strike", [at(2, "all")]); said = None
+except OSError as e:
+    said = str(e)
+check("a damaged workbook is said as one that cannot be written", said and "could not be read" in said, said)
+check("... the redline is on the page and waits", len(B3.marks) == 1 and RK.Keeper(bad, "Bad", ws3, "Avery Cole").waiting == 1, KEEP3.waiting)
+os.remove(bad)
+check("... and is saved once it can be", KEEP3.flush() and len(RB.read(bad)) == 1)
+
 ok = all(checks)
 print(f"REDLINEWORK4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)

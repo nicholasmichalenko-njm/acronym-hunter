@@ -368,6 +368,9 @@ def _take_off_notes(data, names):
 
 class Doc:
     def __init__(self, path):
+        if not zipfile.is_zipfile(path):
+            with open(path, "rb"):                          # one that is not there, or is held, says so by itself
+                raise ValueError("This file is locked with a password, or is not a Word file the app can read.")
         with zipfile.ZipFile(path) as z:
             self.names = list(dict.fromkeys(z.namelist()))
             self.data = {n: z.read(n) for n in self.names}

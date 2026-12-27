@@ -212,8 +212,10 @@ def _write(path, owner, put, drop, made_by, who):
             wb = openpyxl.load_workbook(path)
         except PermissionError as e:
             raise Locked(path) from e
+        except (zipfile.BadZipFile, KeyError, ValueError) as e:      # damaged: never written over, the changes wait
+            raise OSError(f"{os.path.basename(path)} could not be read, so nothing was saved in it.") from e
         if not _is_ours(wb):
-            raise ValueError(f"{os.path.basename(path)} says it is {_said(wb)[0]}, so no redline was saved in it.")
+            raise OSError(f"{os.path.basename(path)} says it is {_said(wb)[0]}, so no redline was saved in it.")
         fmt = _said(wb)[1]
         if isinstance(fmt, (int, float)) and fmt > FORMAT:
             raise Newer(path)

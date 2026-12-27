@@ -103,6 +103,15 @@ check("red from a style counts as the customer's red", [x["words"] for x in N.ow
 check("a number typed as words is read as the paragraph's", [RD.typed(t) for t in ("H.4.1 The Contractor", "(a) Notify", "3.2.1. Reports", "L.5 Format", "2.5 kg", "Deliver 3.2 ", "30 days")][:4] == ["H.4.1", "(a)", "3.2.1", "L.5"]
       and RD.typed("Deliver 3.2 ") == RD.typed("30 days") == "", RD.typed("(a) Notify"))
 
+locked = os.path.join(tempfile.mkdtemp(), "Locked.docx")
+with open(locked, "wb") as f:
+    f.write(b"\xd0\xcf\x11\xe0" + b"locked" * 90)
+try:
+    RD.Doc(locked); said = ""
+except ValueError as e:
+    said = str(e)
+check("a file locked with a password says so", said.startswith("This file is locked with a password"), said)
+
 ok = all(checks)
 print(f"REDLINEDOC4354 {'OK' if ok else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if ok else 1)

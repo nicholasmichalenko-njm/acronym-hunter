@@ -185,7 +185,7 @@ class RedlinePage(PreparePage):
         from . import offthread as OT
         try:
             work = OT.run(self.host, "Opening the document", row[1], lambda: self._read(k, row, base, version))
-        except (ValueError, KeyError, OSError) as e:
+        except (ValueError, KeyError, OSError, SyntaxError) as e:
             diag.swallowed()
             self.host.status(str(e) if str(e).startswith("This ") else f"{row[1]} could not be read, so it cannot be redlined here. Open it in its own program.")
             return False
@@ -285,7 +285,7 @@ class RedlinePage(PreparePage):
         name = os.path.basename(path)
         try:
             back = OT.run(self.host, "Reading the returned copy", name, lambda: RV.read_back(w, path))
-        except (ValueError, KeyError, OSError) as e:
+        except (ValueError, KeyError, OSError, SyntaxError) as e:
             diag.swallowed()
             self.host.status(str(e) if str(e).startswith("This ") else f"{name} could not be read. Close it if it is open, then try again.")
             return None
@@ -575,7 +575,7 @@ class RedlinePage(PreparePage):
         try:
             res = OT.run(self.host, "Making the Excel copy" if self.work.excel else "Making the Word copy", self.work.name + ": its redlines, then the check",
                          lambda: self.work.export(kind))
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, SyntaxError) as e:
             diag.swallowed()
             self.host.status(str(e) if str(e).startswith("This ") else "The copy could not be written in the effort's Redlines folder. Nothing was changed.")
             return None
