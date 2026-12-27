@@ -56,6 +56,8 @@ class SetsPage(QWidget):
         v = QVBoxLayout(body); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
         self.line = D.label("Each effort or program starts from one of these sets.", "muted"); top.addWidget(self.line, 1)
+        top.addWidget(D.button("Other Templates", None, lambda: host.go("templates"),       # 4.363.0 (B2)
+                               "The templates you built from picks, and the ones Effort Profiles make"))
         self.b_new = D.button("New Set", "primary", lambda: self.ask("New Set")); top.addWidget(self.b_new)
         v.addWidget(self._form())
         v.addWidget(D.label("Global Sets", "title", wrap=False))

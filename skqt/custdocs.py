@@ -590,7 +590,7 @@ class RequirementsPage(QWidget):
             self.body.addWidget(D.label("\u201c" + EX.text_of(x) + "\u201d"))
             self.body.addWidget(D.label(EX.where_of(x), "muted"))
             if x.get("sub") == "written":
-                self.body.addWidget(D.label(("Checked by phrase: Audit looks for \u201c" + EX.phrase_of(EX.text_of(x)) + "\u201d")
+                self.body.addWidget(D.label(("Checked by phrase: Check a Draft looks for \u201c" + EX.phrase_of(EX.text_of(x)) + "\u201d")
                                             if x.get("check") == "phrase" and EX.phrase_of(EX.text_of(x)) else
                                             "Checked in the Submission Check: someone ticks it before submission.", None))
             if x.get("value"):

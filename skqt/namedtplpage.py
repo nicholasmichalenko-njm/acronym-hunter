@@ -3,7 +3,9 @@ whether it is made, what it is made of, and whether its file holds its picks. Ne
 nothing picked; a double-click opens it on that template (skqt/tplbuilder: it picks and never changes a piece). A card
 has Export (write the .dotx and check it) and Duplicate; its right-click adds Open in Word, Rename, Archive and Remove.
 Archived templates leave the gallery and the lists that offer templates; the Archived view brings one back. An effort
-picks a template for each volume in Setup (VolumeTemplatesDialog, below). namedtemplates holds the rules."""
+picks a template for each volume in Setup (VolumeTemplatesDialog, below). namedtemplates holds the rules.
+4.363.0 (pick B2, LU-4): the one page of templates, reached from Template Sets. The templates Effort Profiles make are a
+list under the cards (templatespage), and Effort Profiles is a window it opens (profilespage)."""
 import os
 import sys
 
@@ -86,8 +88,15 @@ class NamedTemplatesPage(QWidget):
         self.bar = CommandBar(self)
         self.b_arch = self.bar.add("Archived", lambda: self.show_archived(not self.archived), "The archived templates: right-click one to restore it")
         self.b_arch.setCheckable(True)
-        self.bar.more("Page layouts and numbering...", lambda: self.layouts())    # 4.42.0: the named ones a template picks
-        self.bar.more("Open the folder", lambda: self.open_folder())
+        board = host.templates_page
+        self.builds = [self.bar.more("Effort Profiles...", lambda: self.effort_profiles(), "What each kind of effort's volumes are made of"),
+                       self.bar.more("Make All Ready", lambda: board.make_all(), "Every template on the list below that nothing stops and that changed or was never made"),
+                       # RC-A (4.270.0, his words of 2026-12-20 18:33 MT: "remove the "make template" option" from Rules)
+                       self.bar.more("From the Rules in Use", lambda: board.make_from_rules(),
+                                     "A Word template (.dotx) built from the rules in use: the open effort's, or the Global set's")]
+        self.bar.more("Page Layouts and Numbering...", lambda: self.layouts())    # 4.42.0: the named ones a template picks
+        self.bar.more("Open the Folder", lambda: self.open_folder())
+        self.profiles_window = None
         v.addWidget(self.bar)
         self.sum = D.label("", "muted"); v.addWidget(self.sum)
         self.area = QScrollArea(); self.area.setWidgetResizable(True); self.area.setFrameShape(QFrame.NoFrame)
@@ -98,6 +107,7 @@ class NamedTemplatesPage(QWidget):
                                   "and the pages a document starts with. Build it once; an effort then picks it for a volume in Setup.",
                                   "Add...", lambda: self.new())
         v.addWidget(self.empty, 1)
+        self.board = board; v.addWidget(board, 1)
 
     def can_change(self):
         """4.43.1 (ST47, ST48): proposal managers and production leads build, change and archive; everyone looks and exports."""
@@ -120,6 +130,30 @@ class NamedTemplatesPage(QWidget):
 
     def refresh(self):
         self.fill()
+        can = self.can_change()
+        for a in self.builds:
+            a.setVisible(can)
+        self.board.setVisible(can)
+        if can:
+            self.board.refresh()
+
+    def effort_profiles(self, modal=True):
+        """Effort Profiles in a window; the list below reads them again when it closes."""
+        if not self.can_change():
+            return self._refuse()
+        if self.profiles_window is None:
+            d = QDialog(self); d.setWindowTitle("Effort Profiles"); d.resize(1180, 760)
+            v = QVBoxLayout(d); v.setContentsMargins(0, 0, 0, 0); v.addWidget(self.host.profiles_page)
+            b = QDialogButtonBox(QDialogButtonBox.Close); b.rejected.connect(d.accept); b.setContentsMargins(0, 0, D.SPACE["l"], D.SPACE["l"]); v.addWidget(b)
+            d.finished.connect(lambda _r: self.refresh())
+            self.profiles_window = d
+        self.host.profiles_page.refresh()
+        self.host.profiles_page.show()
+        if modal and not os.environ.get("AH_TEST"):
+            self.profiles_window.exec()
+        else:
+            self.profiles_window.show()
+        return self.profiles_window
 
     def fill(self):
         import templatelib as TL
@@ -367,7 +401,7 @@ class VolumeTemplatesDialog(QDialog):
             self.t.setCellWidget(r, 1, cb); self.boxes[vol] = cb
         newer = NT.newer(cfg, ws)
         self.note.setText(("No volumes yet: add the volumes in Setup first." if not vols else
-                           "No template is made yet: name one and make it in Formatting > Templates." if not made else
+                           "No template is made yet: name one and make it in Template Sets > Other Templates." if not made else
                            "Pick a template for a volume. The setup is then written on it.")
                           + ("".join(f" {vol}: {nm} has a newer version ({b}); pick it again to take it." for vol, nm, _a, b in newer)))
         from . import efforttplview as ETV
@@ -395,7 +429,7 @@ class VolumeTemplatesDialog(QDialog):
         else:
             got = NT.pick(M, self.host.ws, self.host.config_dir, volume, tid, self.host.effort_path or "")
             if got is None:
-                self.host.status("Make that template first (Formatting > Templates).")
+                self.host.status("Make that template first (Template Sets > Other Templates).")
         diag.activity("volume_template_picked", n=int(bool(tid)))
         self.page.changed()
         self.fill()

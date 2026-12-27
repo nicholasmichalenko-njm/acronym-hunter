@@ -69,12 +69,14 @@ check("an entry opens its page", w.stack.currentWidget() is not w.notice_page or
 # ---------------------------------------------------------------- Preview tools
 check("with no role set, the person is the proposal manager: every tool opens", w.profile() == (RA.PM, "own")
       and not any(b.property("offrole") for b in w.step_btns.values()))
-w.go("fixcopy"); app.processEvents()
 np = w.notice_page
-check("Fix a Copy is a Preview tool, off until turned on", w.stack.currentWidget() is np and "Preview" in np.card.title.text()
-      and np.act.isVisibleTo(w) and np.act.text() == "Turn it on for this team", np.card.title.text())
-np.do_action(); app.processEvents()
-check("the proposal manager turns it on, and it opens", RA.preview_on(cfg, "fixcopy") and w.stack.currentWidget() is w.fixcopy_page)
+w.go("fixcopy"); app.processEvents()
+au = w.audit_page
+check("4.363.0: making a fixed copy is a Preview tool, off until turned on: the link opens Check a Draft, with no word of it",
+      w.stack.currentWidget() is au and au.fix_btn.isHidden() and au.fix_window is None)
+RA.set_preview(cfg, "fixcopy", True); w.go("drafts"); w.go("fixcopy"); app.processEvents()
+check("... turned on, its button and window are there", not au.fix_btn.isHidden() and au.fix_window.isVisible())
+au.fix_window.reject()
 w.go("prodstd"); app.processEvents()
 check("4.29.1: Make a template does not wait: it is on for everyone", RA.preview_on(cfg, "template") and w.stack.currentWidget() is not np)
 
@@ -83,16 +85,13 @@ w.home_page.customize({"role": "Author", "order": __import__("branding").preset(
                        "hidden": __import__("branding").preset("Author")["hidden"]})
 w.refresh_access(); app.processEvents()
 check("an author's own choice: Team shows only the author's tools (3.96.0: tiles by role)", w.profile() == ("Author", "own")
-      and "audit" not in w.team_page.refresh()[0:6] and "refs" in w.team_page.shown()[0]
+      and "audit" in w.team_page.shown()[0] and "refs" in w.team_page.shown()[0]
       and not w.step_btns["assign"].property("offrole") and not w.step_btns["refs"].property("offrole"))
-w.go("fixcopy"); app.processEvents()
-check("opening one explains instead of opening it", w.stack.currentWidget() is np and np.card.title.text() == "Fix a Copy is for Proposal Manager, Production"
+w.go("prodstd"); app.processEvents()
+check("opening one explains instead of opening it", w.stack.currentWidget() is np and " is for Proposal Manager" in np.card.title.text()
       and "Your role here is Author" in np.text.text() and np.act.text() == "Change my role..." and np.act.isVisibleTo(w), np.card.title.text())
 np.do_action(answer="Production"); app.processEvents()
-check("changing my own role opens it", w.profile()[0] == "Production" and w.stack.currentWidget() is w.fixcopy_page)
-from PySide6.QtWidgets import QLabel as _QL
-check("3.75.0: Fix a Copy is a tab of Check a Draft in the Team group, marked Beta on the page",
-      [k for k, _t in __import__("skqt.mainwin", fromlist=["TABS"]).TABS["audit"]] == ["audit", "applyword", "fixcopy"] and w.beta_pill.isVisibleTo(w))
+check("changing my own role opens it", w.profile()[0] == "Production" and w.stack.currentWidget() is not np)
 w.go("acrlist"); app.processEvents()
 # 4.112.0 (SM1): rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the customer's
 # acronyms left Shred for a Drafts tab, Customer's acronyms (his card answer "A Drafts tab (Recommended)").
@@ -110,7 +109,7 @@ check("3.37.0: Lists to Submit opens in the Acronym List", w.stack.currentWidget
       and w.acrlist_page.views.currentWidget() is w.lists_page)
 r = RR.Record(w.ws.root); r.set_team([("A. Lee", "Volume lead"), ("J. Smith", "Proposal manager")]); r.save()
 MO.save(my_name="A. Lee"); w.refresh_access(); app.processEvents()
-check("the effort's People decides the role", w.profile() == ("Author", "effort") and "audit" not in w.team_page.shown()[0])
+check("the effort's People decides the role", w.profile() == ("Author", "effort") and "audit" in w.team_page.shown()[0])
 w.go("prodstd"); app.processEvents()
 check("... and only the proposal manager changes it: no button to change it here", w.stack.currentWidget() is np
       and not np.act.isVisibleTo(w) and "People in this effort" in np.text.text())

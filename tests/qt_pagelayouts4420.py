@@ -39,7 +39,7 @@ app = QApplication([]); D.apply(app)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.go("templates"); app.processEvents()
 pg = w.named_page
-check("More has Page layouts and numbering...; the bar still holds five or fewer", pg.bar.action("Page layouts and numbering...") is not None
+check("More has Page Layouts and Numbering...; the bar still holds five or fewer", pg.bar.action("Page Layouts and Numbering...") is not None
       and len(pg.bar.commands) <= 5)
 d = pg.layouts()
 check("the window: two lists, empty, and only New... to press", [d.tabs.tabText(i) for i in range(d.tabs.count())] == ["Page layouts", "Numbering"]

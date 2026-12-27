@@ -66,7 +66,7 @@ def controls(page):
 
 # 4.309.0 (the page audit, fix 2): one orange button a page. Styles, Formatting, Page Layout, Quick Parts and Templates
 # get theirs with Template Sets; take a page out of this list as it is rebuilt.
-LATER = {"prodstd", "effortfmt", "formatstd", "layoutstd", "qpstd", "designs", "styles", "templates", "tplprofiles", "profiles", "globalstd"}
+LATER = {"prodstd", "effortfmt", "formatstd", "layoutstd", "designs", "styles", "templates", "globalstd"}
 
 
 def orange(page):

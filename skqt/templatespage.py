@@ -1,5 +1,6 @@
-"""Production > Templates (3.52.0): every Word template the Effort Profiles make, one row per effort type, profile and
-volume, Ready, Needs review, Blocked or Not made yet, with why. Make .dotx makes one; Make all ready makes every row
+"""The Word templates Effort Profiles make (3.52.0; since 4.363.0 a list on the Templates page, namedtplpage): one row per
+effort type, profile and volume, Ready, Needs review, Blocked or Not made yet, with why. Make .dotx makes one; the page's
+More > Make All Ready makes every row
 that nothing stops and that changed or was never made; Open opens the last one made (Word on this PC). The templates go
 in the output folder's Templates\\<effort type> folder. Making templates is a Preview tool until the team turns it on.
 Rules only (templatesboard.py); nothing leaves the PC."""
@@ -25,20 +26,11 @@ class TemplatesPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.rows = []
-        outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
-        outer.setSpacing(D.SPACE["m"])
+        outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0); outer.setSpacing(D.SPACE["s"])
         top = QHBoxLayout(); outer.addLayout(top)
-        top.addWidget(D.label("The list follows from your Effort Profiles: each profile names its volumes. A changed library item "
-                              "marks every template that uses it Needs review.", "muted"), 1)
+        top.addWidget(D.label("From Effort Profiles", "title", wrap=False)); top.addStretch(1)
         top.addWidget(D.label("Show", "label", wrap=False))
-        self.f_et = QComboBox(); self.f_et.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.f_et)
-        self.b_all = D.button("Make all ready", "primary", lambda: self.make_all(), "Every template nothing stops that changed or was never made")
-        self.b_folder = D.button("Open the folder", "ghost", lambda: self.open_folder())
-        # RC-A (4.270.0, his words of 2026-12-20 18:33 MT: "remove the "make template" option" from Rules): Make template
-        # from the rules in use lives here, with the other templates (Claude's call 1, his to change)
-        self.b_rules = D.button("From the rules in use", "ghost", lambda: self.make_from_rules(),
-                                "A Word template (.dotx) built from the rules in use: the open effort's, or the Global Standards")
-        top.addWidget(self.b_all); top.addWidget(self.b_rules); top.addWidget(self.b_folder)
+        self.f_et = QComboBox(); self.f_et.setAccessibleName("Effort type"); self.f_et.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.f_et)
         self.sum = D.label("", "muted"); outer.addWidget(self.sum)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)

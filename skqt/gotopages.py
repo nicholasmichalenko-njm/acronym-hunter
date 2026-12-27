@@ -17,12 +17,12 @@ UNDER = " > "
 SAME = frozenset({"home", "dashboard", "setup", "structure", "layoutstd", "globalstd", "read", "shredreq", "ours", "lists", "evalcrit",
                   "subpass", "comppass", "delivpass", "schedule", "assignto", "linkcheck", "team"})
 # the button or window a page opens from, where its title is another page's name
-CALLED = {"prodstd": "Every Setting", "structpass": "From the Customer's Document", "qpstd": "Quick Part Details",
+CALLED = {"prodstd": "Every Setting", "structpass": "From the Customer's Document",
           "verify": "Fix Text"}
 SAYS = {"prodstd": "The full editor on this set: every value, table and part"}
 # what a page with no tab of its own stands under, where the menu entry it lights is not enough
-AT = {"formatstd": "prodstd", "pagenums": "prodstd", "prodstd": "prodstd", "templates": "prodstd", "tplprofiles": "prodstd",
-      "profiles": "prodstd", "qpstd": "designs", "record": "home", "exportall": "home", "training": "settings",
+AT = {"formatstd": "prodstd", "pagenums": "prodstd", "prodstd": "prodstd", "templates": "tplsets",
+      "record": "home", "exportall": "home", "training": "settings",
       "graphics": "drafts"}
 VIEWS = {"prove": "matrix", "crosswalk": "matrix"}         # 4.363.0 (LU-4): a view of a page, listed under it
 

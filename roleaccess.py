@@ -26,8 +26,8 @@ EVERY_TOOL = (ADMIN,)                                     # call a: Admin (decis
 # are in each built-in role's defaults, so a role's list can leave them out
 ALWAYS = {"notes", "shredlist", "graphics", "overview", "tasks", "calendar", "schedule", "activity", "efforts", "mywork", "home", "evalcrit", "sort", "settings", "tools", "refs"}   # 3.63.0: Evaluation Criteria   # 3.53.0: Quick tools, Words and Terms
 TOOLS = {
-    "Production": {"studio", "applyword", "shredacc", "techedit", "library", "ours", "requirements", "matrix", "setup", "setups", "acronyms", "acrlist", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit",
-                   "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "prodstd", "rules", "effortfmt", "setfmt", "pagenums", "tplsets", "postsub", "keywords", "exportall", "drafts", "training"},
+    "Production": {"studio", "applyword", "shredacc", "techedit", "library", "ours", "requirements", "matrix", "setup", "setups", "acronyms", "acrlist", "finalcheck", "qa", "lists", "checks", "audit",
+                   "formatstd", "styles", "layoutstd", "designs", "templates", "prodstd", "rules", "effortfmt", "setfmt", "pagenums", "tplsets", "postsub", "keywords", "exportall", "drafts"},
     "Author": {"techedit", "library", "ours", "compare", "requirements", "custqa", "assign", "setup", "setups", "storyboards", "truth", "acronyms",
                "acrlist", "keywords", "drafts"},
     "Reviewer": {"finalcheck", "techedit", "reviews", "library", "ours", "compare", "assign", "matrix", "truth", "checks", "audit"},
@@ -38,6 +38,8 @@ for _r, _ks in TOOLS.items():                       # 4.283.0: once always open;
     _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "exceptions", "deliverables", "markups"))
 for _r in ("Production", "Author", "Reviewer"):     # 4.285.0 (GI-A): Graphics Review (Author and Reviewer mark up)
     TOOLS[_r].add("graphicsreview")
+for _ks in TOOLS.values():                          # 4.363.0 (LU-2): Check a Draft is on for everyone
+    _ks.add("audit")
 for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms follows Drafts
     if "drafts" in _ks:
         _ks.add("draftacr")
@@ -67,7 +69,7 @@ WORDS = (("proposal manager", PM), ("capture manager", "Capture"), ("graphic", D
          ("pink team", "Reviewer"), ("red team", "Reviewer"), ("gold team", "Reviewer"), ("capture", "Capture"),
          ("business development", "Capture"), ("author", "Author"), ("writer", "Author"), ("lead", "Author"),
          ("sme", "Author"), ("subject matter", "Author"), ("contributor", "Author"))
-PREVIEW = {"fixcopy": ("Fix a Copy", "fixes drafts into dated copies"),
+PREVIEW = {"fixcopy": ("Make a Fixed Copy", "a button on Drafts > Check a Draft: fixes a draft into a dated copy"),
            "template": ("Make a .dotx template", "writes templates from a profile")}
 ACCESS_FILE = "team_access.json"
 
@@ -90,9 +92,10 @@ def profile_of(role_text):
 
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "sort", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
-        "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
+        "keywords", "finalcheck", "qa", "lists", "checks", "audit", "studio", "applyword", "formatstd", "styles", "layoutstd", "designs", "templates", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
         "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
-TOOLS[PM] = set(MENU)                                   # 4.283.0: every tool by default; the team can change it
+TOOLS[PM] = set(MENU) - {"training"}                                   # 4.283.0: every tool by default; the team can change it.
+# 4.363.0 (pick B3, LU-6): the Training Library is in no role's list until it is ticked for the one who trains the reader
 
 
 def allowed(profile, step):
@@ -105,8 +108,9 @@ def allowed(profile, step):
 
 
 def roles_for(step):
-    """The profiles that open a page, the proposal manager first (Admin, who opens every page, is not named)."""
-    return [p for p in profiles() if p not in EVERY_TOOL and allowed(p, step)]
+    """The profiles that open a page, the proposal manager first (Admin, who opens every page, is
+    named only where no other does)."""
+    return [p for p in profiles() if p not in EVERY_TOOL and allowed(p, step)] or [ADMIN]
 
 
 # ------------------------------------------------------------------ the team's roles (4.283.0, PR-A)
@@ -120,7 +124,9 @@ def roles_path(config_dir):
     return os.path.join(teamlib.folder(config_dir), ROLES_FILE)
 
 
-FOLDED = {"place": "matrix", "prove": "matrix", "crosswalk": "matrix"}   # 4.363.0 (LU-4): pages that are Matrix's now
+FOLDED = {"place": "matrix", "prove": "matrix", "crosswalk": "matrix",       # 4.363.0 (LU-4): pages that are Matrix's now,
+          "qpstd": "designs", "tplprofiles": "templates", "profiles": "templates",
+          "fixcopy": "audit"}   # B1, B2: one Quick Parts page, one of templates
 
 
 def _keys(ch, k):

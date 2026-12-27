@@ -8,8 +8,8 @@ import effortset as ES
 from . import design as D
 
 # the pages that read and change the parts an effort owns
-STANDARDS = {"prodstd", "styles", "qpstd", "designs", "layoutstd", "formatstd", "rules", "templates", "profiles",
-             "tplprofiles", "studio", "pagenums"}
+STANDARDS = {"prodstd", "styles", "designs", "layoutstd", "formatstd", "rules", "templates",
+             "studio", "pagenums"}
 
 
 def sub(host, step, line):

@@ -268,7 +268,7 @@ def run(volume, ctx=None):
     if not has_docx:
         lines.append(_line("Format rules", "Against the standards", HUMAN, "No Word file for this volume."))
     elif std is None:
-        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Templates > Effort Profiles)."))
+        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Template Sets > Other Templates > More > Effort Profiles)."))
     else:
         try:
             import prodfix as PF
@@ -278,9 +278,9 @@ def run(volume, ctx=None):
             for f in errs:
                 areas[f["area"]] = areas.get(f["area"], 0) + 1
             lines.append(_line("Format rules", "Against the standards", FAIL if errs else PASS,
-                               ("; ".join(f"{n} in {a}" for a, n in sorted(areas.items(), key=lambda x: -x[1])) + ". Audit lists each one.")
+                               ("; ".join(f"{n} in {a}" for a, n in sorted(areas.items(), key=lambda x: -x[1])) + ". Check a Draft lists each one.")
                                if errs else f"No errors against {std.get('name', 'the standard')}"
-                               + (f" ({len(chk.findings)} warning{_pl(len(chk.findings))} or note{_pl(len(chk.findings))} in Audit)." if chk.findings else "."), "audit"))
+                               + (f" ({len(chk.findings)} warning{_pl(len(chk.findings))} or note{_pl(len(chk.findings))} in Check a Draft)." if chk.findings else "."), "audit"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Format rules", "Against the standards", HUMAN, f"The Word file could not be checked ({type(e).__name__})."))
     if has_pdf:

@@ -28,7 +28,7 @@ USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("fulltext", "Pull out all the text (Full Text)", None),
         ("shred", f"{DR.NAMES['shred']}: {DR.WHAT['shred']}", (".pdf", ".docx", ".pptx", ".xlsx")),   # 4.54.0: the door's own route
         ("library", "Add to Documents, in an effort or a program", None),
-        ("audit", "Audit against the standards (changes nothing)", OFFICE),
+        ("audit", "Check a Draft against the standards (changes nothing)", OFFICE),
         ("leftovers", "Check for leftovers before it goes out", (".docx",)),     # 3.57.0
         ("strip", "Strip the setup out (a clean copy)", (".docx",)),                             # 3.60.0
         ("subcheck", "Check it before it goes (Submission Check)", (".docx",)),                     # 4.108.0: kept in the work
@@ -51,8 +51,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "drafts": ("Draft Status", "A draft read back", "page"), "truth": ("Facts and Numbers", "The drafts checked against the Wall of Truth", "page"),
          "reviews": ("Color Reviews", "Review packets and comments", "page"), "qa": ("Submission Check", "A Word file you will submit, checked before it goes. No effort needed", "file"),   # 4.108.0
          "checks": ("Checks in detail", "The PDF package, cross-references", "page"), "templates": ("Templates", "Every template the profiles make", "page"),
-         "profiles": ("Effort Profiles", "Profiles built by picking", "page"), "fixcopy": ("Fix a Copy", "Fixes into a dated copy", "page"),
-         "audit": ("Audit", "Files against every standard", "page"), "home": ("Overview", "Where the effort stands", "page"),
+         "audit": ("Check a Draft", "Files against every standard", "page"), "home": ("Overview", "Where the effort stands", "page"),
          "mywork": ("My Work", "Your work in every effort", "page"), "refs": ("Words and Terms", "The Global lists every effort reads", "page"),
          "custqa": ("Customer Q&A", "Questions to the customer", "page"),
          "techedit": ("Technical Edit", "Copy Review of a draft", "page"),
@@ -62,7 +61,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "redline": ("Make a Word file from a PDF", "A Word file of a PDF or a picture, to mark up and return. No effort needed", "file"),
          "markups": ("Reviewer markups", "A reviewer's commented PDF, into your Word file as tracked changes and comments", "page")}   # 4.61.0
 FILE_USE = {"redline": "redline", "qa": "subcheck"}            # a "file" tool: choose files, then this use
-ROLE_PINS = {"Production": ["acrfinder", "firstuse", "techedit", "templates", "checks", "fixcopy", "refs"],
+ROLE_PINS = {"Production": ["acrfinder", "firstuse", "techedit", "templates", "checks", "refs"],
              "Proposal Manager": ["home", "assign", "reviews", "mywork", "acrfinder", "qa"],
              "Author": ["mywork", "drafts", "techedit", "acrfinder", "firstuse", "truth", "storyboards"],
              "Reviewer": ["reviews", "assign", "checks", "acrfinder"],

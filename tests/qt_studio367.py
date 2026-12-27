@@ -40,7 +40,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel")
 from skqt.mainwin import TABS as _TABS
-check("Apply in Word is a tab of Check a Draft, marked Beta (3.75.0)", [k for k, _t in _TABS["audit"]][1] == "applyword" and "applyword" in BETA)
+check("Apply in Word is out of the tabs, still marked Beta (4.363.0)", not any(k == "applyword" for t in _TABS.values() for k, _t in t) and "applyword" in BETA)
 # ---- Read back
 import test_studio367 as T                       # its fixture volume and stand-in Word (its own checks run too)
 w.go("studio"); app.processEvents()

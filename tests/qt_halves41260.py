@@ -46,7 +46,7 @@ standards = list(MW.STANDARDS)   # 4.229.0: Technical Editing is RAIL[1]
 check("Check a Draft is no entry of the Template group", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
 check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no Standards crumb",
-      all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
+      all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword")))
 
 w.open_effort("Kestrel"); app.processEvents()
 check("with an effort open the line still shows", not w.menu_line.isHidden())
@@ -55,10 +55,10 @@ dp = w.drafts_page
 check("Drafts has a Check a Draft button in its bar", dp.b_check.isVisibleTo(dp) and dp.b_check.text() == "Check a Draft"
       and dp.b_check in dp.bar.commands and len(dp.bar.visible_commands()) <= 5)
 draft = os.path.join(tmp, "Kestrel_Vol_I_Technical.docx"); open(draft, "wb").write(b"PK")
-dp.drafts = lambda: [draft, os.path.join(tmp, "gone.docx")]
+dp.draft.clear(); dp.draft.addItem("Volume I", draft)
 dp.b_check.click(); app.processEvents()
-check("... it opens Check a Draft with the volumes' drafts added (a file not there is left out)",
-      w.stack.currentWidget() is w.audit_page and w.audit_page.paths() == [draft] and w.page_title.text() == "Check a Draft",
+check("... it opens Check a Draft with that draft added and picked (4.363.0)",
+      w.stack.currentWidget() is w.audit_page and w.audit_page.paths() == [draft] and w.page_title.text() == "Drafts" and w._tab_keys[w.page_tabs.currentIndex()] == "audit",
       w.audit_page.paths())
 check("... the menu lights Drafts, not a Standards entry (4.158.0)", w.step_btns["drafts"].isChecked())
 

@@ -533,48 +533,6 @@ class FormattingStandardsPage(LibraryScreen):
         return dlg
 
 
-class QuickPartsPage(LibraryScreen):
-    """3.50.0: every Quick Part by its numbered category; its gallery, behavior and the pages it fills."""
-    def __init__(self, host):
-        super().__init__(host, "quickparts")
-
-    def extra_actions(self, row):
-        row.addWidget(D.button("Category...", None, lambda: self.set_category(), "Move the selected Quick Parts to another "
-                               "category (01 Front matter, 05 Callouts, ...)"))
-        row.addWidget(D.button("Pages...", None, lambda: self.type_pages(), "Type the pages a Quick Part fills (Draw with Word "
-                               "counts them)"))
-
-    def set_category(self, cat=None):
-        ids = self.selected_ids()
-        if not ids:
-            return 0
-        if cat is None:
-            cats = [c for c, _t in LC.categories(self.lib, "quickparts") if c != LC.NO_CATEGORY]
-            cat, ok = QInputDialog.getItem(self, "Category", "Category (type a new one, for example 07 Graphics):", cats, 0, True)
-            if not ok:
-                return 0
-        cat = " ".join(str(cat).split())
-        n = 0
-        with self.lib.transaction():
-            for iid in ids:
-                if self.lib.menu_of(self.lib.get(iid))[0] != cat:       # QP-1: on the part, not in what finds it in its file
-                    n += bool(self.lib.set_menu(iid, category=cat))
-        self.fill_cats(); self.select_category(cat or LC.NO_CATEGORY)
-        return n
-
-    def type_pages(self, pages=None):
-        it = self.current()
-        if it is None:
-            return False
-        if pages is None:
-            pages, ok = QInputDialog.getInt(self, "Pages", f"Pages {it['name']} fills (0 takes them off):", int(it.get("pages") or 1), 0, 500)
-            if not ok:
-                return False
-        ok = self.lib.set_pages(it["id"], pages or None, "typed")
-        self.fill()
-        return ok
-
-
 class LayoutPage(LibraryScreen):
     """3.50.0: headers and footers, sections, table looks, captions and the TOC. 3.90.0 (decision 13): covers, title
     pages and back covers moved to Section designs; headers, footers and page setup stay here."""

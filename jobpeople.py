@@ -38,12 +38,16 @@ def who(g, key):
     return g.get(key) or g.get(key.split("|", 1)[0], "")
 
 
+ROLE_BY = {"formatting": "checks"}       # 4.363.0: every role opens Check a Draft; the job stays with the roles that check formatting
+
+
 def mine(g, key, me, opens):
     """me: the person's name in Settings. opens(page): their role opens that page."""
     name = who(g, key)
     if name:
         return _same(name, me)
-    return opens(SB.PAGE[key.split("|", 1)[0]])
+    job = key.split("|", 1)[0]
+    return opens(ROLE_BY.get(job) or SB.PAGE[job])
 
 
 def named(ws, effort_path, person, M=None):

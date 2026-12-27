@@ -142,6 +142,18 @@ def _mine(page):
     return True
 
 
+NEWEST = ("readability",)            # 4.363.0 (LU-2): starts on our newest draft; a customer's document does not go along
+
+
+def newest(host, tool, got=None):
+    """The newest draft of each volume, the newest first."""
+    try:
+        return DC.newest(getattr(host, "ws", None), got if got is not None else rows_for(host, tool))
+    except Exception:  # noqa: BLE001  Documents could not be read: the page still opens
+        diag.swallowed()
+        return []
+
+
 def fill(page, tool, hold=False):
     """Fill page.draft: each line's value is the file's path. hold: the page has work open on its file, so it stays."""
     from .draftfollow import follow
@@ -152,6 +164,8 @@ def fill(page, tool, hold=False):
     have = {os.path.normcase(r.path) for r in got}
     extra = [p for p in getattr(page, "extra_files", []) if os.path.isfile(p) and os.path.normcase(p) not in have]
     new = fresh(page)
+    if new and tool in NEWEST and not any(r.id == new and r.suggested for r in got):
+        new = ""
     box.blockSignals(True)
     box.clear(); box.setPlaceholderText(TITLE)
     last = None
@@ -176,7 +190,8 @@ def fill(page, tool, hold=False):
         want = next((r.path for r in got if r.id == new), None)
         page._nothing = want is None
     elif want is None and not getattr(page, "_nothing", False):
-        want = next((r.path for r in got if r.suggested), extra[0] if extra else None)
+        first = newest(page.host, tool, got) if tool in NEWEST else []
+        want = next((r.path for r in first + got if r.suggested), extra[0] if extra else None)
     box.setCurrentIndex(box.findData(want) if want else -1)
     page._had = box.currentData()
     box.blockSignals(False)

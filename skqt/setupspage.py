@@ -53,7 +53,7 @@ class SetupsPage(QWidget):
         bar.more("Exact preview in Word", lambda: self.exact_in_word(),          # 4.64.0
                  "Word on this PC lays the volume out: its own pages, from a dated copy of the template and the setup")
         bar.more("Templates for the volumes...", lambda: __import__("skqt.namedtplpage", fromlist=["x"]).volume_templates(self),
-                 "Each volume takes a template you named in Formatting > Templates, or the effort's own formatting")
+                 "Each volume takes a template you named in Template Sets > Other Templates, or the effort's own formatting")
         bar.more("Edit as text / Start from", lambda: self.builder.show_text(not self.builder.text_panel.isVisible()),
                  "The sections as text, one per line, and Start from the RFP or a Word outline")
         bar.more("Sort in document order", lambda: self.builder.sort_order(),
@@ -426,10 +426,10 @@ class SetupsPage(QWidget):
             pl = ST.plan(M, self.host.config_dir, self.host.ws, self.host.effort_name or "", info)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            return "Templates: set in Templates > Effort Profiles."
+            return "Templates: set in Template Sets > Other Templates > More > Effort Profiles."
         return ("Made with the setup, each volume's template: "               # 4.20.0: one plain line
                 + "; ".join(f"{p['template_name']}, version {p['version']}" for p in pl)
-                + ". Its formatting is on Formatting; its profile is in Templates > Effort Profiles.")
+                + ". Its formatting is on Formatting; its profile is in Template Sets > Other Templates > More > Effort Profiles.")
 
     def pick(self, label):
         self.cur = label

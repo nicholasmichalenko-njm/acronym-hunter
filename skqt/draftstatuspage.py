@@ -155,10 +155,10 @@ class DraftStatusPage(QWidget):
         return out
 
     def check_drafts(self):
-        """4.126.0 (S1): Check a Draft left Standards and Formatting; from here it opens with the volumes' drafts added."""
+        """The tab beside this one, with this page's draft picked (4.363.0, LU-2)."""
+        p = self.draft.currentData()
         self.host.go("audit")
-        paths = [p for p in self.drafts() if p and os.path.isfile(p)]
-        return self.host.audit_page.add_files(paths) if paths else 0
+        return self.host.audit_page.show_file(p) if p and os.path.isfile(p) else ""
 
     def drift(self, run=True):
         """3.82.0: the drift report over every draft in the list (the deliverables' linked files, the Volumes folder's)."""

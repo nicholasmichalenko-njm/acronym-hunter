@@ -372,7 +372,7 @@ TOPICS = [
    "Sections: Not started (none of the author's own words), Under way, Near budget (half the page allocation or more), Over "
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
-   "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
+   "Styles brought in: styles the setup's template did not have.",
    "A draft filed on Documents is offered under the Acronyms tabs (is new, with Check it) and read against the list in the background only when you press Check it; the line then says how it stands. Each draft has one reading: Acronyms > Decide > Scan again reads every draft again and replaces its reading, and Changes shows one draft's changes by kind; pick a line there to see its place in the draft and decide it on the card beside the list.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
@@ -549,18 +549,6 @@ TOPICS = [
    "Compare, then Export the redline... for the reviewers."],
   ["Nothing here changes a file. Each check exports a workbook (or the redline) for the record.",
    "Page limits often leave out the cover, contents and acronym list: a page count over the limit says to check that."]),
- ("qpstd", "Team", "Quick Parts",
-  "Every Quick Part in the library, by your numbered categories, with its gallery, whether it follows the template's fonts, the "
-  "pages it fills and Word's picture of it.",
-  "When Quick Parts come in from a template; before page planning; when a Quick Part changes.",
-  ["The same three panes as Formatting Standards: categories (your Quick Parts' own, 01 Front matter and so on), the items with "
-   "their effort types, status, version, where each came from and the pages each fills, and the picture with every value.",
-   "Category... moves the selected Quick Parts to another category; Pages... types the pages one fills.",
-   "Draw with Word: Word on this PC inserts each Quick Part from its kept file, counts its pages and keeps a picture of it, in the "
-   "background, one Word job at a time. The picture stays until the Quick Part changes. Without Word the app shows its card.",
-   "Keep its own fonts (the value as_built): yes keeps the Quick Part exactly as built; otherwise it follows the template's fonts "
-   "and sizes when a template is made."],
-  ["Word is never started by itself: only Draw with Word starts it."]),
  ("layoutstd", "Templates", "Layout (in Page Layout)",
   "The pieces a template is assembled from: covers, title pages, back covers, headers and footers, sections and section designs, "
   "table looks, captions and the TOC.",
@@ -570,29 +558,19 @@ TOPICS = [
    "Draw with Word: Word draws covers, title pages, back covers, headers and footers and the TOC as they will print, and the "
    "picture is kept until the item changes."],
   ["Table looks (fills and borders by row role) are here. A table's design is a Quick Part; Word's own table styles are not used."]),
- ("profiles", "Templates", "Effort Profiles",
-  "Each effort type's profiles (Technical Volume, Management Volume, Orals...), built by picking from the libraries: one part "
-  "per decision, filled from Formatting Standards, Quick Parts and Layout, with the RFP's size limits checked as you pick.",
-  "When you set up how a kind of effort's volumes look, before templates are made; again when the library changes.",
-  ["Pick a profile under its effort type on the left. New profile... adds one; Copy... starts one from the selected profile; "
-   "Rename... names it; Take out removes it from this effort type.",
-   "Volumes: the volumes this profile makes, separated by semicolons. Each becomes a row on Templates.",
-   "Parts: Change... offers the items tagged for this effort type (or every effort type, or not tagged yet); Show all lifts "
-   "the filter. A newer version of a picked item waits until you press Use it.",
-   "RFP limits: the smallest size the RFP allows for each kind of text. The check says met or under the limit against the "
-   "size the profile gives that text."],
-  ["A profile in several effort types keeps its own parts and limits in each.",
-   "An effort's own changes stay in its Formatting, on top of its profile."]),
  ("templates", "Templates", "Templates",
   "The gallery of the templates you name (4.43.0), one card each. New template... opens the builder, which picks what goes in and "
-  "changes no piece; a double-click opens it on a template. Export writes the .dotx and checks it. From profiles lists the Effort Profiles' own.",
+  "changes no piece; a double-click opens it on a template. Export writes the .dotx and checks it. From Effort Profiles, below the cards, lists the ones the profiles make. The page opens from Template Sets, Other Templates.",
   "After changing a profile or the libraries, and before an effort's volumes are started.",
-  ["A card's right-click has Duplicate, Rename, Archive and Remove. The builder's sample pages are the app's drawing, labelled Approximate; Draw with Word shows the exported file's own pages, labelled Exact, and keeps them until a pick changes. Point at a part of a sample page to see which pick made it; a click picks another. On From profiles, Show narrows the list to one effort type.",
-   "Make .dotx makes one template in the output folder's Templates folder, in a folder named for its effort type. Make all "
-   "ready makes every template that nothing stops and that changed or was never made.",
+  ["A card's right-click has Duplicate, Rename, Archive and Remove. The builder's sample pages are the app's drawing, labelled Approximate; Draw with Word shows the exported file's own pages, labelled Exact, and keeps them until a pick changes. Point at a part of a sample page to see which pick made it; a click picks another. Show narrows the profiles' list to one effort type.",
+   "Make .dotx makes one template in the output folder's Templates folder, in a folder named for its effort type. More > Make All "
+   "Ready makes every template that nothing stops and that changed or was never made.",
    "Needs review: a newer library version waits on its profile, or the profile changed since the template was made. "
-   "Blocked: a size is under the RFP's limit, or a value does not make a template; fix it on Effort Profiles.",
-   "Open in Word opens the last one made; Open the folder shows them all."],
+   "Blocked: a size is under the RFP's limit, or a value does not make a template; fix it in More > Effort Profiles....",
+   "Open in Word opens the last one made; More > Open the Folder shows them all.",
+   "More > Effort Profiles...: each effort type's profiles, built by picking one part per decision from Formatting Standards, Quick Parts and Layout. "
+   "New profile... adds one, Copy... starts one from another, and Volumes names the volumes it makes. Change... offers the items for this effort type; Show all lifts the filter.",
+   "RFP limits, on a profile: the smallest size the RFP allows for each kind of text, checked against the size the profile gives it."],
   ["Making templates is on for everyone (4.29.1).",
    "Each template's name counts up a version every time it is made again."]),
  ("rules", "Team", "Rules",
@@ -608,52 +586,18 @@ TOPICS = [
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "
    "This effort's own code... sets a different one for the open effort only. Read a template... lists a file's fields "
    "against the recipes; Make a recipe from it adds one. The Submission Check's Structure section checks every field against them."],
-  ["Audit and Fix a Copy report each finding under its rule.",
+  ["Check a Draft reports each finding under its rule.",
    "Make templates follows Rules 4 to 8; its footers are Rule 7's table unless you build another."]),
- ("audit", "Team", "Audit",
+ ("audit", "Drafts", "Check a Draft",
   "Checks Word, Excel and PowerPoint files against every standard that applies to them and lists every finding: styles, "
   "fonts, tables, captions, the TOC, cross-references, pages, headers and footers, lists, terms, sheets, slides and "
-  "graphics. Read only: nothing is changed and no copy is made, so it is safe on a file others have open on SharePoint.",
+  "graphics. Nothing is changed and no copy is made, so it is safe on a file others have open on SharePoint.",
   "Before each color review and before production, on every volume; and any time someone asks whether a file meets the standard.",
-  ["Press Select a Document... to add drafts from Documents. Each file uses its volume in Formatting, as Fix a Copy would.",
-   "Press Audit. The results show what each area found, per file.",
+  ["The list starts with the newest draft of each volume. Select a Document... adds any other; Take Out leaves one off. Each file uses its volume in Formatting.",
+   "Press Check. The results show what each area found, per file.",
    "Click a file to see its findings; pick an area to narrow them.",
-   "Export findings... makes a workbook of every finding, for the editors."],
-  ["Fix a Copy makes a dated copy with the fixes; Audit only reports."]),
- ("fixcopy", "Team", "Fix a Copy (Beta)",
-  "Beta: still being proven on real documents, so check every copy it makes. Fixes a draft's formatting to the production standard in a dated copy. Your file is never changed: it is read once, "
-  "and a file someone has open is not copied at all.",
-  "Before each color review and for final production, on each volume.",
-  ["The effort's type (set when you start it, or in Formatting) decides which volumes its drafts use.",
-   "Check the output folder (Change... sets it; the default is Production Copies in the Stationkeeper data folder). "
-   "Each effort's copies go in a folder with the effort's name inside it. Copies never go beside the original.",
-   "Check every draft reads every listed draft against its own volume and lists what each breaks, by area (what "
-   "Format Check used to do); double-click one to see its fixes. Export findings... makes a workbook of every finding.",
-   "Pick a draft from the Volumes folder, or Add a file.... Its volume name comes from the Deliverables board when the "
-   "draft is a deliverable's file; otherwise type it. The solicitation comes from the effort's basics. Headers and "
-   "footers are built only when both are set. Volume: the draft's own (kept on the Deliverables board for a "
-   "deliverable), or the effort's. Press Check; each area shows what it found, each style that differs from the style "
-   "library property by property.",
-   "What to fix: every fix is listed under its area with what it found; untick any you do not want. Expand a fix to "
-   "see each finding and where it is.",
-   "Tables: pick a table to see every row's role. Rows in bold wait for your answer; one answer covers every row "
-   "like it. Select rows and press C, H, 2, S, B, U, T, N or K to set their role; change the table type if needed.",
-   "A table question: choose the role; Make it a rule saves it (for the draft's volume, or this effort only) so rows "
-   "like these never ask again.",
-   "Excel and PowerPoint: a workbook or a deck in the Volumes folder is listed too (Add a file... takes one from "
-   "anywhere). Check reads it against the volume's Excel and PowerPoint values and lists what differs, sheet by sheet "
-   "or slide by slide. These files are read only: fix what Check finds in Excel or PowerPoint, then Check again.",
-   "Decisions: say whether a list restarts or continues, and point broken cross-references at a target.",
-   "Leave Update fields in Word on so page numbers, caption numbers, the TOC and the lists of tables and figures "
-   "renumber, then press Make the fixed copy.",
-   "The result shows found before and left after by area, every fix that ran (or was refused, leaving the copy as it "
-   "was before it), and that the original is unchanged. Open the copy, or the report beside it."],
-  ["The copy is named <name> - COPY - Stationkeeper <date time> and carries a Stationkeeper copy property "
-   "(File > Info > Properties).",
-   "A file in a OneDrive or SharePoint folder: people editing it online can't be seen from here, so the copy is the "
-   "version synced to this PC. Fix it when the writers are done.",
-   "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
-   "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
+   "Export Findings... makes a workbook of every finding, for the editors."],
+  ["Nothing is checked until you press Check."]),
  ("refs", "Team", "Words and Terms",
   "Every word and term that all efforts share, on one page: the lists at the left, and the one you pick in a table at the right.",
   "When a word or a term should count in every effort and tool from then on.",
@@ -707,7 +651,7 @@ TOPICS = [
   ["SCIF-ready keeps no logs, no training data and no bug reports, and cannot be switched back.",
    "Your data folder can move: Move the data folder..."]),
  ("prodstd", "Advanced", "Formatting",
-  "Every rule Fix a Copy uses and every template is made from, in layers: the Global Standards, effort types, volumes, and this effort.",
+  "Every rule the checks use and every template is made from, in layers: the Global Standards, effort types, volumes, and this effort.",
   "Once to set the team's rules; for each volume; at the start of each effort to bring in the RFP's.",
   ["Editing (3.25.0): two boxes, Effort type and Volume. Any and Any is the Global Standards; a volume alone is that volume "
    "everywhere; an effort type alone is every volume in it; both is that volume in that effort type. This effort only "
@@ -781,17 +725,17 @@ TOPICS = [
 ]
 
 from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
-TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "layoutstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
+TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "audit") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:
         if _t[0] == _k and isinstance(_t[5], list):
             _t[5].append(_line)
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
-_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
+_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
-          "acronyms acrlist lists techedit stylesheet readability truth rules graphicsreview drafts reviews redline rcheck exceptions "
-          "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs qpstd studio templates profiles tplsets refs "
+          "acronyms acrlist lists techedit stylesheet readability truth rules graphicsreview drafts audit applyword reviews redline rcheck exceptions "
+          "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs studio tplsets templates refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0
 for _n, _t in enumerate(TOPICS):

@@ -36,7 +36,7 @@ for shown in (False, True):
     say = " (with the pages set aside shown)" if shown else ""
     check("the four are off the menu" + say, FOUR <= MF.hidden(modes.settings()))
     w.go("audit"); app.processEvents()
-    check("Check a Draft's tabs: Audit and Fix a Copy" + say, w._tab_keys == ["audit", "fixcopy"], w._tab_keys)
+    check("Check a Draft is a tab of Drafts (4.363.0)" + say, w._tab_keys[:2] == ["drafts", "audit"] and not {"fixcopy", "applyword"} & set(w._tab_keys), w._tab_keys)
     w.go("finalcheck"); app.processEvents()
     check("Submission Check has no Keywords button" + say, "Keywords..." not in [b.text() for b in w.finalcheck_page.findChildren(QPushButton)])
     w.go("assign"); app.processEvents()

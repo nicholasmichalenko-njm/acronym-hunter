@@ -29,12 +29,12 @@ def check(name, ok, info=""):
 check("the menu's groups (4.333.0): Effort, Template, Global, Settings", [g for g, _i in MW.RAIL] == ["Effort", "Template", "Global", "Settings"])
 check("4.333.0 (TS-2): Styles, Formatting, Quick Parts; Page Layout is part of Formatting and Templates of the set", dict(MW.RAIL)["Template"] == [
     ("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts")])
-check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
+check("Templates is one page, with no tabs (4.363.0)", "templates" not in MW.TABS)
 check("4.60.0: Rules and Words and Terms are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs", "tplsets"} <= {k for _g, items in MW.RAIL for k, _t in items})
-check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Template" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),
-      {k: MW.GROUP_OF.get(k) for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")})
+check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Template" for k in ("styles", "designs", "formatstd", "layoutstd")),
+      {k: MW.GROUP_OF.get(k) for k in ("styles", "designs", "formatstd", "layoutstd")})
 check("the titles: Page Layout and Quick Parts", TITLES["formatstd"][0] == "Page Layout" and TITLES["designs"][0] == "Quick Parts")
-check("no page of these needs an effort but Template Studio", {"styles", "designs", "formatstd", "templates", "profiles"} <= MW.MainWindow.NO_EFFORT)
+check("no page of these needs an effort but Template Studio", {"styles", "designs", "formatstd", "templates"} <= MW.MainWindow.NO_EFFORT)
 
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Osprey"); os.makedirs(ED)
@@ -49,7 +49,7 @@ for k, page in (("styles", "styles_page"), ("designs", "designs_page"), ("format
     check(f"{k} opens with no effort open on the first Global set, and lights Template Sets", w.stack.currentWidget() is getattr(w, page) and w.step_btns["tplsets"].isChecked() and w.ws is None,
           (type(w.stack.currentWidget()).__name__, w.ws is None))
 w.go("templates"); app.processEvents()
-check("Template shows its tabs", w._tab_keys == ["templates", "tplprofiles", "profiles"], w._tab_keys)
+check("Templates shows no tabs (4.363.0)", w.stack.currentWidget() is w.named_page and not w.page_tabs.isVisible(), w._tab_keys)
 w.go("styles"); app.processEvents()
 check("Styles, Quick Parts and Page Layout have no tabs: each is a screen", not w._tab_keys or w._tab_keys == ["styles"], w._tab_keys)
 

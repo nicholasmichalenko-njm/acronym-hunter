@@ -135,11 +135,10 @@ w.go("techedit"); pump()
 check("picked in Readability, it is ready in Copy Review", name_at(te.draft) == "Loose Memo.docx", name_at(te.draft))
 check("... and only picked: nothing was reviewed or read", not te.found and te.cur is None and not rd.stats)
 w.go("fixcopy"); pump()
-check("... ready in Fix Formatting", os.path.basename(fx.path or "") == "Loose Memo.docx", fx.path)
 check("Fix Formatting lists the draft in the subfolder", "Pink Draft.docx" in [os.path.basename(p) for p in fx.draft_paths()], fx.draft_paths())
 w.go("audit"); pump()
-check("Check a Draft holds the drafts, the subfolder's too, and the one carried, picked", {"Pink Draft.docx", "Top Draft.docx", "Loose Memo.docx"}
-      == {os.path.basename(p) for p in au.paths()} and [i.text() for i in au.files.selectedItems()] == ["Loose Memo.docx"], au.paths())
+check("Check a Draft holds the drafts, the subfolder's too, and no document that is not a draft (4.363.0)", {"Pink Draft.docx", "Top Draft.docx"}
+      == {os.path.basename(p) for p in au.paths()}, au.paths())
 check("... with nothing checked", not au.results)
 w.go("library"); pump(); pg = w.library_page; pg.select(TOP["id"]); pump()
 w.go("readability"); pump()

@@ -1,5 +1,5 @@
 """3.50.0 the Quick Parts and Layout screens, offscreen: every item previews (Word's picture when Word drew it, the
-app's sketch otherwise, never a blank); Quick Parts by their categories with their pages, Category... and Pages...;
+app's sketch otherwise, never a blank); Quick Parts by their categories with their pages, on their one page (4.363.0);
 Layout's covers drawn from their kept page; Draw with Word runs in the background, one Word job at a time, and keeps
 Quick Parts' pages by the window. Word is stood in for. Fictional content."""
 import os, shutil, sys, tempfile, threading, time
@@ -38,25 +38,32 @@ with_glossary(os.path.join(HERE, "pefix", "data", "PE_Master_Effort_Template.dot
 std = PRL.for_effort(tempfile.mkdtemp()); std["variables"]["marking"] = "Kestrel restriction"
 SRC = os.path.join(tmp, "Kestrel Volume.dotx")
 shutil.copyfile(PT.make(std, tempfile.mkdtemp(), "").copy, SRC)
-w.go("qpstd"); app.processEvents()
-qp = w.qpstd_page
+w.go("designs"); w.designs_page.show_quick(); app.processEvents()      # 4.363.0: one Quick Parts page
+qp = w.designs_page
+from skqt import partrow, partvalues
+
+
+def quick_part():
+    return next(i for i in qp.lib.items if i["kind"] == "quickpart")
+
+
 for path in (QP_SRC, SRC):
-    ib = qp.import_file(path, run=False)
+    ib = w.layoutstd_page.import_file(path, run=False)
     ib.take(); ib.reject()
-qp.library_changed(); app.processEvents()
-cats = [qp.cats.item(r).data(0x0100) for r in range(qp.cats.count())]
-check("Quick Parts lists their own categories", len(cats) >= 2 and all(c for c in cats), cats)
-check("the Quick Parts list has a Pages column", qp.cols[-1] == "Pages")
-qp.cats.setCurrentRow(0); app.processEvents()
-first = qp.current()
-check("a Quick Part shows its card as a sketch, and every value", qp.picture.source() == "sketch" and qp.editor.tree_ed.topLevelItemCount() > 2
-      and not qp.picture.grab().isNull())
-n = qp.set_category("09 Kestrel moved")
-check("Category... moves a Quick Part to another category", n == 1 and qp.category() == "09 Kestrel moved"
-      and TL.Library(cfg).menu_of(TL.Library(cfg).get(first["id"]))[0] == "09 Kestrel moved"      # 4.343.0 (QP-1): on the part
-      and TL.Library(cfg).values(TL.Library(cfg).get(first["id"]))["category"] != "09 Kestrel moved")   # ... not in what finds it in its file
-qp.select(first["id"])
-check("Pages... types its pages", qp.type_pages(3) and qp.t.item(qp.t.currentRow(), 5).text().startswith("3 (typed)"))
+qp.refresh(); app.processEvents()
+first = quick_part()
+kinds = [qp.tabs.tabData(i) for i in range(qp.tabs.count())]
+for i, k in enumerate(kinds):
+    qp.tabs.setCurrentIndex(i); app.processEvents()
+    if any(x[2:] == first["id"] for x in qp.row_ids):
+        break
+one = next(x for x in qp.row_ids if x[2:] == first["id"])
+cats = [qp.cat.itemData(r) for r in range(1, qp.cat.count())]
+check("Quick Parts lists its numbered categories", cats and all(c for c in cats), cats)
+partrow.word_menu(qp, one, "09 Kestrel moved", "docParts"); app.processEvents()
+check("Word Menu... moves a Quick Part to another category", TL.Library(cfg).menu_of(TL.Library(cfg).get(first["id"]))[0] == "09 Kestrel moved")
+check("Pages It Fills... types its pages", partvalues.pages(qp, [one], 3) and partvalues.words(qp.lib, qp.lib.get(first["id"])).endswith("fills 3 pages (typed)"),
+      partvalues.words(qp.lib, qp.lib.get(first["id"])))
 
 # Draw with Word, one job at a time, pages kept by the window
 from skqt import qpjobs
@@ -70,7 +77,7 @@ def fake_draw(_p, _s):
     return {first["id"]: LP.keep_png(lib, lib.get(first["id"]), fake_png)}, {first["id"]: 4}
 
 
-job = qp.draw_word([first["id"]], fn=fake_draw)
+job = partrow.draw(qp, [first["id"]], fn=fake_draw)
 second = w.layoutstd_page.draw_word([first["id"]], fn=fake_draw)
 check("Draw with Word runs in the background; a second Word job waits its turn", job is not None and second is None and job in qpjobs.RUNNING)
 gate.set()
@@ -78,9 +85,8 @@ t0 = time.time()
 while qpjobs.RUNNING and time.time() - t0 < 10:
     app.processEvents(); time.sleep(0.02)
 app.processEvents()
-qp.select(first["id"]); app.processEvents()
-check("Word's picture shows once drawn, marked as Word's, and its pages are kept", qp.picture.source() == "word"
-      and TL.Library(cfg).get(first["id"]).get("pages") == 4 and qp.t.item(qp.t.currentRow(), 5).text().startswith("4 (measured)"))
+check("Word's picture is kept once drawn, and its pages with it", TL.Library(cfg).get(first["id"]).get("pages") == 4
+      and partvalues.words(TL.Library(cfg), TL.Library(cfg).get(first["id"])).endswith("fills 4 pages (measured)"))
 
 # ---- Layout
 w.go("layoutstd"); app.processEvents()
@@ -97,8 +103,8 @@ if cov is not None:
     check("3.90.0: the imported cover moved to Section designs", any(x.get("library_family") == cov.get("family", cov["id"])
                                                                    for x in SDZ.designs(cfg, "cover")), SDZ.designs(cfg))
 blank = []
-for lib_key, page in (("formatting", w.formatstd_page), ("quickparts", qp), ("layout", lay)):
-    w.go({"formatting": "formatstd", "quickparts": "qpstd", "layout": "layoutstd"}[lib_key]); app.processEvents()
+for lib_key, page in (("formatting", w.formatstd_page), ("layout", lay)):
+    w.go({"formatting": "formatstd", "layout": "layoutstd"}[lib_key]); app.processEvents()
     for it in [i for i in page.lib.items if LC.place(page.lib, i)[0] == lib_key and LC.place(page.lib, i)[1] not in getattr(page, "moved", ())]:
         page.select(it["id"]); app.processEvents()
         img = page.picture.grab().toImage()

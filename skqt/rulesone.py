@@ -528,7 +528,7 @@ class RulesView(QWidget):
         if r.get("basis"):                                        # 4.267.0: what an Ours rule rests on
             parts.append(f"<p><b>What it belongs to</b><br>{e(r['basis'])}</p>")
         reach = r.get("reach") or ("Copy Review and the Technical Edit macros in Word, which read this one list"
-                                   if r["tab"] == RS.WRITING else "Audit, Fix a Copy and the template")
+                                   if r["tab"] == RS.WRITING else "Check a Draft and the template")
         parts.append(f"<p><b>A change reaches</b><br>{e(reach)}</p>")
         if r["tab"] == RS.LOOK and r.get("where"):
             parts.append(f"<p><b>Kept in</b><br>{e(r['where'])}</p>")

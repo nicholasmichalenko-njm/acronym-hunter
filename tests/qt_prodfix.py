@@ -149,7 +149,8 @@ eff = PRL.for_effort(cfg, w.ws)
 check("the effort's standard: team, then Cost volume, then the RFP", eff["variables"]["body_font"] == "Arial" and eff["variables"]["table_size"] == 8.0
       and eff["name"] == "Cost volume" and eff.get("effort_over"))
 w.go("format"); app.processEvents()
-check("3.9: a link to Format Check opens Fix a Copy, reading the same standard", w.stack.currentWidget() is w.fixcopy_page
+check("3.9: a link to Format Check opens Make a Fixed Copy (a window of Check a Draft, 4.363.0), reading the same standard", w.stack.currentWidget() is w.audit_page
+      and w.audit_page.fix_window.isVisible()
       and w.fixcopy_page.std_lbl.text().startswith("Cost volume + this effort: body Arial 11 pt"), w.fixcopy_page.std_lbl.text())
 check("3.24.0: Export for review is gone", not hasattr(sp, "export"))
 # ------------------------------------------------------------------ 3.7.0: document types as templates
@@ -375,9 +376,9 @@ check("3.17: Reset takes it back and the was line goes", not sp.changed_here("gr
 sp.dirty = False
 w.go("audit"); app.processEvents()
 ap = w.audit_page
-check("3.17: Audit sits in Production between Production Standards and Fix a Copy, and lists the Volumes folder",
+check("3.17: Check a Draft starts with the drafts on Documents only (4.363.0): a file in the Volumes folder is no draft yet",
       list(__import__("skqt.mainwin", fromlist=["x"]).TEAM) == ["rules", "audit", "refs"]
-      and ap.files.count() == len([f for f in os.listdir(EF.folder(w.effort_path, "volumes")) if f.lower().endswith((".docx", ".xlsx", ".pptx"))]))
+      and ap.files.count() == 0)
 ap.add_files([vol]); app.processEvents()
 vbefore = sha(vol)
 res = ap.run(wait=True); app.processEvents()

@@ -83,6 +83,7 @@ hiddenimports += ['effortbookov']   # 4.187.0: its Customer, Customer people, Te
 hiddenimports += ['matrixlive', 'outlinelive', 'skqt.matrixliveview']   # 4.185.0, 4.186.0: the matrix workbook and its Outline tab, read live
 hiddenimports += ['globalsets', 'setvalues', 'skqt.setplace', 'skqt.tplsetspage', 'skqt.setvaluesview', 'skqt.setformatpage', 'settemplate', 'skqt.settplview']   # 4.332.0 to 4.335.0: template sets
 hiddenimports += ['skqt.fieldnames', 'skqt.gotopages', 'skqt.namewrap', 'whatsnew3']   # 4.357.0: clearer screens
+hiddenimports += ['skqt.partvalues']                                             # 4.363.0: one Quick Parts page
 hiddenimports += ['custqaset', 'qaread', 'qaanswers', 'sendto', 'skqt.custqaline', 'skqt.custqaanswers', 'skqt.shredanswers', 'qachanges', 'skqt.custqamarks']   # 4.320.0 to 4.322.0: customer questions and answers
 hiddenimports += ['sktags', 'sectiontags', 'sectionaccept', 'skqt.sectionrows']   # 4.353.0: Stationkeeper's hidden tags
 hiddenimports += ['prodengine.pe.pagenum', 'pagenums', 'pagecheck', 'skqt.pagenumspage']   # 4.349.0: Page Numbers

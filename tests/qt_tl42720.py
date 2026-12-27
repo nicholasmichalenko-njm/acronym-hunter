@@ -48,6 +48,9 @@ b = ET.add(ses, "confirmed", "TWTA", "TWTA", ["Kestrel_SOW.pdf (p.3)"], crop=img
 
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
+import roleaccess as _RA
+check("no role but Admin has it until it is ticked (4.363.0)", not TM.offered(w, "training"))
+_RA.set_tools(cfg, _RA.PM, _RA.tools_of(_RA.PM) | {"training"}); w.refresh_access(); app.processEvents()
 check("Settings opens the Training Library (4.330.0)", TM.offered(w, "training") and w.settings_page.train_btn.text() == "Training library...")
 TM.run(w, "training"); app.processEvents()
 pg = w.training_page
@@ -96,7 +99,7 @@ check("the last answer ends the session and shows the list", pg.stack.currentWid
 check("Settings has no Send training data button",
       not any(b.text().startswith("Send training data") for b in w.settings_page.findChildren(QPushButton)))
 import roleaccess as RA
-check("for the proposal manager and Production", RA.roles_for("training") == ["Proposal Manager", "Production"])
+check("for the role it was ticked for", RA.roles_for("training") == ["Proposal Manager"])
 check("an author does not open it", not RA.allowed("Author", "training"))
 print(f"{sum(checks)}/{len(checks)} passed")
 w.close()

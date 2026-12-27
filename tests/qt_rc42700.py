@@ -127,7 +127,7 @@ check("this effort: the Required box is greyed (set on the Global Standards) and
 check("Rules has no Make template", not any("template" in t.lower() for t in texts(pg)), [t for t in texts(pg) if "emplate" in t])
 w.go("templates"); app.processEvents()
 tp = w.templates_page
-check("Templates has From the rules in use", any(t == "From the rules in use" for t in texts(tp)) and hasattr(tp, "make_from_rules"))
+check("Templates has From the Rules in Use, in More (4.363.0)", w.named_page.bar.action("From the Rules in Use") is not None and hasattr(tp, "make_from_rules"))
 
 # RC4: the Submit hold
 fc = w.finalcheck_page

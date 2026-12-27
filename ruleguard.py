@@ -161,7 +161,7 @@ G_ROWS = (
     ("caption", "Captions and alt text", "Every figure has a caption next to it.", RS.SWITCH, (), "G6"),
     ("alt_text", "Captions and alt text", "Every picture has alt text.", RS.SWITCH, (), "G7"),
 )
-G_KEPT = "Checked by Audit, Fix a Copy and Submission Check ({c}); kept in the standards' graphics values"
+G_KEPT = "Checked by Check a Draft and Submission Check ({c}); kept in the standards' graphics values"
 
 
 def _g_show(key, v):
@@ -213,7 +213,7 @@ def graphics(config_dir, ws=None):
         src = "This effort" if key in own else "Page-limited" if key in pre else "Global Standards"
         r = {"id": "G-" + key, "tab": GRAPHICS, "group": group, "kind": kind, "gkey": key, "chicago": "", "customer": "",
              "kept": G_KEPT.format(c=code), "where": "the standards' graphics values", "example": "", "source": src,
-             "choices": (), "options": choices, "reach": "Audit, Fix a Copy and Submission Check", "label": code}
+             "choices": (), "options": choices, "reach": "Check a Draft and Submission Check", "label": code}
         if kind == RS.SWITCH:
             r.update(on=bool(v), std_on=bool(std), value=None, text=text)
         else:
@@ -314,7 +314,7 @@ def submission(config_dir, ws=None, rows=None):
     out = []
     for rid, group, text, kind, sec in S_ROWS:
         r = {"id": rid, "tab": SUBMISSION, "group": group, "kind": kind, "text": text, "chicago": "", "customer": "",
-             "kept": "Checked by Audit on each draft" if rid == "S-table_lines" else f"Checked by Submission Check ({sec})" + ("; the page limits come from Shred" if rid == "S-pages" else ""),
+             "kept": "Checked by Check a Draft" if rid == "S-table_lines" else f"Checked by Submission Check ({sec})" + ("; the page limits come from Shred" if rid == "S-pages" else ""),
              "where": "Shred" if kind == READ and rid != "S-left_out" else "", "example": "", "source": "Global Standards",
              "choices": (), "options": (), "on": True, "value": None, "reach": "Submission Check, which holds Submit on a Required rule",
              "set": False}

@@ -15,11 +15,11 @@ import effortset as ES
 KINDS = (("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts"))     # the three pages of a set
 # a page -> the one of the three it is part of (Page Layout is part of Formatting, 4.333.0)
 PART_OF = {"styles": "styles", "prodstd": "prodstd", "setfmt": "prodstd", "effortfmt": "prodstd", "formatstd": "prodstd", "layoutstd": "prodstd", "pagenums": "prodstd",
-           "designs": "designs", "qpstd": "designs"}
-# the pages that make Word templates; reached from a set, never entries of the menu
-MAKING = ("templates", "tplprofiles", "profiles")
+           "designs": "designs"}
+# the page of the templates you built and the ones Effort Profiles make; reached from Template Sets and from a set
+MAKING = ("templates",)
 NAMED = {"styles": "Styles", "prodstd": "Formatting Settings", "effortfmt": "Formatting", "formatstd": "Page Layout",
-         "layoutstd": "Page Layout", "pagenums": "Page Numbers", "setfmt": "Formatting", "designs": "Quick Parts", "qpstd": "Quick Parts", "rules": "Rules"}
+         "layoutstd": "Page Layout", "pagenums": "Page Numbers", "setfmt": "Formatting", "designs": "Quick Parts", "rules": "Rules"}
 
 
 def effort_open(host):
@@ -104,11 +104,11 @@ def title(host, step, t):
 
 
 def crumb(host, step, was):
-    if in_set(host, step):
+    if in_set(host, step) or step in MAKING:
         return "Template Sets"
     if shred_tab(host, step):
         return "Shred"
-    return heading(host) if step in PART_OF or step in MAKING else was
+    return heading(host) if step in PART_OF else was
 
 
 def lit(host, step, key):

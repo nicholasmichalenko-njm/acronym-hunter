@@ -34,7 +34,7 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
         "assign": [("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"), ("setups", "Setup")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Redlining")],   # 4.61.0: an entry of its own; 4.354.0 (RL-A): one page, Check and Exceptions no longer tabs (DETAIL)
         "techedit": [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability"), ("truth", "Facts and Numbers")],   # MP1; 4.229.0 (TE1); 4.355.0 (LU-1)
-        "drafts": [("drafts", "Status"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
+        "drafts": [("drafts", "Status"), ("audit", "Check a Draft"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
                      # 4.114.0: the acronyms left for their own menu item
                    ("markups", "Reviewer markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
@@ -42,9 +42,7 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
         # 4.121.0 (AC1): The list is a tab of its own, with Found in (Customer, Our text, Our figure); 4.123.0 (AC3): Changes
         "acronyms": [("acronyms", "Decide"), ("acrlist", "Lists"), ("draftacr", "First use")],   # 4.169.0 (NT1; T1, T5a, T6): the steps of the job; 4.230.0 (DL1, his card DL-Q1 "On Lists, Changes tab goes")   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
-        "deliverables": [("deliverables", "Deliverables"), ("finalcheck", "Submission Check"), ("postsub", "After Submission")],   # MP1 (MP-Q3): Submit
-        "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
-        "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
+        "deliverables": [("deliverables", "Deliverables"), ("finalcheck", "Submission Check"), ("postsub", "After Submission")]}   # MP1 (MP-Q3): Submit
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
 HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
@@ -53,7 +51,8 @@ ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced", "place": "unplaced", "p
 DETAIL = {"redline": ("rcheck", "exceptions"), "deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"rcheck": "redline", "exceptions": "redline", "requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
 # MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar;
 # it keeps its own title, except Shred's passes and views, which are the Shred page itself
-SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
+SHOWN_AS = {"applyword": "audit",   # 4.363.0 (LU-2): out of sight
+            "subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
             "verify": "assign", "structpass": "outline",
             "setup": "setups", "structure": "setups", "storyboards": "setups", "studio": "setups",
             "calendar": "schedule", "tasks": "schedule", "meetings": "schedule",   # 4.326.0 (OS-1)
@@ -68,14 +67,13 @@ RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
 RAIL_OF.update({k: k for k in ENTRIES})
 RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
 RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.0 (QT2): Themes and Accuracy are Shred's
-RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "assign", "setup": "assign", "structure": "assign", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
-RAIL_OF.update({"effortfmt": "prodstd", "setfmt": "tplsets", "globalstd": "tplsets", "qpstd": "designs", "layoutstd": "prodstd", "formatstd": "prodstd", "pagenums": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
-RAIL_OF.update({k: "prodstd" for k in ("templates", "tplprofiles", "profiles")})   # 4.333.0: reached from a set
+RAIL_OF.update({"effortfmt": "prodstd", "setfmt": "tplsets", "globalstd": "tplsets", "layoutstd": "prodstd", "formatstd": "prodstd", "pagenums": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
+RAIL_OF["templates"] = "tplsets"                         # 4.363.0 (B2): one page, reached from Template Sets
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
-BETA = {"fixcopy", "applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
+BETA = {"applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
 STANDARDS = tuple(k for g, items in RAIL if g == FORMATTING for k, _t in items)   # 4.229.0: by name
 GROUP_OF = {k: (FORMATTING if e in STANDARDS else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; 4.333.0: setplace.crumb says it
 GROUP_OF.update({"settings": "", "efforts": "", "mywork": "", "tools": "", "team": ""})

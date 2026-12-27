@@ -9,7 +9,7 @@ Name this version..., Add to set, Remove. Rules: partlib, sectiondesigns. Nothin
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, QPushButton, QTabBar,
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, QPushButton, QTabBar,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import diag
@@ -17,7 +17,7 @@ import partlib as PT
 import sectiondesigns as SDZ
 import stylelib as SL
 import templatelib as TL
-from . import design as D, partpaint, partrow, partuses, partversions, setvaluesview as SVV
+from . import design as D, partpaint, partrow, partuses, partvalues as PVL, partversions, setvaluesview as SVV
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
@@ -50,6 +50,8 @@ class PartsPage(QWidget):
         self.count = D.label("", "muted", wrap=False); top.addWidget(self.count, 1)
         self.find = QLineEdit(); self.find.setPlaceholderText("Find a part"); self.find.setClearButtonEnabled(True)
         self.find.setMinimumWidth(220); self.find.textChanged.connect(lambda _t: self.fill_rows())
+        self.cat = QComboBox(); self.cat.setAccessibleName("Category"); self.cat.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        self.cat.currentIndexChanged.connect(lambda _i: self.fill_rows()); top.addWidget(self.cat)      # 4.363.0 (B1): the numbered categories
         top.addWidget(self.find)
         self.bar = CommandBar(self)
         self.bar.more("Bring in from Another Set...", lambda: SVV.bring_others(self, "part"), "The parts other Global sets have and this one does not")
@@ -80,6 +82,7 @@ class PartsPage(QWidget):
         self.rows.currentItemChanged.connect(lambda cur, _p: self.show_part(cur.data(Qt.UserRole) if cur is not None else None))
         self.rows.itemDoubleClicked.connect(lambda _it: self.edit_word(self.cur))
         mid.addWidget(self.rows, 1)
+        self.nothing = D.label("", "muted"); self.nothing.setAlignment(Qt.AlignCenter); self.nothing.setVisible(False); mid.addWidget(self.nothing, 1)
         self.empty = D.EmptyState("No parts yet", "Bring in a Word file that holds your covers, CUI page, title page or front "
                                   "matter, or a template with your Quick Parts: each page is kept whole, exactly as built in Word, "
                                   "and you choose which come in. Or build one in a new Word file with Add....",
@@ -163,13 +166,21 @@ class PartsPage(QWidget):
         rows = PT.rows(self.cfg(), self.kind, self.lib, self.shown_ver, self.find.text())
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         if k is None:
-            return rows
+            return self.of_category(rows)
         out = []
         for r in rows:
             inset = [p for p in r["versions"] if p in k["items"]]
             if inset:
                 out.append(dict(r, shown=self.shown_ver.get(r["family"]) if self.shown_ver.get(r["family"]) in r["versions"] else inset[0]))
-        return out
+        return self.of_category(out)
+
+    def of_category(self, rows):
+        PVL.fill_categories(self, rows if self.kind in PT.QUICK_KINDS else [])
+        return PVL.in_category(self, rows)
+
+    def show_quick(self):
+        """An old link to the page that listed Quick Parts by category (4.363.0): their own tab."""
+        self.tabs.setCurrentIndex(next(i for i in range(self.tabs.count()) if self.tabs.tabData(i) == "quick"))
 
     def fill_rows(self):
         keep = self.cur
@@ -188,7 +199,9 @@ class PartsPage(QWidget):
         if late:
             self.fit_line.setText(late); self.fit_line.setStyleSheet(""); self.fit_box.setVisible(True)
         has = any(PT.count(self.cfg(), k, self.lib) for k, _t, _s in PT.KINDS)
-        self.rows.setVisible(has); self.empty.setVisible(not has); self.side.setVisible(has)
+        self.nothing.setText("No part here has those words." if self.find.text().strip() else f"No {_count_words(2, self.kind)[2:]} here yet.")
+        self.nothing.setVisible(has and not rows)
+        self.rows.setVisible(has and bool(rows)); self.empty.setVisible(not has); self.side.setVisible(has)
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         word = _count_words(len(rows), self.kind)
         ns = len(SL.sets(self.lib, "part"))
@@ -239,7 +252,7 @@ class PartsPage(QWidget):
             cv.addWidget(tabs)
         words = inf["what"] + (f" · v{inf['version']}" if len(r["versions"]) > 1 else "") + (f" · from {inf['from']}" if inf["from"] else "") \
             + (f" · {inf['at']}" if inf["at"] else "")
-        for t in (words, self.strip.words(r["shown"])):    # 4.334.0: and the set it comes from
+        for t in (words, PVL.words(self.lib, inf["it"]) if inf.get("it") else "", self.strip.words(r["shown"])):    # 4.334.0: and the set it comes from
             if t:
                 cv.addWidget(D.label(t, "muted"))
         if r["shown"].startswith("q:") and inf.get("it"):   # 4.37.0: the styles it uses; one this PC's styles lack, in red
@@ -400,9 +413,12 @@ class PartsPage(QWidget):
             if partrow.editing(self, one[2:]):               # QP-3: Edit in Word and Save Back are on the row
                 m.addAction("Let go of the copy in Word").triggered.connect(lambda: partrow.drop(self, one))
             m.addAction("Draw with Word").triggered.connect(lambda: partrow.draw(self, [one[2:]]))
-            m.addAction("Details: pages it fills, its own fonts...").triggered.connect(lambda: self.quick_details(one))
             m.addAction("Versions...").triggered.connect(lambda: partversions.versions(self, one[2:]))
             m.addAction("Create another version...").triggered.connect(lambda: partversions.another(self, one[2:]))
+        if all(i.startswith("q:") for i in ids):
+            if not one:
+                m.addAction("Draw with Word").triggered.connect(lambda: partrow.draw(self, [i[2:] for i in ids]))
+            PVL.menu(self, m, ids)
         if one:
             m.addAction("Name this version...").triggered.connect(lambda: self.label_version(one))
         add = m.addMenu("Add to set")
@@ -493,10 +509,6 @@ class PartsPage(QWidget):
         self.host.toast({"same": "The library has this version already: it is shown."}.get(st, f"{self.lib.base_of(it)} v{it.get('version')}: "
                         "it is the latest now, and every set that used this Quick Part has it. Versions... holds the earlier ones."))
         return nid
-
-    def quick_details(self, pid):
-        self.host.go("qpstd")
-        return self.host.qpstd_page.select(pid[2:])
 
     def remove(self, ids):
         used = [i for i in ids if PT.sets_of(self.lib, i)]

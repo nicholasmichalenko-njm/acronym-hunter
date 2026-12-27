@@ -32,7 +32,7 @@ def check(name, ok, info=""):
 check("seven roles ship, the five kept and two added", RA.PROFILES == ("Proposal Manager", "Production", "Author", "Reviewer",
       "Capture", "Graphic designer", "Admin"))
 check("Admin opens every page, even ones no other role has", all(RA.allowed("Admin", k) for k in RA.MENU))
-check("... and is not named among a tool's roles", "Admin" not in RA.roles_for("training") and RA.roles_for("training") == [RA.PM, "Production"])
+check("... and is named only for a tool no other role has (4.363.0)", "Admin" not in RA.roles_for("checks") and RA.roles_for("training") == ["Admin"])
 check("a Graphic designer opens Documents, Drafts and Graphics Review, not Shred, Acronyms, Redlining or the standards",
       all(RA.allowed(RA.DESIGNER, k) for k in ("library", "drafts", "graphicsreview", "deliverables"))
       and not any(RA.allowed(RA.DESIGNER, k) for k in ("assign", "acronyms", "redline", "prodstd", "techedit")))

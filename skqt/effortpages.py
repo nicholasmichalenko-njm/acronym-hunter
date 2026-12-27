@@ -20,9 +20,8 @@ def install(w):
     w.authors_page = AuthorsPage(w); w.pages["authors"] = w.authors_page
     from .notespage import NotesPage                       # 4.330.0 (NT-1): every note of the effort, the last tab
     w.notes_page = NotesPage(w); w.pages["notes"] = w.notes_page
-    from .namedtplpage import NamedTemplatesPage           # 4.28.2: the templates you name are the Template entry's first tab;
-    w.named_page = NamedTemplatesPage(w)                   # the ones the Effort Profiles make are the next ("From profiles")
-    w.pages.update({"tplprofiles": w.templates_page, "templates": w.named_page})
+    from .namedtplpage import NamedTemplatesPage           # 4.363.0 (B2): one page of templates, reached from Template Sets
+    w.named_page = w.pages["templates"] = NamedTemplatesPage(w)
     from .teamview import TeamCard                         # 4.28.2 (answer 12): Team defaults is on the Team page, not in Settings
     w.team_page.team_card = TeamCard(w); w.team_page.layout().insertWidget(w.team_page.layout().count() - 1, w.team_page.team_card)
     from .stylesheetpage import StyleSheetPage             # 4.229.0 (TE1): Technical Editing's Style sheet and Readability

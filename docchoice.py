@@ -7,6 +7,7 @@ rows(ws, tool, folder="") -> [Row], what the tool can read: the documents whose 
     rest, by name, each with its folder and version. In a program every document is suggested: its types are labels. folder
     (the effort's folder for drafts): a file there that Documents does not hold yet, or holds as an earlier version, comes
     after the suggested ones, as those tools listed it before.
+newest(ws, rows) -> the newest draft of each volume, the newest first (Check a Draft's list, Readability's first pick).
 words(row) -> the line: the name, then the folder and the version.
 of_path(ws, path), of_name(ws, file name) -> the document's id, or ""
 Row: id ("" for a file not on Documents), name, path, place, version, kinds, suggested
@@ -15,6 +16,7 @@ import collections
 import os
 
 import docfolders as F
+import draftof as DO
 import draftvols as DV
 import toollists as TL
 import typemarks as T
@@ -88,6 +90,26 @@ def rows(ws, tool, folder="", lib=None):
         out.append(Row(d["id"], d["name"], p, F.place_of(lib, d), v.get("label", ""), tuple(T.names(lib, d)), _suggested(lib, d, tool, p)))
     out += _loose(lib, folder, tool, {os.path.normcase(r.path) for r in out})
     return sorted(out, key=lambda r: (not r.suggested, r.name.casefold(), r.path))
+
+
+def newest(ws, got, lib=None):
+    """Of an effort's suggested rows, the newest draft of each volume, the newest first (4.363.0, LU-2). A draft whose volume was
+    never asked, or that is the whole response (where Draft of starts while there is no structure), stands for itself. A file not on Documents is no draft yet. In a program: every row."""
+    lib = lib or (DV._library(ws) if ws is not None else None)
+    if lib is None:
+        return []
+    if T.side(lib) == "program":
+        return [r for r in got if r.suggested]
+    best = {}
+    for r in got:
+        d = lib.doc(r.id) if r.suggested and r.id else None
+        if d is None:
+            continue
+        when = str((lib.latest(d) or {}).get("added") or "")
+        k = d["volume"] if d.get("volume") not in (None, "", DO.WHOLE) else r.id
+        if k not in best or when > best[k][0]:
+            best[k] = (when, r)
+    return [r for _w, r in sorted(best.values(), key=lambda x: x[0], reverse=True)]
 
 
 def words(r):

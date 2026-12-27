@@ -242,9 +242,8 @@ class MainWindow(QMainWindow):
         self.graphics_page = __import__("skqt.graphicspage", fromlist=["x"]).GraphicsPage(self)     # 4.25.5
         from .rulespage import RulesPage
         self.rules_page = RulesPage(self)              # 3.38.0: every production rule in one list
-        from .libscreen import PageLayoutPage, QuickPartsPage
+        from .libscreen import PageLayoutPage
         self.formatstd_page = PageLayoutPage(self)            # 4.28.0: Formatting and Layout on one screen
-        self.qpstd_page = QuickPartsPage(self)                # 3.50.0
         from .stylespage import StylesPage
         self.styles_page = StylesPage(self)                   # 3.94.0
         self.layoutstd_page = self.formatstd_page             # 4.28.0: one screen; the old name still reaches it
@@ -280,12 +279,11 @@ class MainWindow(QMainWindow):
                       "impact": self.impact_page, "deliverables": self.deliverables_page, "evalcrit": self.evalcrit_page, "sort": self.sort_page, "studio": self.studio_page, "applyword": self.applyword_page, "qa": self.qa_page, "keywords": self.keywords_page, "exportall": self.exportall_page,
                       "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "verify": self.verify_page,
                       "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
-                      "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
+                      "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "pagenums": __import__("skqt.pagenumspage", fromlist=["x"]).PageNumbersPage(self), "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
-                      "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
-                      "profiles": self.profiles_page, "templates": self.templates_page,
+                      "styles": self.styles_page, "designs": self.designs_page,
                       "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "graphicsreview": self.graphicsreview_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}
         if self.training_page is not None:
             self.pages["training"] = self.training_page
@@ -374,8 +372,8 @@ class MainWindow(QMainWindow):
             self.efforts_page.refresh()            # 3.34.1: a new effort shows in the list at once
         self.refresh_access() if getattr(self, "group_items", None) else None   # 4.52.0: an effort made or gone shows in the menu
 
-    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "tplsets", "setfmt", "pagenums", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
-                 "rules", "prodstd", "audit", "fixcopy", "applyword", "exportall", "training"}
+    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "tplsets", "setfmt", "pagenums", "globalstd", "refs", "formatstd", "styles", "layoutstd", "designs", "templates",
+                 "rules", "prodstd", "audit", "applyword", "exportall", "training"}
 
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
@@ -1039,7 +1037,22 @@ class MainWindow(QMainWindow):
             if ok is not False:
                 self.acrlist_page.show_view("submit")
             return ok
-        step = {"format": "fixcopy", "dashboard": "home", "setup": "setups", "structure": "setups", "layoutstd": "formatstd",
+        if step in ("fixcopy", "format"):            # 4.363.0 (LU-2): a window of Check a Draft, while Preview has it on
+            ok = self.go("audit")
+            if ok is not False:
+                self.audit_page.fixed_copy(modal=False)
+            return ok
+        if step in ("tplprofiles", "profiles"):      # 4.363.0 (B2): one page of templates; Effort Profiles is its window
+            ok = self.go("templates")
+            if ok is not False and step == "profiles":
+                self.named_page.effort_profiles(modal=False)
+            return ok
+        if step == "qpstd":                          # 4.363.0 (B1): one Quick Parts page
+            ok = self.go("designs")
+            if ok is not False:
+                self.designs_page.show_quick()
+            return ok
+        step = {"dashboard": "home", "setup": "setups", "structure": "setups", "layoutstd": "formatstd",
                 "read": "assign", "shredreq": "assign"}.get(step, step)   # 3.74.0: one Setup page; 3.9.0, 3.12.0, 3.30.0; 4.1.0: no Extract tab; 4.54.0: Quick shred is Shred
         if step in TABS and self.blocked(step) is not None:     # 3.16.0: a menu item opens on a tab the role has
             step = next((k for k in members(step)[1:] if self.blocked(k) is None), step)

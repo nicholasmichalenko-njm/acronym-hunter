@@ -44,8 +44,8 @@ check("Matrix has no tabs", "matrix" not in MW.TABS)
 w.go("matrix"); app.processEvents()
 check("the matrix is showing, with no tabs of its own (MP1: Shred's tabs, Matrix lit)", w.stack.currentWidget() is pg and w._tab_keys == ["assign", "matrix", "outline", "setups"]
       and w.page_tabs.currentIndex() == 1)
-check("the switch: By section, By requirement and Crosswalk, on the page with the design closed",
-      [b.text() for b in pg.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"] and all(b.isVisible() for b in pg.layout_btns.values())
+check("the switch: By Section, By Requirement, Crosswalk and Coverage (4.363.0), on the page with the design closed",
+      [b.text() for b in pg.layout_btns.values()] == ["By Section", "By Requirement", "Crosswalk", "Coverage"] and all(b.isVisible() for b in pg.layout_btns.values())
       and not pg.design_w.isVisible())
 check("it starts on the layout the design holds", pg.layout_btns[pg.d["layout"]].isChecked() and sum(b.isChecked() for b in pg.layout_btns.values()) == 1)
 start = pg.d["layout"]; other = "sentences" if start == "outline" else "outline"

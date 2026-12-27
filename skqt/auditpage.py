@@ -1,8 +1,9 @@
-"""Production > Audit (3.17.0): Word, Excel and PowerPoint files checked against every standard that applies to them
+"""Drafts > Check a Draft (3.17.0; a tab of Drafts since 4.363.0, LU-2): Word, Excel and PowerPoint files checked against every standard that applies to them
 (their volume in Production Standards: styles, fonts, tables, captions, the TOC, cross-references, pages, headers and
 footers, lists, terms, sheets, slides and graphics), with every finding listed and exported. Read only: each file is
-read once into memory; nothing is changed, no copy is made, and a file open on SharePoint is never touched. Fix a Copy
-makes the dated copy with fixes. Rules only (No AI; the optional text-size estimate inside pictures uses the OCR reader
+read once into memory; nothing is changed, no copy is made, and a file open on SharePoint is never touched. The list
+starts with the newest draft of each volume; Select a Document... adds any other. Make a Fixed Copy (prodfixpage, a
+window) shows only while Preview has it on. Rules only (No AI; the optional text-size estimate inside pictures uses the OCR reader
 on this PC). Nothing leaves the PC."""
 import os
 from PySide6.QtCore import Qt, QTimer
@@ -29,19 +30,19 @@ class AuditPage(QWidget):
         self._work, self._result, self._progress = None, None, ""
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        top = D.Card("Files to audit", "Each file is checked against its volume in Formatting: every rule that "
-                     "applies to it. Read only: nothing is changed and no copy is made. Fix a Copy makes a dated copy with "
-                     "fixes.", key=True,
-                     actions=[D.button("Add the Volumes folder", None, lambda: self.add_volumes(), "Every Word, Excel and PowerPoint file in the effort's Volumes folder"),
-                              D.button("Select a Document...", None, lambda: self.add_files(), "Any document on Documents"),
-                              D.button("Take out", "ghost", lambda: self.remove())])
+        top = D.Card("Files to Check", "The newest draft of each volume, and any file you add. Each is checked against its volume in "
+                     "Formatting: every rule that applies to it. Nothing is changed and no copy is made.", key=True,
+                     actions=[D.button("Select a Document...", None, lambda: self.add_files(), "Any document on Documents"),
+                              D.button("Take Out", "ghost", lambda: self.remove())])
         self.files = QListWidget(); self.files.setSelectionMode(QAbstractItemView.ExtendedSelection); self.files.setMaximumHeight(110)
         top.add(self.files)
         row = QHBoxLayout()
-        self.status = D.label("Select documents, then Audit.", "muted"); row.addWidget(self.status, 1)
-        self.export_btn = D.button("Export findings...", None, lambda: self.export(), "Every finding of every file, in one workbook")
-        self.run_btn = D.button("Audit", "primary", lambda: self.run(), "Check every listed file against its standards")
-        row.addWidget(self.export_btn); row.addWidget(self.run_btn)
+        self.status = D.label("Press Check when the list is right.", "muted"); row.addWidget(self.status, 1)
+        self.export_btn = D.button("Export Findings...", None, lambda: self.export(), "Every finding of every file, in one workbook")
+        self.run_btn = D.button("Check", "primary", lambda: self.run(), "Check every listed file against its standards")
+        self.fix_btn = D.button("Make a Fixed Copy", None, lambda: self.fixed_copy(), "A dated copy of the draft picked, with the fixes you choose; the draft stays as it is")
+        self.fix_window = None
+        row.addWidget(self.fix_btn); row.addWidget(self.export_btn); row.addWidget(self.run_btn)
         top.body.addLayout(row)
         v.addWidget(top); self.top_card = top
         split = self.split = QSplitter(Qt.Vertical)
@@ -71,7 +72,7 @@ class AuditPage(QWidget):
         self.group_f.currentIndexChanged.connect(lambda _i: self.show_findings()); frow.addWidget(self.group_f)
         frow.addStretch(1)
         det.body.addLayout(frow)
-        self.found = QTableWidget(0, 5); self.found.setHorizontalHeaderLabels(["Area", "Rule", "What", "Where", "Fix a Copy"])
+        self.found = QTableWidget(0, 5); self.found.setHorizontalHeaderLabels(["Area", "Rule", "What", "Where", "Fix"])
         self.found.verticalHeader().setVisible(False); self.found.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.found.setWordWrap(True)
         self.found.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -95,7 +96,9 @@ class AuditPage(QWidget):
         did = docpicker.fresh(self)
         if not did:
             return
-        p = next((r.path for r in docpicker.rows_for(self.host, "audit") if r.id == did), "")
+        p = next((r.path for r in docpicker.rows_for(self.host, "audit") if r.id == did and r.suggested), "")
+        if not p:
+            return                                           # 4.363.0 (LU-2): a customer's document does not go along
         self.files.clearSelection(); self.wanted = p
         if p:
             self.add_paths([p])
@@ -111,7 +114,7 @@ class AuditPage(QWidget):
                 self.files.clear(); self.results = {}; self.wanted = ""; self.fill()            # before keeps its own files
             self._new_for, self._new_seen, self._vols = ws, {}, set()
             if self.files.count():                           # files picked before this effort was opened: only they are checked
-                self._vols = set(self.drafts())
+                self._vols = {os.path.normcase(p) for p in self.drafts()}
         lib, n = ND.DV._library(ws), 0
         for i in range(self.files.count()):
             it = self.files.item(i)
@@ -126,14 +129,38 @@ class AuditPage(QWidget):
         for p in self.paths():
             ND.follow(ws, p, self._new_seen, lib)
 
+    def fixes_on(self):
+        import roleaccess as RA
+        return RA.preview_on(self.host.config_dir, "fixcopy")
+
+    def fixed_copy(self, modal=True):
+        """Make a Fixed Copy, in a window on the draft picked (4.363.0, LU-2). Off until it is proven: None, and nothing opens."""
+        if not self.fixes_on():
+            return None
+        fx, it = self.host.fixcopy_page, self.files.currentItem()
+        p = it.data(Qt.UserRole) if it is not None else self.shown_path()
+        if self.fix_window is None:
+            from PySide6.QtWidgets import QDialog
+            d = self.fix_window = QDialog(self); d.setWindowTitle("Make a Fixed Copy"); d.resize(1180, 800)
+            QVBoxLayout(d).addWidget(fx); d.layout().setContentsMargins(0, 0, 0, 0)
+        fx._took = docpicker.carried(self.host)              # the draft picked here is the one it opens on
+        fx.refresh()
+        if p:
+            at = next((i for i, x in enumerate(fx.draft_paths()) if os.path.normcase(x) == os.path.normcase(p)), -1)
+            fx.files.setCurrentRow(at) if at >= 0 else fx.add_file(p)
+        fx.show()
+        self.fix_window.show() if not modal or os.environ.get("AH_TEST") else self.fix_window.exec()
+        return self.fix_window
+
     def empty_state(self):
+        on = self.fixes_on()
+        self.fix_btn.setVisible(on); self.fix_btn.setEnabled(bool(self.files.count())); self.found.setColumnHidden(4, not on)
         self.run_btn.setEnabled(bool(self.files.count()) and not self.running())
         self.export_btn.setEnabled(bool(self.results))
         from .emptyview import blank                       # 4.309.0: no files, the sentence and its button; the lists after an audit
         none = not self.files.count() and not self.results
         blank(self, self.layout(), none, ("No files to check yet", "Each file is checked against its volume's rules. Nothing is changed.",
-                                          "Select a Document...", lambda: self.add_files(),
-                                          ("Add the Volumes folder", lambda: self.add_volumes(), "Every file in the effort's Volumes folder")),
+                                          "Select a Document...", lambda: self.add_files()),
               (self.top_card, self.split))
         self.split.setVisible(bool(self.results))
 
@@ -158,7 +185,7 @@ class AuditPage(QWidget):
         d = EF.folder(self.host.effort_path, "volumes", make=False)   # 4.52.0: looking makes no folder (a program has none)
         if quiet:                                            # 4.313.0 (G13): once each, and never a draft's earlier version
             fresh = getattr(self, "_vols", set())
-            paths = [p for p in self.drafts() if p not in fresh]; fresh.update(paths)
+            paths = [p for p in self.drafts() if os.path.normcase(p) not in fresh]; fresh.update(os.path.normcase(p) for p in paths)
         else:
             paths = [os.path.join(d, f) for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
         n = self.add_paths(paths)
@@ -167,8 +194,8 @@ class AuditPage(QWidget):
         return n
 
     def drafts(self):
-        """4.338.0 (AD-3): the documents Check a Draft starts with, whatever folder they are in (a program's, all of them)."""
-        return [r.path for r in docpicker.rows_for(self.host, "audit") if r.suggested]
+        """The newest draft of each volume, whatever folder it is in (4.363.0, LU-2); in a program, its documents."""
+        return [r.path for r in docpicker.newest(self.host, "audit")]
 
     def add_files(self, paths=None):
         if paths is None and self.host.ws is not None:
@@ -176,7 +203,7 @@ class AuditPage(QWidget):
             rows = [r for r in docpicker.rows_for(self.host, "audit") if os.path.normcase(r.path) not in have]
             return self.add_paths([r.path for r in docpicker.choose(self, "audit", rows=rows)])
         if paths is None:
-            paths, _ = QFileDialog.getOpenFileNames(self, "Files to audit", "", "Word, Excel and PowerPoint (*.docx *.docm *.xlsx *.xlsm *.pptx *.pptm)")
+            paths, _ = QFileDialog.getOpenFileNames(self, "Files to Check", "", "Word, Excel and PowerPoint (*.docx *.docm *.xlsx *.xlsm *.pptx *.pptm)")
         return self.add_paths(paths or [])
 
     def remove(self):
@@ -207,13 +234,13 @@ class AuditPage(QWidget):
         self._result, self._progress = None, ""
         rows = self.customer_rows()                          # 4.299.0 (BD-B): the customer's own format rules
         self._for = (self.host.ws, rows)                      # the effort this audit is for, should another be opened meanwhile
-        self.status.setText(f"Auditing {len(paths)} file{_pl(len(paths))}...")
+        self.status.setText(f"Checking {len(paths)} file{_pl(len(paths))}...")
         self.run_btn.setEnabled(False)
 
         def job():
             out = {}
             for k, p in enumerate(paths, 1):
-                self._progress = f"Auditing {k} of {len(paths)}: {os.path.basename(p)}"
+                self._progress = f"Checking {k} of {len(paths)}: {os.path.basename(p)}"
                 if p not in stds:
                     continue
                 try:
@@ -236,7 +263,7 @@ class AuditPage(QWidget):
 
     def tick(self):
         if self.running():
-            self.status.setText(self._progress or "Auditing...")
+            self.status.setText(self._progress or "Checking...")
             return None
         self.timer.stop()
         out = self._result or {}
@@ -246,7 +273,7 @@ class AuditPage(QWidget):
         self.host.finish_line.worked("audit")
         self.fill()
         total = sum(c.count() for _n, c in out.values())
-        self.status.setText(f"{len(out)} file{_pl(len(out))} audited: {total} finding{_pl(total)}. Nothing was changed.")
+        self.status.setText(f"{len(out)} file{_pl(len(out))} checked: {total} finding{_pl(total)}. Nothing was changed.")
         diag.activity("audit_done", n=len(out), rows=total)
         self.empty_state()
         return out
@@ -268,6 +295,8 @@ class AuditPage(QWidget):
         """4.302.0 (BD-C): the file the board opened, listed and in view."""
         self.add_paths([path])
         self.wanted = next((p for p in self.paths() if os.path.normcase(p) == os.path.normcase(path)), "")
+        if self.wanted:
+            self.files.setCurrentRow(self.paths().index(self.wanted))
         if self.wanted in getattr(self, "_rows", []):
             self.table.selectRow(self._rows.index(self.wanted))
         else:
@@ -347,10 +376,10 @@ class AuditPage(QWidget):
 
     def export(self, path=None):
         if not self.results:
-            self.status.setText("Audit first.")
+            self.status.setText("Press Check first.")
             return ""
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "Export the audit", self.host.out_path("audit"), "Excel (*.xlsx)")
+            path, _ = QFileDialog.getSaveFileName(self, "Export the Findings", self.host.out_path("audit"), "Excel (*.xlsx)")
             if not path:
                 return ""
         from openpyxl import Workbook
@@ -362,13 +391,14 @@ class AuditPage(QWidget):
             by = chk.by_area()
             ws.append([os.path.basename(p), prof, chk.count()] + [sum(by.get(a, {}).values()) for a in self.areas])
         ws2 = wb.create_sheet("Findings")
-        ws2.append(["File", "Volume", "Area", "Production rule", "Check", "What", "Where", "Fix a Copy"])
+        on = self.fixes_on()
+        ws2.append(["File", "Volume", "Area", "Production rule", "Check", "What", "Where"] + (["Fix"] if on else []))
         for p, (prof, chk) in self.results.items():
             for f in chk.findings:
                 ws2.append([os.path.basename(p), prof, PF.AREAS.get(f["area"], f["area"]), PF.rule_label(f["rule"]),
-                            f"{f['rule']} {PF.RULE_TEXT.get(f['rule'], '')}",
-                            f["what"], f["near"], PF.FIX[f["fix"]]["label"] if f["fix"] in PF.FIX else
-                            ("Update fields in Word" if f["fix"] == "word_update" else "Review by hand")])
+                            f"{f['rule']} {PF.RULE_TEXT.get(f['rule'], '')}", f["what"], f["near"]]
+                           + ([PF.FIX[f["fix"]]["label"] if f["fix"] in PF.FIX else
+                               ("Update fields in Word" if f["fix"] == "word_update" else "Review by hand")] if on else []))
         for w_ in (ws, ws2):
             for c in w_[1]:
                 c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
@@ -380,5 +410,5 @@ class AuditPage(QWidget):
         ws.column_dimensions["A"].width = 36
         wb.save(path)
         diag.activity("audit_exported", n=sum(c.count() for _n, c in self.results.values()))
-        self.host.toast("Audit exported")
+        self.host.toast("Findings exported")
         return path

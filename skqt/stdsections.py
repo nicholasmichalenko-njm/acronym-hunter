@@ -13,7 +13,7 @@ from .stdeditor import _set, enum, num
 
 
 def build_graphics(ed, v):
-    f, _c = ed.form(v, "Graphics", "What every figure must meet. Fix a Copy and Audit check every picture, chart and text "
+    f, _c = ed.form(v, "Graphics", "What every figure must meet. Check a Draft checks every picture, chart and text "
                     "box against these; a picture is never re-encoded, resized or moved. Blank fonts: the Graphic row of "
                     "the font rules, else the volume's body, table and caption fonts.")
     wide = lambda: (lambda e: (e.setMinimumWidth(320), e)[1])(QLineEdit())

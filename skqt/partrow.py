@@ -185,12 +185,12 @@ def drop(page, pid):
     page.host.toast("The copy in Word was let go. The part is as it was.")
 
 
-def draw(page, ids):
+def draw(page, ids, fn=None):
     """Word draws these parts' pictures in the background."""
     from . import qpjobs
 
     def done(_pics):
         page.lib.fresh(); page.fill_rows()
-    job = qpjobs.draw(page.cfg(), ids, after=done)
+    job = qpjobs.draw(page.cfg(), ids, after=done, fn=fn)
     page.host.status("Word is drawing the picture in the background." if job else qpjobs.why_not())
     return job

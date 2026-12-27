@@ -15,12 +15,12 @@ STUDIO = \
    "Read back: Read a file... reads a template or volume made from this volume's template and sets each section against "
    "its plan (page numbers, restart, chapter style, orientation, paper), the fields against the field recipes and "
    "Heading 7 against Heading 1's list. Word draws each section shows the first page of each section as Word lays it out.",
-   "A Customer form part is the customer's own form, kept as it is: name its file and the marking its pages carry. Fix a "
-   "Copy leaves it alone; the Submission Check finds its pages and checks its marking.",
+   "A Customer form part is the customer's own form, kept as it is: name its file and the marking its pages carry. No "
+   "fix touches it; the Submission Check finds its pages and checks its marking.",
    "Save the part asks where it goes: this effort, every effort of this effort type, or every effort, with how many "
    "efforts would follow it. An effort follows a shared plan until it changes its own.",
    "Field recipes opens Rules > Field recipes: your field codes, which the checks read."],
-  ["Nothing here is a second copy: change a style in Formatting Standards, a header in Layout, a pick in Effort Profiles."])
+  ["Nothing here is a second copy: change a style in Formatting Standards, a header in Layout, a pick in Template Sets > Other Templates > More > Effort Profiles."])
 
 FORMATSTD = \
 ("formatstd", "Templates", "Page Layout",
@@ -76,7 +76,7 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                "types, Capture, Ask a question, Combine or Split when they apply, and Take the suggestion. The page keeps that "
                "margin on Shred, so the bar never covers the text; the marks of what is decided sit in the left margin. "
                "N goes to the next piece not shredded."),
-    ("rules", "Fix a Copy's checks: graphics, Excel and PowerPoint, and the words Fix a Copy reports and fixes (they were in "
+    ("rules", "Check a Draft's checks: graphics, Excel and PowerPoint, and the words it reports (they were in "
               "Formatting)."),
     ("formatstd", "Allowed styles...: the styles a finished document may use and the styles the rules read."),
     ("formatstd", "Page Numbers (4.349.0): a button beside Page Layout. Pick a part of the volume, then how its pages count, the "
@@ -84,8 +84,8 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                   "and the contents change as you pick. Add a Part gives cost notes or an annex numbers of their own. Check a "
                   "Draft lists what each section should read and reads, and why; Fix Page Numbers in a Copy puts it right and "
                   "leaves the draft as it was."),
-    ("profiles", "Content map, fields and font rules...: every font rule, the content map and the fields, for the picked "
-                 "profile in its effort type."),
+    ("templates", "Content map, fields and font rules...: every font rule, the content map and the fields, for the picked "
+                  "profile in its effort type."),
     ("setups", "Bring in an outline... (3.73.0): drop or pick the team's outline Excel. What's in your workbook lists each "
                "kind of text found in each column, as it looks (red text, black italic); say what each one is. Cells, piece "
                "by piece shows a column's cells marked; click a piece to change it. The preview shows the setup as it will "
@@ -155,7 +155,7 @@ DESIGNS = \
    "Drag rows onto a part set on the left. A set holds one version of each part."],
   ["Setups already made keep the copy of the page they used.",
    "A table's sample row repeats once per entry when Setup fills it (an Acronyms table: term, meaning).",
-   "A Quick Part's picture, fonts and the pages it fills are on the Quick Parts tab (right-click: Details on the Quick Parts tab)."])
+   "A Quick Part's picture, fonts and the pages it fills are on its row: right-click for Every Value..., Pages It Fills... and Draw with Word. The list above narrows to one of your categories."])
 
 # 3.94.0: the Styles library
 STYLES = ("styles", "Templates", "Styles", "Every style you keep, one row each, with a preview and the sets it is in.",
@@ -184,7 +184,7 @@ PATH = ("path", "Getting started", "The effort's path",
   ["Nothing is locked: open any step in any order. A job is complete when every line of its list is done."])
 
 TEAM = ("team", "Team", "Team",
-  "The team's own tools on one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Global "
+  "The team's own tools on one page of tiles: Standards, Template Studio, Rules, Check a Draft and Global "
   "Lists, shown to the roles that use them.",
   "When you change what every effort is built from, or check a draft against it.",
   ["Click a tile to open the tool. Its own tabs are under its title, as before."],
@@ -382,7 +382,7 @@ READABILITY = ("readability", "Technical Editing", "Readability",
 
 TRAINING = ("training", "Tools", "Training library",
   "Settings > Training library. Every picture line that will teach the reader, from every effort on this PC whose "
-  "sensitivity is set and at most CUI, and from files not in an effort. For Production and the proposal manager.",
+  "sensitivity is set and at most CUI, and from files not in an effort. It shows for a role once Settings > Each role's tools has it ticked, and for Admin.",
   "When you have time to make the reader better, or before you send what this PC taught to the person who trains it.",
   ["Pick a row to Fix the text or Remove it. Taught yet says Sent, In the trainer or Not yet.",
    "Start a session: tick efforts, add files (from any folder, an older proposal too), or both. Say once how sensitive "

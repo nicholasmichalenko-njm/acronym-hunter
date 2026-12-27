@@ -1,7 +1,7 @@
 """The Word template line of a template set (4.335.0, TS-4 of claude/stationkeeper-template-sets-direction.md): on the
 bar over Styles, Formatting and Quick Parts, whether the set's Word template is made and still what the set says, and
 one button that makes it. An effort's or program's set makes one for each volume, into the effort's setup folder; a
-Global set makes one, into the output folder. Other Templates opens the lists the menu had (Templates, From Profiles,
+Global set makes one, into the output folder. Other Templates opens the page of the rest (Templates, with
 Effort Profiles). Rules only (No AI); nothing leaves the PC."""
 import html
 import os

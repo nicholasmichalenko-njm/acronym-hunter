@@ -131,6 +131,8 @@ check("Documents: Make a Word File from a PDF and Full Text are links under the 
       and LT.FULL in lib.foot.text() and ran == ["redline", "fulltext"] and not lib.bar.more_menu.actions(), (lib.foot.text(), ran))
 acts = [a.text() for a in w.assign_page.focus_more.menu().actions() if a.isVisible()]
 check("Shred > More: neither Themes nor Shred Accuracy (4.355.0, LU-5: out of sight)", not {"Themes", "Shred Accuracy"} & set(acts), acts)
+import roleaccess as _RA
+_RA.set_tools(cfg, _RA.PM, _RA.tools_of(_RA.PM) | {"training"})        # 4.363.0: only for the role it is ticked for
 w.go("settings"); pump()
 check("Settings: Training Library", w.settings_page.train_btn.text() == "Training library..." and w.settings_page.train_btn.isVisibleTo(w.settings_page.tr))
 import roleaccess as RA
