@@ -181,11 +181,16 @@ class Look:
                 strike = any(_ON(x) for x in s)
         return color, strike
 
-    def how(self, p, r):
+    def raw(self, p, r):
+        """(the run's color or None, struck or not), from its own format, else its styles'."""
         rpr = r.find(W + "rPr")
         color, strike = self._of(rpr, None, None)
         for sid in (_val(rpr, "rStyle"), _val(p.find(W + "pPr"), "pStyle")):
             if sid:
                 c, s = self._style(sid)
                 color, strike = (c if color is None else color), (s if strike is None else strike)
+        return color, bool(strike)
+
+    def how(self, p, r):
+        color, strike = self.raw(p, r)
         return " and ".join(w for w, on in (("red", is_red(color)), ("struck", strike)) if on)
