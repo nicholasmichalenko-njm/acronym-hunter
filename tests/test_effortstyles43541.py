@@ -20,7 +20,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("ok  " if ok else "FAIL", name, "" if ok else info)
 
 
-cfg = os.path.join(tmp, "Stationkeeper Data", "config"); os.makedirs(cfg)
+cfg = os.path.join(tmp, "Stationkeeper Data", "config"); os.makedirs(cfg, exist_ok=True)
 A.CONFIG_DIR = cfg
 LIST = os.path.join(tmp, "Kestrel", "Kestrel_Effort_List.xlsx"); os.makedirs(os.path.dirname(LIST))
 CAP = os.path.join(tmp, "Kestrel", "Captures"); os.makedirs(CAP)
