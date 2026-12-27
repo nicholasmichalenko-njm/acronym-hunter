@@ -327,10 +327,7 @@ class LibraryPage(QWidget):
         q = self.search.text().strip()
         self.found = {}
         if q:
-            more = {}                                     # 4.356.0 (E24): a scan's words as Shred shows them
-            for it in (self.host.review.M.items if getattr(self.host, "review", None) is not None else ()):
-                more.setdefault(it.get("file", ""), []).append(it.get("text", ""))
-            res = lib.search(q, docs, more=more)
+            res = lib.search(q, docs, more=__import__("skqt.docgroups", fromlist=["x"]).shred_words(self.host))   # 4.356.0 (E24)
             self.found = {d["id"]: hits for d, hits in res}
             docs = [d for d, _h in res]
         return docs

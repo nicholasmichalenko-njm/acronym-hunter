@@ -160,3 +160,11 @@ def ask_package(page, made, package=None):
     if package == DP.ISSUED:
         return 0
     return set_package(page, package, [d["id"] for d in docs])
+
+
+def shred_words(host):
+    """4.356.0 (E24): {file: its words as Shred shows them}, so the search finds a scan by what a person reads there."""
+    more = {}
+    for it in (host.review.M.items if getattr(host, "review", None) is not None else ()):
+        more.setdefault(it.get("file", ""), []).append(it.get("text", ""))
+    return more
