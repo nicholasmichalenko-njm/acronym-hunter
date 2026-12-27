@@ -20,8 +20,9 @@ GRAPHICS REVIEW (4.191.0, GR1)
   - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
     resolves a thread, in Stationkeeper.
   - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
-    closes the picture for you only; Undo Decision is in the file's three-dot menu. The Decision List shows one row
-    per person.
+    closes the picture for you only; Undo Decision is in the file's three-dot menu. After you decide you can still
+    reply in a thread, and your decision stands (4.356.0); new marks need Undo Decision. The Decision List shows one row
+    per person. A decision taken back stays back when an older Review Pack is opened.
   - New versions come from the designer, in Stationkeeper. Earlier versions are locked; look back at them in the
     version dropdown.
     Revert, Replace a file and Delete are in the file's menu.
@@ -6121,6 +6122,20 @@ SUGGEST MEANINGS (4.351.0)
     not matched by first letters. A file that could not be read is named at the top.
   - The lines on Decide that added every term with one database or customer meaning moved into this list. The Acronym Finder
     keeps them.
+
+WHAT THE CHECKS AND SHRED NOW DO (4.356.0, with Stationkeeper Macros 1.71.0)
+  - Shred suggests a mark for the items of a list and for Section M's weighing. A step that says how to submit is not made
+    a section of the outline.
+  - Deliverables offers every volume the customer names, and leaves out an attachment that a sentence only refers to.
+  - Acronyms reads terms such as Isp, Ka-band, IPv6 and TT-C. The meaning a draft gives a term, spelled out or in its own
+    acronym table, is offered on Decide.
+  - Submission Check says how much time is left before the due time. 11 x 17 foldouts are named and are not faults.
+  - Setup takes a team's outline workbook that has a Volume column.
+  - Copy Review leaves the lines of the cover and the data legend alone.
+  - A Graphics Review card shows the name of the file it holds; point at its version to see when the file's own number
+    differs.
+  - The dated copies of the matrix in Matrix history are not added to Documents.
+  - The copy Strip Setup makes does not say where the template is kept.
 
 SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.1)
   - Make the Setup puts a hidden tag on each heading that says which section of our outline it is. Submission Check finds a
