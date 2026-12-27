@@ -327,16 +327,20 @@ class WallPage(QWidget):
             return "No drafts yet: add each volume's Word file on Documents, with the type Draft."
         n, m = len(got["read"]), got["facts"]
         what = f"{n} draft{_pl(n)} and {m} fact{_pl(m)} checked."
+        lead = ""
         if sure or look:
             parts = [f"{sure} place{_pl(sure)} disagree{'s' if sure == 1 else ''} with the wall"] if sure else []
             parts += [f"{look} place{_pl(look)} to look at"] if look else []
             line = ", and ".join(parts) + ". " + what
         else:
-            line = ("Every draft agrees: " if n and m else "") + what
+            agree = "Every draft agrees: "
+            if got["unread"]:                             # 4.356.0 (D73): the draft not read leads, and only the ones read agree
+                lead, agree = "Could not read: " + ", ".join(got["unread"]) + ". ", f"The {n} draft{_pl(n)} read agree{'s' if n == 1 else ''}: "
+            line = lead + (agree if n and m else "") + what
         if got["absent"] and n:
             more = len(got["absent"]) - 3
             line += " In no draft: " + ", ".join(got["absent"][:3]) + (f" and {more} more" if more > 0 else "") + "."
-        if got["unread"]:
+        if got["unread"] and not lead:
             line += " Could not read: " + ", ".join(got["unread"]) + "."
         return line
 
