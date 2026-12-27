@@ -658,7 +658,7 @@ def _only_pdf(w, A, a1, a2, B, b1, b2, loose, prose):
 def _same(w, A, a1, a2, B, b1, b2):
     """A difference that is only a number Word made, or a note's number set against the word."""
     mine, theirs = "".join(A[a1:a2]), "".join(B[b1:b2])
-    if w.paras[w.para[b1]]["note"] and mine.startswith(theirs) and mine[len(theirs):].isdigit():
+    if b1 < len(B) and w.paras[w.para[b1]]["note"] and mine.startswith(theirs) and mine[len(theirs):].isdigit():
         return True
     at = w.start.get(b1)
     return at is not None and w.paras[at]["numbered"] and mine.endswith(theirs) and bool(re.fullmatch(r"\d+|[a-z]|[ivxl]+", mine[:len(mine) - len(theirs)]))

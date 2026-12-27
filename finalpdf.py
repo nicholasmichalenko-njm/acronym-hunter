@@ -215,7 +215,7 @@ def lines(docx, pdf, line, marking="", words=True):
     cs = a["comments"]
     who = [f"page {c['page']}" + (f", {c['author']}" if c["author"] else "") for c in cs]
     add(COMMENTS, FC.FAIL if cs else FC.PASS, f"{len(cs)} comment{'' if len(cs) == 1 else 's'} left in: " + "; ".join(who[:8]) + (f" and {len(who) - 8} more" if len(who) > 8 else "") + "."
-        if cs else "No comment is left in the PDF.", [{"page": c["page"], "rects": [c["rect"]], "say": f"A comment is left in{', by ' + c['author'] if c['author'] else ''}: {c['note']}".rstrip(": ") } for c in cs])
+        if cs else "No comment is left in the PDF.", [{"page": c["page"], "rects": [c["rect"]], "say": f"A comment is left in{', by ' + c['author'] if c['author'] else ''}" + (f": {c['note']}" if c["note"] else "")} for c in cs])
     b = a["blank"]
     add(BLANK, FC.FAIL if b else FC.PASS, (f"Page {b[0]} is blank." if len(b) == 1 else f"{len(b)} pages are blank: {_list(b)}.") if b else "No page is blank.",
         [{"page": n, "say": f"Page {n} is blank."} for n in b])

@@ -271,7 +271,19 @@ check("a sentence taken out of Word beside a picture is named, not taken for wor
 src3 = [list(p) for p in src]; src3[4][at + 1] = "Pad   Crew   Lead"
 rows = report(os.path.join(tmp, "cut.docx"), marked(os.path.join(tmp, "labels.pdf"), src3))
 check("... and the short words inside a picture still raise nothing", not bad(rows), said(rows))
+last = [list(p) for p in sheets]
+at = next(i for i, x in enumerate(last[-1]) if i > 3 and not x.strip())
+last[-1][at] = "Nobody approved this closing sentence before the volume was printed today."
+rows = report(docx, marked(os.path.join(tmp, "after.pdf"), last))
+check("words after the Word file's last word are named on their page", "Different words in 1 place: page 12." in said(rows), said(rows))
+asks = marked(os.path.join(tmp, "asks.pdf"), comment=5)
+import finalpdf as FP
 import pdfcomments as PCM
+real = PCM.read
+PCM.read = lambda p: [dict(c, note="Please confirm:") for c in real(p)]
+got = [q for x in report(docx, asks) if x["check"] == FP.COMMENTS for q in x.get("places") or ()]
+PCM.read = real
+check("a comment is said in its own words, a colon at its end too", got and got[0]["say"].endswith(": Please confirm:"), got)
 keep = PCM.read
 PCM.read = lambda p: 1 / 0
 try:
