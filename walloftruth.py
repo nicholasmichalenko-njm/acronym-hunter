@@ -370,7 +370,8 @@ def old_uses(t, text):
     out += [{"found": x, "problem": _last_says(x, w, t), "n": 1, "look": True} for x, w in last]
     if olds:
         near = [p for ph in t.get("context", []) for p in _near_places(text, ph)]
-        hits = {p[3]: p for p in near if p[1] in olds}
+        year = re.fullmatch(r"(?:19|20)\d\d", want)     # as _near_numbers: a year or a reference (Section 4) is no old value
+        hits = {p[3]: p for p in near if p[1] in olds and (year or not _aside(text, p[2], p[3]))}
         if hits:
             both = any(p[1] == want for p in near)
             w = min(hits.values())[2]

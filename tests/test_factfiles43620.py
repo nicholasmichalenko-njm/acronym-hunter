@@ -166,6 +166,10 @@ def stop():
 part = FF.read(files, drafts, stop=stop)
 check("Stop ends the reading and keeps what was read", part["stopped"] and len(part["files"]) < len(files), (part["stopped"], len(part["files"])))
 check("nothing on Documents but the draft: nothing to read", FF.wanted([], [("V", word("plain.docx", "Text."))]) == 0 and FF.wanted(files, drafts) > 0)
+t = {"id": "x", "label": "Staff", "value": "9", "kind": "Number", "context": ["staff"], "old": [{"value": "4"}]}
+check("a reference with the old number is not the old number", WT.old_uses(t, "Section 4: staff roster") == [] and len(WT.old_uses(t, "We have 4 staff.")) == 1)
+long = "\u00df" * 400 + " the old name Dana Whitfield stands here"
+check("the words shown hold what was found, whatever letters come before", "Dana Whitfield" in FF._around(long + " x" * 300, "Dana Whitfield"))
 n = sum(checks)
 print(f"FACTS IN OTHER FILES {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

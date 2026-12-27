@@ -113,6 +113,9 @@ rec = wall(); WT.add(rec, "Sites", "4", "Number", ["sites"])
 one = lambda text: [(x["found"], bool(x.get("look"))) for x in WT.check(rec, [("Volume I", draft(text))], pictures={})]
 check("the right number spelled out agrees", one("Our four ground sites are ready.") == [])
 check("a spelled-out number that counts something else is no disagreement", one("Two teams visit our sites.") == [] and one("At one of the sites, two crews work.") == [])
+import numwords as NW
+check("fifteen hundred is 1500", [x[2] for x in NW.spelled("We trained fifteen hundred people.")] == ["1500"])
+check("a word ending in -oes counts with its singular", FP._single("heroes") == "hero" and FP._single("shoes") == "shoe")
 n = sum(checks)
 print(f"FACT PAIRS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

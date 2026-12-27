@@ -145,6 +145,11 @@ pg.check(); settle(pg, 20)
 check("checked again while it reads: the first reading ends, the second is the one shown", one is not None and pg.finds.worker is None and not pg.finds.more["stopped"] and "Stopped" not in pg.summary.text() and pg.finds.files.rowCount() == 1, pg.summary.text())
 FF._file = slow
 pg.check(); app.processEvents()
+ours, FF.ours = FF.ours, lambda ws, drafts: []
+pg.check(); settle(pg, 20)
+check("checked again with no other file left: the first reading's rows do not come back", not pg.finds.busy() and pg.finds.files.rowCount() == 0 and not pg.finds.more["files"], pg.finds.more)
+FF.ours = ours
+pg.check(); app.processEvents()
 w.close_effort(); t0 = time.time()
 while pg.finds.worker is not None and time.time() - t0 < 10:
     app.processEvents(); time.sleep(0.01)

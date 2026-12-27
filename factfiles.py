@@ -168,7 +168,8 @@ def _around(text, words, most=300):
     """The sentence, or the part of a long one round the words."""
     if len(text) <= most:
         return text
-    i = max(0, text.casefold().find(words.casefold()) - most // 2)
+    m = re.search(re.escape(words), text, re.I)
+    i = max(0, (m.start() if m else 0) - most // 2)
     return ("..." if i else "") + text[i:i + most].strip() + ("..." if i + most < len(text) else "")
 
 

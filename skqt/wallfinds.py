@@ -72,6 +72,7 @@ class Finds(QObject):
         t = self.files = QTableWidget(0, 5); t.setHorizontalHeaderLabels(["File", "Old name or value", "Now", "Places", "Where"])
         t.verticalHeader().setVisible(False); t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.setWordWrap(True); t.setMinimumHeight(160)
+        D.head_like(t, (3,), Qt.AlignCenter)
         for c, wide in enumerate((220, 170, 170, 70)):
             t.setColumnWidth(c, wide)
         t.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
@@ -190,13 +191,17 @@ class Finds(QObject):
         ws, r = self.host.ws, self.page.rec()
         if ws is None or r is None:
             return False
+        if self.worker is not None:                      # checked again meanwhile: the reading under way ends, and this one follows
+            self.worker.stop_asked = True
         files = FF.ours(ws, drafts)
         if not FF.wanted(files, drafts):
+            self.root, self._next = "", None              # nothing to read now: what an earlier reading brings is not kept
+            if self.panel.state == "running":
+                self.panel.stopped("Stopped")
+            self.panel.dismiss()
             self.more = dict(NOTHING, rows=[], look=[])
             return False
         self.root = ws.root
-        if self.worker is not None:                      # checked again meanwhile: the reading under way ends, and this one follows
-            self.worker.stop_asked = True
         self._next = (files, drafts, {k: r.data.get(k) or [] for k in ("truths", "truth_ignored")})
         self.panel.start("Reading our other files and pictures", "Waiting for the reading under way to end" if self._others() else "")
         self._go()

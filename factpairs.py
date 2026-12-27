@@ -48,7 +48,7 @@ def _single(w):
         return low
     if low.endswith("ies") and len(low) > 4:
         return low[:-3] + "y"
-    return low[:-2] if low.endswith(("sses", "xes", "ches", "shes")) else low[:-1]
+    return low[:-2] if low.endswith(("sses", "xes", "ches", "shes", "oes")) and low != "shoes" else low[:-1]
 
 
 def _counted(rest, n):
