@@ -11,6 +11,7 @@ Stop; what was read before a Stop is kept. An effort that closes meanwhile keeps
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import copy
 import gc
+import re
 import types
 
 from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal, Slot
@@ -26,6 +27,7 @@ from . import progress as PR
 from .closing import Reads
 
 SHOWN = 20                                               # pairs drawn at a time; answering one brings the next
+_AT = re.compile(r"\((\d+) of \d+\)$")
 NOTHING = {"files": [], "pics": {}, "pictures": 0, "unread": [], "stopped": False}
 
 
@@ -221,7 +223,8 @@ class Finds(QObject):
         A.CANCEL.clear()                                  # a Stop pressed on an earlier read is not meant for this one
         w = self.worker = _Read(files, drafts, data)
         w.root = self.root
-        self.total, self.at = len(files) + sum(1 for _v, p in drafts if FF._has_figures(p)), 0
+        self.total, self.at, self.seen = FF.wanted(files, drafts), 0, 0
+        self.first = self.total - len(files)              # the drafts with pictures, read first
         w.said.connect(self._said)
         w.finished.connect(self._done)                    # bound methods of a QObject: they run on the window's thread
         gc.collect(); gc.disable()                        # as bgwork: no cycle collection on a worker thread (window objects)
@@ -232,9 +235,12 @@ class Finds(QObject):
     @Slot(str)
     def _said(self, text):
         if self.worker is not None and self._next is None:
-            if text != self.panel.detail.text() and ": " not in text:
-                self.at += 1
-            self.panel.step(min(0.98, max(0, self.at - 1) / max(1, self.total)), text)
+            m = _AT.search(text)
+            if m:                                        # a file: "Org chart (2 of 5)"; the drafts' pictures came before
+                self.at = self.first + int(m.group(1)) - 1
+            elif text.startswith("Pictures in "):
+                self.seen += 1; self.at = min(self.first, self.seen) - 1
+            self.panel.step(min(0.98, self.at / max(1, self.total)), text)
 
     def stop(self):
         if self._next is None and self.worker is not None:
