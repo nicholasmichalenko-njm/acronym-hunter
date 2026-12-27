@@ -62,7 +62,7 @@ class Reviews:
         self.i = ids.index(at) if at in ids else len(ids) - 1
         self.look_only = self.i < len(ids) - 1
         self.version = self.versions[self.i]
-        self._docs, self._undo = {}, []
+        self._docs, self._undo, self._places = {}, [], {}
         self.doc = self._doc(self.version)
         self.texts = [q.text() for q in self.doc.paras]
         self.finder = PL.Finder(self.texts)
@@ -103,6 +103,12 @@ class Reviews:
         return next((x for x in self.rows() if x["id"] == cid), None)
 
     def _place(self, c):
+        """Where a comment's words are in this draft, looked for once: neither changes while the draft is open."""
+        if c["id"] not in self._places:
+            self._places[c["id"]] = self._find(c)
+        return self._places[c["id"]]
+
+    def _find(self, c):
         at = self.finder.place(c)
         if at and c["kind"] == "Strike" and c.get("pdf") and len(at) == 1:      # a word crossed out on a PDF takes its space along
             n, s, e = at[0]
@@ -298,7 +304,7 @@ class Reviews:
         have = {}
         for c in self._mine():
             have.setdefault(_key(c), []).append(c["id"])
-        stage = (self.rec.stage() or {}).get("name") or "Review"
+        stage = (self.rec.stage() or {}).get("name") or ""
         new, old = [], []
         for x in got["items"]:
             k = _key(x)

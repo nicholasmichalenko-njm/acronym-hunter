@@ -93,6 +93,21 @@ check("the copies are kept with the effort, the reviewers' files as they were", 
       and before == {x: sha(os.path.join(loose, x)) for x in os.listdir(loose)}, os.listdir(pg.kept_in()))
 pg.add_copies([PDF1]); app.processEvents()
 check("the same copy again adds nothing", "already on this list" in pg.say.text() and pg.reviews.counts()["all"] == 21, pg.say.text())
+from effortrec import Record
+real_save, undos = Record.save, len(pg.reviews._undo)
+
+
+def refuse(self, *a, **k):
+    raise OSError(28, "full")
+
+
+Record.save = refuse
+try:
+    pg.add_copies([LATE]); app.processEvents()
+finally:
+    Record.save = real_save
+check("a copy whose comments could not be saved adds nothing, and Undo has nothing of it", "nothing of it was added" in pg.say.text() and pg.reviews.counts()["all"] == 21
+      and len(pg.reviews.copies()) == 2 and len(pg.reviews._undo) == undos, (pg.say.text(), pg.reviews.counts()))
 pg.add_copies([LATE]); app.processEvents()
 check("a late Word copy joins the same list", pg.reviews.counts()["all"] == 23 and "2 comments from Tom Alvarez added." in pg.say.text(), (pg.reviews.counts(), pg.say.text()))
 marcus, rita, tom = row("Marcus Reyes", "shall be"), row("Rita Okafor", "shall be"), row("Tom Alvarez", "shall be")

@@ -388,6 +388,7 @@ class MarkupsPage(QWidget):
         import sensitivity as S
         from . import offthread as OT
         r, name = self.reviews, os.path.basename(path)
+        undo = len(r._undo)
         try:
             if r.had(path) is not None:
                 return r.add_copy(path)
@@ -407,23 +408,30 @@ class MarkupsPage(QWidget):
             raise _No(str(e) + (f" It looks like a copy of {other}: choose that draft, then add it there." if other else "")) from e
         except (OSError, KeyError, SyntaxError) as e:
             diag.swallowed()
+            r._fresh(); del r._undo[undo:]                     # a save that was refused leaves nothing half added
             raise _No(f"{name} could not be read or copied into the effort, so nothing of it was added. Close it if it is open, then try again.") from e
 
     def _other(self, path):
         """The name of another draft of the effort that a copy is a copy of, or ""."""
         import reviewplace as PL
         import reviewread as RD
-        for d in self.rows:
-            if d["id"] == self.reviews.doc_id:
-                continue
+        from . import offthread as OT
+        others = [d for d in self.rows if d["id"] != self.reviews.doc_id]
+
+        def work():
             try:
                 texts = RD.read(path, copies=self.reviews.pages)["texts"]
-                o = RL.Reviews(self._record(), d["id"], d["name"], d["versions"])
-                if PL.alike(o.texts, texts) >= RL.LIKE:
-                    return d["name"]
-            except (ValueError, KeyError, OSError, SyntaxError, AttributeError):
+            except (ValueError, KeyError, OSError, SyntaxError):
                 diag.swallowed()
-        return ""
+                return ""
+            for d in others:
+                try:
+                    if PL.alike(RL.Reviews(self._record(), d["id"], d["name"], d["versions"]).texts, texts) >= RL.LIKE:
+                        return d["name"]
+                except (ValueError, KeyError, OSError, SyntaxError, AttributeError):
+                    diag.swallowed()
+            return ""
+        return OT.run(self.host, "Looking for the draft it is a copy of", os.path.basename(path), work) if others else ""
 
     def _keep(self, path):
         """A reviewer's file copied into the effort as it came; one already there is used as it is."""
