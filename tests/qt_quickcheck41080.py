@@ -81,7 +81,7 @@ from skqt import quickview as QV
 fp = w.finalcheck_page
 vols = lambda: [v["docx"] for v in fp.volumes()]                       # noqa: E731
 secs = lambda reps: {x["section"] for r in reps for x in r["lines"]}    # noqa: E731
-ONE = {"Page limits", "Format rules", "Structure", "Leftovers", "Markings", "Files"}
+ONE = {"Page limits", "Format rules", "Structure", "PDF against Word", "Leftovers", "Markings", "Files"}
 
 # ---- the tool
 check("Quick tools' Submission Check is a tool on a file: choose the Word file, then it is checked",
