@@ -38,11 +38,12 @@ class _Row(QStyledItemDelegate):
             body = (f"<span style='color:{t['muted']}'>On: {esc(was)}</span><br>" if was.strip() else "") + esc(m["note"])
         acts = "" if m["kind"] == "Strike" or m.get("lost") else f"<a href='edit' style='color:{link};text-decoration:none'>Edit</a> &nbsp;&nbsp; "
         acts += f"<a href='off' style='color:{link};text-decoration:none'>Take It Off</a>"
+        acts = "" if m.get("kept") else "<br>" + acts                # an older version is only looked at
         lost = f"<br><span style='color:{t['warn']}'>Not placed: its words are not in this copy</span>" if m.get("lost") else ""
         by = f", {html.escape(m['author'])}" if m.get("author") and m.get("other") else ""
         d = QTextDocument(); d.setDefaultFont(self.parent().font()); d.setDocumentMargin(8)
         d.setHtml(f"<div style='color:{t['text']}'><b>{NAME[m['kind']]}</b> <span style='color:{t['muted']}'>{html.escape(m['place'])}{by}</span>"
-                  f"<br>{body}{lost}<br>{acts}</div>")
+                  f"<br>{body}{lost}{acts}</div>")
         d.setTextWidth(wide)
         return d
 
@@ -121,7 +122,7 @@ class MarkList(QFrame):
         if m and not m.get("lost"):
             self.went.emit(m["id"])
 
-    def fill(self, work, me=""):
+    def fill(self, work, me="", kept=False):
         keep = self.current()
         rows = [{"id": str(r[RB.ID]), "kind": r[RB.MARK], "place": str(r[RB.PLACE] or ""), "words": str(r[RB.THEIRS] or ""), "new": str(r[RB.OURS] or ""),
                  "note": str(r[RB.ASKED] or ""), "author": str(r[RB.BY] or ""), "lost": True} for r in work.unplaced]
@@ -129,7 +130,7 @@ class MarkList(QFrame):
         self.list.blockSignals(True)
         self.list.clear()
         for m in rows:
-            m["other"] = bool(me) and m["author"] != me
+            m["other"], m["kept"] = bool(me) and m["author"] != me, kept
             it = QListWidgetItem(); it.setData(Qt.UserRole, m)
             it.setData(Qt.AccessibleTextRole, f"{NAME[m['kind']]}, {m['place']}: {_cut(m['words'])} {_cut(m['new'] or m['note'])}")
             self.list.addItem(it)

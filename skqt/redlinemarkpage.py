@@ -8,7 +8,7 @@ page (redlineview; an Excel file's sheets, redlinesheetview) with the small bar 
 
 A document is prepared when it is chosen, never before (his rule that nothing runs by itself). Each redline is saved in
 the Effort Redlines workbook as it is made (redlinework). Rules only (No AI); nothing leaves the PC."""
-import datetime, os
+import datetime, html, os
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QComboBox, QHBoxLayout, QMenu, QWidget
@@ -19,6 +19,7 @@ import redlinework as RK
 from counted import s as _pl
 from . import design as D, redlineink as INK
 from .redlinebar import MarkBar
+from .redlinecome import ComparePane
 from .redlinelist import MarkList
 from .redlinepage import PreparePage, _open, folder
 from .redlinesheetview import SheetView
@@ -37,18 +38,22 @@ class RedlinePage(PreparePage):
     def __init__(self, host):
         super().__init__(host)
         self.doc_id, self.work, self._keeper, self.last, self._sync = "", None, None, None, False
+        self.came, self._pair = None, (0, 0)
         self.pick_doc = QComboBox(); self.pick_doc.setMinimumWidth(260); self.pick_doc.setMaximumWidth(420)
         self.pick_doc.setAccessibleName("The document to redline")
         self.pick_doc.activated.connect(self._picked_doc)
         self.top.insertWidget(0, self.pick_doc)
+        self.pick_ver = QComboBox(); self.pick_ver.setAccessibleName("The version of its redlines"); self.pick_ver.hide()
+        self.pick_ver.activated.connect(lambda i: self.open_doc(self.doc_id, version=self.pick_ver.itemData(i)))
+        self.top.insertWidget(1, self.pick_ver)
         self.say.setTextInteractionFlags(Qt.TextBrowserInteraction); self.say.setOpenExternalLinks(False)
         self.say.linkActivated.connect(self._link)
         self.b_undo = self.bar.add("Undo", lambda: self.undo(), "Puts the last redline back as it was")
         self.b_export = self.bar.primary("Export to Word", None, "")
         self.menu = QMenu(self.b_export); self.menu.setToolTipsVisible(True); self.b_export.setMenu(self.menu)
         self.menu.aboutToShow.connect(self._export_menu)
-        self.bar.more("Read a Redline's Changes...", lambda: self._other("exceptions"), "Each tracked change of a Word file as a row")
-        self.bar.more("Check a Returned Redline...", lambda: self._other("rcheck"), "Edits made with Track Changes off")
+        self.a_come = self.bar.more("Bring In a Returned Copy...", lambda: self.bring_in(), "A copy that came back with redlines: kept as an update or a replacement")
+        self.a_compare = self.bar.more("Compare Versions", lambda: self.compare(), "Any two versions of this document's redlines")
         self.a_check = self.bar.more("Check the Word Copy", lambda: self.show_check(), "The Word copy against the customer's document, word for word")
         self.a_word = self.bar.more("Open the Word Copy", lambda: _open(self.work.base) if self.work else None, "The clean copy the redlines are made on")
         self.a_book = self.bar.more("Open the Effort Redlines Workbook", lambda: _open(self.keeper().path) if self.keeper() else None,
@@ -65,6 +70,8 @@ class RedlinePage(PreparePage):
         self.list = MarkList(); h.addWidget(self.list)
         self.list.went.connect(self.go_mark); self.list.edit.connect(self.edit_mark); self.list.off.connect(self.take_off)
         self.layout().addWidget(self.desk, 1); self.desk.hide()
+        self.pane = ComparePane(); self.layout().addWidget(self.pane, 1); self.pane.hide()
+        self.pane.left.connect(self._mode); self.pane.chosen.connect(self.compare); self.pane.went.connect(self._from_compare)
         self.mark_bar = MarkBar(self.desk); self.mark_bar.chosen.connect(self._chosen); self.mark_bar.closed.connect(self._box_closed)
         self._spans = []
         self.retry = QTimer(self, interval=RETRY, timeout=self._save_waiting)
@@ -106,12 +113,17 @@ class RedlinePage(PreparePage):
                 return
         if self.work is not None:
             r = next(r for r in self.rows if r[0] == self.doc_id)
-            if self.base_of(r) != self.work.base or r[1] != self.work.name or self._moved():
+            if self.base_of(r) != self.work.base or r[1] != self.work.name or self._moved() or self._more_versions():
                 self.open_doc(self.doc_id)                # prepared again, renamed, or changed in Word since
                 return
             if self.work.refresh():
                 self._changed()
         self._mode()
+
+    def _more_versions(self):
+        """A copy brought in on another PC."""
+        import redlineversions as RV
+        return len(RV.versions(self.work.keeper, self.work.name)) != len(self.work.have)
 
     def _moved(self):
         try:
@@ -151,8 +163,9 @@ class RedlinePage(PreparePage):
             return ""
         return RP.state(folder(self.host, make=False), row[2])["copy"]
 
-    def open_doc(self, doc_id, anyway=False):
-        """Opens a document of the list on its page, prepared first when it is not. True when it is open."""
+    def open_doc(self, doc_id, anyway=False, version=None):
+        """Opens a document of the list on its page, prepared first when it is not. version: one of its redlines' versions;
+        None: the current one. True when it is open."""
         r = next((i for i, x in enumerate(self.rows) if x[0] == doc_id), None)
         if r is None:
             return False
@@ -171,12 +184,12 @@ class RedlinePage(PreparePage):
             return False
         from . import offthread as OT
         try:
-            work = OT.run(self.host, "Opening the document", row[1], lambda: self._read(k, row, base))
+            work = OT.run(self.host, "Opening the document", row[1], lambda: self._read(k, row, base, version))
         except (ValueError, KeyError, OSError) as e:
             diag.swallowed()
             self.host.status(str(e) if str(e).startswith("This ") else f"{row[1]} could not be read, so it cannot be redlined here. Open it in its own program.")
             return False
-        self.work, self.doc_id, self.last = work, doc_id, None
+        self.work, self.doc_id, self.last, self.came = work, doc_id, None, None
         self._stamp = (os.path.getmtime(base), os.path.getsize(base))
         if self.host.ws.get(LAST) != doc_id:
             self.host.ws.set(LAST, doc_id)
@@ -186,11 +199,13 @@ class RedlinePage(PreparePage):
         diag.activity("redline_opened", n=len(work.marks))
         return True
 
-    def _read(self, k, row, base):
+    def _read(self, k, row, base, version=None):
         import redlinecopy as RC
+        import redlineversions as RV
         side = RC.sidecar(base) or {}
         RK.named(k, row[0], row[1])
-        w = RK.Work(k, row[1], base, folder(self.host), source=os.path.basename(row[2]))
+        w = RK.Work(k, row[1], base, folder(self.host), source=os.path.basename(row[2]), version=version or RV.current(k, row[1]))
+        w.have = RV.versions(k, row[1])
         if not w.excel and side.get("layout") not in ("word", "existing"):
             w.pages = RK.pages_of(w.doc, side)
         w.red = w.doc.own_red()
@@ -206,12 +221,15 @@ class RedlinePage(PreparePage):
     def _mode(self):
         """The list of documents, or the document's page."""
         on = self.work is not None
+        now = self.is_current()
+        self.pane.hide()
         for w in (self.page_view, self.sheet_view):
             w.setVisible(on and w is self.view)
         self.desk.setVisible(on)
-        self.b_undo.setVisible(on); self.b_export.setVisible(on)
-        for a in (self.a_check, self.a_word, self.a_book, self.colors.menuAction()):
+        self.b_undo.setVisible(now); self.b_export.setVisible(now)
+        for a in (self.a_check, self.a_word, self.a_book, self.a_come, self.colors.menuAction()):
             a.setVisible(on)
+        self.a_compare.setVisible(on and len(self.work.have) > 1); self._fill_versions()
         self.pick_doc.setVisible(bool(self.rows))
         if on:
             self.table.hide(); self.empty.hide(); self.bar.show(); self.say.show()
@@ -220,6 +238,101 @@ class RedlinePage(PreparePage):
             for a in self.colors.actions():
                 a.setChecked(a.data() == self.color())
             self._say()
+
+    # -------------------------------------------------------------- versions (4.355.0, RL-B)
+    def is_current(self):
+        return self.work is not None and self.work.version == self.work.have[-1]["n"]
+
+    def _fill_versions(self):
+        """The versions, newest first; the replaced ones apart, at the end. Nothing to pick with one."""
+        c, have = self.pick_ver, self.work.have if self.work is not None else []
+        c.clear()
+        for v in [v for v in reversed(have) if not v["replaced"]]:
+            c.addItem(f"Version {v['n']}" + (" (current)" if v is have[-1] else ""), v["n"])
+        gone = [v for v in reversed(have) if v["replaced"]]
+        if gone:
+            c.insertSeparator(c.count())
+        for v in gone:
+            c.addItem(f"Replaced: Version {v['n']}", v["n"])
+        if have:
+            c.setCurrentIndex(c.findData(self.work.version))
+        c.setVisible(len(have) > 1)
+
+    def _look_only(self):
+        """An older version is looked at, never changed. True, and said, when this is one."""
+        if self.is_current():
+            return False
+        self.host.status(f"Version {self.work.version} is kept as it was. Version {self.work.have[-1]['n']} is the one to work on.")
+        return True
+
+    def bring_in(self, path=None, how=None, of=None):
+        """A copy that came back, read, compared with the current version and kept as he answers. how, of (tests): the
+        answer. Returns the new version's number, or None."""
+        import redlineversions as RV
+        from . import offthread as OT, redlinecome as RCM
+        if self.work is None:
+            return None
+        if not self.is_current() and not self.open_doc(self.doc_id):
+            return None
+        w = self.work
+        if path is None:
+            if os.environ.get("AH_TEST"):
+                return None
+            from PySide6.QtWidgets import QFileDialog
+            path, _f = QFileDialog.getOpenFileName(self, "The Returned Copy", folder(self.host), "Excel (*.xlsx *.xlsm)" if w.excel else "Word (*.docx *.docm)")
+            if not path:
+                return None
+        name = os.path.basename(path)
+        try:
+            back = OT.run(self.host, "Reading the returned copy", name, lambda: RV.read_back(w, path))
+        except (ValueError, KeyError, OSError) as e:
+            diag.swallowed()
+            self.host.status(str(e) if str(e).startswith("This ") else f"{name} could not be read. Close it if it is open, then try again.")
+            return None
+        if back["same"]:
+            self.host.status(f"{name} has the same redlines as Version {back['same']}, so nothing was added.")
+            return None
+        rows = RV.compare(w.marks, back["marks"], w.order)
+        if len(w.have) == 1 and not w.marks and not w.unplaced:
+            how = "first"
+        elif how is None:
+            d = RCM.ask(self.host, name, w.name, w.have, rows, back)
+            how, of = d.how, d.of
+            if not how:
+                return None
+        try:
+            n = OT.run(self.host, "Keeping the returned copy", name, lambda: RV.take(w, path, back, how, of))
+        except OSError:
+            diag.swallowed()
+            self.host.status("The returned copy could not be kept in the effort's Redlines folder. Nothing was changed.")
+            return None
+        self.open_doc(self.doc_id)
+        self.came = dict(back, name=name)
+        if how != "first":
+            self.compare(n - 1, n)
+        self._say()
+        return n
+
+    def compare(self, a=None, b=None):
+        """Two versions beside each other; the current one against the one before it when none is named."""
+        import redlineversions as RV
+        w = self.work
+        if w is None or len(w.have) < 2:
+            return []
+        b = b or w.have[-1]["n"]
+        a = a or w.have[-2]["n"]
+        of = {n: w if n == w.version else RK.Work(w.keeper, w.name, w.base, w.folder, w.source, n) for n in {a, b}}
+        rows = RV.compare(of[a].marks, of[b].marks, w.order)
+        self.mark_bar.shut()
+        self.pane.show_rows(w.have, a, b, rows, lambda m: w.place(w.where(m)))
+        self.desk.hide(); self.b_undo.hide(); self.b_export.hide(); self.pane.show()
+        self._pair = (a, b)
+        return rows
+
+    def _from_compare(self, mid):
+        if self.work.version != self._pair[1] and not self.open_doc(self.doc_id, version=self._pair[1]):
+            return
+        self._mode(); self.go_mark(mid); self.list.pick(mid)
 
     def color(self):
         return (self.work.state().get("color") if self.work is not None else "") or "FF0000"
@@ -256,7 +369,18 @@ class RedlinePage(PreparePage):
         if k is not None and k.waiting:
             out.append(f"The Effort Redlines workbook {'is from a later version of Stationkeeper' if k.why == 'newer' else 'is open in Excel or cannot be written'}: "
                        f"{k.waiting} change{_pl(k.waiting)} wait{'s' if k.waiting == 1 else ''} here and {_pl(k.waiting, 'are', 'is')} saved when it is free.")
-        if self.last is not None:
+        if len(w.have) > 1:
+            import redlineversions as RV
+            v = next(v for v in w.have if v["n"] == w.version)
+            who = f", brought in {v['on'][:10]}" + (f" by {v['by']}" if v["by"] else "") if v["how"] in ("update", "replacement") else ""
+            out.append(html.escape(RV.said(v) + who) + ("." if self.is_current() else ", kept as it was: to look at only."))
+        if self.came:
+            n = len(self.came["edits"]) + len(self.came["lost"])
+            if n:
+                out.append(f"<a href='came'>{n} thing{_pl(n)} in {html.escape(self.came['name'])}</a> {_pl(n, 'were', 'was')} not taken in: look at {_pl(n, 'them', 'it')}.")
+        if not self.is_current():
+            pass
+        elif self.last is not None:
             out.append(said_export(self.last))
         else:
             side = self._side()
@@ -288,6 +412,8 @@ class RedlinePage(PreparePage):
             _open(os.path.dirname(self.last["path"]))
         elif where == "found" and self.last:
             self.show_found()
+        elif where == "came" and self.came:
+            self.show_came()
 
     def show_check(self):
         """The differences between the Word copy and the customer's document, on Check."""
@@ -296,15 +422,18 @@ class RedlinePage(PreparePage):
         h.rcheck_page.refresh()
         return h.rcheck_page.check_copy(base)
 
-    def _other(self, key):
-        self.host.go(key)
-        page = self.host.exceptions_page if key == "exceptions" else self.host.rcheck_page
-        if not os.environ.get("AH_TEST"):
-            page.read() if key == "exceptions" else page.check_returned()
+    def show_came(self):
+        """What a returned copy held that was not taken in: edits made without marking them, and redlines with no place."""
+        from .redlinefound import show
+        rows = [("Edited without a redline", x["place"], x["was"], x["now"]) for x in self.came["edits"]]
+        rows += [("Not placed", x["place"], x["words"], x["new"] or x["note"]) for x in self.came["lost"]]
+        return show(self.host, self.came["name"], ("What", "Place", "Was", "Now"), rows)
 
     # -------------------------------------------------------------- marking
     def _offer(self, spans, rect, kinds):
         self._spans = spans
+        if not self.is_current():
+            return
         v = self.view
         r = rect.translated(v.mapTo(self.desk, v.rect().topLeft()))
         self.mark_bar.offer(r, kinds, here=len(spans) == 1 and spans[0][1] == spans[0][2] and kinds == ("Insert",))
@@ -327,7 +456,7 @@ class RedlinePage(PreparePage):
 
     def mark(self, kind, spans, words=""):
         """Makes a redline of a kind in the places selected. Returns what was made."""
-        if self.work is None:
+        if self.work is None or self._look_only():
             return []
         try:
             got = self.work.add(kind, spans, new=words if kind != "Comment" else "", note=words if kind == "Comment" else "")
@@ -351,7 +480,7 @@ class RedlinePage(PreparePage):
     def _changed(self, light=None):
         """The page, the list and the line, after the redlines changed."""
         self.view.redraw(light)
-        self.list.fill(self.work, self.who())
+        self.list.fill(self.work, self.who(), not self.is_current())
         if light:
             self.list.pick(light)
         self.b_undo.setEnabled(self.work.can_undo())
@@ -366,7 +495,7 @@ class RedlinePage(PreparePage):
 
     def edit_mark(self, mid):
         m = next((m for m in self.work.marks if m["id"] == mid), None)
-        if m is None or m["kind"] == "Strike":
+        if m is None or m["kind"] == "Strike" or self._look_only():
             return
         self.view.light(mid); self.list.pick(mid)
         r = self.view.rect_of(mid).translated(self.view.mapTo(self.desk, self.view.rect().topLeft()))
@@ -381,6 +510,8 @@ class RedlinePage(PreparePage):
         self._changed(mid)
 
     def take_off(self, mid):
+        if self._look_only():
+            return
         try:
             if any(m["id"] == mid for m in self.work.marks):
                 self.work.remove(mid)
@@ -498,7 +629,6 @@ class RedlinePage(PreparePage):
 
 def said_export(r):
     """One line about a copy just made: what is in it, whether it checks out, and what to look at."""
-    import html
     n, name = r["made"], html.escape(os.path.basename(r["path"]))
     out = [f"<a href='file'>{name}</a> made with {n} redline{_pl(n)}"
            + (f" and {r['comments']} comment{_pl(r['comments'])}." if r.get("comments") else ".")]

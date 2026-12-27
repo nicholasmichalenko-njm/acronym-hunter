@@ -86,19 +86,25 @@ class Keeper:
 
 
 def _rows_sum(rows):
-    """The redlines of a document as the workbook has them, comments left out, in one short sum."""
-    return _sum(repr(sorted((str(r[RB.ID]), r[RB.MARK], str(r[RB.THEIRS]), str(r[RB.OURS])) for r in rows if r[RB.MARK] != "Comment")))
+    """The redlines of a document as the workbook has them, comments left out, in one short sum. The ID's own place in
+    the words counts, its group does not (each version's are new)."""
+    return _sum(repr(sorted((re.sub(r"^R[LX]1-[^-]*-\d+-", "", str(r[RB.ID])), r[RB.MARK], str(r[RB.THEIRS]), str(r[RB.OURS])) for r in rows if r[RB.MARK] != "Comment")))
+
+
+def number(r):
+    """The version a row belongs to."""
+    try:
+        return max(1, int(float(r[RB.VERSION] or 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def is_gone(r):
+    return str(r[RB.REPLACED]).strip().upper() == "TRUE"
 
 
 def _rows_of(rows, name, version=1):
-    def mine(r):
-        try:
-            v = int(float(r[RB.VERSION] or 1))
-        except (TypeError, ValueError):
-            v = 1
-        gone = str(r[RB.REPLACED]).strip().upper() == "TRUE"
-        return str(r[RB.DOC]).strip() == name and v == version and not gone and r[RB.MARK] in RB.CHOICES[RB.MARK]
-    return [r for r in rows if mine(r)]
+    return [r for r in rows if str(r[RB.DOC]).strip() == name and number(r) == version and r[RB.MARK] in RB.CHOICES[RB.MARK]]
 
 
 def sent(keeper):
@@ -107,7 +113,8 @@ def sent(keeper):
     rows, states = keeper.rows(), keeper.ws.get(STATE) or {}
 
     def of(name):
-        mine = _rows_of(rows, name)
+        every = [number(r) for r in rows if str(r[RB.DOC]).strip() == name] + [v["n"] for v in (states.get(name) or {}).get("versions") or []]
+        mine = _rows_of(rows, name, max(every, default=1))
         last = next((x for x in reversed((states.get(name) or {}).get("exports") or []) if x["kind"] == "plain"), None)
         return {"last": last, "stale": last is not None and last.get("rows") != _rows_sum(mine),
                 "rows": sum(1 for r in mine if r[RB.MARK] != "Comment")}

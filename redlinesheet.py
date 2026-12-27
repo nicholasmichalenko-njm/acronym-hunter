@@ -486,15 +486,15 @@ def left(path):
 
 
 # ------------------------------------------------------------------ a copy that came back
-def found(path):
-    """The marks in a copy, from its red and struck words. The places count the words without what was added."""
+def found(path, color=""):
+    """The marks in a copy, from its red and struck words (color: ours, when another was chosen). The places count the words without what was added."""
     book, out = Book(path), []
     for s in book.sheets:
         book.root(s["name"])
         for ref in book._cells[s["name"]]:
             at, got = 0, []
             for t, c, struck in book.colors(s["name"], ref):
-                red = RL.is_red(c)
+                red = RL.is_red(c) or bool(color) and c == color
                 if red and struck:
                     if got and got[-1]["e"] == at and got[-1]["kind"] == "Strike":
                         got[-1]["words"] += t; got[-1]["e"] += len(t)
