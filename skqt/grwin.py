@@ -20,6 +20,7 @@ from .grcanvas import TOOL_NAMES, TOOLS, ReviewCanvas, tool_icon
 from .grcompare import Compare
 from .grfiles import FilesPanel, FilesStrip
 from .grpacks import ERRORS, News, Packs
+from .grtyped import Typed
 from .grthreads import CommentsPanel, FloatingThread, ThreadBus
 
 PICTURES = "Pictures (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.tif *.tiff *.svg);;All files (*)"
@@ -66,7 +67,7 @@ class Stage(QWidget):
         tb.raise_(); zb.raise_()
 
 
-class ReviewWindow(Packs, QMainWindow):
+class ReviewWindow(Packs, Typed, QMainWindow):
     def __init__(self, store=None, version_text="", edition="full", me="", designer=False):
         super().__init__()
         self.store = store or grstore.Store()
@@ -234,6 +235,10 @@ class ReviewWindow(Packs, QMainWindow):
             a = h.addAction("Graphics Review " + self.version_text); a.setEnabled(False)
 
     def closeEvent(self, e):                          # 4.205.0 (WS1): the window as it was closed, for the next start
+        if not self.settle("Close"):                  # 4.356.0 (E33): words typed and not posted
+            self.refresh()
+            e.ignore()
+            return
         __import__("skqt.grsize", fromlist=["x"]).keep_window(self)
         super().closeEvent(e)
 
@@ -273,7 +278,7 @@ class ReviewWindow(Packs, QMainWindow):
         c.undo_pressed.connect(self.undo)
         b = self.bus
         b.picked.connect(self.pick_mark)
-        b.post.connect(lambda mid, t: self.commit(M.add_comment, self.st, self.pid, self.n_of(mid), mid, self.me, t))
+        b.post.connect(self.post_comment)
         b.fixed.connect(lambda mid, yes: self.commit(J.answer, self.st, self.pid, mid, self.me, yes))
         b.edit_comment.connect(self.edit_comment)
         b.delete_comment.connect(lambda mid, cid: self.commit(M.delete_comment, self.st, self.pid, self.n_of(mid),
@@ -408,6 +413,7 @@ class ReviewWindow(Packs, QMainWindow):
             self.pid = None
         if not self.pid and pics:
             self.pid = pics[0]["id"]
+        self.bus.at = (self.eid, self.pid)
         for p in pics:
             n = self.shown.get(p["id"])
             if n is None or not any(v["n"] == n and not v.get("deleted") for v in p["versions"]):
@@ -427,8 +433,10 @@ class ReviewWindow(Packs, QMainWindow):
             b.setChecked(word == mine)
         locked = bool(v) and M.locked(st, self.pid, self.n)
         if locked:
-            self.lock_line.setText("v%d is locked. To edit it again, revert to it: right-click the file in Files. "
-                                   "That deletes every version after v%d." % (self.n, self.n))
+            self.lock_line.setText(("v%d is locked. To edit it again, revert to it: right-click the file in Files. "
+                                    "That deletes every version after v%d." % (self.n, self.n)) if M.is_designer(st, me) else
+                                   "v%d is an earlier version, so it is locked. Pick v%d on the file's card to comment or decide."   # 4.356.0 (E34)
+                                   % (self.n, M.newest(M.picture(st, self.pid))["n"]))
         elif mine:
             self.lock_line.setText("Closed for you: you decided %s. To change it, use Undo Decision in the file's "
                                    "menu." % mine)
@@ -700,6 +708,9 @@ class ReviewWindow(Packs, QMainWindow):
         if k and not D.ask(self, "Decide", "%d comment%s from earlier versions %s not checked." % (
                 k, "" if k == 1 else "s", "is" if k == 1 else "are"), ["Decide Anyway", "Go Back"]):
             self.refresh()                                    # the button pressed lifts again
+            return
+        if not self.settle("Decide", pid=self.pid):
+            self.refresh()
             return
         self.commit(M.decide, self.st, self.pid, self.n, self.me, word)
 

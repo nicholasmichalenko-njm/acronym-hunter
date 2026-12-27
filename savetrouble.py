@@ -68,6 +68,6 @@ def reason(k, folder):
                 "Put it back there, under the same name.",
         "full": f"The disk that holds the effort's folder is full: {folder}. Free some space on it.",
         "refused": f"Nothing can be written in the effort's folder: {folder}. It may be set to read-only, or you may not have "
-                   "permission to change it.",
+                   "permission to change it. Turn read-only off in its properties, or ask whoever keeps the folder for permission.",
         "open": "A file it is kept in is open in another program, most likely Excel. Close it there.",
     }.get(k, f"Something stopped the save in the effort's folder: {folder}. Look at it in File Explorer.")

@@ -87,6 +87,9 @@ def _drop(win):
 
 
 def may_leave(win, closing=True, can_stay=True):
+    page = getattr(win, "graphicsreview_page", None)
+    if can_stay and page is not None and not page.may_leave():   # 4.356.0 (E33): a comment typed and not posted
+        return False
     while True:
         rows = waiting(win)
         if not rows:

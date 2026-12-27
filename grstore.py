@@ -381,9 +381,21 @@ class Store:
         st = self.read_saved(eid) or self.load(eid)
         before = g.clone(st)
         counts = J.merge(st, src, sender=sender)
-        counts["news"] = J.news(before, st, src)
+        counts["news"] = self._notes(head, eid, src) + J.news(before, st, src)
         self.save(eid, st)
         return eid, counts
+
+    def _notes(self, head, eid, src):
+        """4.356.0 (E34): what the person should know about the pack itself: a newer program made it, or pictures are missing."""
+        out = []
+        fmt = head.get("format")
+        if isinstance(fmt, int) and fmt > PACK_FORMAT:
+            out.append("A newer Graphics Review made this pack. What this one can read is here; update it to see the rest.")
+        k = sum(1 for f in g.files_used(src) if not os.path.exists(self.picture_path(eid, f)))
+        if k:
+            out.append("%d picture%s missing from this pack. Ask %s to send it again." % (
+                k, " is" if k == 1 else "s are", head.get("from") or "the sender"))
+        return out
 
     # -------------------------------------------------------------------------------------------- old files
     def import_skreview(self, path):

@@ -156,7 +156,7 @@ class Late(unittest.TestCase):
         row = next(r for r in g.decision_rows(st, pid, 2) if r["by"] == RI)
         self.assertEqual((row["d"], row["was"]), (g.NO_DECISION, (1, g.NOT_APPROVED)))
         said = J.news(old, st, ri)
-        self.assertEqual(said, ["Flight Path: 1 late mark on v1, 1 late decision on v1"])
+        self.assertEqual(said, ["Flight Path: 1 late mark on v1, 1 late decision on v1 (%s, %s)" % (g.NOT_APPROVED, RI)])
 
 
 class TwoVersions(unittest.TestCase):

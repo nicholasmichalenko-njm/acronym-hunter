@@ -156,6 +156,21 @@ w.home_page.customize({"role": "Capture", "order": BR.preset("Capture")["order"]
 w.refresh_access(); app.processEvents()
 check("Capture does not have it by default (greyed)", w.step_btns["graphicsreview"].property("offrole"))
 
+# 4.356.0 (E33): words typed in a comment and not posted, when the app closes
+from skqt import grdialogs as GD
+g = w.graphicsreview_page.refresh(); said = []
+if g is not None and g.pid:
+    g.drawn("box", [5, 5, 60, 60]); mid = g.version()["marks"][-1]["id"]; g.comments.cards[mid].reply.setText("Typed here.")
+    was, GD.ask = GD.ask, lambda _p, t, x, b, danger=None: said.append(x)
+    from skqt import saveask as SVA
+    check("closing asks about a comment typed and not posted, and Go Back stays", not SVA.may_leave(w) and len(said) == 1
+          and "Typed here." in said[0] and g.comments.cards[mid].reply.text() == "Typed here.", said)
+    GD.ask = lambda _p, t, x, b, danger=None: b[0]
+    check("... Post It posts it and goes on", SVA.may_leave(w) and g.version()["marks"][-1]["comments"][-1]["text"] == "Typed here.")
+    GD.ask = was
+else:
+    check("Graphics Review has a picture to type on", False, (g, getattr(g, "pid", None)))
+
 MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[])
 n = sum(checks)
 print(f"QT GRAPHICS REVIEW IN THE APP 4.285.0 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

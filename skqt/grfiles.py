@@ -98,6 +98,9 @@ def _menu_label(menu, html, then=None):
     return act
 
 
+LONG = 16                                                # letters of a decision that share a line with N Open Comments
+
+
 class FileCard(QFrame):
     def __init__(self, panel, st, p, number, shown_n, me):
         super().__init__()
@@ -139,8 +142,10 @@ class FileCard(QFrame):
         up.setVisible(M.is_designer(st, me))             # 4.285.0 (call b): a new version is the designer's
         lay.addWidget(up)
         foot = QHBoxLayout(); foot.setSpacing(6)
+        below = foot
         word = M.strictest(v)
         tag = QLabel(word); tag.setObjectName("tag"); tag.setStyleSheet(S.tag_sheet(word))
+        tag.setToolTip(word); tag.setMinimumWidth(40)     # 4.356.0 (E32): never wider than Files, so the menu stays in reach
         foot.addWidget(tag)
         self.tag = tag
         n_open = J.open_in(p)                    # 4.323.0: the picture's, earlier versions' open threads included
@@ -149,10 +154,15 @@ class FileCard(QFrame):
             ot = QPushButton("%d Open Comment%s" % (n_open, "" if n_open == 1 else "s")); ot.setObjectName("openTag")
             ot.setCursor(Qt.PointingHandCursor)
             ot.clicked.connect(lambda: panel.open_comments.emit(self.pid))
-            foot.addWidget(ot)
+            if len(word) > LONG:                         # a long decision has the line to itself, the comments below it
+                foot.addStretch(1)
+                below = QHBoxLayout(); below.setSpacing(6)
+            below.addWidget(ot)
             self.open_tag = ot
-        foot.addStretch(1)
+        below.addStretch(1)
         lay.addLayout(foot)
+        if below is not foot:
+            lay.addLayout(below)
 
     def _versions_menu(self, st, p, shown_n, me):
         menu = QMenu(self)
