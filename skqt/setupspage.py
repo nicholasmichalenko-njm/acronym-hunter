@@ -40,7 +40,7 @@ class SetupsPage(QWidget):
                 "The sections, from a file. Excel: its columns are read (What's in your workbook). Word: its headings. PDF: the RFP's sections.")
         bar.add("Choose the Word template...", lambda: self.template_file(),
                 "The look: your team's Word template, picked before or after the sections")
-        bar.add("Order under each heading...", lambda: __import__("skqt.setuporderview", fromlist=["x"]).open_order(self),   # 4.63.0
+        self.b_order = bar.add("Order under each heading...", lambda: __import__("skqt.setuporderview", fromlist=["x"]).open_order(self),   # 4.63.0
                 "Which kind of text comes first under a heading: the RFP text, management guidance, notes and the rest")
         self.b_studio = bar.add("Template Studio...", lambda: self.host.go("studio"),   # MP1: was Setup's third tab
                                 "One volume's template in one place: what it is made of, its sections and numbering, and your field recipes")
@@ -76,6 +76,7 @@ class SetupsPage(QWidget):
                                     "Opens Authors, which sends one Word file per author: their assignment, tasks and what to know")
         bar.export("Strip setup...", lambda: self.strip_files(),
                    "Before a volume goes out: a clean copy with the setup's reference text, styles and file properties taken out")
+        self.start_more = [a for a in map(bar.action, ("Edit as text / Start from", "Setup styles...", "Outline layouts...")) if a]
         v.addWidget(bar)
         # ---- one line: the counts, the template, what fills each section
         top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
@@ -360,13 +361,13 @@ class SetupsPage(QWidget):
         __import__("skqt.setuppreviewview", fromlist=["x"]).apply(self, has, texting)   # 4.64.0: the preview or the sections (3.74.0: one area at a time)
         for b in (self.b_elements, self.b_volume, self.b_make):
             b.setEnabled(has)
+        self.show_next(has)
         for cb in self.layer_boxes.values():
             cb.setEnabled(has)
         self.a_kickoff.setVisible(self._kickoff_on())
         self.a_show.blockSignals(True); self.a_show.setChecked(self.builder.show_items.isChecked()); self.a_show.blockSignals(False)
         if not has:
             self.builder.refresh()
-            self.p_secs.setText("0 sections"); self.p_lead.setText("0 without a lead"); self.p_due.setText("0 without a due date")
             self.note.setText(""); self.fills.setText("")
             self.prev.setText(""); self.tmpl.setText(self.waiting_text())
             return
@@ -378,6 +379,15 @@ class SetupsPage(QWidget):
         self.note.setText("Make it again whenever the sections, what fills them or a template changes."
                           if M.setup and M.setup.get("exports") else "No setup made yet.")
         self.builder.refresh()
+
+    def show_next(self, has):
+        """4.357.0 (I7, his pick "One main button on Setup"): with no sections the page shows the ways to get them and nothing
+        else: no counts, no Make the setup, no command that needs a section. With sections, all of it."""
+        self.p_secs.setVisible(has)
+        for b in (self.b_order, self.b_studio, self.b_make, self.bar.b_export):
+            b.setVisible(has)
+        for a in self.bar.more_menu.actions():
+            a.setVisible(has or a in self.start_more)
 
     def counts(self):
         """The counts and the line saying what fills each section (also after a change in the sections)."""

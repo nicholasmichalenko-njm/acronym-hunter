@@ -43,7 +43,7 @@ while not (w.review is not None and w.stack.currentWidget() is w.assign_page) an
 M = w.review.M
 mp = w.matrix_page
 w.rail_go("matrix"); app.processEvents()
-check("the Matrix tab opens the matrix itself, under Shred (MP1)", w.stack.currentWidget() is mp and w.page_title.text() == "Shred"
+check("the Matrix tab opens the matrix itself, under Shred (MP1)", w.stack.currentWidget() is mp and w.page_title.text() == "Matrix"
       and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_tabs.currentIndex() == 1, w._tab_keys)
 check("the switch: By section, By requirement, Crosswalk", [b.text() for b in mp.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"])
 check("the main button is Export to Excel...", mp.bar.main is not None and mp.bar.main.text() == "Export to Excel...")

@@ -121,7 +121,7 @@ os.rename(pp + ".away", pp)
 # ------------------------------------------------------------------ take the customer's document out
 trash0 = len(T.entries(w.ws))
 job = DFO.run(pg, pg.lib.doc(SOW), answer={"terms": True}, open_it=False); pump()
-said = w.statusBar().currentMessage()
+said = w.toaster.said
 pg = w.library_page; s = w.acronym_page.session
 check("Take out: done, named by the document, and Kestrel stays open", job == "Kestrel SOW" and w.effort_name == "Kestrel", (job, w.effort_name))
 check("... the document has left Kestrel's Documents", pg.lib.doc(SOW) is None and pg.lib.doc(PWS) is not None)

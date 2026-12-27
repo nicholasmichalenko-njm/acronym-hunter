@@ -82,7 +82,7 @@ n1 = items[0][1] if items else {}
 s = n1.get("stamp") or {}
 check("Enter keeps the line as note 1 and the box goes", len(items) == 1 and n1["n"] == 1 and not box.isVisible()
       and n1["text"].startswith("The due date is asked") and n1["kind"] == "" and n1["held"] == [], n1)
-check("the status line says it was noted", "Noted (1)" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+check("the notice says it was noted", "Noted (1)" in w.toaster.said, w.toaster.said)
 check("the stamp: number, time, version, the page by key and by name", s.get("n") == 1 and s.get("version") == A.APP_VERSION
       and len(s.get("time", "")) == 19 and s.get("page") == "record" and s.get("page_title"), s)
 check("the stamp: the page he came from and how long ago", s.get("from_page") == "library" and isinstance(s.get("from_s"), int)
@@ -118,7 +118,7 @@ box.line.setText("Osprey Lancer shows twice in the menu")
 n3 = box.keep(); app.processEvents()
 check("a line with the effort's name is still kept, and marked held", n3 and n3["n"] == 3 and any("Osprey" in x for x in n3["held"])
       and len(WN.notes()) == 3, n3)
-check("... and the status line says it stays out of Walk notes until reworded", "until reworded" in w.statusBar().currentMessage())
+check("... and the notice says it stays out of Walk notes until reworded", "until reworded" in w.toaster.said)
 
 # ---- reports from Issues and ideas come in once
 IL.save({"type": "Bug", "title": "Make the fixed copy stops", "text": "The progress stayed at Updating fields.", "feature": "Other"},

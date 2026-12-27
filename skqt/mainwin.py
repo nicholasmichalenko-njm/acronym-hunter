@@ -1094,6 +1094,7 @@ class MainWindow(QMainWindow):
         self.page_title.setText(SP.title(self, step, t))         # 4.305.0 (SF-3), 4.333.0: the effort's name, or the Global set's
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to
+        __import__("skqt.fieldnames", fromlist=["x"]).name_all(pg, step)   # 4.357.0 (I9): every field has a name for a screen reader
         self.page_sub.setVisible(False)            # 4.242.0 (LF3, his card L2): titles speak, the line is the title's tooltip
         self.page_title.setToolTip(sub)
         try:
@@ -1204,8 +1205,8 @@ class MainWindow(QMainWindow):
         self.task.end()
 
     def toast(self, text):
+        self.statusBar().clearMessage()            # 4.357.0 (I2, "Say each thing once"): the notice says it; the status bar does not repeat it
         self.toaster.show_text(text)
-        self.status(text)
 
     def title(self):
         dirty = self.review is not None and self.review.M.pending

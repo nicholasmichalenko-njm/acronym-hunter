@@ -35,7 +35,7 @@ def pick_font(have):
 # light so it reaches 3:1). Nothing else is orange. Direction page: claude/stationkeeper-look-and-feel-direction.md.
 LIGHT = {
     "bg": "#F3F4F6", "surface": "#FFFFFF", "surface2": "#F6F7F9", "border": "#DDE0E5", "border_strong": "#B4BAC3", "box": "#7A828E",   # box: an empty check box's edge (4.309.0)
-    "text": "#14171C", "muted": "#5B6470", "faint": "#6B7480",
+    "text": "#14171C", "muted": "#5B6470", "faint": "#666F7B",
     "accent": "#1F5FAD", "accent_hover": "#184E90", "accent_fg": "#FFFFFF", "accent_soft": "#E2ECF8",
     "go": "#F08C00", "go_hover": "#F59F26", "go_fg": "#1A1103", "go_mark": "#B86A00",
     "rail": "#0F1E33", "rail_text": "#C7D3E3", "rail_active": "#1F5FAD", "rail_active_text": "#FFFFFF",
@@ -578,12 +578,14 @@ class Toast(QLabel):
         self.anim = QPropertyAnimation(self.eff, b"opacity", self)
         self.anim.setEasingCurve(QEasingCurve.OutCubic)
         self.timer = QTimer(self, singleShot=True, timeout=self._fade)
-        self._on_link = None
+        self._on_link, self.said = None, ""
         self.linkActivated.connect(self._linked)
 
-    def show_text(self, text, ms=2600, link="", on_link=None):
-        """4.176.0 (DC1): link, when given, is shown after the text as a link that calls on_link (Open Changes)."""
-        self._on_link = on_link if link else None
+    def show_text(self, text, ms=0, link="", on_link=None):
+        """4.176.0 (DC1): link, when given, is shown after the text as a link that calls on_link (Open Changes).
+        4.357.0 (I2): with no ms a longer notice stays longer, up to the 9 seconds the status bar gives a message."""
+        ms = ms or min(9000, max(2600, 60 * len(text)))
+        self._on_link, self.said = on_link if link else None, text
         if link:
             import html
             self.setTextFormat(Qt.RichText)
