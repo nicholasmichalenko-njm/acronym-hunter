@@ -283,6 +283,24 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
     return out
 
 
+def still_missing(found, lib):
+    """4.356.0 (open item D49): what a check found, with "missing" looked at once more against the documents as they are
+    now (lib, just loaded). The check runs beside the add: a file the app moved to its own folder meanwhile was read as
+    gone, and stayed so on the screen until the next check."""
+    if not found or not found.get("missing"):
+        return found
+    left = []
+    for d, v, p in found["missing"]:
+        now = lib.doc(d["id"])
+        if not now or not now["versions"] or now.get("withdrawn") or now["versions"][-1].get("missing_kept"):
+            continue
+        last = now["versions"][-1]
+        if _key(p) in [_key(q) for q in (lib.path_of(last), last.get("source")) if q] and not os.path.isfile(p):
+            left.append((d, v, p))
+    found["missing"] = left
+    return found
+
+
 def set_aside(data_dir, paths):
     """'Not these': the files are not offered again unless their contents change."""
     st = load(data_dir)

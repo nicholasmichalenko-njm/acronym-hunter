@@ -620,6 +620,9 @@ class MainWindow(QMainWindow):
             __import__("skqt.watchauto", fromlist=["x"]).came_in(self, found)
         except Exception:
             diag.swallowed()
+        if found and found.get("missing"):          # 4.356.0 (D49): the app may have moved the file while the check ran
+            import watch as WA
+            found = WA.still_missing(found, self.watch_lib_rec()[0])
         self.watch_found = found
         self.watch_strip.show_found(found)
         try:                                        # 3.16.0: the Library shows the new files too, with Add and Ignore
