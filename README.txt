@@ -1,6 +1,10 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+OUT OF SIGHT SINCE 4.355.0
+  Keywords, Themes, Shred Accuracy and Apply in Word have no tab, button, Guide topic or search entry. What an effort
+  saved in them stays in its files. Sections below that name them describe earlier versions.
+
 GRAPHICS REVIEW (4.191.0, GR1)
   A second, small program for marking up graphics, in its own zip (Graphics_Review_Authors_<version>.zip).
   Authors mark up pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept
@@ -16,8 +20,9 @@ GRAPHICS REVIEW (4.191.0, GR1)
   - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
     resolves a thread, in Stationkeeper.
   - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
-    closes the picture for you only; Undo Decision is in the file's three-dot menu. The Decision List shows one row
-    per person.
+    closes the picture for you only; Undo Decision is in the file's three-dot menu. After you decide you can still
+    reply in a thread, and your decision stands (4.356.0); new marks need Undo Decision. The Decision List shows one row
+    per person. A decision taken back stays back when an older Review Pack is opened.
   - New versions come from the designer, in Stationkeeper. Earlier versions are locked; look back at them in the
     version dropdown.
     Revert, Replace a file and Delete are in the file's menu.
@@ -919,7 +924,11 @@ STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
   - A row is told apart by Name and Set together. A set's own row is kept as it is. Two styles of the library with one
     name (Create another version) stay in the app only until the macros read Name and Set.
   - Changed and Approve use the Windows user name, as the macros do.
-  - Not yet: while an effort is open, its own styles are not written to its workbook.
+  - With an effort open the page works the same way on the effort's own styles (4.354.1). Its workbook,
+    <effort>_Effort_Standards.xlsx, gets a row for each style the effort changed, with only the values that differ from
+    the Global Standards (an empty cell means the Global value), and for each style of its own, with all of them. A value
+    changed there in Excel changes the effort's style; a row taken out gives the Global style back. The Global Standards
+    are never changed by it. A style captured in Word comes in as one of the effort's styles, marked Added from Macro.
 
 STYLES: ALL 49 VALUES OF A STYLE (4.109.0)
   - The app reads the 18 values of a style it did not read before, from each style's own Word definition: theme font,
@@ -963,6 +972,8 @@ QUICK TOOLS: REVIEWER MARKUPS KEEPS ITS WORK (4.107.0)
     Deliverables do not list it. Two reviewers' copies of one draft are two documents, even with the same words.
   - Its Word file is kept in the Redlines folder, with its list of markups: a Word file made from the PDF, or a dated
     copy of your Word file with the markups put in. Your own Word file is only read, never changed or moved.
+  - A PDF that does not open (damaged, cut short, locked) is named, with the reason, and is not added to Documents
+    (4.354.1). The same in Redlining and in Make a Word file from a PDF.
   - The page lists the Word files kept and, under them, the markups of the one picked: the page, what the reviewer
     did, who, and what it became. Double-click a file to open it.
   - Move to an effort... carries the PDF and its Word files, into a new effort or one that exists, and Reviewer
@@ -1775,7 +1786,7 @@ RIGHT FORMS: THE GLOBAL WALL OF TRUTH, WRONG FORM OF..., CORRECT THE TERM... (4.
   - Global Wall of Truth.xlsx beside Global Standards holds the right forms every effort reads (Write it as, Never write, Kind). The Wall
     of Truth page's Global side lists them, with Add..., Remove and Open in Excel. Every effort reads it.
   - A row goes on an effort's Wall of Truth once its right form or a wrong form is found in that effort's documents
-    (at each acronym scan, and at Check the drafts on the Wall of Truth).
+    (at each acronym scan, and at Check the drafts on Technical Editing > Facts and Numbers).
   - Acronyms, a find's card: Wrong form of... ties the find to its right form, with the reason (Incorrect letter case or
     Misspelling), the rule on this effort's wall and, ticked, on the Global Wall of Truth. Lists' Flagged column says where.
   - Lists, a row's right-click: Correct the term... renames the row and, ticked, the database row (kept on reload).
@@ -1809,11 +1820,11 @@ LOOK: A CALMER GROUND, ORANGE FOR WHAT TO DO NEXT (4.240.0)
 THE MENU AROUND YOUR PILLARS (4.237.0)
   - The effort's menu reads Overview, Documents, Shred, Acronyms, Technical Editing, a thin line, then Drafts,
     Redlining and Submit. Each entry's pages are tabs across the top.
-  - Shred's tabs: Shred, Matrix, Outline, Setup. Technical Editing's: Copy Review, Style Sheet, Readability.
-    Submit's: Deliverables, Submission Check, After Submission.
+  - Shred's tabs: Shred, Matrix, Outline, Setup. Technical Editing's: Copy Review, Style Sheet, Readability,
+    Facts and Numbers (4.355.0). Submit's: Deliverables, Submission Check, After Submission.
   - Shred, Acronyms and Technical Editing open on the tab you last used in this effort.
   - Moved to buttons: From the customer's document on Outline; Template Studio... on Setup (Effort Formatting...
-    under its More, and on Formatting when This effort is picked); Keywords... on Submission Check.
+    under its More, and on Formatting when This effort is picked).
 TAKING A DOCUMENT OUT OF A TOOL (4.236.0)
   - Right-click a document in Shred's or Acronyms' document list, or a Redlining row: Take out of ... asks first and
     names what the tool holds of it (pieces of the shred, acronym finds). Remove them, Keep them or Cancel.
@@ -4170,12 +4181,17 @@ FINAL CHECKS: THE PDF PACKAGE, CROSS-REFERENCES, COMPARE TWO DRAFTS (3.4.0)
   - Nothing here changes a file.
 
 THE WALL OF TRUTH (3.3.0)
-  - Deliver > Wall of Truth: the one approved way to state every fact the proposal repeats: cleared staff, years
+  - To Look At (4.355.0), under the disagreements: a sentence that gives the approved number and a different one beside
+    the same words. The app cannot tell which of them states the fact, so a person looks.
+  - The line over the findings says how many drafts and facts were checked, names a fact found in no draft, and names a
+    draft that could not be read.
+  - Technical Editing > Facts and Numbers (4.355.0): the one approved way to state every fact the proposal repeats: cleared staff, years
     supporting the customer, square footage, contract values, team size, and the names and customer terms. Each truth
     has the value to write, the words it appears beside in a draft, anything never to write, its owner and source,
     and when it was last confirmed (amber after 30 days; Confirm dates it today).
   - Changing a value keeps the old one, so the check finds it wherever it is still written.
-  - Check the drafts reads the Word files in the Volumes folder sentence by sentence: every number beside a truth's
+  - Check the drafts reads each volume's newest draft on Documents, and Word files in the Volumes folder, sentence by
+    sentence: every number beside a truth's
     words that does not match, every old value still in use, and every wrong form, with the volume, section and
     sentence. Right as written leaves a finding out next time. Export... gives the editors a workbook.
   - The Global facts: Put on the Global Wall shares a company fact (4.260.0: on the Global Wall of Truth); Add the
@@ -4764,7 +4780,8 @@ HELP WITHOUT SENDING DATA (2.81.0)
   - After an update, one card says what changed (also Settings > Updates > What's new; 4.23.2: the window
     fits the screen and scrolls).
   - Safe start: after two starts in a row that did not finish, Stationkeeper opens without the last effort and says
-    why, so one damaged effort cannot keep the program from starting.
+    why, so one damaged effort cannot keep the program from starting. Closing it while it reads a document is not such
+    a start (4.354.1): the reading stops, the program ends, and nothing of the half-read document is kept.
 
 YOUR DATA IN ITS OWN FOLDER, AND EFFORT HEALTH (2.80.0)
   - Your settings, author list, master acronym database, OCR fixes, knowledge, training lines and feedback now live in
@@ -5880,7 +5897,7 @@ NOTES ACROSS THE APP (4.330.0)
     own. Taking a topic away never takes it off a note that has it.
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
   - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from
-    a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
+    a PDF, Full Text) and Settings (Training library).
 
 SENDING A NOTE (4.331.0)
   - Send To, in Add a Note and beside each note on Overview > Notes, sends a note to one place or several: the Wall of
@@ -6106,6 +6123,20 @@ SUGGEST MEANINGS (4.351.0)
   - The lines on Decide that added every term with one database or customer meaning moved into this list. The Acronym Finder
     keeps them.
 
+WHAT THE CHECKS AND SHRED NOW DO (4.356.0, with Stationkeeper Macros 1.71.0)
+  - Shred suggests a mark for the items of a list and for Section M's weighing. A step that says how to submit is not made
+    a section of the outline.
+  - Deliverables offers every volume the customer names, and leaves out an attachment that a sentence only refers to.
+  - Acronyms reads terms such as Isp, Ka-band, IPv6 and TT-C. The meaning a draft gives a term, spelled out or in its own
+    acronym table, is offered on Decide.
+  - Submission Check says how much time is left before the due time. 11 x 17 foldouts are named and are not faults.
+  - Setup takes a team's outline workbook that has a Volume column.
+  - Copy Review leaves the lines of the cover and the data legend alone.
+  - A Graphics Review card shows the name of the file it holds; point at its version to see when the file's own number
+    differs.
+  - The dated copies of the matrix in Matrix history are not added to Documents.
+  - The copy Strip Setup makes does not say where the template is kept.
+
 SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.1)
   - Make the Setup puts a hidden tag on each heading that says which section of our outline it is. Submission Check finds a
     section by its tag first, then by its number and words as before.
@@ -6116,6 +6147,8 @@ SECTIONS THAT KEEP THEIR PLACE (4.353.0, with Stationkeeper Macros 1.69.1)
     sure which is ours and names both, with nothing to accept. Rename ours to the right one and check again.
   - Update Field Codes in Word puts a lost tag back when one heading alone has the section's words, and lists it. It also
     tags documents made before this version, where a heading matches our outline exactly.
+  - The copy Strip setup makes has no author, title, last saved by, company or manager in its file details (4.354.1). A
+    title or company the pages themselves show, on the cover or in a header, stays.
   - Strip setup takes the tags and the template's name out of the copy you send. Leftovers lists the ones in a file that was
     not stripped. Word's own bookmarks stay, so the contents and cross-references still work.
 

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QComboBox, QGraphicsOpacityEffect, QHBoxLayout, Q
 
 import diag
 import stylelib as SL
+import stylerows as SR
 import stylestock as SK
 from . import design as D
 
@@ -22,12 +23,22 @@ KEPT_W = 130
 TAB_ROLE = Qt.UserRole + 1                  # a greyed row's name on the Styles tab (its UserRole holds no style)
 
 
+WHERE_TIP = "Where a style is kept: on the Styles tab of {}, in the app, or both"
+
+
+def book_words(book=True):
+    """Whose Styles tab the page works on: the effort's while one is open (4.354.1), else the Global Standards'."""
+    glob = SR.global_now()
+    if not book:
+        return "Global Standards" if glob else "Effort Standards"
+    return "the Global Standards workbook" if glob else "the effort's standards workbook"
+
+
 def add_filter(page, row):
     """Kept anywhere, On the Styles tab, In the app only, In both and different: beside Find."""
     page.where_f = QComboBox()
     for k, t in SK.WHERE:
         page.where_f.addItem(t, k)
-    page.where_f.setToolTip("Where a style is kept: on the Styles tab of the Global Standards workbook, in the app, or both")
     page.where_f.currentIndexChanged.connect(lambda _i: page.fill_rows())
     row.addWidget(page.where_f)
     return page.where_f
@@ -77,9 +88,9 @@ def cell(k, renamed=""):
             f"{what}: the row says {a}, the app has {b}" for what, a, b in k["diff"][:14])
             + (f"\nand {len(k['diff']) - 14} more" if len(k["diff"]) > 14 else ""))
     elif k["where"] == SK.APP:
-        w.setToolTip("Kept in the app's library on this PC. The Styles tab of the Global Standards workbook has no row of this name.")
+        w.setToolTip(f"Kept in the app's library on this PC. The Styles tab of {book_words()} has no row of this name.")
     elif k["where"] == SK.TAB:
-        w.setToolTip("A row on the Styles tab of the Global Standards workbook. The app's library has no style of this name.")
+        w.setToolTip(f"A row on the Styles tab of {book_words()}. The app's library has no style of this name.")
     return w
 
 
@@ -143,10 +154,11 @@ def fill_line(page):
         shown.append((it, lib.values(it) or {}))
     c = SK.counts(lib, tab, shown)
     page.stock = c
+    page.where_f.setToolTip(WHERE_TIP.format(book_words()))
     page.stock_line.setText(SK.line(c))
     names = c["two_sets"]
     page.stock_line.setToolTip(
-        "On the Styles tab: the rows of the Styles tab in the Global Standards workbook, as last read.\n"
+        f"On the Styles tab: the rows of the Styles tab in {book_words()}, as last read.\n"
         "In the app only: styles in the app's library with no row of their name on the tab.\n"
         "In both and different: the row and the app's style do not hold the same values (rest on a row's Kept in to see which).\n"
         "In two sets with other values: names that two sets each hold with their own values"
@@ -201,7 +213,7 @@ def join(page, say=False):
     import stylerows as SR
     try:
         p = os.path.join(__import__("effortset").base(page.host.config_dir), PRL.FILE)
-        stamp = (page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
+        stamp = (p, page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
     except Exception:  # noqa: BLE001
         stamp = None
     page.clash_ids = getattr(page, "clash_ids", set())
@@ -213,24 +225,21 @@ def join(page, say=False):
     except Exception:  # noqa: BLE001  the page still shows when the join cannot be made
         diag.swallowed()
         return None
-    if res.get("effort"):
-        page.clash_ids, page.waits = set(), []
-    else:
-        page.clash_ids = {it["id"] for it, _r in res["clash"]}
-        page.waits = list(res["waits"])
-        n = res["counts"]
-        bits = [f"{n['write']} written to the Styles tab" if n["write"] else "",
-                f"{n['read']} changed in the workbook, taken as new versions" if n["read"] else "",
-                f"{n['add']} new from the Styles tab" if n["add"] else "",
-                f"{n['remove']} taken off the Styles tab" if n["remove"] else ""]
-        if any(bits) and say:
-            page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
-        if any(bits):
-            diag.activity("styles_joined", n=n["write"] + n["read"] + n["add"] + n["remove"], rows=n["clash"])
-        read_tab(page)
+    page.clash_ids = {it["id"] for it, _r in res["clash"]}
+    page.waits = list(res["waits"])
+    n = res["counts"]
+    bits = [f"{n['write']} written to the Styles tab" if n["write"] else "",
+            f"{n['read']} changed in the workbook, taken as new versions" if n["read"] else "",
+            f"{n['add']} new from the Styles tab" if n["add"] else "",
+            f"{n['remove']} taken off the Styles tab" if n["remove"] else ""]
+    if any(bits) and say:
+        page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
+    if any(bits):
+        diag.activity("styles_joined", n=n["write"] + n["read"] + n["add"] + n["remove"], rows=n["clash"])
+    read_tab(page)
     page.lib.fresh()
     try:
-        page.joined_at = (page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
+        page.joined_at = (p, page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
     except Exception:  # noqa: BLE001
         page.joined_at = None
     return res
@@ -290,7 +299,7 @@ def tab_menu(page, pos=None, run=True, name=None):
 def approve(page, name):
     import stylerows as SR
     if not SR.approve(page.host.config_dir, name):
-        page.host.status("Only a Draft row of the Global Standards can be approved here.")
+        page.host.status("Only a Draft row can be approved here.")
         return False
     page.host.toast(f"{name} is Approved on the Styles tab.")
     diag.activity("style_approved")
@@ -309,15 +318,12 @@ def make_file(page, path=None):
     import stylefile as SF
     import stylelib as SL
     from PySide6.QtWidgets import QFileDialog
-    if not __import__("stylerows").global_now():
-        page.host.status("An effort's own styles are not on the Global Standards' Styles tab yet: close the effort's own set first.")
-        return None
     k = SL.get_set(page.lib, page.sid) if getattr(page, "sid", None) else None
     set_name = k["name"] if k else ""
     if path is None:
         docs = os.path.join(os.path.expanduser("~"), "Documents")
         start = os.path.join(docs if os.path.isdir(docs) else os.path.expanduser("~"),
-                             f"{set_name or 'Global Standards'} styles.docx")
+                             f"{set_name or book_words(False)} styles.docx")
         path, _f = QFileDialog.getSaveFileName(page, "Make a Word file with these styles", start, "Word document (*.docx)")
         if not path:
             return None

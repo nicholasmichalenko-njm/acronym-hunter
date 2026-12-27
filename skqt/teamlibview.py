@@ -38,12 +38,17 @@ def tick(w, ask=True):
         said += res.get("said") or []
         if ask and res.get("question"):
             ask_removed(w, res["question"])
-        if w.ws is not None and getattr(w, "effort_path", ""):
+        # 4.354.1 (E21): its workbook changes the effort's set too, so it waits, as a capture does (macrotake), while the
+        # Formatting page has changes not saved: that page's save would write over what was read
+        if w.ws is not None and getattr(w, "effort_path", "") and not getattr(getattr(w, "prodstd_page", None), "dirty", False):
             r = T.effort_tick(w.ws, w.effort_path, w.effort_name)
             if isinstance(r, dict) and r.get("changed"):
                 said.append(f"Read from this effort's formatting workbook: {len(r['changed'])} change{_pl(len(r['changed']))}.")
                 try:
                     w.changed()
+                    pg = w.stack.currentWidget()
+                    if pg in (w.styles_page, w.prodstd_page):
+                        pg.refresh()
                 except Exception:  # noqa: BLE001
                     diag.swallowed()
             elif r == "waiting":

@@ -211,6 +211,8 @@ def status(job, facts, rec, place=None, out=None):
     else:
         state = IN_PROGRESS if of and (n or begun) else NOT_STARTED
     label = place.get("label") or facts.get("label") or ""
-    says = f"{state}: {n} of {of} done" + (f" on {label}" if label else "") if of else f"{state}: no lines apply"
-    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label, "word": facts.get("word_says") or "",
+    k = 0 if n else sum(max(0, (r.get("total") or 0) - (r.get("left") or 0) - r["wait"]) for r in mine if r.get("total") and r.get("left") is not None)
+    answered = f", {k} answered so far" if k else ""              # 4.356.0 (E18): "0 of 10 done" after two answers
+    says = f"{state}: {n} of {of} done{answered}" + (f" on {label}" if label else "") if of else f"{state}: no lines apply"
+    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "answered": answered, "label": label, "word": facts.get("word_says") or "",
             "last": _last(job, facts, rec, place, was, out) if was and not entry else None}

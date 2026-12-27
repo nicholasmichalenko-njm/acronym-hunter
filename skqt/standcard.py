@@ -102,7 +102,7 @@ class Row(QFrame):
         g.addWidget(self.bar, 1, 2)
         go = card.orange(r)
         words = ("Continue" if r["state"] in (DL.IN_PROGRESS, DL.NOT_STARTED) and go["key"] == card.stop_key() else go["button"] if go["button"] != "Open" else "Continue") \
-            if go is not None else r["button"]
+            if go is not None else "Continue" if card.stop_words(r) and r["button"] in ("Start", "Open") else r["button"]     # 4.356.0 (D58, 11)
         self.btn = D.button(words, "primary" if go is not None else None, lambda: card.go(go or r))
         self.btn.setAccessibleName(f"{words}: {r['name']}"); self.btn.setMinimumWidth(104)
         g.addWidget(self.btn, 0, 3, 2, 1, Qt.AlignVCenter)

@@ -133,6 +133,16 @@ def _source(host, pdf):
     return path, folder(h), h.ws.p("page copies")
 
 
+def _opens(host, *paths):
+    """4.354.1 (error E19): False, and said, when a file does not open, before a home is made or Documents holds it."""
+    import redlineprep as RP
+    why = RP.unreadable(*paths)
+    if why:
+        host.status(why)
+        diag.activity("qt_markups_unreadable")
+    return not why
+
+
 def from_pdf(host, pdf):
     """A Word file made from the reviewer's PDF, each markup where it was made, kept in the work's Redlines folder.
     Returns the Word file's path, or None."""
@@ -140,7 +150,7 @@ def from_pdf(host, pdf):
     from . import offthread as OT
     from .redlinepage import said_comments
     h = host
-    got = _source(h, pdf)
+    got = _source(h, pdf) if _opens(h, pdf) else None
     if got is None:
         return None
     path, f, cf = got
@@ -148,7 +158,7 @@ def from_pdf(host, pdf):
         res = OT.run(h, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
                      lambda: RP.prepare(path, f, cf))
     except ValueError as e:
-        h.status(str(e) + " Read its pages in Shred first.")
+        h.status(RP.told(e))
         return None
     except PermissionError:
         h.status("That Word file is open in Word: close it, then try again.")
@@ -164,7 +174,7 @@ def into_word(host, pdf, docx):
     changed. Returns redlineprep.into_word's result, or None."""
     import redlineprep as RP
     h = host
-    got = _source(h, pdf)
+    got = _source(h, pdf) if _opens(h, pdf, docx) else None
     if got is None:
         return None
     path, f, cf = got

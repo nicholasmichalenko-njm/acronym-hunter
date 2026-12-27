@@ -32,6 +32,17 @@ class ThreadBus(QObject):
     style_asked = Signal(str)
     fixed = Signal(str, bool)               # an earlier version's thread, checked on the newest one
 
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.typed = {}                     # 4.356.0 (E33): words typed in a comment box and not posted: {mark id: (effort, picture, words)}
+        self.at = ("", "")                  # the effort and the picture on the screen
+
+    def keep(self, mid, words):
+        if words.strip():
+            self.typed[mid] = (*self.at, words)
+        else:
+            self.typed.pop(mid, None)
+
 
 def thumb_icon(color):
     """A drawn thumbs-up (house rule 6: no emoji)."""
@@ -134,10 +145,13 @@ class ThreadCard(QFrame):
             lay.addLayout(row)
         self.reply = QLineEdit(); self.reply.setPlaceholderText("Reply")
         self.post = QPushButton("Post")
-        can = live and not resolved
+        can = M.may_reply(st, m, bool(p))                    # GR-Q1: also once this person has decided
         self.reply.setEnabled(can); self.post.setEnabled(can)
         if not can:
-            self.reply.setPlaceholderText(("Fixed" if a and not r else "Resolved") if resolved and live else "Read only")
+            self.reply.setPlaceholderText(("Fixed" if a and not r else "Resolved") if resolved else "Read only")
+        if can and self.mid in bus.typed:
+            self.reply.setText(bus.typed[self.mid][2])
+        self.reply.textChanged.connect(lambda t: bus.keep(self.mid, t))
         self.post.clicked.connect(self._post)
         self.reply.returnPressed.connect(self._post)
         row = QHBoxLayout(); row.setSpacing(4); row.addWidget(self.reply, 1); row.addWidget(self.post)

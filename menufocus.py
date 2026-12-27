@@ -7,7 +7,9 @@ SET_ASIDE {key: (date, reason)}; OFF {key: (date, reason)} (3.89.0: out even whe
 hidden(settings) -> set of keys out of the menu now."""
 
 SET_ASIDE = {"mywork": ("2026-11-05", "Authors and the proposal manager track their work in SharePoint and Teams"),
-             "truth": ("2026-11-05", "Authors check facts in the shared document"),
+             # 4.355.0 (LU-1; his card 2026-12-27 07:29 MT, "Yes, in Technical Editing"): the page came back as Technical
+             # Editing > Facts and Numbers; only its strip under the effort's header stays set aside
+             "truthstrip": ("2026-11-05", "The Wall of Truth strip under the effort's header"),
              "datacalls": ("2026-11-05", "Coordinating authors and experts happens in SharePoint and email"),
              "reviews": ("2026-11-05", "Color review comments live in the shared document"),
              "kickoff": ("2026-11-05", "Author coordination (Setup's Send author packets, once Kickoff packets)"),
@@ -21,7 +23,12 @@ SET_ASIDE = {"mywork": ("2026-11-05", "Authors and the proposal manager track th
 SETTING = "show_set_aside"
 # 3.89.0 (Nicholas, 2026-11-09 07:24): off the menu and the feature lists even when the pages set aside are shown; the
 # code and its tests stay, to revisit later
-OFF = {"storyboards": ("2026-11-09", "Not needed for now; kept in the code to revisit later")}
+OFF = {"storyboards": ("2026-11-09", "Not needed for now; kept in the code to revisit later"),
+       # 4.355.0 (LU-5, LU-6; his card 2026-12-27 07:29 MT, "Yes, all four"): what an effort saved in them stays in its files
+       "keywords": ("2026-12-27", "Little used; kept in the code"),
+       "sort": ("2026-12-27", "Themes: little used; kept in the code"),
+       "shredacc": ("2026-12-27", "Accuracy: the build scores the shred at each release; kept in the code"),
+       "applyword": ("2026-12-27", "Little used; the macros put the banned phrases right in Word; kept in the code")}
 # 4.0.0 (2026-11-10): Draft Status came back as the Drafts step's Status (claude/stationkeeper-steps-decisions-2026-11-10.md)
 
 
@@ -32,6 +39,6 @@ def hidden(settings=None):
 
 def names():
     """The set-aside pages' menu names, for the Settings line."""
-    return ("My Work, Wall of Truth, Data calls, Color Reviews, Setup's "
-            "Send author packets, and Overview's stages and gates, gate goals, win themes, All overviews and the "
+    return ("My Work, Data calls, Color Reviews, Setup's "
+            "Send author packets, and Overview's stages and gates, gate goals, win themes, the Wall of Truth strip, All overviews and the "
             "Evaluation and hot buttons card")

@@ -279,7 +279,7 @@ class PreparePage(QWidget):
             res = OT.run(self.host, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
                          lambda: RP.prepare(path, f, cf, layout=layout, comments=comments))
         except ValueError as e:
-            self.host.status(str(e) + ("" if RP.kind(path) == "excel" else " Read its pages in Shred first."))
+            self.host.status(str(e) if RP.kind(path) == "excel" else RP.told(e))
             return None
         except PermissionError:
             self.host.status("The prepared file is open in Word: close it, then prepare it again.")

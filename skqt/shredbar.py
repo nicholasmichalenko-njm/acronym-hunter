@@ -126,6 +126,7 @@ def toggle_piece(page, key, rows=None):
         return None
     M = page.R.M
     names = {k: v["name"] for k, v in ST.load(page.host.config_dir).items()}
+    names.update(__import__("compmark").NAME)                          # 4.356.0 (D58 8): the words on the menu's own buttons
     with page.R.group():
         page.R.snap(f"{names.get(key, key)}")
         on, _after = ST.toggle(rows, key, log=lambda i, m: M.log(i, m))

@@ -156,6 +156,34 @@ w.home_page.customize({"role": "Capture", "order": BR.preset("Capture")["order"]
 w.refresh_access(); app.processEvents()
 check("Capture does not have it by default (greyed)", w.step_btns["graphicsreview"].property("offrole"))
 
+# 4.356.0 (open item D58, 9): light, the page's own theme: names on the cards and the Decision List's bar
+from skqt import grstyle as GS
+for name, T in (("light", D.LIGHT), ("dark", D.DARK)):
+    GS.use(T)
+    low = [(c, bg) for c in M.COLORS for bg in (T["surface2"], T["rail"]) if D.contrast(GS.readable(c, bg), bg) < 4.5]
+    check(f"every person's name reads on a card and on Files, {name}", not low, low)
+GS.use(D.tokens())
+from skqt.grfiles import DecisionList
+D.apply(app, "light"); dl = DecisionList(); dl.resize(280, 60); dl.show(); app.processEvents()
+at = dl.head.grab().toImage().pixelColor(dl.head.width() - 12, dl.head.height() // 2 - 2)
+check("the Decision List's bar is not white behind its white words", D.contrast(at.name(), "#ffffff") >= 4.5, at.name())
+dl.deleteLater()
+
+# 4.356.0 (E33): words typed in a comment and not posted, when the app closes
+from skqt import grdialogs as GD
+g = w.graphicsreview_page.refresh(); said = []
+if g is not None and g.pid:
+    g.drawn("box", [5, 5, 60, 60]); mid = g.version()["marks"][-1]["id"]; g.comments.cards[mid].reply.setText("Typed here.")
+    was, GD.ask = GD.ask, lambda _p, t, x, b, danger=None: said.append(x)
+    from skqt import saveask as SVA
+    check("closing asks about a comment typed and not posted, and Go Back stays", not SVA.may_leave(w) and len(said) == 1
+          and "Typed here." in said[0] and g.comments.cards[mid].reply.text() == "Typed here.", said)
+    GD.ask = lambda _p, t, x, b, danger=None: b[0]
+    check("... Post It posts it and goes on", SVA.may_leave(w) and g.version()["marks"][-1]["comments"][-1]["text"] == "Typed here.")
+    GD.ask = was
+else:
+    check("Graphics Review has a picture to type on", False, (g, getattr(g, "pid", None)))
+
 MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[])
 n = sum(checks)
 print(f"QT GRAPHICS REVIEW IN THE APP 4.285.0 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

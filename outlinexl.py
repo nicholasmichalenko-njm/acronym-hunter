@@ -20,10 +20,11 @@ ROLES = (("section_number", "Section number"), ("section_name", "Section name"),
          # 3.90.0 (decision 13): a workbook with Section L and Section M side by side, or a column saying which
          ("requirement_l", "Section L requirement"), ("requirement_m", "Section M requirement"),
          ("reference_l", "Section L reference"), ("reference_m", "Section M reference"), ("lm", "L or M"),
+         ("volume", "Volume"), ("level", "Heading level"),         # 4.356.0 (open item D54)
          ("ignore", "Not used"))
 ROLE = dict(ROLES)
 TEXT_ROLES = ("requirement", "support", "guidance", "requirement_l", "requirement_m")    # columns of text, each look its own kind
-STRUCT_ROLES = ("section_number", "section_name", "reference", "authors", "reference_l", "reference_m", "lm")
+STRUCT_ROLES = ("section_number", "section_name", "reference", "authors", "reference_l", "reference_m", "lm", "volume", "level")
 # the setup kinds the text goes to (setuptemplate's): what each column's text is when no formatting rule says otherwise
 DEFAULT_KIND = {"requirement": "rfp", "support": "support", "guidance": "pm", "requirement_l": "rfp_l", "requirement_m": "rfp_m"}
 KINDS = (("rfp", "Compliance requirement"), ("rfp_l", "Section L requirement (instruction)"),
@@ -31,12 +32,13 @@ KINDS = (("rfp", "Compliance requirement"), ("rfp_l", "Section L requirement (in
          ("support", "Supporting RFP text"), ("pm", "Management guidance"), ("skip", "Leave out"))
 RFP_KINDS = {"rfp": "", "rfp_l": "L", "rfp_m": "M"}         # 3.90.0: every kind that is a compliance requirement, and its L or M
 KIND = dict(KINDS)
-GUESS = (("reference_l", r"solicitation\s*requirements?\s*\(?\s*section\s*l\b|section\s*l\s*(ref|reference|number|no|para)|^l\s*(ref|reference|para)"),
-         ("reference_m", r"evaluation\s*section|section\s*m\s*(ref|reference|number|no|para)|^m\s*(ref|reference|para)"),
+GUESS = (("volume", r"^vol(ume)?\.?\s*(number|no|num|#|name)?\.?$"), ("level", r"^((heading|outline|section)\s*)?level$"),
+         ("reference_l", r"^section\s*l$|solicitation\s*requirements?\s*\(?\s*section\s*l\b|section\s*l\s*(ref|reference|number|no|para)|^l\s*(ref|reference|para)"),
+         ("reference_m", r"^section\s*m$|evaluation\s*section|section\s*m\s*(ref|reference|number|no|para)|^m\s*(ref|reference|para)"),
          ("requirement_l", r"section\s*l\s*(content|text|requirement|instruction)|^l\s*(content|text|requirement)"),
          ("requirement_m", r"evaluation\s*(content|text|criteria)|section\s*m\s*(content|text|requirement|criteria)|^m\s*(content|text|requirement)"),
          ("lm", r"^(l\s*/\s*m|l\s*(&|and|n|or)\s*m|lnm|lm|section\s*l\s*/\s*m|l\s*or\s*m\s*\??)$"),
-         ("section_number", r"(section|sec)\.?\s*(number|no|num|#)|^number$|^no\.?$"), ("section_name", r"(section|heading)\s*(name|title)|^title$|^name$"),
+         ("section_number", r"(section|sec)\.?\s*(number|no|num|#)|^number$|^no\.?$"), ("section_name", r"(section|heading)\s*(name|title|text)|^title$|^name$|^headings?$"),
          ("reference", r"rfp\s*l?\s*(number|no|ref|reference)|^ref(erence)?$|rfp\s*para|l\s*number|source\s*ref|^sources?$|source\s*(info|information|location)"),   # 3.91.0: Source
          ("requirement", r"compliance\s*req|requirement"), ("support", r"support|rfp\s*content|context"),
          ("guidance", r"management|guidance|direction|pm\s*note"), ("authors", r"author|writer|owner|lead"))
@@ -242,6 +244,12 @@ def _level(num):
     return n.count(".") + 1 if n else 1
 
 
+def _volume(t):
+    """A Volume column's cell as the volume's name: I, 1, Volume I and Vol. 1 - Technical; "" when empty."""
+    t = re.sub(r"^vol(ume)?\.?\s+", "Volume ", t.strip(), flags=re.I)
+    return f"Volume {t}" if re.fullmatch(r"[IVX]{1,5}|\d{1,2}|[A-Z]", t) else t
+
+
 def _num_key(num):
     return [int(p) if p.isdigit() else p for p in re.split(r"[.]", str(num).strip().rstrip("."))]
 
@@ -270,6 +278,7 @@ def parse(book, profile):
     rules = profile.get("rules") or {}
     idx = {role: i for i, h in enumerate(book["headers"]) for r_, role in [(h, cols.get(h))] if role and role != "ignore"}
     sections, problems, cur, unruled = [], [], None, set()
+    vol, has_text = "", any(r in TEXT_ROLES for r in idx)         # 4.356.0 (D54): a workbook of headings only has no requirement text to miss
     for r in book["rows"]:
         cells = r["cells"]
 
@@ -277,6 +286,19 @@ def parse(book, profile):
             i = idx.get(role)
             return cells[i] if i is not None and i < len(cells) else []
         num, name = _text(cell("section_number")), _text(cell("section_name"))
+        if (v := _volume(_text(cell("volume")))) and v != vol:
+            vol = v
+            cur = next((x for x in sections if x.get("volume") and x["title"] == v), None)
+            if cur is None:
+                cur = {"num": "", "title": v, "level": 1, "authors": [], "blocks": [], "row": r["row"], "volume": True}
+                sections.append(cur)
+        if num and re.match(rf"(appendix|annex|attachment)\s+{re.escape(num)}\b", name, re.I):
+            num = ""                                              # "A", "Appendix A: Resumes": said once
+        if vol and (num or name) and (first := next((x for x in sections if (x["num"], x["title"]) == (num, name or num)
+                                                     and "in" in x and x["in"] != vol), None)):
+            name = f"{name or num} ({vol})"                       # each volume's own Cover, and its own 1 Introduction
+            if not any((x["num"], x["title"]) == (num, name) for x in sections):
+                problems.append(f"Row {r['row']}: {first['title']} is in {first['in']} too; here it is {name}")
         if num or name:
             if cur is None or num != cur["num"] or (name and name != cur["title"]):
                 again = next((x for x in sections if x["num"] == num and x["title"] == (name or num)), None)
@@ -285,7 +307,9 @@ def parse(book, profile):
                                     f"the first {num or name}")
                     cur = again
                 else:
-                    cur = {"num": num, "title": name or num, "level": _level(num), "authors": [], "blocks": [], "row": r["row"]}
+                    deep = _text(cell("level")).split(".")[0]
+                    cur = {"num": num, "title": name or num, "level": (int(deep) if deep.isdigit() and int(deep) else _level(num)) + bool(vol),
+                           "authors": [], "blocks": [], "row": r["row"], "in": vol}
                     sections.append(cur)
         if cur is None:
             cur = {"num": "", "title": "(No section)", "level": 1, "authors": [], "blocks": [], "row": r["row"]}
@@ -312,13 +336,18 @@ def parse(book, profile):
                     continue
                 cur["blocks"].append({"kind": kind, "text": text, "ref": "", "row": r["row"]})
         ref = ref or side_ref["L"] or side_ref["M"]
-        if ref and not any(b["kind"] == "rfp" and b["row"] == r["row"] for b in cur["blocks"]):
+        if not has_text:
+            said = [x for x in (_text(cell("reference")), side_ref["L"], side_ref["M"]) if x]
+            cur["ref"] = "; ".join(dict.fromkeys([x for x in [cur.get("ref", "")] if x] + said))
+        elif ref and not any(b["kind"] == "rfp" and b["row"] == r["row"] for b in cur["blocks"]):
             problems.append(f"Row {r['row']}: an RFP reference ({ref}) with no requirement text")
         for b in cur["blocks"]:
             if b["kind"] == "rfp" and b["row"] == r["row"] and not b["ref"]:
                 problems.append(f"Row {r['row']}: a requirement with no RFP reference")
-    nums = [s["num"] for s in sections if s["num"]]
-    for a, b in zip(nums, nums[1:]):
+    nums = [(s["num"], s.get("in")) for s in sections if s["num"]]
+    for (a, va), (b, vb) in zip(nums, nums[1:]):
+        if va != vb:
+            continue
         try:
             if _num_key(b) <= _num_key(a):
                 problems.append(f"Section {b} comes after {a}: out of order or repeated")
@@ -345,7 +374,8 @@ def apply(M, parsed, file_name, who=None):
         S["order"][lab] = [i for i in S["order"][lab] if i not in old]
     for i in old:
         S["notes"].pop(i, None); S["refs"].pop(i, None)
-    M.outline = [{"num": s["num"], "title": s["title"], "level": max(1, min(s["level"], 12))} for s in parsed["sections"]]
+    M.outline = [{"num": s["num"], "title": s["title"], "level": max(1, min(s["level"], 12)),
+                  **({"ref": s["ref"]} if s.get("ref") else {})} for s in parsed["sections"]]
     used = {it["id"] for it in M.items}
     n = {"sections": len(M.outline), "requirements": 0, "customer": 0, "support": 0, "guidance": 0}
     stem = re.sub(r"[^A-Za-z0-9]+", "", os.path.splitext(file_name)[0])[:8] or "OUT"

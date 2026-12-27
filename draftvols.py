@@ -340,6 +340,12 @@ def plain_word(t):
     return low in A.common_words() or low in A._STRUCTURE_WORDS or (len(low) >= 7 and low.endswith(A._ENGLISH_ENDINGS))
 
 
+def is_word(f):
+    """A row of the draft's check that is a plain word and no term. 4.356.0 (D57): COTS in running text, never written
+    small in the draft, is a term although "cots" is a word."""
+    return plain_word(" ".join(str(f["term"]).split())) and not f.get("alone")
+
+
 SEP = " | "
 
 
@@ -380,6 +386,12 @@ def places(path, volume, terms):
             if d.get("spelled"):
                 out.spelled.setdefault(t, []).extend(d["spelled"])
         said.append((f"{FROM}: {volume}{SEP}{inner}", text))
+    import listtables as LT                                # 4.356.0 (D58, 14): the draft's own acronym table says it too
+    listed = {t: {} for t in out}
+    LT.note(listed, path, [(w, x) for w, x in said if LT.is_label(w)])
+    for t, d in listed.items():
+        if d.get("spelled"):
+            out.spelled.setdefault(t, []).extend(d["spelled"])
     out.phrases = __import__("acrphrase").of(said, {t: [] for t in out})
     return out
 
@@ -404,7 +416,7 @@ def _sent(report):
 
 def places_sent(path, volume, report):
     """4.329.1: places() of every term a reading sends to Decide, for the thread that reads the draft (no window needed)."""
-    return places(path, volume, [t for t in (" ".join(str(f["term"]).split()) for f in _sent(report)) if not plain_word(t)])
+    return places(path, volume, [t for t in (" ".join(str(f["term"]).split()) for f in _sent(report) if not is_word(f))])
 
 
 def send_unlisted(s, volume, report, path=None, where=None):
@@ -426,13 +438,14 @@ def send_unlisted(s, volume, report, path=None, where=None):
                         x["count"] = sum(x["draft_uses"].values())
                     (x.get("from_figures") or {}).pop(volume, None)
     sent = [" ".join(str(f["term"]).split()) for f in rows]
-    where = places(path, volume, [t for t in sent if t not in skipped and not plain_word(t)]) if where is None else where
+    words = {" ".join(str(f["term"]).split()) for f in rows if is_word(f)}
+    where = places(path, volume, [t for t in sent if t not in skipped and t not in words]) if where is None else where
     uses = (report or {}).get("unlisted_use") or {}
     for f in rows:
         t = " ".join(str(f["term"]).split())
         if t in skipped:                                  # 4.139.0 (SK1): Left out always, so not sent back to decide
             continue
-        if plain_word(t):                                 # WF5 (4.167.2): DESIGN, KEY, OF, SCOPE: words, not terms
+        if t in words:                                 # WF5 (4.167.2): DESIGN, KEY, OF, SCOPE: words, not terms
             continue
         if t not in s.results:
             AM.add_manual(s, t, "Acronym", "", f"{FROM}: {volume}", ("results",))
@@ -449,6 +462,7 @@ def send_unlisted(s, volume, report, path=None, where=None):
                         + [dict(x) for x in getattr(where, "spelled", {}).get(t, [])]        # 4.348.0 (HP-A)
                     d["phrases"] = [x for x in d.get("phrases") or [] if not _this_volume(x["where"], volume)] \
                         + [dict(x) for x in getattr(where, "phrases", {}).get(t, [])]        # 4.348.0 (HP-C)
+                    __import__("acrtextdef").offer(d, lambda x: _this_volume(x, volume), getattr(where, "spelled", {}).get(t, []))
                     sure = {k: v for k, v in (d.get("read_conf") or {}).items() if not _this_volume(k, volume)}
                     if f.get("read") and not where.get(t):                     # 4.348.0 (HP-B): only in a figure's picture
                         sure[f"{FROM}: {volume}"] = list(f["read"])

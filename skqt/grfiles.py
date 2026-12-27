@@ -2,6 +2,9 @@
 FILES heading with the orange plus that turns and reveals Upload; one numbered card per file (title, version badge or
 version dropdown, Upload new version, decision tag, N Open Comments, a three-dot menu); below them the Decision List,
 one row per person for the version shown. The window owns the review; the panel reports what was asked."""
+import os
+import re
+
 from PySide6.QtCore import Property, QEasingCurve, QPointF, QPropertyAnimation, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QSplitter,
@@ -99,6 +102,21 @@ def _menu_label(menu, html, then=None):
     return act
 
 
+LONG = 16                                                # letters of a decision that share a line with N Open Comments
+
+
+_OWN_NO = re.compile(r"[ _.\-]*\(?(?:v|ver|version|rev)[ ._\-]?(\d{1,3})\)?$", re.I)     # a file's own version number, at the end of its name
+
+
+def own_name(p, v):
+    """4.356.0 (D62): (the name a card shows for a version, the version number its file carries or None). Files that are one name but
+    for a version number show their own; a new version named otherwise keeps the figure's name."""
+    stems = [os.path.splitext(x)[0] for x in (p["name"], v["name"])]
+    a, b = (_OWN_NO.sub("", s).casefold() for s in stems)
+    m = _OWN_NO.search(stems[1])
+    return (v["name"] if a == b else p["name"]), int(m.group(1)) if m else None
+
+
 class FileCard(QFrame):
     def __init__(self, panel, st, p, number, shown_n, me):
         super().__init__()
@@ -110,8 +128,9 @@ class FileCard(QFrame):
         lay = QVBoxLayout(self); lay.setContentsMargins(10, 8, 8, 8); lay.setSpacing(5)
         top = QHBoxLayout(); top.setSpacing(6)
         no = QLabel(str(number)); no.setObjectName("cardNo")
-        title = QLabel(p["name"]); title.setObjectName("cardTitle")
-        title.setToolTip(p["name"])
+        name, own_no = own_name(p, v)
+        title = QLabel(name); title.setObjectName("cardTitle")
+        title.setToolTip(name)
         title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         title.setMinimumWidth(40)
         self.title = title
@@ -125,6 +144,8 @@ class FileCard(QFrame):
         else:
             self.badge.setEnabled(True); self.badge.setFocusPolicy(Qt.NoFocus)
             self.badge.setToolTip("Version %d" % grnum.no(p, shown_n))
+        if own_no not in (None, grnum.no(p, shown_n)):     # 4.358.0: the badge says the file's number; only one that goes back is told apart
+            self.badge.setToolTip("Version %d in this review; the file's name says v%d" % (grnum.no(p, shown_n), own_no))
         dots = QToolButton(); dots.setObjectName("dots"); dots.setText("⋮"); dots.setAccessibleName("File menu")
         dots.setPopupMode(QToolButton.InstantPopup); dots.setMenu(self._card_menu(st, p, cur, v, me))
         dots.setCursor(Qt.PointingHandCursor)
@@ -140,8 +161,10 @@ class FileCard(QFrame):
         up.setVisible(M.is_designer(st, me))             # 4.285.0 (call b): a new version is the designer's
         lay.addWidget(up)
         foot = QHBoxLayout(); foot.setSpacing(6)
+        below = foot
         word = M.strictest(v)
         tag = QLabel(word); tag.setObjectName("tag"); tag.setStyleSheet(S.tag_sheet(word))
+        tag.setToolTip(word); tag.setMinimumWidth(40)     # 4.356.0 (E32): never wider than Files, so the menu stays in reach
         foot.addWidget(tag)
         self.tag = tag
         n_open = J.open_in(p)                    # 4.323.0: the picture's, earlier versions' open threads included
@@ -150,10 +173,15 @@ class FileCard(QFrame):
             ot = QPushButton("%d Open Comment%s" % (n_open, "" if n_open == 1 else "s")); ot.setObjectName("openTag")
             ot.setCursor(Qt.PointingHandCursor)
             ot.clicked.connect(lambda: panel.open_comments.emit(self.pid))
-            foot.addWidget(ot)
+            if len(word) > LONG:                         # a long decision has the line to itself, the comments below it
+                foot.addStretch(1)
+                below = QHBoxLayout(); below.setSpacing(6)
+            below.addWidget(ot)
             self.open_tag = ot
-        foot.addStretch(1)
+        below.addStretch(1)
         lay.addLayout(foot)
+        if below is not foot:
+            lay.addLayout(below)
 
     def _versions_menu(self, st, p, shown_n, me):
         menu = QMenu(self)
@@ -219,7 +247,7 @@ class DecisionList(QWidget):
         lay = QVBoxLayout(self); lay.setContentsMargins(12, 6, 12, 8); lay.setSpacing(4)
         self.head = QPushButton("DECISION LIST")
         self.head.setCursor(Qt.PointingHandCursor)
-        self.head.setStyleSheet("QPushButton { color: #ffffff; font-weight: 700; letter-spacing: 1px; text-align: left;"
+        self.head.setStyleSheet("QPushButton { color: #ffffff; background: transparent; font-weight: 700; letter-spacing: 1px; text-align: left;"
                                 " border: none; border-bottom: 3px solid #ffffff; padding: 2px 0 4px 0; }")
         self.head.setToolTip("Show or hide the Decision List")
         self.head.clicked.connect(self._flip)

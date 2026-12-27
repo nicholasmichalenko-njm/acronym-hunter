@@ -124,12 +124,6 @@
   ]
  },
  "docintake.py": {
-  "library": [
-   {
-    "s": "Library: ",
-    "why": "activity log of Library categories (effort folders), not the page"
-   }
-  ],
   "sentence": [
    {
     "s": "sentences",

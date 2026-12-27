@@ -63,8 +63,19 @@ def suggestions(rec, rows):
     have = {d.get("req_key") for d in items(rec) if d.get("req_key")}
     names = {d["name"].casefold() for d in items(rec)}
     gone = set(rec.data.get("deliv_dismissed", []))
+    import subreq as SR
+    vols = {SR.volume_key(n).casefold() for n in names} - {""}              # 4.356.0: "Volume 1 Technical" is Volume I
+    ours = lambda r: r["subject"].casefold() in names | vols or offer_words(r).partition(": ")[2].casefold() + " volume" in vols
     return [r for r in rows if r["kind"] == "Deliverable" and not r.get("hidden") and r["key"] not in have
-            and r["key"] not in gone and r["subject"].casefold() not in names]
+            and r["key"] not in gone and not ours(r)]
+
+
+def offer_words(r):
+    """What a suggested deliverable's line says: its name once, then what it is (4.356.0, D56)."""
+    name, value = r["subject"], (r.get("value") or "").strip()
+    if not value or value.casefold() == name.casefold():
+        return name
+    return value if value.casefold().startswith(name.casefold() + ":") else f"{name}: {value}"
 
 
 def add(rec, name, kind="", req_key="", fmt="", limit="", owner="", doc_id="", form_version="", file="", notes="", who=None):

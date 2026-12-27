@@ -175,10 +175,9 @@ def main(argv=None):
         HC.after_update(w)
 
     if safe:
-        w.status(("Safe start: Stationkeeper stopped soon after it reopened the last effort, so that effort was not opened this "
-                  "time. Open it from the Effort box" if SF.REASON == "soon" else
-                  "Safe start: Stationkeeper did not finish starting twice, so the last effort was not opened. Open it from "
-                  "the Effort box") + "; if it fails again, create a support file (Settings > Help and support).")
+        line, more = SF.safe_words(SF.REASON)        # 4.356.0 (E17): the whole message ran off the status bar at Size 150%
+        w.status(line)
+        w.toaster.show_text(more, ms=12000)
         w.go("overview")                             # 4.52.0 (decision 7): the app opens on the Overview
         _QT.singleShot(800, then)
     elif w.efforts.current or len(_real(w)) == 1:

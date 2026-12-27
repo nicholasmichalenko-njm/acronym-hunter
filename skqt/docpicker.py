@@ -236,9 +236,17 @@ class Window(QDialog):
         self.b_add.clicked.connect(self._add)
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         self.list.itemDoubleClicked.connect(lambda it: self.accept() if not many and it.data(ROW) else None)
+        if many:                                       # 4.356.0 (D58, 2): the whole line ticks; the box itself already did
+            self._was = None
+            self.list.itemPressed.connect(lambda it: setattr(self, "_was", it.checkState()))
+            self.list.itemClicked.connect(self._line_clicked)
         self.list.itemChanged.connect(lambda _i: self._ready()); self.list.currentItemChanged.connect(lambda *_a: self._ready())
         v.addWidget(bb)
         self._ready()
+
+    def _line_clicked(self, it):
+        if it.data(ROW) is not None and it.checkState() == self._was:
+            it.setCheckState(Qt.Unchecked if it.checkState() == Qt.Checked else Qt.Checked)
 
     def _items(self):
         return [self.list.item(i) for i in range(self.list.count())]

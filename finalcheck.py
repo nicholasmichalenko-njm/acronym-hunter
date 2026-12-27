@@ -287,9 +287,12 @@ def run(volume, ctx=None):
         import pkgcheck as PK
         info = PK.read_pdf(pdf)
         allowed = tuple(ctx.get("allowed_sizes") or ("Letter",))
-        odd = [str(k + 1) for k, (s, _l) in enumerate(info["sizes"]) if s not in allowed]
-        lines.append(_line("Format rules", "Page size", FAIL if odd else PASS,
-                           f"Not {' or '.join(allowed)} on page {_pages(odd)}." if odd else f"Every page is {' or '.join(allowed)}."))
+        fold, refused = PK.foldouts(info, ctx.get("rows"), allowed)         # 4.356.0 (D62): 11 x 17 foldouts are pages of their own
+        odd = [str(k + 1) for k, (s, _l) in enumerate(info["sizes"]) if s not in allowed and k + 1 not in fold]
+        said = [f"Not {' or '.join(allowed)} on page {_pages(odd)}."] if odd else []
+        said += [f"11 x 17 on {PK.on_pages(fold)}: {PK.REFUSED}."] if fold and refused else []
+        fine = f"Every {'other ' if fold else ''}page is {' or '.join(allowed)}." + (f" 11 x 17 foldouts: {PK.on_pages(fold)}." if fold else "")
+        lines.append(_line("Format rules", "Page size", FAIL if said else PASS, " ".join(said) or fine))
 
     # 4 structure
     if has_docx:

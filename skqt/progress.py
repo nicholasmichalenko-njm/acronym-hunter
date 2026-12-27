@@ -224,21 +224,29 @@ class Overlay(QFrame):
 
 from PySide6.QtCore import QThread, Signal
 
+from .closing import Reads
 
-class JobWorker(QThread):
+
+class JobWorker(Reads, QThread):
     """2.83.0: any long job off the window's thread. fn(progress, stop) -> result; progress(fraction, text); stop()
-    is True once Stop was pressed. done carries the result, or the exception it raised."""
+    is True once Stop was pressed. done carries the result, or the exception it raised. 4.354.1: reads=True when fn only
+    reads: closing the window ends it at once (skqt/closing) and done never comes."""
     done = Signal(object)
     progress = Signal(float, str)
 
-    def __init__(self, fn):
+    def __init__(self, fn, reads=False):
         super().__init__()
-        self.fn = fn
+        self.fn, self.reads = fn, reads
         self.stop_asked = False
+
+    def cut(self):
+        return self.reads and super().cut()
 
     def run(self):
         try:
-            res = self.fn(lambda f, t="": self.progress.emit(float(f), t), lambda: self.stop_asked)
+            whole, res = self.reading(lambda: self.fn(lambda f, t="": self.progress.emit(float(f), t), lambda: self.stop_asked))
+            if not whole:
+                return
         except Exception as ex:
             import diag
             diag.swallowed()

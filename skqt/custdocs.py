@@ -1217,7 +1217,7 @@ class DeliverablesPage(QWidget):
         self.questions.fill(__import__("skqt.custqaline", fromlist=["x"]).read(h, rec))
         for r in sg:
             line = QWidget(); hl = QHBoxLayout(line); hl.setContentsMargins(0, 0, 0, 0)
-            hl.addWidget(D.label(f"{r['subject']}: {r['value']}  ({r['doc']}, {r['version']})"), 1)
+            hl.addWidget(D.label(f"{DL.offer_words(r)}  ({r['doc']}, {r['version']})"), 1)
             hl.addWidget(D.button("Add", None, lambda _=False, k=r["key"]: self.add_suggested(k)))
             hl.addWidget(D.button("Not ours", "ghost", lambda _=False, k=r["key"], s=r["subject"]: self.dismiss(k, s)))
             self.sugg_box.addWidget(line)
@@ -1230,7 +1230,7 @@ class DeliverablesPage(QWidget):
         if r is None:
             return None
         kind = DL.kind_of(r["subject"])
-        did = DL.add(self.ctx.rec, r["subject"], kind, req_key=key, fmt=DL.default_format(kind, rows))
+        did = DL.add(self.ctx.rec, DL.offer_words(r) if kind == "Volume" else r["subject"], kind, req_key=key, fmt=DL.default_format(kind, rows))
         diag.activity("qt_deliverable_added")
         self.refresh()
         return did

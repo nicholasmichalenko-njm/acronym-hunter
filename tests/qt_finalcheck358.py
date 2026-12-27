@@ -73,6 +73,21 @@ check("Export writes the report", os.path.isfile(out))
 import effortrec as R
 ev = R.Record(w.ws.root).events(kinds=["check"])
 check("... and records it in the effort record", ev and ev[0]["text"].startswith("Submission Check: 1 volume"), ev[:1])
+# 4.356.0 (D62): the time left, on the page that says what is ready
+import datetime
+check("no due date: no time left is said", not fp.p_left.isVisibleTo(w))
+rec = R.Record(w.ws.root); now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+import tzones as TZ
+z = next(iter(k for k in ("America/New_York", "US/Eastern", "ET", "Eastern") if TZ.valid(k)))
+at = next(now + datetime.timedelta(minutes=k) for k in range(-1500, 1500, 1)
+          if TZ.to_utc(now + datetime.timedelta(minutes=k), z) == now + datetime.timedelta(hours=2))
+rec.data["due"], rec.data["zone"] = at.isoformat(timespec="seconds"), z; rec.save()
+fp.refresh(); app.processEvents()
+check("two hours before the customer's due time, the page says how long is left", fp.p_left.isVisibleTo(w)
+      and fp.p_left.text() in ("1 hour 59 minutes left", "2 hours left"), fp.p_left.text())
+fp.say_left(now + datetime.timedelta(hours=3))
+check("... and says when it has passed", fp.p_left.text() == "The due time has passed", fp.p_left.text())
+check("the page is no wider for it", w.width() == 1400, w.width())
 check("guide topic and title", "finalcheck" in __import__("skqt.guide", fromlist=["TOPIC"]).TOPIC
       and "finalcheck" in __import__("skqt.pagetitles", fromlist=["TITLES"]).TITLES)
 w.close()

@@ -49,8 +49,8 @@ effort at the top left, or make one: File &gt; New effort.</li>
 <li><b>Upload pictures</b> with the plus beside FILES, or drop them on the window.</li>
 <li><b>Mark up</b>: pick a tool above the picture and draw. Drag a mark's edge to move it; hover for its trash can.</li>
 <li><b>Talk it through</b>: every mark has a thread in Comments. Post replies; press the thumbs-up to say you saw one.</li>
-<li><b>Decide</b> with the three buttons above the picture. Your decision closes the picture for you only;
-Undo Decision is in the file's three-dot menu.</li>
+<li><b>Decide</b> with the three buttons above the picture. After that you can still reply to comments. To mark it up
+again, use Undo Decision in the file's three-dot menu.</li>
 <li><b>Check the last round</b>: your comments still open on an earlier version show on the newest one. Press Fixed or
 Not Fixed. Above the picture, the version before, Slide and What Changed compare the two; the outlines are a guide only.</li>
 <li><b>Send it back</b>: File &gt; Export &gt; Review Pack. The designer resolves threads and uploads new versions in

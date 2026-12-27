@@ -270,7 +270,8 @@ class OnPage(QWidget):
         path = self.page.path_of(name)
         if not path or not os.path.isfile(path):
             self.state = "missing"
-            return self.show_empty(f"{name} is not on this PC where it was scanned, so its page cannot be shown.")
+            return self.show_empty(__import__("skqt.saveask", fromlist=["x"]).away_words(self.page)      # 4.356.0 (D66)
+                                   or f"{name} is not on this PC where it was scanned, so its page cannot be shown.")
         try:
             import pictures as PIC
             srcs = FV.sources(path)
@@ -488,7 +489,8 @@ class OnPage(QWidget):
     def show_text(self, path):
         try:                                                 # 4.187.7: a draft's place, by its passage
             text = dict(A.typed_chunks(path)).get(__import__("draftvols").chunk_label(path, self.key))
-            why = _none_here(self) if text is None else ""
+            why, listed = _none_here(self) if text is None else ("", False)
+            text = why if listed else text                   # 4.356.0 (D55): the finds of the figures, each with its card
         except Exception:  # noqa: BLE001  4.212.0: a file that cannot be read says so (Decide always shows the page now)
             diag.swallowed(); text, why = None, "This file cannot be read here. Is it open in Word, moved or damaged?"
         if text is None:

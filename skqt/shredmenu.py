@@ -13,6 +13,7 @@ The marks are the passes' own (compmark, keydatemark, delivmark, custstruct, cus
 Rules only (No AI); nothing leaves the PC."""
 import json
 import os
+import time
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QShortcut
@@ -243,6 +244,9 @@ def counts(page):
             out["heading"] = out.get("heading", 0) + 1
         if KM.of_piece(M, it) is not None:
             out["keydate"] = out.get("keydate", 0) + 1
+        for k in ("submit", "format"):                                   # 4.356.0 (E25): filed as a rule, so its mark is on the page only
+            if k in (page.marks.get(it["id"]) or []):
+                out[k] = out.get(k, 0) + 1
         if rec is not None and DM.of_piece(rec, it) is not None:
             out["deliverable"] = out.get("deliverable", 0) + 1
         if it.get("decision") == "Context" and it.get("context_for") or it.get("goes_with"):     # 4.128.0 (SM3)
@@ -436,13 +440,25 @@ def _top(page, f, rows):
     if how:
         f.goes_to = QLabel("Goes to: " + SH.GOES[how]); col.addWidget(f.goes_to)
     if sug or how:
-        f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
+        f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: take_once(page), lead=True)
         col.addWidget(f.take)
     NY = __import__("skqt.shrednotyet", fromlist=["x"])
     if one and (NY.is_not(page, it) or (not marks and NY.NM.obliges(it))):               # 4.306.0 (SF-4)
         f.notreq = _btn("Take the Mark Off" if NY.is_not(page, it) else WHAT["notreq"], "The piece is to be marked again" if NY.is_not(page, it)
                         else "Looked at, and nothing to answer", lambda: pick(page, "notreq"))
         col.addWidget(f.notreq)
+
+
+def take_once(page):
+    """4.356.0 (E13): the button takes the suggestion and the next piece's own button comes up under the same pointer, so
+    a double click took that one too, unseen. A second press inside the double-click time is left out."""
+    from PySide6.QtWidgets import QApplication
+    now = time.monotonic()
+    if now - getattr(page, "_took_at", 0) < QApplication.doubleClickInterval() / 1000:
+        return None
+    did = __import__("skqt.comppass", fromlist=["x"]).enter(page)
+    page._took_at = time.monotonic()
+    return did
 
 
 # ------------------------------------------------------------------ an option picked
