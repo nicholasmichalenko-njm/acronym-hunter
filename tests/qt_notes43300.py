@@ -130,16 +130,14 @@ lib.foot.linkActivated.emit("redline"); lib.foot.linkActivated.emit("fulltext");
 check("Documents: Make a Word File from a PDF and Full Text are links under the list, with no More menu (his words 2026-12-10)", LT.WORD in lib.foot.text()
       and LT.FULL in lib.foot.text() and ran == ["redline", "fulltext"] and not lib.bar.more_menu.actions(), (lib.foot.text(), ran))
 acts = [a.text() for a in w.assign_page.focus_more.menu().actions() if a.isVisible()]
-check("Shred > More: Themes and Shred Accuracy", {"Themes", "Shred Accuracy"} <= set(acts), acts)
+check("Shred > More: neither Themes nor Shred Accuracy (4.355.0, LU-5: out of sight)", not {"Themes", "Shred Accuracy"} & set(acts), acts)
 w.go("settings"); pump()
 check("Settings: Training Library", w.settings_page.train_btn.text() == "Training library..." and w.settings_page.train_btn.isVisibleTo(w.settings_page.tr))
 import roleaccess as RA
 was = RA.allowed
 RA.allowed = lambda prof, page, *a: False if page in ("shredacc", "training") else was(prof, page, *a)
-LT.fill_shred(w.assign_page); w.settings_page.refresh(); pump()
-acts = [a.text() for a in w.assign_page.focus_more.menu().actions() if a.isVisible()]
-check("a role that may not open Shred Accuracy or the Training Library is not offered them", "Themes" in acts and "Shred Accuracy" not in acts
-      and not w.settings_page.train_btn.isVisibleTo(w.settings_page.tr), acts)
+w.settings_page.refresh(); pump()
+check("a role that may not open the Training Library is not offered it", not w.settings_page.train_btn.isVisibleTo(w.settings_page.tr))
 RA.allowed = was
 kept = NB.add(rec(), "Bring two IDs to the gate.", name="Gate", who="R. Diaz", config_dir=cfg)
 w.go("notes"); pump(); p.select(kept); pump()
