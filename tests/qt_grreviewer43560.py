@@ -190,5 +190,22 @@ y.bus.typed[mine] = (y.eid, X, "Typed before it was resolved."); told.clear()
 check("words typed in a thread that was closed meanwhile are shown before they go", y.settle("Close") and not y.bus.typed
       and any("Typed before it was resolved." in m for _t, m in told), told)
 
+# a review that cannot be written (disk full, folder gone): "Post It" while closing keeps the window and the words
+z = win("full", "Zed Cole", designer=True)
+z.upload([F2]); zm = note(z, "First note."); app.processEvents()
+real, before = z.store.save, len(M.mark(z.st, z.pid, 1, zm)["comments"])
+
+
+def refuses(*_a, **_k):
+    raise OSError("the disk is full")
+
+
+z.bus.typed[zm] = (z.eid, z.pid, "Typed while the disk was full."); told.clear(); answer[0] = "Post It"; z.store.save = refuses
+check("a comment that cannot be saved stops the close and stays typed", not z.close() and z.isVisible() and zm in z.bus.typed
+      and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == before and any("the disk is full" in m for _t, m in told), (told, z.bus.typed))
+z.store.save = real
+check("and once the disk takes it, it is posted once and saved", z.close() and not z.bus.typed and
+      [c["text"] for c in M.mark(z.store.load(z.eid), z.pid, 1, zm)["comments"]].count("Typed while the disk was full.") == 1)
+
 print(f"QT GRAPHICS REVIEWER {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 __import__("hangguard").end(0 if all(checks) else 1) if os.path.exists(os.path.join(ROOT, "tests", "hangguard.py")) or os.path.exists(os.path.join(ROOT, "hangguard.py")) else sys.exit(0 if all(checks) else 1)

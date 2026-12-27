@@ -348,17 +348,21 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         return out
 
     def save(self, step=False):
-        """step: one change was just made (commit), so the newest undo step is the state before it."""
+        """step: one change was just made (commit), so the newest undo step is the state before it.
+        Returns "", or why it could not be written."""
         ids = {p["id"]: v["id"] for p in self.st["pics"] for v in p["versions"] if v["n"] == self.shown.get(p["id"])}
+        why = ""
         try:
             self.store.save(self.eid, self.st)
         except OSError as e:
+            why = str(e) or "the file could not be written"
             self.saved.setText("Not saved: " + str(e)); self.saved.setProperty("bad", True)
         else:
             self.saved.setText("✓ Saved " + S.when(self.st["saved"])); self.saved.setProperty("bad", False)
         self.saved.style().unpolish(self.saved); self.saved.style().polish(self.saved)
         if self.store.folded:
             self._folded(ids, step)
+        return why
 
     def _folded(self, ids, step):
         """Another PC's work came in with this save (gredition.shared): keep showing the same version whatever its number
