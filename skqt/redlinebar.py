@@ -1,5 +1,5 @@
-"""The small bar beside the words selected on Redlining (4.354.0, RL-A, open item 275): Strike 1, Replace 2, Insert after 3,
-Comment 4; a place clicked between two words offers Insert here. Replace, Insert and Comment open one box: Enter puts it
+"""The small bar beside the words selected on Redlining (4.354.0, RL-A, open item 275): Strike, Replace, Insert after,
+Comment, or 1 to 4 (said in the hover text: no key on a button, his words 2026-12-15); a place clicked between two words offers Insert here. Replace, Insert and Comment open one box: Enter puts it
 in, Esc cancels.
 
 MarkBar(over): offer(rect, kinds, here), type(kind, words, done, note), press("1".."4" or "Esc"), shut().
@@ -25,7 +25,7 @@ class MarkBar(QFrame):
         self.row = QWidget(); h = QHBoxLayout(self.row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(4)
         self.b = {}
         for kind, text, k in KINDS:
-            b = self.b[kind] = D.button(f"{text}  {k}", None, lambda kind=kind: self._pick(kind), TIPS[kind])
+            b = self.b[kind] = D.button(text, None, lambda kind=kind: self._pick(kind), f"{TIPS[kind]}. Or press {k}")
             b.setFocusPolicy(Qt.NoFocus); b.setAccessibleName(f"{text}, key {k}")
             h.addWidget(b)
         v.addWidget(self.row)
@@ -46,7 +46,7 @@ class MarkBar(QFrame):
         self.kinds, self.kind, self._then = tuple(kinds), "", None
         for kind, text, k in KINDS:
             self.b[kind].setVisible(kind in kinds)
-        self.b["Insert"].setText("Insert here  3" if here else "Insert after  3")
+        self.b["Insert"].setText("Insert here" if here else "Insert after")
         self.row.show(); self.box.hide(); self.why.hide()
         self._place(rect)
 
