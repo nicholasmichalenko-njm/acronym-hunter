@@ -74,7 +74,7 @@ check("... and is gone when it is done", not w.overlay.isVisible() if getattr(w,
 check("the window's Close while it works is refused, and the window stays", seen["closed"] is False and w.isVisible(), seen["closed"])
 check("the status line says it was prepared", "Prepared:" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 
-# ---- an error in the worker comes back as it did on the window's thread
+# ---- a file that does not open: said by the worker, shown by the window
 PIC = os.path.join(loose, "not a pdf.pdf")
 open(PIC, "wb").write(b"not a pdf")
 seen["threads"].clear()
@@ -83,12 +83,8 @@ try:
     raised = ""
 except Exception as ex:  # noqa: BLE001
     bad, raised = None, type(ex).__name__
-before = None
-try:
-    real(PIC, loose)
-except Exception as ex:  # noqa: BLE001
-    before = type(ex).__name__
-check("a file that cannot be read fails the way it did before", (raised or "status") == (before if before not in ("ValueError", "PermissionError") else "status")
+check("a file that cannot be read is named in the status line, with no error in the window (4.354.1, error E19)",
+      bad is None and not raised and "not a pdf.pdf can't be used" in w.statusBar().currentMessage(), (raised, w.statusBar().currentMessage()))
       and not bad, (raised, before))
 check("... and the cover is gone and the window answers", not w.overlay.isVisible() and w.isEnabled())
 
