@@ -1,6 +1,6 @@
 """4.358.0 (ID-1, ID-2): the check of a draft that was just added, what is kept about it, the working copy no tool takes for
 a draft, and the copy made the next draft (incoming.py). Fictional (Kestrel)."""
-import hashlib, os, sys, tempfile
+import hashlib, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 tmp = tempfile.mkdtemp()
@@ -147,6 +147,35 @@ k = add(of(8, D1), "Volume VIII.docx", volume="Volume VIII"); add(of(8, D2), "VI
 c = IN.make_copy(ws, IN.arrived(ws, lib, k))
 DO.file_draft(lib, c, k["id"]); k = lib.doc(k["id"])
 check("the copy added to Documents by hand answers it too", len(k["versions"]) == 4 and IN.arrived(ws, lib, k) is None and IN.row_words(ws, k) == "", IN.row_words(ws, k))
+
+# one draft settled on the window's thread while another's check is saved on its own: both are kept
+import threading
+two = [{"id": f"doc{i}", "versions": [{"id": f"v{i}"}]} for i in range(2)]
+found_ = lambda d, key: {"doc": d["id"], "version": d["versions"][0]["id"], "edits": [{"key": key}], "pictures": []}
+for d_ in two:
+    IN.note(ws, found_(d_, "k0"))
+real, met, slow, reads = ws.get, threading.Event(), [], []
+
+
+def get(key, default=None):
+    got = real(key, default)
+    if key == IN.KEY and threading.current_thread() in slow:       # the check has read the list and has not saved yet
+        reads.append(1)
+        if len(reads) == 2:                                        # the whole list, just before it is saved
+            met.set(); time.sleep(.3)
+    return got
+
+
+ws.get = get
+job = threading.Thread(target=IN.note, args=(ws, found_(two[0], "k1"))); slow.append(job)
+job.start(); met.wait(5); IN.settle(ws, two[1]); job.join()
+ws.get = real
+kept = [IN._state(ws, d_)["versions"][d_["versions"][0]["id"]] for d_ in two]
+check("a check saved while another draft is settled: neither is lost", kept[0]["keys"] == ["k1"] and kept[1].get("settled"), kept)
+IN.note(ws, found_(two[1], "k0"))
+check("a check that ends after its draft was settled does not bring it back", IN._state(ws, two[1])["versions"]["v1"].get("settled"))
+IN.note(ws, found_(two[1], "k2"))
+check("... and something new is said", not IN._state(ws, two[1])["versions"]["v1"].get("settled"))
 
 print(f"INCOMING {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

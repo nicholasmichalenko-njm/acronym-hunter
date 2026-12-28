@@ -14,7 +14,7 @@ make_next(ws, lib, doc_id, copy) -> the version it became, or None      settle(w
 row_words(ws, d) / headline(r) / copy_of(ws, d) / picture_line(q): the words shown.
 An edit settled for one draft is not said again for the same source; the same edit lost once more from a later draft is.
 Rules only (No AI); nothing leaves the PC. No Qt."""
-import datetime, os, re, shutil, zipfile
+import contextlib, datetime, os, re, shutil, zipfile
 
 from lxml import etree
 
@@ -24,6 +24,7 @@ import draftoffer as DO
 import editednext as EN
 import onpurpose as OP
 import setupcomments as SC
+import workspace as W
 
 KEY = "incoming_drafts"
 
@@ -34,13 +35,18 @@ def _state(ws, d):
     return {"versions": dict(got.get("versions") or {}), "settled": dict(got.get("settled") or {})}
 
 
-def _keep(ws, d, st):
-    all_ = dict(ws.get(KEY, {}) or {})
-    if st["versions"] or st["settled"]:
-        all_[d["id"]] = st
-    else:
-        all_.pop(d["id"], None)
-    ws.set(KEY, all_)
+@contextlib.contextmanager
+def _change(ws, d):
+    """What is kept for a document, to change: read and saved as one step, since a check saves on its own thread."""
+    with W.saving(ws.p("settings.json")):
+        st = _state(ws, d)
+        yield st
+        all_ = dict(ws.get(KEY, {}) or {})
+        if st["versions"] or st["settled"]:
+            all_[d["id"]] = st
+        else:
+            all_.pop(d["id"], None)
+        ws.set(KEY, all_)
 
 
 def _mine(ws, d):
@@ -138,40 +144,41 @@ def arrived(ws, lib, d):
         return None
     r = check(ws, lib, d)
     if r is not None:
-        note(ws, r)
-    elif vs and _mine(ws, d):
-        st = _state(ws, d)
-        st["versions"].pop(vs[-1]["id"], None)
-        _keep(ws, d, st)
+        return r if note(ws, r) else None                 # answered while it was being checked
+    if vs and _mine(ws, d):
+        with _change(ws, d) as st:
+            st["versions"].pop(vs[-1]["id"], None)
     return r
 
 
 def note(ws, r, copy=None):
-    d = {"id": r["doc"]}
-    st = _state(ws, d)
-    was = st["versions"].get(r["version"]) or {}
-    st["versions"][r["version"]] = {"edits": len(r["edits"]), "pictures": len(r["pictures"]), "copy": copy or was.get("copy", ""),
-                                    "keys": [e["key"] for e in r["edits"]], "pics": [_pic_key(q) for q in r["pictures"]]}
-    _keep(ws, d, st)
+    """Keep what a check found. False when all of it was answered while it ran."""
+    keys, pics = [e["key"] for e in r["edits"]], [_pic_key(q) for q in r["pictures"]]
+    with _change(ws, {"id": r["doc"]}) as st:
+        was = st["versions"].get(r["version"]) or {}
+        if was.get("settled") and all(k in st["settled"] for k in keys + pics):
+            return False
+        st["versions"][r["version"]] = {"edits": len(keys), "pictures": len(pics), "copy": copy or was.get("copy", ""),
+                                        "keys": keys, "pics": pics}
+    return True
 
 
 def settle(ws, d, r=None, pictures=True):
     """What was found for this document's drafts so far is answered. r: the result at hand, when it was not noted."""
     if r is not None:
         note(ws, r)
-    st = _state(ws, d)
     order = [v["id"] for v in d.get("versions") or []]
-    for i, k in st["versions"].items():
-        if k.get("settled"):
-            continue
-        k["settled"] = True
-        for key in k.get("keys") or []:
-            old = st["settled"].get(key)
-            if old not in order or i not in order or order.index(old) < order.index(i):
-                st["settled"][key] = i
-        if pictures:
-            st["settled"].update({key: i for key in k.get("pics") or []})
-    _keep(ws, d, st)
+    with _change(ws, d) as st:
+        for i, k in st["versions"].items():
+            if k.get("settled"):
+                continue
+            k["settled"] = True
+            for key in k.get("keys") or []:
+                old = st["settled"].get(key)
+                if old not in order or i not in order or order.index(old) < order.index(i):
+                    st["settled"][key] = i
+            if pictures:
+                st["settled"].update({key: i for key in k.get("pics") or []})
 
 
 # ------------------------------------------------------------------ the Word copy, and the next draft
@@ -233,10 +240,10 @@ def make_next(ws, lib, doc_id, copy):
     v = d["versions"][-1]
     filed = lib.path_of(v) or ""
     settle(ws, d, pictures=False)
-    st, still = _state(ws, d), {_pic_key(q) for q in (_pictures(ws, filed) if filed else [])}
-    asked = {key for x in st["versions"].values() for key in x.get("pics") or []}
-    st["settled"].update({key: v["id"] for key in still & asked})          # a picture he put back is his choice
-    _keep(ws, d, st)
+    still = {_pic_key(q) for q in (_pictures(ws, filed) if filed else [])}
+    with _change(ws, d) as st:
+        asked = {key for x in st["versions"].values() for key in x.get("pics") or []}
+        st["settled"].update({key: v["id"] for key in still & asked})      # a picture he put back is his choice
     gone = [copy] + ([clean] if os.path.normcase(os.path.abspath(filed)) != os.path.normcase(os.path.abspath(clean)) else [])
     for p in gone:
         try:
