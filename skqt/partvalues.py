@@ -98,6 +98,12 @@ def types_after(have, states):
     return [e for e in dict.fromkeys(list(have) + list(states)) if e != LC.ALL and (e in have if states.get(e) is None else states[e])]
 
 
+def answer_types(lib, ids, states):
+    """Each part's effort types from the boxes' answers, all of the parts or none. Returns how many changed."""
+    with lib.transaction():
+        return sum(LC.set_effort_types(lib, [i], types_after(LC.effort_types(lib.get(i)), states)) for i in ids)
+
+
 def effort_types(page, ids, ets=None):
     """ets: [LC.ALL] or ids (tests). Returns how many changed."""
     from .importbrowser import effort_type_names
@@ -124,7 +130,7 @@ def effort_types(page, ids, ets=None):
         if d.exec() != QDialog.Accepted:
             return 0
         states = {k: None if c.checkState() == Qt.PartiallyChecked else c.isChecked() for k, c in boxes.items()}
-        n = sum(LC.set_effort_types(page.lib, [i], types_after(h, states)) for i, h in zip(ids, haves))
+        n = answer_types(page.lib, ids, states)
     else:
         n = LC.set_effort_types(page.lib, ids, ets)
     _again(page)

@@ -77,6 +77,25 @@ partvalues.status(pp, [one[2:]], "approved")
 T = partvalues.types_after
 check("several parts: a box left filled keeps each part's own types; an answered one goes to all", T(["a"], {LC.ALL: False, "a": None, "b": True}) == ["a", "b"]
       and T(["c"], {LC.ALL: False, "a": None, "b": True, "c": False}) == ["b"] and T([LC.ALL], {LC.ALL: None, "a": False}) == [LC.ALL] and T(["a"], {LC.ALL: True}) == [LC.ALL])
+qs = [i["id"] for i in pp.lib.items if i["kind"] == "quickpart"][:2]
+was, real, calls = [LC.effort_types(pp.lib.get(q)) for q in qs], LC.set_effort_types, []
+
+
+def second_fails(lib, ids, ets):
+    calls.append(ids)
+    if len(calls) == 2:
+        raise OSError("disk full")
+    return real(lib, ids, ets)
+
+
+LC.set_effort_types = second_fails
+try:
+    partvalues.answer_types(pp.lib, qs, {LC.ALL: False, "zz": True}); failed = False
+except OSError:
+    failed = True
+LC.set_effort_types = real
+check("several parts: when one can't be saved, none is changed", len(qs) == 2 and failed
+      and [LC.effort_types(pp.lib.get(q)) for q in qs] == was == [LC.effort_types(TL.Library(cfg).get(q)) for q in qs])
 check("Effort Types... tags it", partvalues.effort_types(pp, [one[2:]], [LC.ALL]) == 1 and LC.effort_types(TL.Library(cfg).get(one[2:])) == [LC.ALL])
 
 d = partvalues.window(pp, one[2:], run=False)
