@@ -166,15 +166,15 @@ def lists(paras, on, add, way):
     prev = None
     for p in paras:
         is_item = not p.get("table") and not p.get("heading") and p["text"].strip() and (p.get("list") or BULLET.match(p["text"]))
-        if is_item:
+        if is_item and (len(cur) < 2 or cur[-1].get("box") == p.get("box")):
             if not cur:
-                cur = [prev]
+                cur = [prev if prev is None or prev.get("box") == p.get("box") else None]
             cur.append(p)
             continue
         if len(cur) >= 3:                                          # a lead-in and two items or more
             groups.append(cur)
-        cur = []
-        if p["text"].strip():
+        cur = [None, p] if is_item else []                         # 4.367.0 (LD-2): on a slide, another shape's list is another list
+        if p["text"].strip() and not is_item:
             prev = p
     if len(cur) >= 3:
         groups.append(cur)

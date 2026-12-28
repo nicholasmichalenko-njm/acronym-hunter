@@ -40,14 +40,15 @@ def sheet(ws):
             else list(__import__("techvoice").WEAK)}
 
 
-def for_review(config_dir, ws):
+def for_review(config_dir, ws, deck=False):
     """RU1 (4.243.0): the sheet as Copy Review and the macros use it: the rules off are every rule not in force (off for
-    every effort, off here, or set aside as the customer asks) and the writing rules' values (ruleset)."""
+    every effort, off here, or set aside as the customer asks) and the writing rules' values (ruleset). deck (4.367.0,
+    LD-2): a PowerPoint file, so the rules off for slides are off too (slideset)."""
     s = sheet(ws)
     try:
         import ruleset as RS
         kept = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}      # fixed and choice rules: no switch
-        s["off"] = sorted({x for x in s["off"] if x not in kept} | set(RS.writing_off(config_dir, ws)))
+        s["off"] = sorted({x for x in s["off"] if x not in kept} | set(__import__("slideset").off(config_dir, ws) if deck else RS.writing_off(config_dir, ws)))
         s["values"] = RS.writing_values(config_dir, ws)
         if "short_last" not in s["off"]:                         # RC5 (4.270.0): about how many characters a line holds
             s["values"]["line_chars"] = __import__("shortline").for_effort(config_dir, ws)

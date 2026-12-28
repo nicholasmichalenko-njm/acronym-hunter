@@ -20,6 +20,7 @@ Written to the Rules tab of the Global Standards workbook (listsbook) and the ef
 effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
 import diag
 import fieldcheck as FC
+import slideset as SL
 import xrefrange as XR
 
 WRITING, LOOK = "Writing", "Look"
@@ -452,7 +453,7 @@ def writing(config_dir, ws=None):
         r["shown"] = shown_source(r)
         r["affects"], r["set"] = affects(r), ws is not None and is_set(r)
         out.append(r)
-    return out
+    return SL.mark(config_dir, ws, out)
 
 
 def look(config_dir, ws=None):
@@ -518,7 +519,7 @@ def look(config_dir, ws=None):
                         "options": LOOK_CHOICES["spacing"] if key == "line_spacing" else PRESET_OPTIONS[key]})
     for r in out:
         r["shown"] = shown_source(r)                          # a look rule of ours reads Ours (his words 2026-12-20 16:25 MT)
-        r["affects"], r["set"] = affects(r), ws is not None and is_set(r)
+        r["affects"], r["set"], r["slides"] = affects(r), ws is not None and is_set(r), None
     return out
 
 
@@ -612,83 +613,8 @@ def set_exception(ws, rid, where):
     return True
 
 
-# ------------------------------------------------------------------ the Rules tab of the workbooks
-COLS = ("ID", "Tab", "Group", "Rule", "Value", "Choices", "Kind", "On", "Source", "Chicago", "Kept by", "Where it is kept")
-EFFORT_COLS = COLS[:9] + (SET_FOR_EFFORT, "Customer asks (where)") + COLS[9:]   # RF1: Set for effort (read only)
-EDITABLE = ("Value", "On")
-EFFORT_EDITABLE = ("Value", "On", "Customer asks (where)")
-READ_ONLY = tuple(c for c in COLS if c not in EDITABLE)
-
-
-def sheet_rows(config_dir, ws=None):
-    """The Rules tab's rows: one per rule. Value and On are typed in the workbook (a choice rule's value, a switch);
-    a look rule's value is shown from where it is kept and is changed there (Settings or Styles), never here."""
-    out = []
-    for r in rules(config_dir, ws):
-        row = {"ID": r["id"], "Tab": section(r), "Group": r["group"], "Rule": r["text"],
-               "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
-               "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
-               "On": (YES if r["on"] else NO) if _has_on(r, ws) else "", "Source": r.get("shown") or r["source"],
-               "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
-        if ws is not None:
-            row[SET_FOR_EFFORT] = YES if r.get("set") else ""
-            row["Customer asks (where)"] = r.get("customer", "")
-        out.append(row)
-    if ws is not None:                                   # as written, so a value inherited then is not read as the effort's
-        d = dict(ws.get(EFFORT_KEY) or {})
-        written = {row["ID"]: [row["Value"], row["On"], row.get("Customer asks (where)", "")] for row in out}
-        if d.get("written") != written:
-            d["written"] = written
-            ws.set(EFFORT_KEY, d)
-    return out
-
-
-def _has_on(r, ws=None):
-    """A switch, and (4.271.0) every writing rule but a fixed one on an effort (its customer exception instead)."""
-    return r["kind"] == SWITCH or (r["tab"] == WRITING and not (ws is not None and r["kind"] == FIXED))
-
-
-def _yes(v):
-    return str(v or "").strip().casefold() in ("yes", "y", "on", "true", "1", "x")
-
-
-def read_rows(config_dir, rows, ws=None):
-    """A Rules tab, as typed, back into the values (for every effort with ws None, else this effort). Look values and
-    the read-only columns are left alone. Returns the rule ids changed."""
-    have = {r["id"]: r for r in rules(config_dir, ws)}
-    written = dict(((ws.get(EFFORT_KEY) or {}).get("written") or {})) if ws is not None else {}
-    changed = []
-    for row in rows or []:
-        rid = str(row.get("ID") or "").strip()
-        r = have.get(rid)
-        if r is None:
-            continue
-        was = written.get(rid)
-        if was and [str(row.get(c) if row.get(c) is not None else "").strip() for c in ("Value", "On", "Customer asks (where)")] \
-                == [str(x or "").strip() for x in was]:
-            continue                                     # untouched since written: the values in force stand
-        if r["kind"] != SWITCH and _has_on(r, ws) and row.get("On") not in (None, "") and _yes(row.get("On")) != r["on"]:
-            if set_on(config_dir, rid, _yes(row.get("On")), ws) is not None:     # 4.271.0: a writing rule typed on or off
-                changed.append(rid)
-        if r.get("preset"):
-            typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
-            if typed and _show(r["value"]) != typed and set_preset(config_dir, r["preset"], typed) is not None:
-                changed.append(rid)
-        elif r["kind"] == CHOICE and rid in VALUES:
-            typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
-            if typed and str(_show(r["value"])) != typed and set_value(config_dir, rid, typed, ws) is not None:
-                changed.append(rid)
-        elif r["kind"] == SWITCH and row.get("On") not in (None, ""):
-            want = _yes(row.get("On"))
-            if want != r["on"]:
-                set_on(config_dir, rid, want, ws)
-                changed.append(rid)
-        elif r["kind"] == FIXED and ws is not None and "Customer asks (where)" in row:
-            where = " ".join(str(row.get("Customer asks (where)") or "").split())
-            if where != (r.get("customer") or ""):
-                set_exception(ws, rid, where)
-                changed.append(rid)
-    return list(dict.fromkeys(changed))
+# ------------------------------------------------------------------ the Rules tab of the workbooks (rulesheet.py)
+from rulesheet import COLS, EDITABLE, EFFORT_COLS, EFFORT_EDITABLE, READ_ONLY, _has_on, _slides_word, _yes, read_rows, sheet_rows  # noqa: E402,F401
 
 
 # ------------------------------------------------------------------ look values (RU2): changed where they are kept
@@ -760,13 +686,18 @@ def for_macros(config_dir, ws=None):
     """The rules in use as rules.json's "rules" collection (the Rules tab's rows, keyed as the macros read a sheet: lower
     case headers). "on" is Yes or No for every rule (a fixed rule set aside as the customer asks is No)."""
     out = []
+
+    def set_here(r):
+        return ws is not None and is_set(r)
     for row, r in zip(sheet_rows(config_dir, ws), rules(config_dir, ws)):
         out.append({"id": row["ID"], "tab": row["Tab"], "group": row["Group"], "rule": row["Rule"], "value": row["Value"],
                     "kind": row["Kind"], "on": YES if r["on"] else NO, "source": row["Source"], "chicago": row["Chicago"],
                     "kept by": row["Kept by"],
                     # RF1 (his card 2026-12-20 16:35 MT, "Yes, macros flag on every run"): every macro run names these
-                    "set for effort": YES if r.get("set") else "", "standard": standard_text(r) if r.get("set") else "",
-                    "effort value": effort_text(r) if r.get("set") else ""})
+                    "set for effort": YES if set_here(r) else "", "standard": standard_text(r) if set_here(r) else "",
+                    "effort value": effort_text(r) if set_here(r) else "",
+                    # 4.367.0 (LD-2): a change about slides alone is no Word macro's business, so it has a key of its own
+                    "slides": row["Slides"], "slides standard": _slides_word(r.get("std_slides")) if r.get("slides_set") else ""})
     return __import__("ruleguard").for_macros(config_dir, ws, out)      # RC-C: when each applies, and its strength
 
 

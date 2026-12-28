@@ -7,10 +7,10 @@ tech_edit_word.json   Word writes it: what the window found, fixed and left. Cou
 
 FIXES {rule: the kind the window lists it under}
 write_open(folder, path, place, level, found, status, copy, reviewed) -> True when written
-word_of(folder, path, place) -> {"at", "by", "lines": {line: {"found", "fixed", "left"}}} or None
+word_of(folder, path, place) -> {"at", "by", "app", "lines": {line: {"found", "fixed", "left"}}} or None
 facts(folder, job, path, place) -> {"word": {line: words}, "word_says": words} for donelist.status, {} with nothing to say
 
-Done in Word never completes a line: the line is done when Copy Review reads the next draft (his pick 2026-12-23 20:30 MT,
+A deck (4.367.0, LD-2) uses the same two files, its lines carrying the slide and the shape (techdeck.py). Done in Word never completes a line: the line is done when Copy Review reads the next draft (his pick 2026-12-23 20:30 MT,
 "Word reports, the app rechecks"). A file that is damaged, newer or being written is read as not there. Rules only (No AI);
 no Qt; nothing leaves the PC."""
 import datetime
@@ -29,8 +29,8 @@ LINE = {r: (job, line) for job, line, _w, rules in WL.CHECKED for r in rules}
 
 
 def by_hand(f):
-    """No macro fixes it, so a person does."""
-    return f["rule"] not in FIXES
+    """No macro fixes it, so a person does. On a slide (4.367.0, LD-2) that is also any word in a chart or a picture."""
+    return f["rule"] not in FIXES or f.get("in") in ("chart", "picture")
 
 
 def _read(folder, name):
@@ -57,8 +57,17 @@ def _newer(folder):
 def _row(f):
     figure = f["rule"] == FSP.RULE                        # its words are in a picture: Word can only name it
     fix = f.get("fix") or ""
-    return {"rule": f["rule"], "title": f.get("title") or f["rule"], "hit": "" if figure else f.get("hit") or "",
-            "sentence": "" if figure else f.get("sentence") or "", "para": max(0, f.get("para") or 0), "fix": fix}
+    row = {"rule": f["rule"], "title": f.get("title") or f["rule"], "hit": "" if figure else f.get("hit") or "",
+           "sentence": "" if figure else f.get("sentence") or "", "para": max(0, f.get("para") or 0), "fix": fix}
+    if f.get("slide"):                                    # 4.367.0 (LD-2): a deck's place, by PowerPoint's own ids
+        row.update({k: f[k] for k in ("slide", "slide_id", "shape", "in", "row", "col") if k in f}, para=f["at"], **({"hidden": True} if f.get("hidden") else {}))
+    return row
+
+
+def _answered(f, status):
+    """An answered finding is off the list; one accepted on a deck stays, since no copy of a deck is written here."""
+    st = status.get(f["key"])
+    return st == "Skipped" if f.get("slide") else bool(st)
 
 
 def write_open(folder, path, place, level, found, status, copy="", reviewed=False):
@@ -74,7 +83,7 @@ def write_open(folder, path, place, level, found, status, copy="", reviewed=Fals
     entry = {"draft": place["draft"], "reviewed": was.get("reviewed") if was.get("reviewed") and not reviewed else f"{now:%Y-%m-%d %H:%M:%S}",
              "level": level, "copy": os.path.basename(copy) or was.get("copy") or "",
              "open": [_row(f) for f in sorted(found, key=lambda f: (f.get("para") or 0, f.get("start") or 0))
-                      if by_hand(f) and not status.get(f["key"]) and f["level"] != XR.OK]}
+                      if by_hand(f) and not _answered(f, status) and f["level"] != XR.OK]}
     if entry == was:
         return True
     drafts[name] = entry
@@ -123,7 +132,7 @@ def word_of(folder, path, place):
         got = lines.setdefault(where, {"found": 0, "fixed": 0, "left": 0})
         for c in got:
             got[c] += _n(x.get(c))
-    return {"at": best[0], "by": str(best[1].get("by") or ""), "lines": lines} if lines else None
+    return {"at": best[0], "by": str(best[1].get("by") or ""), "app": "PowerPoint" if best[1].get("app") == "PowerPoint" else "Word", "lines": lines} if lines else None
 
 
 def _says(c):
@@ -137,5 +146,5 @@ def facts(folder, job, path, place):
         return {}
     day = f"{got['at']:%b} {got['at'].day}" + (f", by {got['by'][:40]}" if got["by"].strip() else "")
     total = {c: sum(x[c] for x in mine.values()) for c in ("fixed", "left")}
-    return {"word": {line: f"Done in Word, {day}: {_says(c)}. Copy Review checks it on the next draft." for line, c in mine.items()},
-            "word_says": f"In Word, {day}: {_says(total)}."}
+    return {"word": {line: f"Done in {got['app']}, {day}: {_says(c)}. Copy Review checks it on the next draft." for line, c in mine.items()},
+            "word_says": f"In {got['app']}, {day}: {_says(total)}."}
