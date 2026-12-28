@@ -503,7 +503,7 @@ def status_snapshot(st, final=False, app_version="", name="", client="", solicit
             stt = DL.state(dd, rows, lib, vols, r)
             snap["deliverables"].append({"name": dd["name"], "format": dd["format"], "limit": stt["limit"], "owner": dd["owner"],
                                          "status": DL.status_text(dd, stt), "flag": "over" if stt["over"] else "changed" if stt["changed"] else ""})
-        snap["deliverables_suggested"] = [x["subject"] for x in DL.suggestions(r, rows)]
+        snap["deliverables_suggested"] = [x["subject"] for x in DL.suggestions(r, rows + __import__("amendforms").offers(lib))]
         if DL.items(r):
             sm = DL.summary(r, rows, lib, vols)
             snap["tiles"].insert(1, (f"{sm['final']} of {sm['count']}", "deliverables final", "15803D" if sm["final"] == sm["count"] else "1E3A8A"))

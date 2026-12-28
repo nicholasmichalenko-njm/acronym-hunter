@@ -43,6 +43,7 @@ class PageView(QTextEdit):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("redlinePage"); self.setReadOnly(True); self.setFrameShape(QFrame.NoFrame)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)      # 4.359.0: one that came later cut the paper's right edge
         self.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         self.setAccessibleName("The document's page. Select words to redline them.")
         self.setStyleSheet(f"QTextEdit#redlinePage{{background:{INK.PAPER};color:{INK.INK};border:none;"
@@ -130,7 +131,7 @@ class PageView(QTextEdit):
 
     @staticmethod
     def _key(marks):
-        return tuple((m["id"], m["kind"], m["s"], m["e"], m["new"]) for m in marks)
+        return tuple((m["id"], m["kind"], m["s"], m["e"], m["new"], m.get("tint")) for m in marks)
 
     def redraw(self, light=None):
         """The paragraphs whose redlines changed, and the one lit before and now."""
@@ -196,6 +197,8 @@ class PageView(QTextEdit):
         side = max(0, (self.width() - WIDE) // 2)
         if self.viewportMargins().left() != side:
             self.setViewportMargins(side, 0, side, 0)
+        if self.work is not None and self.document().textWidth() > self.viewport().width():
+            self.document().setTextWidth(self.viewport().width())      # 4.359.0: else a bar along the bottom, to scroll a few letters
 
     # -------------------------------------------------------------- selecting
     def spans(self):

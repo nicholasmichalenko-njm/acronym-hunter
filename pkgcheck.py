@@ -98,13 +98,15 @@ def on_pages(nums, k=12):
 REFUSED = "the customer does not allow foldouts"
 
 
-def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_sizes=("Letter",)):
+def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_sizes=("Letter",), solicitation=""):
     """Every PDF checked. limits: page-limit rows ({"subject", "value"}) matched to files by volume, and the customer's word on
     foldouts among them; size_mb: the
     largest a file may be; must_contain: words every file name must hold; required: names of the volumes and forms
     that must each have a file. Returns {"files": [{"file", "path", "pages", "limit", "info", "problems", "ok"}],
-    "missing": [required names with no file], "problems": total}."""
-    import subreq as SR
+    "missing": [required names with no file], "problems": total, "names": [files whose name lacks a word of the customer's
+    file name rule, while nobody has confirmed that rule (4.361.0, G10): said in the notes, no problem]}."""
+    import filerule as FR, subreq as SR
+    asked, names = FR.asked(limits, must_contain, solicitation), []
     files = []
     for p in sorted(paths, key=lambda x: os.path.basename(x).lower()):
         name = os.path.basename(p)
@@ -148,13 +150,17 @@ def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_
         for w in must_contain:
             if w and w.lower() not in name.lower():
                 probs.append(f"file name does not contain “{w}”")
+        lacks = FR.missing(name, asked)
+        if lacks:
+            names.append(name)
+            notes.append(f"file name does not hold {' or '.join(f'“{w}”' for w in lacks)} (the customer's rule, not confirmed)")
         files.append({"file": name, "path": p, "pages": info["pages"], "limit": limit, "mb": round(_mb(info["bytes"]), 2),
                       "fonts": len(info["fonts"]), "bookmarks": info["bookmarks"], "notes": notes, "problems": probs, "ok": not probs})
     missing = []
     for req in required:
         if not any(SR.match_volume(req, f["file"]) or _words_in(req, f["file"]) for f in files):
             missing.append(req)
-    return {"files": files, "missing": missing, "problems": sum(len(f["problems"]) for f in files) + len(missing)}
+    return {"files": files, "missing": missing, "problems": sum(len(f["problems"]) for f in files) + len(missing), "names": names}
 
 
 def _words_in(req, filename):

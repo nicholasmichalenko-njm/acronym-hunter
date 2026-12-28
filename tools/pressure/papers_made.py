@@ -212,7 +212,7 @@ def commenters(folder):
     out = {}
     for d, _dirs, names in os.walk(folder):
         for n in names:
-            if n.endswith(".docx") and "redline" in n.lower():
+            if n.endswith(".docx") and ("redline" in n.lower() or "reviewer edits" in n):
                 with zipfile.ZipFile(os.path.join(d, n)) as z:
                     t = "".join(z.read(x).decode("utf-8", "replace") for x in z.namelist() if x in ("word/comments.xml", "word/document.xml"))
                 out[n] = sorted(set(re.findall(r'w:author="([^"]*)"', t)))

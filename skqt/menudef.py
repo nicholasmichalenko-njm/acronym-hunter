@@ -32,11 +32,11 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
         # MP1 (MP-Q2 "Shred, Matrix, Outline, Setup"): one pillar; Outline's second tab, Setup's Effort Formatting and Template
         # Studio and Submission Check's Keywords are buttons on the tab they serve (SHOWN_AS)
         "assign": [("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"), ("setups", "Setup")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
-        "redline": [("redline", "Redlining")],   # 4.61.0: an entry of its own; 4.354.0 (RL-A): one page, Check and Exceptions no longer tabs (DETAIL)
+        "redline": [("redline", "Redlining")],   # 4.61.0: an entry of its own; 4.354.0 (RL-A): one page, Check no longer a tab (DETAIL)
         "techedit": [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability"), ("truth", "Facts and Numbers")],   # MP1; 4.229.0 (TE1); 4.355.0 (LU-1)
         "drafts": [("drafts", "Status"), ("audit", "Check a Draft"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
                      # 4.114.0: the acronyms left for their own menu item
-                   ("markups", "Reviewer markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
+                   ("markups", "Reviewer Markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
         # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
@@ -48,7 +48,7 @@ HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
 # 4.115.0 (M1): Assign and Check, once Matrix's tabs; 4.363.0 (LU-4): Place, Coverage and Crosswalk, once views of the Shred page
 ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced", "place": "unplaced", "prove": "cov", "crosswalk": "lm"}
-DETAIL = {"redline": ("rcheck", "exceptions"), "deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"rcheck": "redline", "exceptions": "redline", "requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
+DETAIL = {"redline": ("rcheck",), "deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"rcheck": "redline", "requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
 # MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar;
 # it keeps its own title, except Shred's passes and views, which are the Shred page itself
 SHOWN_AS = {"applyword": "audit",   # 4.363.0 (LU-2): out of sight

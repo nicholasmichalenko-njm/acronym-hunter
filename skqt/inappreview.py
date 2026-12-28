@@ -92,6 +92,7 @@ class GraphicsReviewPage(QWidget):
             diag.swallowed()
             h.status(f"Graphics Review could not open this effort's review: {e}")
             return None
+        store.here = h.config_dir                         # 4.360.0: the send folder is this PC's, not the effort's
         from . import grstyle
         from .grwin import ReviewWindow
         grstyle.use(D.tokens())

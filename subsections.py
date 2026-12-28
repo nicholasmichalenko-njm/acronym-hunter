@@ -9,7 +9,7 @@ leaves the PC.
 deliverables(rec, lib, folder, vols, effort_folder) -> a report in finalcheck's shape, "lead": True
 volume_lines(volume, ctx) -> the Outline and Template lines of one volume (ctx: matrix, n_volumes, templates, std)
 NAMES: the three checks' one plain name each, and whether the macros could carry it (UX decisions 121, 276, 277)."""
-import difflib, os, re
+import difflib, functools, os, re
 
 PASS, FAIL, HUMAN = "Pass", "Fail", "Needs a person"
 LEAD = "Deliverables"
@@ -222,8 +222,55 @@ def _is(ht, lab, title):
     return _norm(ht) == _norm(lab) or _strip(ht) == _norm(title) or _norm(ht) == _norm(title)
 
 
-def outline_lines(volume, ctx):
+# 4.361.0 (G2 of the pressure test, W14): before a section is called missing, the other volumes are looked in
+_EVERYWHERE = {"introduction", "overview", "summary", "executive summary", "purpose", "scope", "background", "general", "references", "conclusion"}
+
+
+def _wanted(M, key, entries):
+    """[(level, label, number, title, id)] a volume's sections; the heading that starts the volume is its name, not one."""
     import compliance as C
+    got = [(o.get("level", 1), C.outline_label(o), o.get("num") or "", o.get("title") or "", o.get("oid") or "") for o in entries]
+    return [w for w in got if _norm(w[1]) and w[1] != key]
+
+
+@functools.lru_cache(maxsize=64)
+def _heads(path, _saved):
+    return tuple(t for _l, t, _tag in _headings(path)[0])
+
+
+def _elsewhere(M, groups, key, volume, ctx):
+    """({section of this volume: the volume that has it instead}, {heading of this volume: the volume of our outline that asks for
+    it}). Only a heading that is not the holding volume's own counts, and only when the volume that asks has none."""
+    here, there, read = {}, {}, []
+    for v in ctx.get("volumes") or ():
+        try:
+            k = volume_for(v.get("name") or "", list(groups), ctx.get("n_volumes", 1))
+            hs = _heads(v["docx"], os.path.getmtime(v["docx"]))
+        except Exception:  # noqa: BLE001  a file that is gone or cannot be read has its own line
+            continue
+        own = _wanted(M, k, groups[k]) if k else []
+        read.append((v, k, hs, [h for h in hs if not any(_is(h, w[1], w[3]) for w in own) and _strip(h) not in _EVERYWHERE]))
+    has = lambda k, w: any(_is(h, w[1], w[3]) for _v, kk, hs, _s in read if kk == k for h in hs)
+    for w in _wanted(M, key, groups.get(key) or ()):
+        v = next((v for v, k, _hs, spare in read if k != key and any(_is(h, w[1], w[3]) for h in spare)), None)
+        if v is not None:
+            here[w[1]] = v["name"]
+    for v, k, _hs, spare in read:
+        if v.get("docx") != volume.get("docx"):
+            continue
+        for kk in groups:
+            for w in _wanted(M, kk, groups[kk]) if kk != k else ():
+                h = next((h for h in spare if _is(h, w[1], w[3])), None)
+                if h is not None and not has(kk, w):
+                    there.setdefault(h, kk)
+    return here, there
+
+
+def _asked(there):
+    return _few([f"“{h}” is asked for in {k}" for h, k in there.items()])
+
+
+def outline_lines(volume, ctx):
     import setupdoc as SD
     S, CHECK = "Outline", "Headings match our outline"
     M = ctx.get("matrix")
@@ -237,10 +284,10 @@ def outline_lines(volume, ctx):
     if key is None:
         return [_line(S, CHECK, HUMAN, "Which volume of our outline this file is cannot be told from its name ("
                       + ", ".join(groups) + ").", "outline")]
-    want = [(o.get("level", 1), C.outline_label(o), o.get("num") or "", o.get("title") or "", o.get("oid") or "") for o in groups[key]]
-    want = [w for w in want if _norm(w[1]) and w[1] != key]        # the heading that starts the volume is its name, not a section
+    want = _wanted(M, key, groups[key])
+    here, there = _elsewhere(M, groups, key, volume, ctx)
     if not want:
-        return [_line(S, CHECK, HUMAN, f"{key} has no heading in our outline yet.", "outline")]
+        return [_line(S, CHECK, FAIL if there else HUMAN, (f"In the wrong volume: {_asked(there)}. " if there else "") + f"{key} has no heading in our outline yet.", "outline")]
     try:
         have, doubt = _headings(docx)
     except Exception as e:  # noqa: BLE001
@@ -299,6 +346,12 @@ def outline_lines(volume, ctx):
     with_it = {k for i in away if said(i) for k in SA.under(want, i)}
     moved = [want[i][1] for i in away if not said(i) and i not in with_it]
     bits = []
+    away_ = [m for m in missing if m in here]
+    missing, added = [m for m in missing if m not in here], [h for h in added if h not in there]
+    if away_:
+        bits.append("In another volume: " + _few([f"{m} is in {here[m]}" for m in away_]))
+    if there:
+        bits.append("In the wrong volume: " + _asked(there))
     if missing:
         bits.append("Not in the volume: " + _few(missing))
     if unsure:

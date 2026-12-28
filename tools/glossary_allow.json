@@ -233,12 +233,6 @@
     "s": "Acronyms",
     "why": "check section name compared in code; the acronym check, not a page"
    }
-  ],
-  "library": [
-   {
-    "s": "The Library holds ",
-    "why": "the effort's Library folders hold the amendments"
-   }
   ]
  },
  "folderplan.py": {
@@ -1456,6 +1450,62 @@
    {
     "s": "Open Compare",
     "why": "button that opens the two drafts side by side, his design of 2026-12-27 (verb)"
+   }
+  ]
+ },
+ "skqt/grfiles.py": {
+  "review": [
+   {
+    "s": "Came in with a Review Pack",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   }
+  ]
+ },
+ "skqt/grsendback.py": {
+  "review": [
+   {
+    "s": "Where to save this effort's Review Packs",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Saves this effort's Review Pack in",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Your last changes could not be saved, so no Review Pack",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "The Review Pack could not be saved",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Send Review",
+    "why": "Send Review, Graphics Review's button that saves the Review Pack (4.360.0, his card 2026-12-27), not the Shred page"
+   }
+  ]
+ },
+ "factfiles.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
+ },
+ "factpairs.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
+ },
+ "skqt/wallfinds.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
    }
   ]
  }

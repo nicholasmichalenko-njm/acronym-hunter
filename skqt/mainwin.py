@@ -235,9 +235,9 @@ class MainWindow(QMainWindow):
         self.effortfmt_page = EffortFormatPage(self); self.tplsets_page = __import__("skqt.tplsetspage", fromlist=["x"]).SetsPage(self)   # 3.36.0; 4.333.0 (TS-2)
         from .datacallspage import DataCallsPage
         self.datacalls_page = DataCallsPage(self)      # 3.39.0: internal data calls
-        from .redlinepage import CheckPage, ExceptionsPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
-        self.redline_page, self.rcheck_page, self.exceptions_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self), ExceptionsPage(self)
-        from .markupspage import MarkupsPage              # 4.25.3: a reviewer's commented PDF of one of our drafts
+        from .redlinepage import CheckPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
+        self.redline_page, self.rcheck_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self)
+        from .markupspage import MarkupsPage              # 4.359.0 (RL-C): every reviewer's comments on a draft in one list
         self.markups_page = MarkupsPage(self)
         self.graphics_page = __import__("skqt.graphicspage", fromlist=["x"]).GraphicsPage(self)     # 4.25.5
         from .rulespage import RulesPage
@@ -281,7 +281,7 @@ class MainWindow(QMainWindow):
                       "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "pagenums": __import__("skqt.pagenumspage", fromlist=["x"]).PageNumbersPage(self), "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
-                      "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
+                      "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "styles": self.styles_page, "designs": self.designs_page,
                       "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "graphicsreview": self.graphicsreview_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}
@@ -796,7 +796,7 @@ class MainWindow(QMainWindow):
     def close_effort(self, asked=False):
         if not asked:                                # 4.353.3 (E8 to E10): never closed over work that is not saved
             __import__("skqt.saveask", fromlist=["x"]).may_leave(self, closing=False, can_stay=False)
-        self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self)   # 4.176.0 (DC1): a draft being read keeps nothing
+        self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self); self.truth_page.finds.drop()   # 4.176.0 (DC1): a draft being read keeps nothing
         if self.ws is not None and self._readable_on():         # 2.92.0: the readable copy, with the overview, as it closes
             try:
                 self.save_now()

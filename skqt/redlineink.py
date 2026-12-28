@@ -1,7 +1,8 @@
 """How a paragraph or a cell with redlines is drawn, and where each letter shown comes from (4.354.0, RL-A, open item 275).
 
 Line(text, marks, label)   the pieces to draw, in order: the customer's words, struck where a redline takes them out, our
-                           words after them, and a comment's words highlighted
+                           words after them, and a comment's words highlighted. A mark may say how it looks: "tint" (what its words
+                           are lit in; on no words, a small arrow stands at its place) and "ink" (another color of words)
   .source(at)              the letter of the customer's text at a place on the screen
   .shown(at)               the other way round
   .mark_at(at)             the redline at a place on the screen, or ""
@@ -12,6 +13,7 @@ import redlinedoc as RD
 import redlinewrite as RW
 
 INK, NOTE, LIT, PAPER = "#111111", "#FFE9A8", "#9CC4F5", "#FFFFFF"
+HERE = "\u25be"                                  # a comment's place where it is on no words
 COLORS = (("Red", "FF0000"), ("Blue", "1F4FD8"), ("Green", "0B7A3B"), ("Purple", "7E22CE"))   # for a customer's file with red of its own
 ON_PAGE = {"FF0000": "#C00000"}                  # a red that reads on white
 
@@ -32,10 +34,11 @@ def _letters(t, units):
 
 
 class Piece:
-    __slots__ = ("text", "at", "struck", "ours", "note", "a", "b")
+    __slots__ = ("text", "at", "struck", "ours", "note", "on", "tint", "ink", "a", "b")
 
-    def __init__(self, text, at=None, struck="", ours="", note=""):
+    def __init__(self, text, at=None, struck="", ours="", note="", on=(), tint="", ink=""):
         self.text, self.at, self.struck, self.ours, self.note = text, at, struck, ours, note
+        self.on, self.tint, self.ink = tuple(on), tint, ink          # on: every mark here, one over another
         self.a = self.b = 0
 
 
@@ -47,19 +50,23 @@ class Line:
         cuts = sorted({0, len(text)} | {x for m in marks for x in (m["s"], m["e"])})
         late = {}
         for m in marks:
-            if m["kind"] in ("Insert", "Replace"):
+            if m["kind"] in ("Insert", "Replace") or m.get("tint") and m["s"] == m["e"]:
                 late.setdefault(m["e"], []).append(m)
         for i, a in enumerate(cuts):
             for m in late.get(a, ()):
+                if m["kind"] == "Comment":
+                    self.pieces.append(Piece(HERE, None, note=m["id"], on=(m["id"],), tint=m["tint"]))
+                    continue
                 sp = RW.gap(text, m) if m["kind"] == "Replace" else ""
                 if sp:
                     self.pieces.append(Piece(sp))              # the space between the struck words and ours is no redline
-                self.pieces.append(Piece(m["new"], None, ours=m["id"]))
+                self.pieces.append(Piece(m["new"], None, ours=m["id"], on=(m["id"],), ink=m.get("ink", "")))
             b = cuts[i + 1] if i + 1 < len(cuts) else a
             if b > a:
                 on = [m for m in marks if m["s"] <= a and b <= m["e"]]
-                self.pieces.append(Piece(text[a:b], a, struck=next((m["id"] for m in on if m["kind"] in ("Strike", "Replace")), ""),
-                                         note=next((m["id"] for m in on if m["kind"] == "Comment"), "")))
+                out, note = next((m for m in on if m["kind"] in ("Strike", "Replace")), {}), next((m for m in on if m["kind"] == "Comment"), {})
+                self.pieces.append(Piece(text[a:b], a, struck=out.get("id", ""), note=note.get("id", ""), on=[m["id"] for m in on],
+                                         tint=note.get("tint", ""), ink=out.get("ink", "")))
         pos = 0
         for p in self.pieces:
             p.a, p.b = pos, pos + width(p.text)
@@ -94,7 +101,7 @@ class Line:
 
     def spans(self, mid):
         """[(start, end)] on the screen of one redline."""
-        got = [(p.a, p.b) for p in self.pieces if mid in (p.struck, p.ours, p.note)]
+        got = [(p.a, p.b) for p in self.pieces if mid in p.on]
         return got or ([(self.shown(self.spots[mid]),) * 2] if mid in self.spots else [])
 
 
@@ -102,14 +109,14 @@ def look(piece, color=RW.RED, lit="", base=None):
     """The format one piece is drawn in."""
     f = QTextCharFormat(base) if base is not None else QTextCharFormat()
     f.setForeground(QColor(INK))
-    ink = QColor(ON_PAGE.get(color, "#" + color))
+    ink = QColor(piece.ink or ON_PAGE.get(color, "#" + color))
     if piece.struck:
         f.setForeground(ink); f.setFontStrikeOut(True)
     if piece.ours:
         f.setForeground(ink); f.setFontUnderline(True)
     if piece.note:
-        f.setBackground(QColor(NOTE))
-    if lit and lit in (piece.struck, piece.ours, piece.note):
+        f.setBackground(QColor(piece.tint or NOTE))
+    if lit and lit in piece.on:
         f.setBackground(QColor(LIT))
     return f
 
@@ -127,12 +134,17 @@ def snap(text, at):
     return a if at - a < b - at else b
 
 
+def _one(t):
+    """Text that stays in the paragraph it is in: Qt starts another one at each of these (4.359.0)."""
+    return t.replace("\r", " ").replace("\n", "\u2028").replace("\u2029", "\u2028")
+
+
 def write(cur, line, color, lit="", base=None, picture=None):
     """Draws a line at a cursor. picture(letter's place) gives the image format of a picture."""
     for p in line.pieces:
         f = look(p, color, lit, base)
         if RD.OBJ not in p.text or picture is None or p.at is None:
-            cur.insertText(p.text.replace(RD.OBJ, "\u25a3").replace("\r", " "), f)     # a letter stays one place in Qt
+            cur.insertText(_one(p.text).replace(RD.OBJ, "\u25a3"), f)     # a letter stays one place in Qt
             continue
         run = ""
         for i, c in enumerate(p.text):
@@ -140,14 +152,14 @@ def write(cur, line, color, lit="", base=None, picture=None):
                 run += c
                 continue
             if run:
-                cur.insertText(run, f)
+                cur.insertText(_one(run), f)
             run = ""
             im = picture(p.at + i)
             if p.note:
                 im.setBackground(f.background())
             cur.insertImage(im)
         if run:
-            cur.insertText(run, f)
+            cur.insertText(_one(run), f)
 
 
 def bold(size):

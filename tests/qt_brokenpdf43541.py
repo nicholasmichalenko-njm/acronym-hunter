@@ -59,7 +59,7 @@ docs = lambda: [d["name"] for d in DV.Library(w.ws.p("documents")).load().all]  
 
 # ---- nothing open: no quick work is made for a file that cannot be read
 w.go("markups"); app.processEvents()
-mp = w.markups_page
+mp = w.markups_page.pane          # 4.359.0: the Word files made from PDFs are under More
 got = tried(mp.from_pdf, BAD); app.processEvents()
 check("Make a Word file from the PDF, cut short: said in plain words, no crash", got is None and said("Kestrel review cut.pdf"), (got, msgs[-3:]))
 check("... nothing about Shred, which could not read it either", not any("Shred" in m for m in msgs), msgs)

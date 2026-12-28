@@ -166,6 +166,29 @@ def answer(st, pid, mid, by, fixed):
     m.setdefault("answers", []).append({"by": by, "at": g.after(g.last_say(m)), "on": cur["id"], "fixed": bool(fixed)})
 
 
+# ------------------------------------------------------------------------------------------------ what needs to change
+def said_why(p, v, me):
+    """Has this person said anything on this version: a comment, or a mark's own words? On the newest version their open
+    threads from earlier ones count too (4.360.0, GR-Q3)."""
+    marks = v["marks"] + ([m for m in carried(p) if not g.is_resolved(m)] if v is g.newest(p) else [])
+    return any(m["by"] == me and (m.get("text") or "").strip() or any(c["by"] == me for c in m["comments"]) for m in marks)
+
+
+def _pin_spot(v):
+    """A free place for a Pin at the picture's top left."""
+    step = max(1, min(round(max(v["w"], v["h"]) * 0.05), v["w"] // 3, v["h"] // 3))
+    taken = [m["geom"] for m in v["marks"] if m["kind"] == "pin"]
+    spots = [(x, y) for y in range(step, max(v["h"], step + 1), step) for x in range(step, max(v["w"], step + 1), step)]
+    return list(next((s for s in spots if not any(abs(s[0] - t[0]) < step and abs(s[1] - t[1]) < step for t in taken)), spots[0]))
+
+
+def decide_saying(st, pid, n, by, word, words=""):
+    """A decision, and what the person wrote with it as their comment, on a Pin: every comment belongs to a mark."""
+    if words.strip():
+        g.add_mark(st, pid, n, "pin", _pin_spot(g.version(st, pid, n)), by, words)
+    g.decide(st, pid, n, by, word)
+
+
 # ------------------------------------------------------------------------------------------------ how wide it is printed
 def printed(p):
     """How wide the picture is printed (picsize.WIDTHS): full, half or turned."""
