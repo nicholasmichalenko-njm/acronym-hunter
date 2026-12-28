@@ -95,7 +95,7 @@ check("trailing zeros are the same number", [WT.norm_number(v) for v in ("1.50",
       == ["1.5", "1.5", "2.5m", "142", "3m", "0.1", "100", "1.05"], [WT.norm_number(v) for v in ("1.50", "2.50 million", "3.0M")])
 
 # a picture that cannot be read does not take the others with it
-import io, zipfile, picreadings as PRD
+import hashlib, io, zipfile
 from PIL import Image
 
 
@@ -110,7 +110,7 @@ with zipfile.ZipFile(pics, "w") as z:
 
 
 def kept(key):
-    if key == PRD.key_of_bytes(png(90)):
+    if key == hashlib.sha1(png(90)).hexdigest():
         raise OSError("not readable")
     return "3,500 kg"
 

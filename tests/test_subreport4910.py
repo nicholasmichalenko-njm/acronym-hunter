@@ -33,7 +33,7 @@ v2 = docx("Volume II Management.docx", "1 Management Approach.")
 # ---- a volume with no PDF yet
 r = FC.run({"name": "Volume I Technical", "docx": v1, "pdf": "", "exclude": []}, {})
 need = [x for x in r["lines"] if x["status"] == FC.NEEDPDF]
-check("no PDF yet: three lines say Needs the PDF", len(need) == 3 and {x["section"] for x in need} == {"Page limits", "Markings", "Files"}, need)
+check("no PDF yet: four lines say Needs the PDF", len(need) == 4 and {x["section"] for x in need} == {"Page limits", "PDF against Word", "Markings", "Files"}, need)
 check("... none of them a fail, and the Word file's lines are still there", not any(x["status"] == FC.FAIL for x in need)
       and any(x["section"] == "Leftovers" for x in r["lines"]))
 check("the counts hold all four results", set(r["counts"]) == set(FC.STATUSES) and sum(r["counts"].values()) == len(r["lines"]))
@@ -89,7 +89,7 @@ xl = FC.export(os.path.join(tmp, "Submission Check.xlsx"), [r, w1], "Kestrel", w
 import openpyxl
 wb = openpyxl.load_workbook(xl)
 check("the export: its name on the Summary, Needs the PDF counted, a sheet for the whole effort, where each line is fixed",
-      wb["Summary"]["A1"].value == "Submission Check" and wb["Summary"]["G2"].value == FC.NEEDPDF and wb["Summary"]["G3"].value == 3
+      wb["Summary"]["A1"].value == "Submission Check" and wb["Summary"]["G2"].value == FC.NEEDPDF and wb["Summary"]["G3"].value == 4
       and FC.WHOLE in wb.sheetnames and wb[FC.WHOLE]["E1"].value == "Where it is fixed" and wb[FC.WHOLE]["E2"].value == "Checks in detail",
       wb.sheetnames)
 n = sum(checks)

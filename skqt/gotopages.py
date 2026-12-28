@@ -25,6 +25,8 @@ AT = {"formatstd": "prodstd", "pagenums": "prodstd", "prodstd": "prodstd", "temp
       "record": "home", "exportall": "home", "training": "settings",
       "graphics": "drafts"}
 VIEWS = {"prove": "matrix", "crosswalk": "matrix"}         # 4.363.0 (LU-4): a view of a page, listed under it
+# 4.363.0: a page's old name has no line, but typing it finds the page that does its job now: {name: (that page, what opens)}
+OLD = {"audit": ("audit", "audit"), "place": ("matrix", "place")}
 
 
 def _entries():
@@ -82,6 +84,11 @@ def pages(host, can):
         said = "Formatting" if k in ("effortfmt", "setfmt") else name(k)
         out.append((said, SAYS.get(k) or TITLES[k][1], k))
     return out
+
+
+def old_name(words):
+    """(the page, what opens) when what was typed is a page's old name, or (None, None)."""
+    return OLD.get(" ".join((words or "").casefold().split()), (None, None))
 
 
 def rank(title, words):

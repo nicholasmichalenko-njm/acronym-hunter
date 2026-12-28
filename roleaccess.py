@@ -35,7 +35,7 @@ TOOLS = {
     DESIGNER: {"library", "compare", "graphicsreview", "drafts", "reviews", "truth", "finalcheck"},   # 4.283.0 (PR-A)
 }
 for _r, _ks in TOOLS.items():                       # 4.283.0: once always open; Graphic designer has no Redlining
-    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "exceptions", "deliverables", "markups"))
+    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "deliverables", "markups"))
 for _r in ("Production", "Author", "Reviewer"):     # 4.285.0 (GI-A): Graphics Review (Author and Reviewer mark up)
     TOOLS[_r].add("graphicsreview")
 for _ks in TOOLS.values():                          # 4.363.0 (LU-2): Check a Draft is on for everyone
@@ -93,7 +93,7 @@ def profile_of(role_text):
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "sort", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "audit", "studio", "applyword", "formatstd", "styles", "layoutstd", "designs", "templates", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
-        "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
+        "redline", "rcheck", "markups")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU) - {"training"}                                   # 4.283.0: every tool by default; the team can change it.
 # 4.363.0 (pick B3, LU-6): the Training Library is in no role's list until it is ticked for the one who trains the reader
 
@@ -130,10 +130,19 @@ FOLDED = {"place": "matrix", "prove": "matrix", "crosswalk": "matrix",       # 4
           "fixcopy": "audit"}   # B1, B2: one Quick Parts page, one of templates
 
 
-def _keys(ch, k):
-    """A role's added or dropped tools, as the menu has them now: one added that folded into Matrix gives Matrix."""
-    had = [x for x in (ch.get(k) or []) if isinstance(x, str)]
-    return sorted({FOLDED.get(x, x) if k == "add" else x for x in had} & set(MENU))
+MATRIX_FROM = {"Author": {"place"}, "Capture": {"place", "crosswalk"}}   # 4.363.0: had these, not Matrix, before it took them over
+
+
+def _keys(ch, k, name=""):
+    """A role's added or dropped tools, as the menu has them now. One added that folded into another page gives that page.
+    One dropped is forgotten, since its new page does much more; but a role that has Matrix only for the pages it took
+    over, and had all of those taken away, doesn't get Matrix by it."""
+    had = {x for x in (ch.get(k) or []) if isinstance(x, str)}
+    if k == "add":
+        had = {FOLDED.get(x, x) for x in had}
+    elif MATRIX_FROM.get(name, {""}) <= had and "matrix" not in _keys(ch, "add"):
+        had.add("matrix")
+    return sorted(had & set(MENU))
 
 
 def _clean(d):
@@ -143,7 +152,7 @@ def _clean(d):
             added.append(name.strip())
     for name, ch in ((d.get("roles") or {}) if isinstance(d, dict) else {}).items():
         if (name in PROFILES or name in added) and name not in EVERY_TOOL and isinstance(ch, dict):
-            roles[name] = {k: _keys(ch, k) for k in ("add", "drop")}
+            roles[name] = {k: _keys(ch, k, name) for k in ("add", "drop")}
     return {"roles": roles, "added": added}
 
 

@@ -7,7 +7,8 @@ plain(base, marks, out)    removed words red and struck, added words red (no und
 base is the document's Word copy (or the customer's own Word file); it is only read. Both start from its clean form
 (redlinedoc), so redlines it came with are written from marks like any other. Both read the file they wrote and list every
 difference: ours undone must give the customer's words, ours taken must give the page's (check).
-A mark: {"kind": Strike, Insert, Replace or Comment, "para", "s", "e", "words", "new", "note", "author", "date"}.
+A mark: {"kind": Strike, Insert, Replace or Comment, "para", "s", "e", "words", "new", "note", "author", "date"}; a comment may
+also have "end" (paragraph, place), where it goes on past its own, and "done".
 Rules only (No AI); nothing leaves the PC; no Qt."""
 import datetime, difflib, os, re, zipfile
 
@@ -114,9 +115,9 @@ class Writer(RM.Writer):
         return ins
 
     def comment(self, start, end, author, date, text, parent=None):
-        (para, s), (_p, e) = start, end
+        (para, s), (last, e) = start, end
         cid = self.nid()
-        runs = para.runs(s, e) if e > s else []
+        runs = para.runs(s, e) if last is para and e > s else [] if last is para else para.runs(s, len(para.text())) + last.runs(0, e)
         rs, re_ = etree.Element(W + "commentRangeStart"), etree.Element(W + "commentRangeEnd")
         rs.set(W + "id", cid); re_.set(W + "id", cid)
         ref = etree.Element(W + "r")
@@ -189,7 +190,9 @@ def _apply(doc, marks, space=False, notes=True):
     by = lambda m: ("Reviewer" if not m.get("author") else m["author"], _stamp(m))   # noqa: E731
     for m in good:                                     # comments first: they only stand beside the words
         if m["kind"] == "Comment" and notes:
-            wr.comment((paras[m["para"]], m["s"]), (paras[m["para"]], m["e"]), *by(m), m["note"])
+            last = m.get("end") or (m["para"], m["e"])     # 4.359.0: a comment over several paragraphs is one
+            wr.comment((paras[m["para"]], m["s"]), (paras.setdefault(last[0], Para(doc.paras[last[0]].p)), last[1]), *by(m), m["note"])
+            wr.comments[-1][5] = bool(m.get("done"))
     for m in good:
         if m["kind"] in ("Strike", "Replace"):
             wr.delete(paras[m["para"]], m["s"], m["e"], *by(m))

@@ -43,12 +43,19 @@ def rows(page, docs):
     return out
 
 
+def _sent(page):
+    """The drafts that were submitted (4.361.0, G8)."""
+    import effortrec as R
+    import postsub as PS
+    return PS.sent(R.Record(page.host.ws.root)) if page.host.ws is not None else {}
+
+
 def fill(page, docs, item):
     from . import design as D
     from . import docfocus as DF
     from . import dochub as DH
     t = page.table
-    rs = rows(page, docs)
+    rs, page.sent = rows(page, docs), _sent(page)
     t.clearSpans()
     t.setRowCount(len(rs))
     ncol = len(DF.COLUMNS)

@@ -379,15 +379,15 @@ TOPICS = [
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),
  ("truth", "Technical Editing", "Facts and Numbers",
   "The effort's Wall of Truth: the one approved way to state every fact the proposal repeats (cleared staff, square footage, "
-  "contract values, names, the customer's terms). Check the drafts finds every place a draft disagrees.",
+  "contract values, names, the customer's terms). Check the drafts finds every place a draft disagrees, two volumes that disagree with each other, and an old name or number left in another file.",
   "Start it at kickoff; check the drafts before every color review and before final.",
   ["Press + Truth... and fill in what it is, how to write it (142), the words it appears beside in a draft (cleared "
    "staff, cleared employees) and anything never to write. Name the owner who confirms it.",
    "Add the Global facts brings in the company facts every effort shares; Put on the Global Wall shares one. When a fact changes, change its value: the old one is kept, and the check finds it wherever it is still written.",
    "Press Check the drafts. Each finding shows the volume, section and sentence. Right as written leaves one out next time. "
-   "To Look At holds the sentences that give the approved number and a different one: the app cannot tell which states the fact.",
+   "To Look At holds the sentences that give the approved number and a different one: the app cannot tell which states the fact. Volumes Disagree needs no truth on the wall: two volumes give different numbers for the same thing. Use This puts that number on the wall; Both Right leaves the pair out until a number changes. In Your Other Files lists resumes, graphics and other files of ours that still have an old name or value; double-click one to see it on Documents.",
    "Export the wall... makes the page to post in the war room and hand to writers; Export... gives the editors the findings."],
-  ["It reads each volume's newest draft on Documents, and Word files in the Volumes folder. The line names a fact in no draft.",
+  ["It reads each volume's newest draft on Documents, and Word files in the Volumes folder; then our other files on Documents and the pictures, in the background, with Stop. The customer's files are left out, and no file is changed. The line names a fact in no draft, and any file or picture it could not read.",
    "A date in amber in Confirmed means nobody has checked that truth for 30 days: press Confirm when it is still right."]),
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
@@ -519,7 +519,7 @@ TOPICS = [
    "list, resumes, dividers). Every page counts until you do.",
    "Press Check now. A section with nothing to fix is closed and says so, as of the last check; the others are open. A "
    "fail says where and what to do, and Needs a person asks what only a person can answer, such as where the proposal goes.",
-   "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
+   "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. A line of PDF against Word opens the PDF page beside the Word text. The line "
    "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
    "effort's own marking text when its Formatting sets one.",
@@ -726,8 +726,8 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "layoutstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, MARKUPS, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "layoutstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, MARKUPS, GRAPHICS, CUSTOMER, NOTES, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "audit") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:
@@ -736,7 +736,7 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc training sort acrtool firstuse fulltext home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
-          "acronyms acrlist lists techedit stylesheet readability truth rules graphicsreview drafts audit applyword reviews redline rcheck exceptions "
+          "acronyms acrlist lists techedit stylesheet readability truth rules graphicsreview drafts audit applyword markups reviews redline rcheck "
           "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs studio tplsets templates refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0

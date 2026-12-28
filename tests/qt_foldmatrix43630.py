@@ -165,10 +165,31 @@ check("who shreds can place: Author, Reviewer and Capture open Matrix", all(RA.a
 got = RA._clean({"added": ["Checker"], "roles": {"Checker": {"add": ["crosswalk", "library"], "drop": []}, "Author": {"add": ["prove"], "drop": ["place"]}}})
 check("a role of the team's given Crosswalk or Coverage before now has Matrix", got["roles"]["Checker"]["add"] == ["library", "matrix"]
       and got["roles"]["Author"] == {"add": ["matrix"], "drop": []}, got)
+drops = lambda role, *off, add=(): RA._clean({"roles": {role: {"add": list(add), "drop": list(off)}}})["roles"][role]["drop"]
+check("a role that has Matrix only for the pages it took over doesn't get it when the team had taken all of those away",
+      drops("Author", "place") == ["matrix"] and drops("Capture", "place", "crosswalk") == ["matrix"], drops("Author", "place"))
+check("... but one that still had any of them does, and one that had Matrix itself keeps it", drops("Capture", "place") == [] and drops("Author", "place", add=["prove"]) == []
+      and drops("Reviewer", "place", "prove") == [] and drops("Production", "place") == [])
 from skqt import gotopages as GP
 names_ = [n for n, _s, _k in GP.pages(w, lambda k: True)]
 check("Ctrl+K has Crosswalk and Coverage under Matrix, and no Place", "Shred > Matrix > Crosswalk" in names_ and "Shred > Matrix > Coverage" in names_
       and not any(n.endswith("Place") for n in names_), [n for n in names_ if "Shred" in n])
+from skqt import helpcenter as HC
+from PySide6.QtCore import Qt as _Qt
+def typed(words):
+    f = HC.Finder(w); f.fill(words)
+    acts = [f.list.item(i).data(_Qt.UserRole) for i in range(f.list.count())]
+    texts = [f.list.item(i).text() for i in range(f.list.count())]
+    return f, acts, texts
+f, acts, texts = typed("audit")
+check("Ctrl+K, audit: Check a Draft comes first", acts[:1] == [("page", "audit")] and "Check a Draft" in texts[0], texts[:3])
+f, acts, texts = typed("Place ")
+check("Ctrl+K, place: Matrix comes first, once", bool(texts) and "Shred > Matrix " in texts[0] and sum("Shred > Matrix " in t and ">" not in t.split("Shred > Matrix ")[1] for t in texts) == 1, texts[:4])
+w.go("overview"); f.go(); app.processEvents()
+check("... and opens By Requirement, where Place's job is done", w.stack.currentWidget() is mp and mp.layout_btns["lm"].isChecked() is False
+      and [b.text() for b in mp.layout_btns.values() if b.isChecked()] == ["By Requirement"], [b.text() for b in mp.layout_btns.values() if b.isChecked()])
+f, acts, texts = typed("matrix")
+check("Ctrl+K, matrix: as before", acts[:1] == [("page", "matrix")], texts[:3])
 w.close()
 print(f"QT FOLD MATRIX 43630 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

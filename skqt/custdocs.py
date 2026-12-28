@@ -1212,7 +1212,7 @@ class DeliverablesPage(QWidget):
             w = it.widget() or None
             if w is not None:
                 w.setParent(None); w.deleteLater()
-        sg = DL.suggestions(rec, rows)
+        sg = DL.suggestions(rec, rows + __import__("amendforms").offers(c.lib))    # 4.361.0 (G1): each amendment's signed form
         self.sugg_line.setText(f"The customer names {len(sg)} more"); self.sugg_line.setVisible(bool(sg))
         __import__("skqt.emptyview", fromlist=["x"]).deliverables(self, not self.cards and not sg)   # 4.62.0
         self.questions.fill(__import__("skqt.custqaline", fromlist=["x"]).read(h, rec))
@@ -1226,11 +1226,11 @@ class DeliverablesPage(QWidget):
 
     def add_suggested(self, key):
         import deliverables as DL
-        rows = self.ctx.reg.rows()
+        rows = self.ctx.reg.rows() + __import__("amendforms").offers(self.ctx.lib)
         r = next((x for x in rows if x["key"] == key), None)
         if r is None:
             return None
-        kind = DL.kind_of(r["subject"])
+        kind = r.get("add_as") or DL.kind_of(r["subject"])
         did = DL.add(self.ctx.rec, DL.offer_words(r) if kind == "Volume" else r["subject"], kind, req_key=key, fmt=DL.default_format(kind, rows))
         diag.activity("qt_deliverable_added")
         self.refresh()

@@ -87,7 +87,7 @@ check("the package folder is a line", "The package folder" in whole and whole["T
 v2top = tops[2]
 res = {v2top.child(i).text(0): v2top.child(i) for i in range(v2top.childCount())}
 check("no PDF for Volume II: its PDF lines say Needs the PDF, and the volume has no fail from them",
-      got[1]["counts"][FC.NEEDPDF] == 3 and "need the PDF" in res["Markings"].text(1) and fp.p_pdf.isVisibleTo(w) and fp.p_pdf.text() == "3 need the PDF")
+      got[1]["counts"][FC.NEEDPDF] == 4 and "need the PDF" in res["Markings"].text(1) and fp.p_pdf.isVisibleTo(w) and fp.p_pdf.text() == "4 need the PDF")
 clean = [s for t in tops for s in (t.child(i) for i in range(t.childCount())) if s.text(1) == "Nothing to fix, as of the last check"]
 check("a section with nothing to fix is closed and says so; the others are open", clean and all(not s.isExpanded() for s in clean)
       and all(s.isExpanded() for t in tops for s in (t.child(i) for i in range(t.childCount())) if s not in clean))

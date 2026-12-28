@@ -34,7 +34,8 @@ STRENGTH_TEXT = {MUST: "Required. A finding holds Submit until it is fixed or th
 
 # Claude's call 3 (his to change on the Global Standards): the rules that start as Must. Fixed Chicago rules are Must too.
 MUST_START = {"placeholders", "file_left", "R3", "R9", "L-body_font", "L-body_size", "L-marking", "C-cui_banner",
-              "G-caption", "S-pages", "S-file_size", "S-text", "S-all", "S-meta"}
+              "G-caption", "S-pages", "S-file_size", "S-text", "S-all", "S-meta",
+              "S-pdf_word", "S-pdf_comments"}
 PL_ONLY = {"short_last", "S-pages", "S-left_out"}            # rules in force only when the effort is page-limited
 CUI_ONLY = {"C-cui_banner"}
 TYPE_RULES = {"R4"}                                          # Rule 4: style names follow the response type
@@ -267,6 +268,10 @@ S_ROWS = (
     ("S-file_name", "Files", "File names follow the customer's naming rule.", READ, "Files"),
     ("S-text", "Files", "Every page has searchable text and every font is embedded.", RS.FIXED, "Files"),
     ("S-meta", "Files", "No author names, company paths or template names in a file's properties.", RS.FIXED, "Leftovers"),
+    ("S-pdf_word", "Files", "The final PDF has every word and page of its Word file, in order.", RS.FIXED, "PDF against Word"),   # 4.361.0 (PW-1)
+    ("S-pdf_comments", "Files", "No comments are left in the final PDF.", RS.FIXED, "PDF against Word"),
+    ("S-pdf_marks", "Files", "The final PDF has a bookmark for each heading, no blank pages, and the right page numbers in its contents.",
+     RS.FIXED, "PDF against Word"),
     ("S-all", "Package", "Every required volume and form has a file.", RS.FIXED, "Files"),
 )
 

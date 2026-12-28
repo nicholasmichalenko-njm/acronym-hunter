@@ -41,7 +41,7 @@ try {
           [void]$bb.Insert($d.Range(0, 0), $true)
           $d.Repaginate()
           $r.pages = $d.ComputeStatistics(2)
-          if ($env:SK_PDFDIR) { try { $d.ExportAsFixedFormat((Join-Path $env:SK_PDFDIR ("qp_" + $k + ".pdf")), 17) } catch {} } }
+          if ($env:SK_PDFDIR) { try { $d.ExportAsFixedFormat([string](Join-Path $env:SK_PDFDIR ("qp_" + $k + ".pdf")), 17) } catch {} } }
       } finally { $d.Close(0); try { [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($d) } catch {}; $d = $null }
     } catch { $r.why = "$($_.Exception.HResult)" }
     $res += $r }

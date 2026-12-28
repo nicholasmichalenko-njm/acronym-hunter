@@ -21,6 +21,19 @@ WHATS_NEW = {
                 "One Quick Parts page. A list beside Find shows one of your categories, and a right-click on a part has Every Value..., Pages It Fills..., Effort Types... and Status.",
                 "One page of templates, opened from Template Sets with Other Templates: the ones you built, then the ones Effort Profiles make. Effort Profiles is in its More menu.",
                 "The Training Library shows only for a role that has it ticked in Settings, under each role's tools, and for Admin."],
+    "4.362.0": ["Facts and Numbers compares the volumes with each other, with nothing on the wall. When two give different numbers for the same thing, spelled out or in digits, Volumes Disagree shows both sentences side by side. Use This puts the right number on the wall. Both Right takes the pair off.",
+                "It also looks for old names and numbers in resumes, graphics and our other files on Documents, and inside pictures in the drafts. In Your Other Files names each file, and opens it on Documents. The customer's files are left out, and no file is changed."],
+    "4.361.0": ["Submission Check compares the final PDF with its Word file, every word in order. It names words that differ, pages swapped, missing or repeated, comments left in, blank pages, lost bookmarks and wrong page numbers in the contents. "
+                "Different words, pages and comments hold Submit; the rest is flagged. Double-click a line and the PDF page opens beside the Word text with the place marked, and Next goes to the following one.",
+                "Submission Check names each of the customer's amendments and says when its signed form is not here. Deliverables offers the form.",
+                "A section missing from its volume is looked for in your other volumes, and the report names the volume that has it.",
+                "The customer's file name rule is read into the words every file name must hold. Until somebody confirms the rule, it is offered and holds nothing.",
+                "Submission Check names a picture in a volume that is older than the version approved in Graphics Review.",
+                "After Submission remembers which drafts went in. Documents marks them, and Compare offers every draft."],
+    "4.360.0": ["Graphics Review: Send Review saves your Review Pack in the folder you use for the effort and shows it there. The folder can be one OneDrive keeps in step with SharePoint.",
+                "An updated Review Pack opens on the first picture that needs your look, and Files marks the others until you see them.",
+                "Not Approved with nothing said asks what needs to change, and posts it as your comment."],
+    "4.359.0": ["Drafts > Reviewer Markups shows a draft beside one list of every reviewer's comments. Add a Reviewed Copy reads a PDF's comments, or a Word file's comments and tracked changes, and finds each one's words in your draft. A copy that comes in late joins the same list.", "Reviewers on the same words are side by side. Accept or Reject each comment. Accepting an edit rejects another reviewer's edit of the same words, and Undo takes it back. An accepted note stays To Do until you mark it done. What is left moves to the next draft, marked with the draft it came from.", "Export to Word writes one copy of the draft: accepted edits as tracked changes and accepted notes as Word comments, under each reviewer's name. Your draft is not changed. A Redline's Changes, the older page behind Redlining, is gone; Redlining's Export menu makes its table.", "On Redlining's page, a mark on some tables of contents no longer draws lines twice or lands on the wrong line."],
     "4.358.0": ["Add a new draft, and Stationkeeper says if it was made from an older one and lost somebody's edits, or shows a picture older than the approved one. A clean draft shows nothing. "
                 "Make a Word Copy puts the edits back as tracked changes and the approved pictures in place. When you have gone through it, Make It the Next Draft makes it the live draft.",
                 "Graphics Review calls each version by the number in its file's name when it has one, so a file named v3 reads v3."],
@@ -49,19 +62,15 @@ WHATS_NEW = {
                 "A damaged PDF in Reviewer Markups or Redlining is named, with the reason. It is no longer added to Documents, and Stationkeeper stays open.",
                 "The copy Strip Setup makes no longer carries the author, the title, the company or the name of the last person who saved it.",
                 "With Stationkeeper Macros 1.70.0: the font checks in Word, PowerPoint and Excel use your Fonts allowed list, and Metadata Clean Copy never replaces an earlier clean copy."],
-    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
-                "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
-                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "
-                "Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
+    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
+                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
                 "The copy to send becomes the file of its Redline We Return on Deliverables by itself, and Submission Check says when it is out of date or still holds something that must not go out.",
                 "When a redlined copy comes back, More > Bring In a Returned Copy... asks if it is an update or a replacement. Every version is kept, and any two can be compared: new, changed, no longer there, unchanged.",
                 "Every redline is a row of the effort's new workbook, Effort Redlines."],
-    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
-                "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
+    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
                 "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
                 "Changing the colors, or light and dark, takes about a quarter of the time it did when many pages are open."],
-    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in "
-                "at the next check.",
+    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in at the next check.",
                 "Reviewer markups keeps every reviewer's Word file. A second reviewer's PDF put into the same draft on the same day gets a file of its own, with (2) in its name. A Word file you "
                 "have worked on is never written over, here or on Redlining.",
                 "Shred suggests a type for the pieces of every document, not only the first one you open.",
