@@ -283,6 +283,7 @@ def move(tool, main, reg, answer):
         host.status("That effort or program is not on this PC.")
         return None
     what = "reference" if prog else answer.get("what") or "customer"        # a program document, whatever it was read as
+    from . import incomingwin as IW
     kept = []
     was_open = main is not None and main.ws is not None and main.effort_name == target
     if was_open:                                            # the effort's files change: it is closed first, as any move does
@@ -295,6 +296,7 @@ def move(tool, main, reg, answer):
         host.status(f"{target} is open in another window, so nothing moved: it is still kept in {shown}.")
         return None
     PR.flush()
+    before = IW.newest(ws)
     firsts = _first_checks(page.session) if what == "ours" else {}
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     backups = os.path.join(ddata, "backups")
@@ -350,5 +352,6 @@ def move(tool, main, reg, answer):
     if more:
         main.status(more)
     main.show(); main.raise_(); main.activateWindow()
+    IW.after_filed(main, before)                            # 4.358.0 (ID-1): edits a filed draft lost, old pictures
     tool.close()                                            # the work goes on in the effort's own Acronyms page
     return target

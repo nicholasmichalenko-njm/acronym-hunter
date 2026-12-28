@@ -191,7 +191,7 @@ os.remove(other.p("lock.json"))
 trash0 = len(T.entries(w.ws))
 out = MD.run(pg, [SOW], answer={"into": "Osprey", "terms": True}, open_it=False); pump()
 check("Move: done, and Kestrel stays open", out == 1 and w.effort_name == "Kestrel", (out, w.effort_name))
-said = w.statusBar().currentMessage()
+said = w.toaster.said
 pg = w.library_page; s = w.acronym_page.session
 check("... the document has left Kestrel's Documents", pg.lib.doc(SOW) is None and pg.lib.doc(PWS) is not None)
 check("... its own find has left Kestrel's Decide", "KSOW" not in s.results and "KNOT" not in s.results, list(s.results))

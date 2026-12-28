@@ -1,14 +1,13 @@
 """Redline (4.8.0; claude/stationkeeper-redline-plan-4.6.md, step 4; claude/stationkeeper-redline-decisions-2026-11-10.md).
 A menu item of its own below the six steps, with no number: redlining happens at any point (the draft RFP, Q&A, the
 final RFP's terms, amendments, a model contract). Authors redline in Word with Track Changes; the app does what Word
-does badly. Three tabs, each with one main button:
+does badly. Prepare is the page (4.354.0, redlinemarkpage), Check opens from it; each has one main button:
 - Prepare (4.22.0, Prepare for redline): every PDF and picture in Documents, one row each with its state and one
   Prepare button (redlineprep): a Word file that reads like the PDF, with a reviewer's comments placed as tracked
   changes and Word comments. Put its comments into my Word file... does the same into a copy of a Word file you have.
   Right-click a row for the other layout, a copy without the comments, and where the file is.
 - Check: Check the copy against its PDF, word for word; Check the returned redline... (an edit made with Track Changes
   off). Each finding lists its page and the heading above it; double-click shows it on the page in Shred.
-- Exceptions: Read the redline's changes... (each tracked change a row); Export to Excel or Word.
 Files go to the effort's Redlines folder. Every role sees it. Rules only (No AI); nothing leaves the PC."""
 import datetime, os
 
@@ -492,66 +491,3 @@ class CheckPage(QWidget):
             diag.swallowed()
             return False
         return True
-
-
-class ExceptionsPage(QWidget):
-    def __init__(self, host):
-        super().__init__()
-        self.host = host
-        self.setObjectName("page")
-        v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        top = QHBoxLayout(); v.addLayout(top)
-        self.say = D.label("Read a redline's tracked changes into a table: each change with the customer's number, the "
-                           "original and our text, who and when, and the comment on it.", "muted")
-        top.addWidget(self.say, 1)
-        self.bar = CommandBar()
-        self.bar.primary("Read the redline's changes...", lambda: self.read(), "Pick the redline (a Word file with tracked changes)")
-        self.bar.export("Exceptions table (Excel)...", lambda: self.export("xlsx"))
-        self.bar.export("Exceptions table (Word)...", lambda: self.export("docx"))
-        top.addWidget(self.bar)
-        import redlineexcept as EX
-        self.table = _table(list(EX.COLS[:7]))
-        for c, wdt in enumerate((80, 280, 280, 80, 120, 90)):
-            self.table.setColumnWidth(c, wdt)
-        v.addWidget(self.table, 1)
-        self.rows, self.src = [], ""
-
-    def refresh(self):
-        from .emptyview import blank
-        none = not self.src
-        blank(self, self.layout(), none, ("No redline read yet", "Its tracked changes and comments become one table.",
-                                          "Read the redline's changes...", lambda: self.read()), (self.say, self.bar, self.table))
-        self.table.setVisible(bool(self.rows))
-        return None
-
-    def read(self, path=None):
-        import redlineexcept as EX
-        if path is None:
-            path, _f = QFileDialog.getOpenFileName(self, "The redline", folder(self.host), "Word (*.docx)")
-            if not path:
-                return None
-        self.rows, self.src = EX.rows(path), path
-        self.table.setRowCount(len(self.rows))
-        for r, row in enumerate(self.rows):
-            for c, col in enumerate(EX.COLS[:7]):
-                self.table.setItem(r, c, QTableWidgetItem(str(row.get(col, ""))))
-        self.table.resizeRowsToContents()
-        self.refresh()
-        k = sum(1 for r in self.rows if r.get("Kind") == "Comment")
-        self.say.setText(f"{len(self.rows) - k} tracked change{_pl(len(self.rows) - k)}" + (f" and {k} comment{_pl(k)}" if k else "")
-                         + f" in {os.path.basename(path)}.")
-        diag.activity("redline_exceptions_read", n=len(self.rows))
-        return self.rows
-
-    def export(self, ext, path=None):
-        import redlineexcept as EX
-        if not self.rows:
-            self.host.status("Read a redline's changes first.")
-            return None
-        if path is None:
-            stem = os.path.splitext(os.path.basename(self.src))[0].split(" - redline copy - ")[0]
-            path = os.path.join(folder(self.host) or os.path.dirname(self.src),
-                                f"{stem} - exceptions - {datetime.date.today().isoformat()}.{ext}")
-        (EX.to_excel if ext == "xlsx" else EX.to_word)(self.rows, path)
-        self.host.toast("Exceptions table written")
-        return _open(path)

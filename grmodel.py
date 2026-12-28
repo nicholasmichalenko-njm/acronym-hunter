@@ -12,6 +12,8 @@ import copy
 import datetime
 import uuid
 
+import grnum
+
 FORMAT = 4                                   # formats.py "review file" (an effort's review.json); 4: grjoin.py
 APP = "Graphics Review"
 KINDS = ("box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace", "scribble")
@@ -249,7 +251,7 @@ def strictest(v):
 
 def need_live(st, pid, n, me):
     if locked(st, pid, n):
-        raise Locked("v%d is locked." % n)
+        raise Locked("%s is locked." % grnum.word(picture(st, pid), n))
     if my_decision(version(st, pid, n), me):
         raise Locked("You have decided on this version. Undo Decision to change it.")
 
@@ -318,9 +320,9 @@ def replace_file(st, pid, name, file, w, h, by, keep_marks):
     """Swap the current version's file, keeping its number. Not once anyone has decided on it."""
     v = newest(picture(st, pid))
     if not may_replace(st, v, by):                       # 4.287.0 (call b, review): not another person's version
-        raise NotAllowed("Only a Designer or the person who uploaded v%d replaces its file." % v["n"])
+        raise NotAllowed("Only a Designer or the person who uploaded %s replaces its file." % grnum.word(picture(st, pid), v["n"]))
     if decided(v):
-        raise Locked("Someone has decided on v%d, so its file cannot be replaced." % v["n"])
+        raise Locked("Someone has decided on %s, so its file cannot be replaced." % grnum.word(picture(st, pid), v["n"]))
     v.update(name=name, file=file, w=int(w), h=int(h), replaced={"by": by, "at": now()})
     if not keep_marks:
         st["gone"]["marks"].extend(m["id"] for m in v["marks"])
@@ -567,7 +569,8 @@ def decision_rows(st, pid, n):
         if d:
             hits = [r["at"] for r in v["dlog"] if r["by"] == k and r["d"] == d]
             at = hits[-1] if hits else None
-        rows.append({"by": k, "d": d or NO_DECISION, "at": at, "was": None if d else before.get(k)})
+        rows.append({"by": k, "d": d or NO_DECISION, "at": at, "was": None if d else before.get(k),
+                     "was_on": grnum.word(p, before[k][0]) if k in before and not d else ""})       # 4.358.0
     decided_rows = sorted([r for r in rows if r["d"] != NO_DECISION], key=lambda r: r["at"] or "", reverse=True)
     rest = sorted([r for r in rows if r["d"] == NO_DECISION], key=lambda r: r["by"].lower())
     return decided_rows + rest

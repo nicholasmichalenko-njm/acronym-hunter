@@ -196,7 +196,7 @@ class EffortProfilesPage(QWidget):
         for r_ in EP.limits(EP.resolved(self.data, eid, pid)):
             r = self.lt.rowCount(); self.lt.insertRow(r)
             self.lt.setItem(r, 0, QTableWidgetItem(r_["what"]))
-            sp = QDoubleSpinBox(); sp.setRange(0, 72); sp.setDecimals(1); sp.setSingleStep(0.5); sp.setSpecialValueText("not set")
+            sp = QDoubleSpinBox(); sp.setRange(0, 72); sp.setDecimals(1); sp.setSingleStep(0.5); sp.setSpecialValueText("not set"); sp.setAccessibleName(f"{r_['what']}: smallest size allowed")
             sp.setValue(r_["min"] or 0)
             sp.editingFinished.connect(lambda s_=r_["scope"], w_=sp: self.set_limit(s_, w_.value()))
             self.lt.setCellWidget(r, 1, sp)

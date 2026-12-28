@@ -71,7 +71,7 @@ check("step by step: the files, the matrix, the pages, where you were", any("che
 check("the bar only moves forward", [f for f, *_ in seen] == sorted(f for f, *_ in seen))
 check("it says nothing is lost", "Nothing is lost" in w.overlay.safe.text())
 check("then the cover goes and the effort is open as left", ok and not w.overlay.isVisible() and w.effort_name == "Heron"
-      and w.review is not None and "as you left it" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+      and w.review is not None and "as you left it" in w.toaster.said, w.toaster.said)
 check("the effort opened is remembered, so the next start (after an update too) reopens it",
       E.Registry(os.path.join(cfg, "efforts.json")).current == "Heron")
 w.resize(1000, 700); w.overlay.begin("x"); app.processEvents()

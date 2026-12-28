@@ -66,7 +66,7 @@ w.toast = lambda m, *a, **k: (toasts.append(m), _toast(m, *a, **k))[1]
 _exec = QDialog.exec
 QDialog.exec = lambda self, *a, **k: (asked.append(type(self).__name__), QDialog.Rejected)[1]      # any window that asks is counted
 from skqt import quickview as QV
-mp = w.markups_page
+mp = w.markups_page.pane          # 4.359.0: the Word files made from PDFs, on Reviewer Markups > More
 lib_of = lambda: DV.Library(w.ws.p("documents")).load()        # noqa: E731
 red = lambda: EF.folder(w.effort_path, "redlines", make=False)  # noqa: E731
 copies = lambda folder: [f for f in (os.listdir(folder) if folder and os.path.isdir(folder) else []) if f.endswith(".docx")]   # noqa: E731
@@ -76,7 +76,7 @@ before_loose = sorted(os.listdir(loose))
 # ---- no effort open: nothing asked, kept as quick work
 w.go("tools"); pump()
 w.tools_page.open("markups"); pump()
-check("Quick tools' Reviewer markups opens its page with nothing open", w.ws is None and w.stack.currentWidget() is mp)
+check("Quick tools' Reviewer markups opens its page with nothing open", w.ws is None and w.stack.currentWidget() is w.markups_page)
 out = mp.from_pdf(REVIEW); pump()
 NAME = "Kestrel Volume I review"
 check("Make a Word file from the PDF, nothing open: the work is kept under the PDF's own name", bool(out) and w.ws is not None
@@ -93,7 +93,7 @@ side = RC.sidecar(out) if out else None
 src = os.path.basename(lib.path_of(d["versions"][-1])) if d else ""
 check("... its sidecar holds the list of markups, names the document in Documents and says Reviewer markups made it",
       bool(side) and side.get("markups") is True and len(side.get("comments") or []) >= 3 and side.get("source") == src, side and {k: side.get(k) for k in ("markups", "source")})
-check("... the page is open on it: one row, picked, with its markups listed under it", w.stack.currentWidget() is mp and len(listed()) == 1
+check("... the page is open on it: one row, picked, with its markups listed under it", w.stack.currentWidget() is w.markups_page and len(listed()) == 1
       and mp.files.currentRow() == 0 and mp.marks.rowCount() == len((side or {}).get("comments") or []) and mp.marks.rowCount() >= 3,
       (type(w.stack.currentWidget()).__name__, listed(), mp.marks.rowCount()))
 check("... each markup says its page and what it became", mp.marks.rowCount() and mp.marks.item(0, 0).text().isdigit()
@@ -136,7 +136,7 @@ check("... its Redlines folder holds both Word files, each with its list of mark
       and os.path.normcase(kred).startswith(os.path.normcase(SAVED))
       and all((RC.sidecar(os.path.join(kred, f)) or {}).get("markups") and (RC.sidecar(os.path.join(kred, f)) or {}).get("comments") for f in copies(kred)),
       copies(kred))
-check("... Reviewer markups opens on the work: no page looks empty", w.stack.currentWidget() is mp and len(listed()) == 2 and mp.marks.rowCount() >= 3,
+check("... Reviewer markups opens on the work: no page looks empty", w.stack.currentWidget() is w.markups_page and len(listed()) == 2 and mp.marks.rowCount() >= 3,
       (type(w.stack.currentWidget()).__name__, listed()))
 check("... the notice says what moved", any("Kestrel" in t and "1 document, 2 Word files" in t for t in toasts), toasts)
 check("... the quick work's own folder is gone", not os.path.isdir(home_folder) and QH.names(w.efforts) == [], home_folder)
@@ -163,7 +163,7 @@ check("Move into Kestrel: the window is in Kestrel", got == "Kestrel" and wait(l
 pump()
 check("... the same PDF is used: no second document", len(lib_of().all) == 2, [x.get("name") for x in lib_of().all])
 check("... the Word file of today's name the effort already had stays the effort's", len(copies(red())) == 3, copies(red()))
-check("... Reviewer markups opens on the work", w.stack.currentWidget() is mp and len(listed()) == 3, (type(w.stack.currentWidget()).__name__, listed()))
+check("... Reviewer markups opens on the work", w.stack.currentWidget() is w.markups_page and len(listed()) == 3, (type(w.stack.currentWidget()).__name__, listed()))
 
 # a Redlining Word file in a quick work: the move opens Redlining, as in 4.106.0
 w.close_effort(); pump()

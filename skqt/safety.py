@@ -71,6 +71,21 @@ class Safety:
         import workmode as WM                     # 2.79.0: Connected mode with no folder chosen: the team folder's Backups
         return WM.backup_dir(self.settings())
 
+    def offer_text(self):
+        """4.357.0 (I10, "Offer a backup once"): Overview's one line until a backup folder is set or the offer is turned
+        down; "" then."""
+        if self.host.ws is None or self.backup_dir() or self.settings().get("backup_offer") == "no":
+            return ""
+        return "Your work is not backed up yet. Choose a folder and every effort is copied there as you work."
+
+    def turn_down(self):
+        """No backup, said once on this PC. Effort Backup sets one at any time."""
+        import app_gui
+        st = app_gui.load_settings() or {}
+        st["backup_offer"] = "no"
+        app_gui.save_settings(st)
+        diag.activity("backup_offer_no")
+
     def last_backup(self):
         v = self.settings().get("backup_last", "")
         try:
@@ -498,8 +513,6 @@ class Safety:
         except Exception:
             diag.swallowed()
         self.presence()
-        if not self.backup_dir():
-            h.status("Backups are off: choose a folder on Effort Backup so your work is copied there automatically.")
 
     def closing(self):
         """The effort is closing (its work just saved): back it up if anything changed, and remember where you were."""

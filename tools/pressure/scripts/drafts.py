@@ -33,8 +33,8 @@ def s13(r):
         draft(r, VOL + "Author draft.docx")
     with r.step("Put the reviewer's PDF comments into the Word file"):
         ui.click("Drafts", kind="button")
-        ui.click("Reviewer markups", kind="tab")
-        ui.click("Put a PDF's comments into my Word file...")
+        ui.click("Reviewer Markups", kind="tab")
+        ui.click("Add a Reviewed Copy", kind="button")      # 4.359.0: one list, beside the draft
         ui.settle()
         r.note("What it asks first", r.read())
         ui.pick_files(r.f("Red team comments (Acrobat).pdf"))
@@ -52,11 +52,11 @@ def s14(r):
         page(ui, "Redlining")
         r.shows("Attachment J-7", "J-7 is on the list")
         r.note("The page", r.read())
-    with r.step("Prepare says the customer already used red and struck text"):
-        ui.click("Prepare", part=True, kind="button")
+    with r.step("Its page says the customer already used red and struck text"):
+        ui.click("Redline", part=False, kind="button")          # 4.354.0: it opens on its page; there is no Prepare
         ui.settle()
         got = r.read()
-        r.note("After Prepare", got)
+        r.note("On its page", got)
         r.check("It names the customer's own red", "already" in got or "clause" in got.lower(), got, "clauses 2 and 5 already carry red and struck text", "Redline key")
 
 

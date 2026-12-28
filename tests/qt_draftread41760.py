@@ -147,6 +147,8 @@ DR.read_one = spy
 said = []
 _status = w.status
 w.status = lambda text, *a, **k: (said.append(str(text)), _status(text, *a, **k))[1]
+_show = w.toaster.show_text                          # 4.357.0 (I2): a notice is said once, by the toaster
+w.toaster.show_text = lambda text, *a, **k: (said.append(str(text)), _show(text, *a, **k))[1]
 check("nothing waits, so nothing is read", DRD.notice(w, now=True) == 0 and not rd.busy() and len(hist()) == 1)
 
 v2 = changed(DOC, os.path.join(F1, "Technical Volume v2.docx"), "System Requirements Review (SRR)",

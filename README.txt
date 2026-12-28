@@ -1565,6 +1565,18 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Global Standards folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+GRAPHICS REVIEW FOR PEOPLE WHO ONLY REVIEW (4.360.0)
+  - Send Review, at the top right, saves this effort's Review Pack and shows the file in its folder. The first time it asks
+    for the folder; after that it uses the same one, and the small arrow changes it. Each effort has its own folder.
+  - The folder can be one OneDrive keeps in step with SharePoint, so everyone finds the packs in one place. OneDrive does
+    the upload. This program reaches no network, so it says where the pack was saved and never that it was sent.
+  - Two packs saved in the same minute are both kept: the second one's name ends in (2).
+  - Open a Review Pack goes to the first picture that needs your look. On the others, Files says New Picture, New Version
+    or New Reply until you open them. A new reply counts when it is in a thread you are in.
+  - Not Approved, Changes Required on a picture where you have said nothing asks what needs to change. What you write is
+    posted as your comment on a Pin. You can also decide without a comment, or go back.
+  - The folder and what you have not looked at yet stay on this PC (review_here.json), never in a review or a pack.
+
 GRAPHICS REVIEW: CHECK THE LAST ROUND (4.323.0)
   - Comments still open on v1 show on v2: first in Comments, faint on the picture. Whoever opened one, or a designer,
     presses Fixed or Not Fixed. Not Fixed keeps it open, and it is asked again on the next version.
@@ -6174,3 +6186,39 @@ REDLINE ON THE PAGE (4.354.0)
   - More > Compare Versions shows any two side by side: New, Changed, No longer there, Unchanged. Double-click a row to open
     the page there. A redline that did not change keeps its state in the workbook; one that did goes back to Answered.
   - An edit made without Track Changes, or in black in Excel, is listed and not taken in.
+
+WHEN A NEW DRAFT COMES IN (4.358.0)
+  - After a draft is added, Stationkeeper compares it with every earlier draft of the same document. If it was made from an
+    older one and is missing edits made since, or shows a picture older than the version approved in Graphics Review, one
+    window says so. A clean draft shows nothing. Only Word files are compared, their text and pictures; a change of
+    formatting alone is not said. The drafts are never changed.
+  - Close leaves it for later: the draft's Status on Documents says what is missing, and a click on it (or Details...)
+    opens the window again. Tick "is fine as it is" to end it.
+  - Make a Word Copy puts the lost edits back as tracked changes and swaps in the approved pictures, at the same width.
+    A sentence both drafts changed is left as the new draft has it, with a comment that shows both. A picture swap has a
+    comment too.
+  - The copy sits beside the draft, with "not the current draft" in its name. No list or tool takes it for a draft.
+  - Accept or reject the edits in Word, save and close it, then press Make It the Next Draft. It becomes the document's
+    newest version, without Stationkeeper's comments, and the older one is an earlier version. Send that file to the
+    editor, so the next edits start from it.
+  - A sentence that was only added, and is missing with nothing else lost, reads "It may have been cut on purpose."
+  - A picture that was never reviewed, or not matched with confidence, is not mentioned.
+
+EVERY REVIEWER'S COMMENTS IN ONE LIST (4.359.0)
+  - Drafts > Reviewer Markups shows a draft beside one list of the comments reviewers made on it. Pick the draft at the
+    top. An earlier draft can be looked at; only the newest can be changed.
+  - Add a Reviewed Copy takes PDFs with comments and Word files with comments or tracked changes, one or several at a time.
+    Each comment is placed by its words, not its page. A comment whose words are not in the draft is listed under Not found
+    in this draft and never dropped. The same copy twice adds nothing. A copy of another document is refused by name.
+  - Words a Word copy changed without Track Changes are counted when it is added, and listed. They are not taken in.
+  - Reviewers on the same words are listed together. Accept or Reject each comment; a reason is optional. Accepting an edit
+    rejects the others on those words, another reviewer's note on them too, and says whose was taken. Two notes never clash. Undo takes back the last
+    decision, and Change opens one again.
+  - An accepted note is To Do until it is marked done, and can name who does it. Nothing in the app waits for it.
+  - Export to Word writes "<draft> - reviewer edits - <date>.docx" in the Redlines folder: accepted edits as tracked changes
+    and accepted notes as Word comments, under each reviewer's name. A done note is a resolved comment. Comments not decided
+    are left out and counted. The draft is not changed, and the copy is checked against it word for word.
+  - When the next draft is added, what is still to decide or to do moves to it, marked with the draft it came from.
+  - The reviewed copies are kept in the Redlines folder, under Reviewed Copies. The comments are in the effort's own record.
+  - More holds the page as it was: a Word file made from a reviewer's PDF, and a PDF's comments put into your Word file.
+  - The page A Redline's Changes, behind Redlining, is gone. Redlining's Export menu makes the exceptions table.

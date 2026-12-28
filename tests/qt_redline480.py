@@ -44,7 +44,7 @@ w.go("redline"); app.processEvents()
 check("one page, no tabs (4.354.0, RL-A)", w._tab_keys == [] and w.page_title.text() == "Redlining"
       and w.step_btns["redline"].isChecked(),
       (w._tab_keys, w.page_title.text()))
-check("every role sees it", all(RA.allowed(r, k) for r in ("Production", "Author", "Reviewer", "Capture") for k in ("redline", "rcheck", "exceptions")))
+check("every role sees it", all(RA.allowed(r, k) for r in ("Production", "Author", "Reviewer", "Capture") for k in ("redline", "rcheck")))
 pp = w.redline_page
 pp.refresh(); app.processEvents()
 check("Prepare lists the PDFs in Documents, none prepared yet (4.354.0: a Redline button on the row)", pp.table.rowCount() == 1
@@ -72,11 +72,11 @@ check("Check the returned redline: the edit made with Track Changes off is liste
       r2 and len(r2["differences"]) == 1 and cp.table.item(0, 1).text() == "cautioned" and cp.table.item(0, 4).text() == "L.1 General Instructions",
       r2["differences"] if r2 else None)
 check("... double-click shows it on the page in Shred", cp.show_on_page(0) and w.stack.currentWidget() is w.assign_page)
-w.go("exceptions"); ep = w.exceptions_page; app.processEvents()
-rows = ep.read(back)
+import redlineexcept as EX      # 4.359.0: its page is gone; Redlining's Export menu writes the table
+rows = EX.rows(back)
 check("Exceptions: each tracked change a row with the customer's number", rows and rows[0]["Kind"] == "Replaced" and rows[0]["Number"] == "L.2"
-      and ep.table.rowCount() == 1, rows)
-xl = ep.export("xlsx")
+      and len(rows) == 1, rows)
+xl = os.path.join(os.path.dirname(copy), "returned - exceptions - 2026-11-10.xlsx"); EX.to_excel(rows, xl)
 check("... exported to Excel in the Redlines folder", xl and os.path.isfile(xl) and " - exceptions - " in xl, xl)
 w.go("library"); lp = w.library_page; lp.refresh(); lp.select(dL["id"]); app.processEvents()
 rows_now = {r[0]: r for r in lp.status_now} if hasattr(lp, "status_now") else {}
