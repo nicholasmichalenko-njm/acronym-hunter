@@ -84,9 +84,9 @@ check("Schedule is a tab of Overview (4.326.0: it holds Calendar, Tasks and Meet
 w.go("calendar"); app.processEvents()
 check("... and Calendar lights Overview", w.step_btns["home"].isChecked() and w.page_title.text() == "Overview", w.page_title.text())
 w.go("matrix"); app.processEvents()
-check("Matrix: Shred's tab (MP1; 4.115.0, M1: no tabs of its own)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred", w._tab_keys)   # 4.66.0: Assign first, Place under its More
+check("Matrix: Shred's tab (MP1; 4.115.0, M1: no tabs of its own)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Matrix", w._tab_keys)   # 4.66.0: Assign first, Place under its More
 w.go("outline"); app.processEvents()
-check("Outline is Shred's tab (MP1; the marking is a button on it)", w.step_btns["assign"].isChecked() and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred", (w._tab_keys, w.page_title.text()))
+check("Outline is Shred's tab (MP1; the marking is a button on it)", w.step_btns["assign"].isChecked() and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Outline", (w._tab_keys, w.page_title.text()))
 w.go("deliverables"); app.processEvents()
 check("Deliverables is Submit's first tab (MP1)", w.step_btns["deliverables"].isChecked() and w._tab_keys == ["deliverables", "finalcheck", "postsub"], w._tab_keys)
 w.go("redline"); app.processEvents()

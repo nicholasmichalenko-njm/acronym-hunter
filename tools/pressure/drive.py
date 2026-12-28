@@ -424,10 +424,11 @@ class Ui:
                 raise StepFailed("no chooser shows: %s" % (chooser or near))
 
             def at():
-                for i in range(hit.count()):
-                    if plain(hit.itemText(i)) == plain(item) or part and plain(item) in plain(hit.itemText(i)):
-                        return i
-                return -1
+                names, want = [plain(hit.itemText(i)) for i in range(hit.count())], plain(item)
+                tests = [lambda t: t == want]
+                if part:                                   # whole words first: "Volume I" is not "Volume II"
+                    tests += [lambda t: re.search(re.escape(want) + r"(?!\w)", t), lambda t: want in t]
+                return next((i for test in tests for i, t in enumerate(names) if test(t)), -1)
             i = self.ask(at)
             if i < 0:
                 raise StepFailed("the chooser has no: %s. It has: %s" % (item, "; ".join(self.ask(

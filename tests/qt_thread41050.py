@@ -126,7 +126,7 @@ check("the strip shows at the foot of the window: the line and how many places",
       and strip.mapTo(w, strip.rect().center()).y() > w.height() - 80, (strip.text.text(), strip.geometry()))
 check("the strip has two commands: Add this place and Close thread", [b.text() for b in (strip.add_btn, strip.close_btn)]
       == ["Add this place", "Close thread"])
-check("the status line says a thread is open", "Thread" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+check("the notice says a thread is open", "Thread" in w.toaster.said, w.toaster.said)
 
 # ---- the other places the same action is wired
 also = ((t.get("stamp") or {}).get("point") or {}).get("also") or []
@@ -164,7 +164,7 @@ check("Enter adds the place: the thread holds two, in order", len(places) == 2 a
 check("the second place has its control, the page he came from and its own time", (places[1].get("point") or {}).get("name") == "Other.from_here"
       and places[1].get("from_page") == "tasks" and places[1].get("time"), places[1] if len(places) > 1 else "")
 check("the strip counts two places", "2 places" in strip.text.text(), strip.text.text())
-check("the status line says the place was added", "Place 2" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+check("the notice says the place was added", "Place 2" in w.toaster.said, w.toaster.said)
 
 # ---- Esc in the place box adds nothing
 QTest.mouseClick(strip.add_btn, Qt.LeftButton); app.processEvents()
@@ -183,7 +183,7 @@ check("Ctrl+Enter with a line typed adds no place and says why; the line is not 
 QTest.keyClick(box.line, Qt.Key_Return); app.processEvents()
 items = WN.notes()
 check("Enter keeps it as a note of its own, not in the thread", len(items) == 2 and "thread" not in items[-1][1]
-      and len(WN.places(thread())) == 2 and "Noted (2)" in w.statusBar().currentMessage(), [n.get("n") for _p, n in items])
+      and len(WN.places(thread())) == 2 and "Noted (2)" in w.toaster.said, [n.get("n") for _p, n in items])
 box = NT.open_box(w); app.processEvents()
 QTest.keyClick(box.line, Qt.Key_Return, Qt.ControlModifier); app.processEvents()
 places = WN.places(thread())

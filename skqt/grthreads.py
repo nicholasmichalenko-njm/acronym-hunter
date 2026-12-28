@@ -229,7 +229,7 @@ class CommentsPanel(QWidget):
         head.addWidget(self.fold, 0, Qt.AlignTop); head.addWidget(title, 1); head.addSpacing(22)
         lay.addLayout(head)
         row = QHBoxLayout(); row.setSpacing(6)
-        self.filter_box = QComboBox()
+        self.filter_box = QComboBox(); self.filter_box.setAccessibleName("Threads shown")
         for k, word in M.FILTERS:
             self.filter_box.addItem(word, k)
         self.filter_box.currentIndexChanged.connect(self._filter)

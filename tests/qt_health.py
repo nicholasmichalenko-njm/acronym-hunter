@@ -43,7 +43,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Heron")
 check("a damaged matrix: its newest good copy is put back on opening, and it says so", w.review is not None and len(w.review.M.items) == 2
-      and "newest good copy was put back" in w.statusBar().currentMessage() and any("(damaged" in f for f in os.listdir(ED)))
+      and "newest good copy was put back" in w.toaster.said and any("(damaged" in f for f in os.listdir(ED)))
 w.go("record"); app.processEvents()
 rp = w.record_page
 texts = " ".join(l.text() for l in rp.health.findChildren(QLabel))

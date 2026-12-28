@@ -39,7 +39,7 @@ w.open_effort("Kestrel")
 check("the menu: Setup in Plan, no Structure Builder of its own", ("setups", "Setup") in MW.TABS["assign"] and MW.SHOWN_AS["storyboards"] == MW.SHOWN_AS["studio"] == "setups")   # MP1
 w.go("structure"); app.processEvents()
 sp = w.setups_page
-check("the Structure Builder's links open Setup", w.stack.currentWidget() is sp and w.page_title.text() == "Shred"
+check("the Structure Builder's links open Setup", w.stack.currentWidget() is sp and w.page_title.text() == "Setup"
       and w._tab_keys[w.page_tabs.currentIndex()] == "setups")   # MP1: Shred's Setup tab
 bar = sp.bar
 check("one command bar: Make the setup is the one main button, four more commands",
