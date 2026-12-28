@@ -582,8 +582,8 @@ class RulesView(QWidget):
         this"): a value that departs from the standard for this effort is asked first. True to go ahead."""
         name = self.host.effort_name or "this effort"
         msg = (f"{r['text']}\n\nStandard ({r.get('shown') or RS.OURS}): {standard or RS.standard_text(r)}\nFor {name}: {new}\n\n"
-               f"Other efforts keep the standard. The rule shows Set for {name} until you put it back, and the Word "
-               "macros name it on every run.")
+               f"Other efforts keep the standard. The rule shows Set for {name} until you put it back"
+               + (". Documents are read as before." if standard else ", and the Word macros name it on every run."))
         b = QMessageBox.question(self, f"Set this for {name} only?", msg, QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
         return b == QMessageBox.Yes
 
