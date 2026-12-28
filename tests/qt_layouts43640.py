@@ -61,6 +61,15 @@ check("I8: with less room it wraps, and every button is whole inside it", len({b
       and all(b.x() >= 0 and b.geometry().right() < bar.width() and b.geometry().bottom() < bar.height() and b.width() >= b.minimumSizeHint().width()
               for b in bar.commands + [bar.b_more]), [(b.text(), b.geometry()) for b in bar.commands] + [bar.geometry()])
 check("... the main button still at the right", bar.width() - main.geometry().right() <= 2, (main.geometry(), bar.width()))
+from PySide6.QtWidgets import QPushButton, QWidget
+from skqt.flow import FlowLayout
+fw = QWidget(); fl = FlowLayout(fw); fb = [QPushButton(x) for x in ("One", "Two", "Three", "First")]
+for x in fb[:2]:
+    fl.addWidget(x)
+fl.addStretch(); fl.addWidget(fb[2]); fl.insertWidget(0, fb[3]); fw.resize(900, 60); fw.show(); pump(3)
+near = fb[1].x() - fb[0].geometry().right(); far = fb[2].x() - fb[1].geometry().right()
+check("a control put in ahead of a gap leaves the gap where it was", far > near, (near, far))
+fw.close()
 holder.close()
 
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show()

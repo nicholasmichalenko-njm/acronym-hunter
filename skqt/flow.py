@@ -26,7 +26,9 @@ class FlowLayout(QLayout):
 
     def insertWidget(self, i, w, *_a):
         self.addChildWidget(w)
-        self._items.insert(max(0, min(i, len(self._items))), QWidgetItem(w))
+        i = max(0, min(i, len(self._items)))
+        self._gap_after = {g + 1 if g >= i else g for g in self._gap_after}
+        self._items.insert(i, QWidgetItem(w))
         self.invalidate()
 
     def addWidget(self, w, *_a):
