@@ -3,7 +3,7 @@ the next term to decide, as Not a term does; the bar's main button is Add a term
 report are off the face (In our drafts and the report in More); the counts row shows To decide and In the list, the
 other filters are in More; no Copy button on the card; one export, the list (whole, or one per volume); Acros & Abs
 Finder sends its list to an effort. Fictional content (the Kestrel program)."""
-import os, sys, tempfile
+import os, re, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -57,7 +57,7 @@ check("In our drafts, the report and the export are off Head start (a tab, The l
       and ap.bar.action("Export the report...") is None and not [a.text() for a in ap.bar.export_menu.actions()])
 shown = [n for n, b in ap.count_btns.items() if not b.isHidden()]
 # 4.140.0 (OL1, his words 2026-12-06 21:39 MT, "I just want one list I can sort"): rewritten as test code only; no chips
-check("no counts row: one list, the line over it says how many are left to decide", shown == [] and "to decide of" in ap.showing.text().lower()
+check("no counts row: one list, the line over it says how many are left to decide", shown == [] and re.search(r"to decide (and \d+ likely ordinary words? )?of", ap.showing.text().lower())
       or ap.showing.text().startswith("Nothing left"), (shown, ap.showing.text()))
 items = [ap.show_box.itemText(i) for i in range(ap.show_box.count())]
 check("the filters are one Show list beside the search, with their counts", all(any(m.startswith(f"Show: {n} (") for m in items)

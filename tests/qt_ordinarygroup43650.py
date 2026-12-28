@@ -224,6 +224,17 @@ check("nothing ticked: the button says what it does", g.b_out.text() == "Move Al
 g.b_out.click(); drain()
 check("... and does it", {"SHIELD", "DRAWN"} <= set(ap.terms) and "2 joined the Term List" in op.undo_lab.text() and "left out" not in op.undo_lab.text(), op.undo_lab.text())
 
+# another PC put one of them on the list first: Undo leaves that one there
+AO.unkeep(s, ["SHIELD", "DRAWN"]); g.open(True); ap.fill(); drain()
+for t in ("SHIELD", "DRAWN"):
+    if g.table.item(row(t), 0).checkState() != Qt.Checked:
+        click(t, 0, 10)
+XL.add(XL.TERMINOLOGY, [{"term": "DRAWN", "added_from": "another PC"}])
+g.b_out.click(); drain()
+both = {"SHIELD", "DRAWN"} <= XL.word_keys()
+MV.undo_last(op); drain()
+check("Undo takes off only the words this press added: one another PC added first stays", both and "DRAWN" in XL.word_keys() and "SHIELD" not in XL.word_keys(), (both, XL.word_keys()))
+
 # the Acronym Finder has no group
 from skqt.acrtool import open_tool
 f = open_tool(cfg); drain()

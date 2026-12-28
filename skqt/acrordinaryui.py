@@ -74,7 +74,7 @@ def among(page):
 def here(page):
     """Those in the document picked."""
     got = among(page)
-    if not got:
+    if not got or page.session is None:
         return {}
     from . import acrdecidetab as DT
     return {t: k for t, k in got.items() if t in page.session.results and DT.passes(page, t, page.session.results[t])}
@@ -267,8 +267,11 @@ def leave_out(page):
     every, here_, keep = g.plan()
     if s is None or not (every or here_ or keep):
         return None
+    mine = []                                               # the rows this press adds: one another PC added first is not ours to undo
     if every:
         try:
+            had = XL.word_keys()
+            mine = [t for t in every if t.upper() not in had]
             XL.add(XL.TERMINOLOGY, [{"term": t, "added_from": getattr(s.effort, "name", "") or ""} for t in every])
         except PermissionError:
             return MV._say(op, XL.ORDINARY_LOCKED)
@@ -283,9 +286,9 @@ def leave_out(page):
     off, to = set(g.off), dict(g.to)
 
     def back():
-        if every:
+        if mine:
             try:
-                XL.remove(XL.TERMINOLOGY, every)
+                XL.remove(XL.TERMINOLOGY, mine)
             except OSError as e:
                 MV._say(op, XL.ORDINARY_LOCKED if isinstance(e, PermissionError) else FAILED)
                 return KEPT
