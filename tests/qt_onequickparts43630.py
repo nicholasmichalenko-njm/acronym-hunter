@@ -119,6 +119,19 @@ v2 = dict(vals); v2["as_built"] = not vals["as_built"]; v2["note_kestrel"] = "x"
 new = d.save_version("tight"); app.processEvents()
 check("Save as a New Version keeps the one before", new is not None and int(new["version"]) == 2 and pp.cur == "q:" + new["id"]
       and TL.Library(cfg).values(TL.Library(cfg).get(one[2:]))["as_built"] == vals["as_built"], new)
+gid = pp.lib.add("quickpart", "Kestrel Gone", dict(vals, note_kestrel="gone"))[0]["id"]
+d = partvalues.window(pp, gid, run=False); d.edited(dict(vals, note_kestrel="typed")); d.show()
+pp.lib.items[:] = [i for i in pp.lib.items if i["id"] != gid]        # taken out while its window was open
+said, was_status = [], w.status
+w.status = lambda t, *a, **k: said.append(t)
+try:
+    kept = d.save() is False and d.save_version("late") is None
+except Exception as e:
+    kept = repr(e)
+w.status = was_status
+check("a part taken out meanwhile: neither button says Saved, and the window keeps what was typed", kept is True and d.isVisible()
+      and len(said) == 2 and all("Nothing was saved" in t for t in said), (kept, said))
+d.reject()
 pp.find.setText("no such part"); app.processEvents()
 check("an empty result says so where the eye is", pp.nothing.isVisible() and pp.nothing.text(), pp.nothing.text())
 pp.find.setText(""); app.processEvents()

@@ -171,8 +171,15 @@ class ValuesWindow(QDialog):
         self.pending = values
         self.b_save.setEnabled(True); self.b_new.setEnabled(True)
 
+    def gone(self):
+        """The part was taken out while this window was open: says so, and the window stays with what was typed."""
+        if self.page.lib.get(self.iid) is not None:
+            return False
+        self.page.host.status("This Quick Part is no longer in the library. Nothing was saved.")
+        return True
+
     def save(self):
-        if self.pending is None:
+        if self.pending is None or self.gone():
             return False
         ok = self.page.lib.update(self.iid, self.pending)
         diag.activity("library_item_edited")
@@ -182,7 +189,7 @@ class ValuesWindow(QDialog):
         return ok
 
     def save_version(self, label=None):
-        if self.pending is None:
+        if self.pending is None or self.gone():
             return None
         if label is None:
             label, ok = QInputDialog.getText(self, "Save as a New Version", "A label for the new version (optional), for example 11 pt body:")
