@@ -4,6 +4,13 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 WHATS_NEW = {
     "4.362.0": ["Facts and Numbers compares the volumes with each other, with nothing on the wall. When two give different numbers for the same thing, spelled out or in digits, Volumes Disagree shows both sentences side by side. Use This puts the right number on the wall. Both Right takes the pair off.",
                 "It also looks for old names and numbers in resumes, graphics and our other files on Documents, and inside pictures in the drafts. In Your Other Files names each file, and opens it on Documents. The customer's files are left out, and no file is changed."],
+    "4.361.0": ["Submission Check compares the final PDF with its Word file, every word in order. It names words that differ, pages swapped, missing or repeated, comments left in, blank pages, lost bookmarks and wrong page numbers in the contents. "
+                "Different words, pages and comments hold Submit; the rest is flagged. Double-click a line and the PDF page opens beside the Word text with the place marked, and Next goes to the following one.",
+                "Submission Check names each of the customer's amendments and says when its signed form is not here. Deliverables offers the form.",
+                "A section missing from its volume is looked for in your other volumes, and the report names the volume that has it.",
+                "The customer's file name rule is read into the words every file name must hold. Until somebody confirms the rule, it is offered and holds nothing.",
+                "Submission Check names a picture in a volume that is older than the version approved in Graphics Review.",
+                "After Submission remembers which drafts went in. Documents marks them, and Compare offers every draft."],
     "4.360.0": ["Graphics Review: Send Review saves your Review Pack in the folder you use for the effort and shows it there. The folder can be one OneDrive keeps in step with SharePoint.",
                 "An updated Review Pack opens on the first picture that needs your look, and Files marks the others until you see them.",
                 "Not Approved with nothing said asks what needs to change, and posts it as your comment."],

@@ -11,6 +11,8 @@ import diag
 import effortrec as R
 from . import design as D
 from .draftfollow import follow
+from .offerline import Offer
+from redlinedeliv import _and
 from counted import s as _pl
 
 
@@ -52,7 +54,10 @@ class ChecksPage(QWidget):
         f.addRow("Largest file allowed", self.mb)
         self.contain = QLineEdit(); self.contain.setPlaceholderText("Words every file name must hold, with commas between them")
         f.addRow("File names must contain", self.contain)
+        self.contain.editingFinished.connect(lambda: self.keep_names())
         self.naming = D.label("", "muted"); f.addRow("", self.naming)
+        self.names_offer = Offer("Use These Words", lambda: self.use_rule(), "Confirms the customer's rule and holds every file name to it")
+        f.addRow("", self.names_offer)                       # 4.361.0 (G10)
         self.required = QPlainTextEdit(); self.required.setFixedHeight(80)
         self.required.setPlaceholderText("One a line: each volume and form that must have a file (filled from the deliverables)")
         f.addRow("Must be in the package", self.required)
@@ -122,9 +127,6 @@ class ChecksPage(QWidget):
         if h.ws is None:
             return
         self.folder.setText(h.ws.get("final_dir", "") or self.folder.text())
-        info = h.efforts.get(h.effort_name) or {}
-        if not self.contain.text():
-            self.contain.setText(info.get("solicitation", "") or "")
         rows = self._rows()
         size = next((r["value"] for r in rows if r.get("subject") == "Page size"), "")
         if "a4" in size.lower():
@@ -136,9 +138,7 @@ class ChecksPage(QWidget):
                 self.mb.setValue(float(n) * (1024 if unit == "GB" else 1))
             except ValueError:
                 pass
-        naming = next((r["value"] for r in rows if r.get("subject") == "File naming"), "")
-        self.naming.setText(f"The customer's naming rule: {naming}" if naming else "")
-        self.naming.setVisible(bool(naming))
+        self.show_names(rows)
         if not self.required.toPlainText().strip():
             try:
                 import deliverables as DL
@@ -167,6 +167,56 @@ class ChecksPage(QWidget):
             self.newer.setCurrentIndex(1)
         follow(self, self.newer.currentData())
         self.fill_written()
+
+    # ------------------------------------------------------------ 4.361.0 (G10, LU-3): the words every file name must hold
+    def solicitation(self):
+        return (self.host.efforts.get(self.host.effort_name) or {}).get("solicitation", "") or ""
+
+    def rule_names(self, rows):
+        """The words of the customer's rule once it is confirmed, else the solicitation number."""
+        import filerule as FR
+        import subreq as SR
+        r, sol = FR.rule(rows), self.solicitation()
+        return (", ".join(FR.words(r["value"], sol)) if r is not None and not SR.unconfirmed(r) else "") or sol
+
+    def show_names(self, rows):
+        """What a person typed for this effort comes first. Words still being typed are left alone."""
+        import filerule as FR
+        r, now = FR.rule(rows), (self.host.effort_name, self.contain.text())
+        if now == getattr(self, "_named", now) or now[0] != self._named[0]:
+            typed = self.host.ws.get("final_names")
+            self.contain.setText(typed if typed is not None else self.rule_names(rows))
+            self._named = (self.host.effort_name, self.contain.text())
+        self.naming.setText(f"The customer's naming rule: {r['value']}" if r is not None and r["value"] else "")
+        self.naming.setVisible(bool(self.naming.text()))
+        asked = FR.asked(rows, self.names(), self.solicitation())
+        self.names_offer.show_text(f"The customer's rule asks every file name to hold {_and(asked)}. It is not confirmed yet, so no name is held to it." if asked else "")
+
+    def names(self):
+        return [w.strip() for w in self.contain.text().split(",") if w.strip()]
+
+    def keep_names(self):
+        if self.host.ws is None:
+            return
+        rows, text = self._rows(), ", ".join(self.names())
+        self.host.ws.set("final_names", None if text == self.rule_names(rows) else text)
+        self._named = (self.host.effort_name, self.contain.text())
+        self.show_names(rows)
+
+    def use_rule(self):
+        """The rule is confirmed and its words fill the field, beside any a person typed."""
+        import filerule as FR
+        from .custdocs import Ctx
+        reg = Ctx(self.host).reg
+        r = FR.rule(reg.rows())
+        if r is None:
+            return False
+        had = [n for n in self.names() if n != self.solicitation()]
+        reg.confirm(r["key"])
+        diag.activity("file_name_rule_confirmed")
+        self.contain.setText(", ".join(dict.fromkeys(had + FR.words(r["value"], self.solicitation()))))
+        self.keep_names()
+        return True
 
     # ------------------------------------------------------------ 3.29.0: written rules
     def fill_written(self, results=None):
@@ -258,8 +308,7 @@ class ChecksPage(QWidget):
         paths = [os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")]
         allowed = ("Letter", "A4") if self.size.currentText() == "Letter or A4" else (self.size.currentText(),)
         self.pkg = PK.check(paths, self._rows(), self.mb.value() or None,
-                            [w.strip() for w in self.contain.text().split(",") if w.strip()],
-                            [x.strip() for x in self.required.toPlainText().splitlines() if x.strip()], allowed)
+                            self.names(), [x.strip() for x in self.required.toPlainText().splitlines() if x.strip()], allowed, self.solicitation())
         t = self.pkg_table
         t.setRowCount(0)
         for fi in self.pkg["files"]:
@@ -277,7 +326,7 @@ class ChecksPage(QWidget):
         t.resizeRowsToContents()
         n, files = self.pkg["problems"], len(self.pkg["files"])
         self.pkg_sum.setText(f"{files} PDF{'s' if files != 1 else ''} checked: " + (f"{n} problem{'s' if n != 1 else ''} to fix before upload."
-                                                                                    if n else "ready to upload."))
+                                                                                    if n else "look at the names below." if self.pkg["names"] else "ready to upload."))
         diag.activity("package_checked", n=files)
         return self.pkg
 

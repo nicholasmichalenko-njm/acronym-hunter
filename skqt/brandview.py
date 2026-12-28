@@ -382,6 +382,9 @@ class EffortBanner(QFrame):
                                 "(Settings > Your time zone).")
         else:
             self.due.setText("Due " + DD.say(dd.iso, dd.zone) if dd.iso else "No due date set yet. Click here to set it.")
+        went = (rec.data.get("postsub") or {}).get("submitted")           # 4.361.0 (G8)
+        if went:
+            self.due.setText(self.due.text() + f"\nSubmitted {__import__('saydate').day(went)}")
         if dd.read:
             self.due.setText(self.due.text() + "\nRead, not confirmed. Click to confirm it.")
         elif dd.now_iso:

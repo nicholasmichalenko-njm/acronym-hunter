@@ -516,7 +516,7 @@ TOPICS = [
    "list, resumes, dividers). Every page counts until you do.",
    "Press Check now. A section with nothing to fix is closed and says so, as of the last check; the others are open. A "
    "fail says where and what to do, and Needs a person asks what only a person can answer, such as where the proposal goes.",
-   "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
+   "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. A line of PDF against Word opens the PDF page beside the Word text. The line "
    "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
    "effort's own marking text when its Formatting sets one.",

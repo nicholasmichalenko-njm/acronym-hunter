@@ -282,7 +282,7 @@ def fill_row(page, r, d, st, terms, item):
     page.table.setItem(r, 2, item(SIDE_NAMES[side]))
     gv = vs[-1] if vs else {}
     when = say_day(gv.get("arrived_on") or gv.get("added"))     # 4.84.0: the release's date, when it has one
-    gov = (gv.get("label") or "") + (f"  ·  {when}" if when else "")
+    gov = __import__("skqt.dochub", fromlist=["x"]).label_of(page, gv) + (f"  ·  {when}" if when else "")
     tip = gv.get("file", "") + (f"\nArrived {say_day(gv['arrived_on'])}; added {say_day(gv.get('added', ''))}" if gv.get("arrived_on") else "")
     page.table.setItem(r, 3, item(gov, None, tip))
     __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type

@@ -90,6 +90,7 @@ hiddenimports += ['programback']   # 4.329.1: acronym work left behind by a drop
 hiddenimports += ['owntypes']      # 4.337.0: the person's own document types
 hiddenimports += ['skqt.movedoc', 'skqt.docversionask', 'skqt.docdetails']   # 4.338.0: reached by __import__ from a document's right-click
 hiddenimports += ['docchoice', 'skqt.docpicker', 'skqt.picsfromdocs']   # 4.338.0: Select a Document
+hiddenimports += ['filerule', 'amendforms', 'pdfword', 'finalpdf', 'skqt.pdfbeside']   # 4.361.0: Submit and volumes, the PDF against its Word file
 hiddenimports += ['skqt.acrviewkeep']   # 4.187.7: reached by __import__ (Keep my zoom and place)
 hiddenimports += ['skia']   # Google Skia (BSD-3): draws SVG pictures for OCR
 hiddenimports += ['skqt.keyspage', 'skqt.acrtopline', 'skqt.skipui', 'keys', 'skqt.qadrawer', 'skqt.readerview', 'readerfolder', 'skqt.reshredbar', 'skqt.effortvaluesview', 'skqt.shredpick', 'skqt.shredgoesto', 'skqt.shredformat', 'skqt.shrednotyet', 'skqt.boxes', 'skqt.nameroom', 'skqt.onebutton', 'skqt.acrkey', 'skqt.shredhow', 'howsubmit', 'skqt.editedoffer', 'editednext', 'incoming', 'skqt.incomingwin', 'draftlost', 'putback', 'oldpics', 'grnum', 'skqt.offerline', 'skqt.duedialog', 'duedate', 'tablelimits', 'subvols', 'custlistoffer', 'skqt.acrlistoffer', 'filecheck', 'nextstep', 'newestdraft', 'skqt.nextline', 'skqt.draftfollow', 'skqt.loosecheck', 'counted', 'saydate', 'skqt.matrixformat', 'skqt.rulesdates', 'reshred',

@@ -381,6 +381,10 @@ def w19(r):
         p = os.path.join(r.folder, "A2614 Vol II Management - Red team.docx")
         PM.say(r.f(V2), p, ["Figure 9-1 shows the concept of operations."], heading="Concept of Operations", picture=r.f(fig % 2))
         in_volume(r, p, "Volume II:")
+        if ui.has("older than the approved"):                    # 4.358.0 (ID-1): the window that says so as the draft is added
+            r.note("As the draft is added", r.read())
+            ui.click("Close", kind="button")
+            ui.settle()
     with r.step("The app names the old one"):
         got = report(r)
         r.check("Submission Check says the figure is not the approved one", "v2" in got or ("ConOps" in got and "approved" in got.lower()), got,
@@ -546,7 +550,7 @@ def w23(r):
         got = report(r)
         new = " | ".join(x for x in got.split(" | ") if x not in clean.split(" | "))
         r.note("What the report says now and did not before", new)
-        r.check("The pages out of order are named", "20" in new and "page number" in new.lower(), new, "pages 20 and 21")
+        r.check("The pages out of order are named", "20 and 21 are swapped" in new, new, "pages 20 and 21")
         r.check("The bookmark that is gone is named", "bookmark" in new.lower(), new, made["bookmark gone"])
         r.check("The comment left in is named", "comment" in new.lower() or "rita" in new.lower(), new, "a comment on page 10")
         r.check("The blank page is named", "31" in new, new, "page 31")
