@@ -620,10 +620,11 @@ def _words(doc, w, pages, order, starts, out, loose):
             joined[-1] = (joined[-1][0] + f[0], joined[-1][1], joined[-1][2], f[3])
         else:
             joined.append(f)
+    stands = (doc.get("joined") or (None, {}))[1]                      # the letters a person sees, not the printed PDF's wrong one
     for ks, a1, b1, b2 in joined:
         near = ks or [k for k in (a1 - 1, a1) if 0 <= k < len(flow)]
         page = flow[near[0]][1] + 1 if near else 1
-        out["words"].append({"page": page, "spans": _spans(flow, near), "pdf": " ".join(doc["pages"][flow[k][1]]["text"][flow[k][2]:flow[k][3]] for k in ks[:40]),
+        out["words"].append({"page": page, "spans": _spans(flow, near), "pdf": " ".join(stands.get(t, t) for t in (doc["pages"][flow[k][1]]["text"][flow[k][2]:flow[k][3]] for k in ks[:40])),
                              "word": _beside(w, b1, b2), "differs": bool(ks), "in_word": b2 > b1})
     for n_, words, used in loose:
         if used or n_ < 0 or f" {' '.join(words)} " in whole or any(f" {' '.join(words)} " in edge_words(i) for i in range(len(doc["pages"]))):

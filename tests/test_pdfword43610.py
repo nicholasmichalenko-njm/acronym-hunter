@@ -315,6 +315,9 @@ rows = report(ldoc, printed("lig2.pdf", (LIG[0].replace("offers", "loses"), LIG[
 check("... a word that differs there is still named", "Different words in 1 place: page 5." in said(rows), said(rows))
 rows = report(ldoc, printed("lig3.pdf", (LIG[0].replace("shift", "shaft"), LIG[1])))
 check("... and so is one that has the joined letters itself", "Different words in 1 place: page 5." in said(rows), said(rows))
+off = [list(p) for p in lg]; off[2][-2] = LIG[0].replace("officer", "pilot")
+places = [q for x in report(word(os.path.join(tmp, "off.docx"), H0 + off), lp) for q in x.get("places") or () if x["check"] == PW.WORDS]
+check("... and is said as a person sees it, not with the wrong letter", [q["pdf"] for q in places] == ["officer"], places)
 ac = make_pdf(os.path.join(tmp, "accent.pdf"), put(4, LIG[0].replace("officer", "o\u00a7zer"), LIG[1]), glyphs={"\u00a7": "\u0153"})
 check("... and a letter that stands for nothing in the Word file", "Different words in 1 place: page 5." in said(report(ldoc, ac)), said(report(ldoc, ac)))
 asks = marked(os.path.join(tmp, "asks.pdf"), comment=5)
