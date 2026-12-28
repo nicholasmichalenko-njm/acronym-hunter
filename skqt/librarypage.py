@@ -1032,6 +1032,7 @@ class LibraryPage(QWidget):
             self.last_summary = after_add(self, plan, made, sums)
             if focus:                                                # 4.313.0 (G12): one line with the next step
                 __import__("skqt.nextline", fromlist=["x"]).added(self.host, plan, made)
+        __import__("skqt.incomingwin", fromlist=["x"]).after_add(self, made)   # 4.358.0 (ID-1): edits a new draft lost, old pictures
         then, self.then = getattr(self, "then", None), None   # 4.52.0: Shred to setup goes on to Shred once the add ends
         then(made) if then is not None else None
 

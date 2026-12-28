@@ -35,7 +35,7 @@ TOOLS = {
     DESIGNER: {"library", "compare", "graphicsreview", "drafts", "reviews", "truth", "finalcheck"},   # 4.283.0 (PR-A)
 }
 for _r, _ks in TOOLS.items():                       # 4.283.0: once always open; Graphic designer has no Redlining
-    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "exceptions", "deliverables", "markups"))
+    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "deliverables", "markups"))
 for _r in ("Production", "Author", "Reviewer"):     # 4.285.0 (GI-A): Graphics Review (Author and Reviewer mark up)
     TOOLS[_r].add("graphicsreview")
 for _ks in TOOLS.values():                          # 4.363.0 (LU-2): Check a Draft is on for everyone
@@ -93,7 +93,7 @@ def profile_of(role_text):
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "sort", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "audit", "studio", "applyword", "formatstd", "styles", "layoutstd", "designs", "templates", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
-        "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
+        "redline", "rcheck", "markups")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU) - {"training"}                                   # 4.283.0: every tool by default; the team can change it.
 # 4.363.0 (pick B3, LU-6): the Training Library is in no role's list until it is ticked for the one who trains the reader
 

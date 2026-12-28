@@ -180,6 +180,9 @@ import grstore as GRS
 check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
 check("review settings", GRS.SETTINGS_FORMAT == F.number("review settings"))
 check("review pack", GRS.PACK_FORMAT == F.number("review pack"))
+import grhere as GRH                                       # 4.360.0: the send folder and what still needs a look, on this PC
+_gh = os.path.join(tempfile.mkdtemp(), GRH.FILE); GRH.Here(_gh).set_folder("e1", "C:\\Reviews")
+check("review here", json.load(open(_gh, encoding="utf-8"))["format"] == F.number("review here") == GRH.FORMAT)
 import firstusefix as _FX                                                   # 4.197.0 (FU4): every finding and its answer
 _fe = os.path.join(tempfile.mkdtemp(), "Kestrel"); _fp = _FX.write_shared(_fe, None, "V", "V.docx", [])
 check("first use answers", json.load(open(_fp, encoding="utf-8"))["format"] == F.number("first use answers") == _FX.FORMAT)
@@ -233,7 +236,7 @@ _was = RLB.write
 RLB.write = lambda *a, **k: (_ for _ in ()).throw(RLB.Locked())
 _rk.change([_row]); RLB.write = _was
 check("redlines waiting", json.load(open(_rk.ws.p(RLW.WAIT), encoding="utf-8"))["format"] == F.number("redlines waiting"))
-check("every kind is checked here", len(F.FORMATS) == 67, len(F.FORMATS))   # 4.354.0: the effort's redlines and those waiting; 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+check("every kind is checked here", len(F.FORMATS) == 68, len(F.FORMATS))   # 4.360.0: what this PC remembers for Graphics Review; 4.354.0: the effort's redlines and those waiting; 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

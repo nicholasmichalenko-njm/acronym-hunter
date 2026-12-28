@@ -98,6 +98,9 @@ class Details(QDialog):
         page, doors = self.page, []
         if self.lib.returns_of(d):
             doors.append(("Open Its Deliverable", lambda: UF.open_tile(page, d)))
+        if d.get("draft") and page.host.ws is not None and __import__("incoming").row_words(page.host.ws, d):    # 4.358.0 (ID-1)
+            from . import incomingwin as IW
+            doors.append((IW.DOOR, lambda: IW.see(page, d["id"])))
         if d.get("type") == "Amendment":
             doors.append(("Apply Its Instructions...", page.conform))
         if DP.no_longer(d):

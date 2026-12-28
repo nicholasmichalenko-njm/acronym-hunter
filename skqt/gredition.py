@@ -53,7 +53,8 @@ effort at the top left, or make one: File &gt; New effort.</li>
 again, use Undo Decision in the file's three-dot menu.</li>
 <li><b>Check the last round</b>: your comments still open on an earlier version show on the newest one. Press Fixed or
 Not Fixed. Above the picture, the version before, Slide and What Changed compare the two; the outlines are a guide only.</li>
-<li><b>Send it back</b>: File &gt; Export &gt; Review Pack. The designer resolves threads and uploads new versions in
+<li><b>Send it back</b>: Send Review, at the top right, saves your Review Pack in a folder you pick once, such as one you
+share with the designer. Its arrow changes the folder. The designer resolves threads and uploads new versions in
 Stationkeeper; open their next pack to see them.</li>
 </ol>"""
 HELP_APP = """<h3>How Graphics Review works</h3>
@@ -66,7 +67,8 @@ upload a new version on the file's card. Earlier versions are locked.</li>
 <li><b>Check the last round</b>: comments still open on an earlier version show on the newest one. Whoever
 opened a comment, or a designer, presses Fixed or Not Fixed. Above the picture, the version before, Slide and What Changed compare the two; the outlines are a guide only.</li>
 <li><b>Decide</b> with the three buttons above the picture; your decision closes the picture for you only.</li>
-<li><b>Authors</b>: File &gt; Export &gt; Review Pack writes the review for them; File &gt; Open a Review Pack brings
+<li><b>Reviewers</b>: Send Review, at the top right, saves the Review Pack for them in a folder you pick once, such as one
+you share. Its arrow changes the folder; File &gt; Open a Review Pack brings
 what they send back into this effort.</li>
 </ol>"""
 

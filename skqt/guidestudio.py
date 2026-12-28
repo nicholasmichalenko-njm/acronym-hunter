@@ -175,7 +175,7 @@ PATH = ("path", "Getting started", "The effort's path",
    "its next thing; What changed shows what a new version changed.",
    "Shred: what every piece of the customer's text is (Requirements, Submission Checklist, Evaluation, Acronyms; adding a document "
    "extracts it). See it as shows Page or List; Fix text checks that every page was read right. The Q&A button opens the Q&A log beside the page.",
-   "Matrix & Outline: what we answer and where (Outline, Place, the Matrix, Crosswalk, Coverage). Setup: who writes what, when and how long, and the "
+   "Matrix & Outline: what we answer and where (Outline, and the Matrix with its Crosswalk and Coverage). Setup: who writes what, when and how long, and the "
    "setup in Word. Drafts: the team writes in Word; the app reads each volume's draft back (Status) and checks it against the acronym list (Acronyms). Submission Check: the last checks.",
    "The Overview is the map: Where Things Stand has a row for each job, or for each document, with its state and one button. The orange one goes to where you stopped.",
    "A line under each tool's title says how far its job is; click it for what complete means.",
@@ -236,6 +236,23 @@ REDLINE = ("redline", "The effort", "Redlining",
    "More > Compare Versions shows any two: New, Changed, No longer there, Unchanged. Double-click a row to go to it on the page.",
    "An edit made in a returned copy without Track Changes, or in black in Excel, is listed for you and not taken in."],
   ["The page shows the document's words as they flow, not its pages. Move, add or remove rows, pages and pictures in Word or Excel."])
+
+MARKUPS = ("markups", "Drafts", "Reviewer Markups",
+  "A tab of Drafts. Your draft beside one list of every reviewer's comments, with a decision on each, then one Word copy with "
+  "what you accepted.",
+  "When reviewers send back copies of a draft with comments, as PDF or Word files.",
+  ["Pick the draft at the top. Add a Reviewed Copy takes one file or several: a PDF's comments, or a Word file's comments and "
+   "tracked changes. One that comes in late joins the list, and the same copy twice adds nothing.",
+   "Click a comment to see its words on the page, or a mark on the page to see its comment. Reviewers on the same words are "
+   "together. Not found in this draft holds the comments whose words are not there; they are never dropped.",
+   "Accept or Reject each one; a reason is up to you. Accepting an edit rejects the others on the same words that are not "
+   "decided yet. Change opens a decision again, and Undo takes back the last one.",
+   "An accepted note is To Do until you press Mark Done. Who does it can be named on its row. Nothing waits for it.",
+   "Export to Word writes a dated copy in the Redlines folder: accepted edits as tracked changes, accepted notes as Word "
+   "comments, under each reviewer's name. Comments not decided are left out and counted. Your draft is not changed.",
+   "When the next draft is added, comments still to decide or to do move to it, marked with the draft they came from.",
+   "More makes a Word file from a reviewer's PDF, or puts one PDF's comments into a copy of a Word file you have."],
+  ["Documents", "Redlining"])
 
 GRAPHICS = ("graphics", "Drafts", "Graphics",
   "A tab of Drafts. One row per graphic, the customer's and ours: a picture in Documents, every picture the reader "

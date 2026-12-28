@@ -9,6 +9,22 @@ WHATS_NEW = {
                 "One Quick Parts page. A list beside Find shows one of your categories, and a right-click on a part has Every Value..., Pages It Fills..., Effort Types... and Status.",
                 "One page of templates, opened from Template Sets with Other Templates: the ones you built, then the ones Effort Profiles make. Effort Profiles is in its More menu.",
                 "The Training Library shows only for a role that has it ticked in Settings, under each role's tools, and for Admin."],
+    "4.362.0": ["Facts and Numbers compares the volumes with each other, with nothing on the wall. When two give different numbers for the same thing, spelled out or in digits, Volumes Disagree shows both sentences side by side. Use This puts the right number on the wall. Both Right takes the pair off.",
+                "It also looks for old names and numbers in resumes, graphics and our other files on Documents, and inside pictures in the drafts. In Your Other Files names each file, and opens it on Documents. The customer's files are left out, and no file is changed."],
+    "4.361.0": ["Submission Check compares the final PDF with its Word file, every word in order. It names words that differ, pages swapped, missing or repeated, comments left in, blank pages, lost bookmarks and wrong page numbers in the contents. "
+                "Different words, pages and comments hold Submit; the rest is flagged. Double-click a line and the PDF page opens beside the Word text with the place marked, and Next goes to the following one.",
+                "Submission Check names each of the customer's amendments and says when its signed form is not here. Deliverables offers the form.",
+                "A section missing from its volume is looked for in your other volumes, and the report names the volume that has it.",
+                "The customer's file name rule is read into the words every file name must hold. Until somebody confirms the rule, it is offered and holds nothing.",
+                "Submission Check names a picture in a volume that is older than the version approved in Graphics Review.",
+                "After Submission remembers which drafts went in. Documents marks them, and Compare offers every draft."],
+    "4.360.0": ["Graphics Review: Send Review saves your Review Pack in the folder you use for the effort and shows it there. The folder can be one OneDrive keeps in step with SharePoint.",
+                "An updated Review Pack opens on the first picture that needs your look, and Files marks the others until you see them.",
+                "Not Approved with nothing said asks what needs to change, and posts it as your comment."],
+    "4.359.0": ["Drafts > Reviewer Markups shows a draft beside one list of every reviewer's comments. Add a Reviewed Copy reads a PDF's comments, or a Word file's comments and tracked changes, and finds each one's words in your draft. A copy that comes in late joins the same list.", "Reviewers on the same words are side by side. Accept or Reject each comment. Accepting an edit rejects another reviewer's edit of the same words, and Undo takes it back. An accepted note stays To Do until you mark it done. What is left moves to the next draft, marked with the draft it came from.", "Export to Word writes one copy of the draft: accepted edits as tracked changes and accepted notes as Word comments, under each reviewer's name. Your draft is not changed. A Redline's Changes, the older page behind Redlining, is gone; Redlining's Export menu makes its table.", "On Redlining's page, a mark on some tables of contents no longer draws lines twice or lands on the wrong line."],
+    "4.358.0": ["Add a new draft, and Stationkeeper says if it was made from an older one and lost somebody's edits, or shows a picture older than the approved one. A clean draft shows nothing. "
+                "Make a Word Copy puts the edits back as tracked changes and the approved pictures in place. When you have gone through it, Make It the Next Draft makes it the live draft.",
+                "Graphics Review calls each version by the number in its file's name when it has one, so a file named v3 reads v3."],
     "4.357.0": ["Ctrl+K has one line for each page, named as the menu names it: Shred > Matrix, Technical Editing > Copy Review. A page whose name you type comes first.",
                 "Shred's four tabs have their own titles. Matrix, Outline and Setup say so at the top of the page, with Shred above.",
                 "Setup shows the next step only. With no sections yet it has the ways to bring them in and Use These Sections; the counts, Make the Setup and the rest come once there are sections.",
@@ -34,19 +50,15 @@ WHATS_NEW = {
                 "A damaged PDF in Reviewer Markups or Redlining is named, with the reason. It is no longer added to Documents, and Stationkeeper stays open.",
                 "The copy Strip Setup makes no longer carries the author, the title, the company or the name of the last person who saved it.",
                 "With Stationkeeper Macros 1.70.0: the font checks in Word, PowerPoint and Excel use your Fonts allowed list, and Metadata Clean Copy never replaces an earlier clean copy."],
-    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
-                "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
-                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "
-                "Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
+    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
+                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
                 "The copy to send becomes the file of its Redline We Return on Deliverables by itself, and Submission Check says when it is out of date or still holds something that must not go out.",
                 "When a redlined copy comes back, More > Bring In a Returned Copy... asks if it is an update or a replacement. Every version is kept, and any two can be compared: new, changed, no longer there, unchanged.",
                 "Every redline is a row of the effort's new workbook, Effort Redlines."],
-    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
-                "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
+    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
                 "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
                 "Changing the colors, or light and dark, takes about a quarter of the time it did when many pages are open."],
-    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in "
-                "at the next check.",
+    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in at the next check.",
                 "Reviewer markups keeps every reviewer's Word file. A second reviewer's PDF put into the same draft on the same day gets a file of its own, with (2) in its name. A Word file you "
                 "have worked on is never written over, here or on Redlining.",
                 "Shred suggests a type for the pieces of every document, not only the first one you open.",
@@ -767,26 +779,9 @@ WHATS_NEW = {
     "4.76.0": ["Shred has a tab, Deliverables: mark what the customer asks us to hand in as Document We Write, Form We Fill In, File We Submit or Redline We Return (1 to 4). Each mark is a row of the Deliverables list at once, named from the customer's words, with those words attached. The same button again takes it off.",
                "Key date (D) on that tab sends a date the customer sets to the effort's calendar at once.",
                "Customer heading, Send to Outline, More, Not needed, Ask a question and For the setup are on that tab as they are on Compliance."],
-    "4.75.0": ["Overview has a tab, Customer information: the people at the customer, each with a role, and the facts about the customer and the buy. Type a fact there, or take it from the customer's words in Shred.",
-               "Shred > Compliance: More (M) has four captures: Customer info, Objective, Hot button, Graphic need. A fact already filled asks before it is replaced.",
-               "An empty fact shows where it usually is in the customer's documents."],
-    "4.74.0": ["Shred > Compliance: Customer heading (H) marks a section or heading of the customer's document. The app proposes its number and title; Enter takes it. It is never added to our outline.",
-               "Every piece under a customer heading says so: the bar shows Under, and the matrix has a Customer reference column you can turn on in Design.",
-               "Send to Outline: the piece waits on the Outline page to be marked there, and the shred is not interrupted."],
-    "4.73.0": ["Our response structure is decided on the Outline page. It asks one question, Does the customer tell us how to structure our response?, with three answers: The customer tells us, We build it, Start from a saved outline.",
-               "The customer tells us opens the customer's document beside the outline (Outline's second tab): mark the volumes and headings as before. This marking left Shred.",
-               "We build it keeps why, and offers a start: the evaluation factors, the customer's headings, or type it. Change how the outline starts is under More; it deletes nothing."],
-    "4.72.0": ["Shred has a second tab, Compliance. Select a piece and press 1, 2 or 3: Work Requirement (SOW), Response Instruction (L), Evaluation Criterion (M). It is a row of the matrix at once.",
-               "The bar says In Matrix under, with the section the app suggests: Enter takes it and goes on, or pick another, or decide later. X is Not needed, A asks a question, S is For the setup.",
-               "The Requirements tab is as it was, until the other passes are built."],
-    "4.71.0": ["Shred > Response Structure: the tab's count is right as you mark. For the setup (S) sends a piece into a section as text for the author; A asks a question.",
-               "Not required by the customer closes the pass in one click. Drag a heading on the outline tree to fix its level or place."],
-    "4.70.0": ["Shred has a first tab, Response Structure. Select a piece of the customer's text and press 1 to 4 (Volume, Heading 1, Heading 2, Heading 3): the outline beside the page fills at once, under the volume or heading marked above it.",
-               "A heading already in the outline is attached to, never replaced; a near match asks once: Same as ...? Enter takes a suggestion and goes to the next; N goes on; X is Not needed.",
-               "Each document shows its state in the pass: Not looked at, Has finds, or Nothing of this kind here. The other Shred tabs are as they were."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.69.0 (4.357.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.75.0 (4.357.0, 4.363.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

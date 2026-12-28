@@ -121,16 +121,17 @@ check("an amendment: the tile says the source changed, the old redline is kept, 
 st2 = DL.state(DL.get(rec, did), (), lib, (), rec)
 check("... a form keeps its own words (fill the new one) only when its document changes", not st2["changed"])
 # Drafts > Reviewer markups
-check("Drafts has Reviewer markups; Redlining opens from Deliverables (4.60.0)", ("markups", "Reviewer markups") in MW.TABS["drafts"]
+check("Drafts has Reviewer markups; Redlining opens from Deliverables (4.60.0)", ("markups", "Reviewer Markups") in MW.TABS["drafts"]
       and "redline" in w.step_btns and "deliverables" in w.step_btns)   # 4.61.0: Redlining is an entry again
-w.go("markups"); mp = w.markups_page; app.processEvents()
+w.go("markups"); mp = w.markups_page.pane;   # 4.359.0: the Word files made from PDFs are under More
+app.processEvents(); app.processEvents()
 mine = os.path.join(tmp, "Our draft.docx"); shutil.copy2(os.path.join(S, "comments", "C01_prose.docx"), mine)
 res = mp.into_word(pdf=P, docx=mine)
 import effortfolders as EF   # 4.107.0 (Nicholas 2026-12-03 00:21 MT, "In the work"): kept in the effort's Redlines folder
 check("a reviewer's PDF comments go into a dated copy of our Word file, kept in the effort's Redlines folder; our file is not changed", res and res["comments"]
       and os.path.dirname(res["path"]) == EF.folder(w.effort_path, "redlines", make=False) and os.path.isfile(res["path"]) and res["path"] != mine
-      and res["changes"] and any(c == res["path"] for c, _s in mp.rows) and w.stack.currentWidget() is mp, (res and res.get("path"), EF.folder(w.effort_path, "redlines", make=False), [c for c, _s in mp.rows], type(w.stack.currentWidget()).__name__))
-check("... one main button and one more on the page", mp.bar.main is not None and len(mp.bar.labels()) == 2, mp.bar.labels())
+      and res["changes"] and any(c == res["path"] for c, _s in mp.rows) and w.stack.currentWidget() is w.markups_page and mp.isVisibleTo(w), (res and res.get("path"), EF.folder(w.effort_path, "redlines", make=False), [c for c, _s in mp.rows], type(w.stack.currentWidget()).__name__))
+check("... one main button and one more on the page, and the way back to the comments (4.359.0)", mp.bar.main is not None and len(mp.bar.labels()) == 3, mp.bar.labels())
 n_docs = len(DV.Library(ws.p("documents")).load().all)
 made = mp.from_pdf(pdf=os.path.join(tmp, "missing.pdf")) if False else mp.from_pdf(pdf=shutil.copy2(P, os.path.join(tmp, "Reviewer copy.pdf")))
 check("a Word file made from the reviewer's PDF is kept in the effort's Redlines folder; the PDF is the document Documents has (4.107.0)",

@@ -1,7 +1,24 @@
-"""What changed in 4.47.0 to 4.69.0, in the user's words (moved out of whatsnew.py in 4.357.0: size limit); whatsnew.py
+"""What changed in 4.47.0 to 4.75.0, in the user's words (moved out of whatsnew.py in 4.357.0 and 4.363.0: size limit); whatsnew.py
 adds them after the later ones. Text only."""
 
 EARLIER = {
+    "4.75.0": ["Overview has a tab, Customer information: the people at the customer, each with a role, and the facts about the customer and the buy. Type a fact there, or take it from the customer's words in Shred.",
+               "Shred > Compliance: More (M) has four captures: Customer info, Objective, Hot button, Graphic need. A fact already filled asks before it is replaced.",
+               "An empty fact shows where it usually is in the customer's documents."],
+    "4.74.0": ["Shred > Compliance: Customer heading (H) marks a section or heading of the customer's document. The app proposes its number and title; Enter takes it. It is never added to our outline.",
+               "Every piece under a customer heading says so: the bar shows Under, and the matrix has a Customer reference column you can turn on in Design.",
+               "Send to Outline: the piece waits on the Outline page to be marked there, and the shred is not interrupted."],
+    "4.73.0": ["Our response structure is decided on the Outline page. It asks one question, Does the customer tell us how to structure our response?, with three answers: The customer tells us, We build it, Start from a saved outline.",
+               "The customer tells us opens the customer's document beside the outline (Outline's second tab): mark the volumes and headings as before. This marking left Shred.",
+               "We build it keeps why, and offers a start: the evaluation factors, the customer's headings, or type it. Change how the outline starts is under More; it deletes nothing."],
+    "4.72.0": ["Shred has a second tab, Compliance. Select a piece and press 1, 2 or 3: Work Requirement (SOW), Response Instruction (L), Evaluation Criterion (M). It is a row of the matrix at once.",
+               "The bar says In Matrix under, with the section the app suggests: Enter takes it and goes on, or pick another, or decide later. X is Not needed, A asks a question, S is For the setup.",
+               "The Requirements tab is as it was, until the other passes are built."],
+    "4.71.0": ["Shred > Response Structure: the tab's count is right as you mark. For the setup (S) sends a piece into a section as text for the author; A asks a question.",
+               "Not required by the customer closes the pass in one click. Drag a heading on the outline tree to fix its level or place."],
+    "4.70.0": ["Shred has a first tab, Response Structure. Select a piece of the customer's text and press 1 to 4 (Volume, Heading 1, Heading 2, Heading 3): the outline beside the page fills at once, under the volume or heading marked above it.",
+               "A heading already in the outline is attached to, never replaced; a near match asks once: Same as ...? Enter takes a suggestion and goes to the next; N goes on; X is Not needed.",
+               "Each document shows its state in the pass: Not looked at, Has finds, or Nothing of this kind here. The other Shred tabs are as they were."],
     "4.69.0": ["Matrix has a switch on the page: By section or By requirement. It is the same choice as Design > Rows; the other layout starts from its own columns.",
                "The L/M crosswalk is under Matrix > More. Nothing in it changed. Matrix's tabs are Assign, Check, Matrix."],
     "4.68.0": ["Each assigned requirement and criterion has a mark you set: Not started, Drafted or Addressed. Set it on Assign (right-click the rows, or More), or press Mark Addressed on Check. The app never sets it.",

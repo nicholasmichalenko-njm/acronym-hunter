@@ -5,6 +5,7 @@ import os
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QToolButton
 
+import grhere as H
 import grmodel as M
 import grstore
 
@@ -68,7 +69,8 @@ class Packs:
     def open_pack(self, path=None, came=()):
         """came: [(effort id, line)] the packs opened just before it brought in, told together (several dropped
         at once); another effort's lines say its name."""
-        path = path or QFileDialog.getOpenFileName(self, "Open a Review Pack", os.path.expanduser("~"), PACKS)[0]
+        path = path or QFileDialog.getOpenFileName(self, "Open a Review Pack", self.here.folder(self.eid) or
+                                                   os.path.expanduser("~"), PACKS)[0]
         if not path:
             return None
         self.save()
@@ -77,7 +79,14 @@ class Packs:
         except ERRORS as e:
             D.tell(self, "Open a Review Pack", "That file could not be opened as a Review Pack: " + str(e))
             return None
-        self.open_effort(eid)
+        held, self._hold = self._hold, True
+        try:
+            self.open_effort(eid)
+            self.here.add_looks(eid, self.me, H.needs(counts["before"], self.st, self.me))
+        finally:
+            self._hold = held
+        if not held:
+            self.look_first()                    # 4.360.0 (GR-Q2): the first picture that needs a look
         self.came = list(came) + [(eid, line) for line in counts["news"]]
         self.news.tell([line if e == eid else "%s, %s" % (self.store.effort(e)["name"], line) for e, line in self.came])
         self.statusBar().showMessage("Review Pack opened." if counts["news"] else "Review Pack opened: nothing new.", 8000)
@@ -106,8 +115,14 @@ class Packs:
         old = [p for p in paths if p.lower().endswith(".skreview")]
         pics = [p for p in paths if p not in packs and p not in old]
         self.came = []
-        for p in packs:
-            self.open_pack(p, self.came)
+        self._hold = bool(packs)
+        try:
+            for p in packs:
+                self.open_pack(p, self.came)
+        finally:
+            self._hold = False
+        if packs:
+            self.look_first()
         for p in old:
             self.open_old(p)
         if not pics:

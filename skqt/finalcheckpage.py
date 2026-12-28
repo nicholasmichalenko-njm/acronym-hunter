@@ -29,6 +29,7 @@ from . import namewrap as NW
 from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
+LINE = Qt.UserRole + 7                             # a line's place in the reports: (report, line)
 NOTHING = "Nothing to fix, as of the last check"
 RG_TEXT = {"Required": "Required: a fail holds Submit until it is fixed or the rule is set for the effort on Rules.",
            "Not required": "Not required: a fail is flagged; Submit goes ahead."}
@@ -41,7 +42,7 @@ class FinalCheckPage(QWidget):
         super().__init__()
         self.setObjectName("page")
         self.host = host
-        self.reports = []
+        self.reports, self.beside = [], None
         self.last = None
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
@@ -270,12 +271,12 @@ class FinalCheckPage(QWidget):
             ctx["rows"] = h.checks_page._rows()
             ctx["allowed_sizes"] = ("Letter", "A4") if h.checks_page.size.currentText() == "Letter or A4" else (h.checks_page.size.currentText(),)
             ctx["size_mb"] = h.checks_page.mb.value() or None
-            ctx["must_contain"] = [w.strip() for w in h.checks_page.contain.text().split(",") if w.strip()]
+            ctx["must_contain"], ctx["solicitation"] = h.checks_page.names(), h.checks_page.solicitation()
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
-            import docversions as DV
-            ctx["amendments"] = sum(1 for d in DV.Library(h.ws.p("documents")).load().docs if d.get("type") == "Amendment")
+            import amendforms as AF, docversions as DV, effortrec as RR
+            ctx["amendments"] = AF.states(RR.Record(h.ws.root), DV.Library(h.ws.p("documents")).load(), h.ws.get("final_dir", "") or "")
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
@@ -295,7 +296,14 @@ class FinalCheckPage(QWidget):
             ctx["cui"] = h.ws is not None and RG.is_cui(h.ws) and RG.cui_rule(h.config_dir, h.ws).get("on", True) is not False
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        try:                                                         # 4.361.0 (W19): pictures older than the approved ones
+            import incoming as IN
+            if h.ws is not None and not ctx.get("one_file"):
+                ctx["graphics_review"], ctx["pictures_settled"] = h.ws.p("graphics_review"), IN.settled_pictures(h.ws)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         ctx["outline_kept"] = SR.kept(self)                          # 4.353.0 (HT-3)
+        ctx["volumes"] = [{"name": v["name"], "docx": v["docx"]} for v in vols]    # 4.361.0 (G2)
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
         try:
             ctx["templates"] = self.templates()
@@ -397,7 +405,7 @@ class FinalCheckPage(QWidget):
                 out["package"] = PK.check([os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")],
                                           ctx.get("rows") or (), ctx.get("size_mb"),
                                           ctx.get("must_contain") or (), [x.strip() for x in cp.required.toPlainText().splitlines() if x.strip()],
-                                          tuple(ctx.get("allowed_sizes") or ("Letter",)))
+                                          tuple(ctx.get("allowed_sizes") or ("Letter",)), ctx.get("solicitation") or "")
         except Exception:  # noqa: BLE001
             diag.swallowed()
         return out
@@ -471,7 +479,7 @@ class FinalCheckPage(QWidget):
                 it = QTreeWidgetItem([x["check"], res, x["detail"], FC.OPENS.get(key, "")])
                 if x.get("strength"):
                     it.setToolTip(1, RG_TEXT.get(x["strength"], ""))
-                it.setData(0, Qt.UserRole, key)
+                it.setData(0, Qt.UserRole, key); it.setData(0, LINE, (self.reports.index(r), r["lines"].index(x)))
                 it.setForeground(1, D.color(TONE[x["status"]])); it.setToolTip(2, x["detail"])
                 if key:
                     it.setToolTip(3, "Double-click to open it")
@@ -543,6 +551,11 @@ class FinalCheckPage(QWidget):
         if not key:
             return False
         diag.activity("final_check_line_opened")
+        if key == "pdfbeside":                                       # 4.361.0 (PW-2): the PDF page beside the Word text
+            from .pdfbeside import open_on
+            r, k = it.data(0, LINE)
+            self.beside = open_on(self, self.reports[r], self.reports[r]["lines"][k])
+            return self.beside is not None
         return self.host.go(key) is not False
 
     def export(self, path=None):
