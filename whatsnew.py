@@ -764,39 +764,9 @@ WHATS_NEW = {
                "The table shows Stage, Planned start, Planned end and Gate (None, Soft or Hard). Double-click a name to rename it; drag a stage still ahead to move it. A stage already passed and the current stage keep their places. Removing a stage with dates or a passed gate asks first.",
                "Add stage adds a blank stage, or one of the standard reviews (Blue, Pink, Red, Green and Gold team, White glove) with a line on what each is for. It goes after the stage you picked.",
                "When the effort names a proposal manager, only the proposal manager changes the stages, here and in Edit stages... on the Overview. With none named, anyone can."],
-    "4.79.0": ["Start an effort asks two things: its name, and Saved in, the folder its own folder is made in. Nothing is guessed, and the Effort Backup folder cannot be picked. Effort Settings > Effort has Effort type and Response type, kept as you pick them; Effort Formatting no longer shows them. The effort types include RFQ response and Other. Files and sources has Template (Change... opens Setup's Templates for the volumes) and Acronym sources."],
-    "4.78.0": ["Effort Settings is four plain groups: Effort, People, Stages and reviews, and Files and sources. There is no Save button: each field is kept as you change it.",
-               "Customer, Solicitation number and Proposal due are one value each. Change one on Effort Settings, on Customer information or in Shred, and every place shows the new value.",
-               "Customer information has a Customer row at the top. Proposal due typed there sets the effort's due date; words with no date in them change nothing.",
-               "Files and sources shows where the effort is saved, with Open folder."],
-    "4.77.0": ["Shred > Deliverables: a kind's key shows the name the app suggests on the bar. Change it, then Enter puts the row on the Deliverables list.",
-               "A name already on the list attaches the piece to that row. A near name asks once: Attach to it, or Add as new. Pieces marked together are one deliverable.",
-               "The bar names the deliverable a piece is on; a click opens its row. The row keeps the customer's reference from the Customer heading above the piece.",
-               "A piece marked Deliverable the older way says \"kind not said\" and waits for you to pick one. Taking a mark off a deliverable that has work on it asks whether the deliverable stays.",
-               "A deliverable with no due date of its own shows the proposal's due date."],
-    "4.76.0": ["Shred has a tab, Deliverables: mark what the customer asks us to hand in as Document We Write, Form We Fill In, File We Submit or Redline We Return (1 to 4). Each mark is a row of the Deliverables list at once, named from the customer's words, with those words attached. The same button again takes it off.",
-               "Key date (D) on that tab sends a date the customer sets to the effort's calendar at once.",
-               "Customer heading, Send to Outline, More, Not needed, Ask a question and For the setup are on that tab as they are on Compliance."],
-    "4.75.0": ["Overview has a tab, Customer information: the people at the customer, each with a role, and the facts about the customer and the buy. Type a fact there, or take it from the customer's words in Shred.",
-               "Shred > Compliance: More (M) has four captures: Customer info, Objective, Hot button, Graphic need. A fact already filled asks before it is replaced.",
-               "An empty fact shows where it usually is in the customer's documents."],
-    "4.74.0": ["Shred > Compliance: Customer heading (H) marks a section or heading of the customer's document. The app proposes its number and title; Enter takes it. It is never added to our outline.",
-               "Every piece under a customer heading says so: the bar shows Under, and the matrix has a Customer reference column you can turn on in Design.",
-               "Send to Outline: the piece waits on the Outline page to be marked there, and the shred is not interrupted."],
-    "4.73.0": ["Our response structure is decided on the Outline page. It asks one question, Does the customer tell us how to structure our response?, with three answers: The customer tells us, We build it, Start from a saved outline.",
-               "The customer tells us opens the customer's document beside the outline (Outline's second tab): mark the volumes and headings as before. This marking left Shred.",
-               "We build it keeps why, and offers a start: the evaluation factors, the customer's headings, or type it. Change how the outline starts is under More; it deletes nothing."],
-    "4.72.0": ["Shred has a second tab, Compliance. Select a piece and press 1, 2 or 3: Work Requirement (SOW), Response Instruction (L), Evaluation Criterion (M). It is a row of the matrix at once.",
-               "The bar says In Matrix under, with the section the app suggests: Enter takes it and goes on, or pick another, or decide later. X is Not needed, A asks a question, S is For the setup.",
-               "The Requirements tab is as it was, until the other passes are built."],
-    "4.71.0": ["Shred > Response Structure: the tab's count is right as you mark. For the setup (S) sends a piece into a section as text for the author; A asks a question.",
-               "Not required by the customer closes the pass in one click. Drag a heading on the outline tree to fix its level or place."],
-    "4.70.0": ["Shred has a first tab, Response Structure. Select a piece of the customer's text and press 1 to 4 (Volume, Heading 1, Heading 2, Heading 3): the outline beside the page fills at once, under the volume or heading marked above it.",
-               "A heading already in the outline is attached to, never replaced; a near match asks once: Same as ...? Enter takes a suggestion and goes to the next; N goes on; X is Not needed.",
-               "Each document shows its state in the pass: Not looked at, Has finds, or Nothing of this kind here. The other Shred tabs are as they were."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.69.0 (4.357.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.79.0 (4.357.0, 4.366.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

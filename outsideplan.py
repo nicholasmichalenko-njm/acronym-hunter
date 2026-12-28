@@ -19,6 +19,7 @@ import unicodedata
 import compliance as C
 import setupdoc as SD
 import shredtypes as ST
+from counted import s as _pl
 from outsidematrix import norm
 
 ADD = "\x00add"                                       # a section's pick: add theirs
@@ -44,14 +45,19 @@ def is_theirs(M, iid):
     return iid in (SD.setup_of(M).get(KEY) or {})
 
 
-def keep(M, ids):
-    """Their rows stay as ours: the mark goes."""
+def _unmark(M, ids):
     marks = SD.setup_of(M).get(KEY) or {}
     n = sum(1 for i in ids if marks.pop(i, None) is not None)
     if not marks:
         SD.setup_of(M).pop(KEY, None)
+    return n
+
+
+def keep(M, ids):
+    """Their rows stay as ours: the mark goes."""
+    n = _unmark(M, ids)
     if n:
-        M.log("matrix", f"{n} row(s) from their matrix kept")
+        M.log("matrix", f"{n} row{_pl(n)} from their matrix kept")
     return n
 
 
@@ -65,8 +71,8 @@ def take_out(M, ids):
     for k in ("order", "copies"):
         for lab, lst in S[k].items():
             S[k][lab] = [i for i in lst if i not in ids]
-    n = keep(M, ids)
-    M.log("matrix", f"{len(rows)} row(s) from their matrix taken out")
+    n = _unmark(M, ids)
+    M.log("matrix", f"{len(rows)} row{_pl(len(rows))} from their matrix taken out")
     return n
 
 
@@ -615,7 +621,7 @@ class Plan:
             if self.file not in S.setdefault(BOOKS, []):
                 S[BOOKS].append(self.file)
             S.setdefault(KEY, {}).update({it["id"]: {"file": self.file, "row": r["n"]} for it, r in added})
-        M.log("matrix", f"their matrix brought in from {self.file}: {len(on)} row(s), {len(added)} added")
+        M.log("matrix", f"their matrix brought in from {self.file}: {len(on)} row{_pl(len(on))}, {len(added)} added")
         return {"rows": len(on), "added": len(added), "sections": len(new)}
 
     def _row(self, r):

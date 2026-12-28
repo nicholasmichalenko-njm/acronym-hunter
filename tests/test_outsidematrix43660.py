@@ -255,5 +255,10 @@ print(f"  25,000 rows: matched in {t1:.1f} s, counted in {t2:.2f} s, brought in 
 check("25,000 rows are matched, each to its own piece", c > 16000 and {k: len(v) for k, v in P.groups().items()}["new"] == 0, {k: len(v) for k, v in P.groups().items()})
 check("... in reasonable time", t1 < 60 and t2 < 3 and t3 < 30, (t1, t2, t3))
 
+M = C.Matrix("", ""); M.items = [{"id": "R-1", "text": "One", "decision": "Keep"}, {"id": "R-2", "text": "Two", "decision": "Keep"}]
+SD.setup_of(M)[OP.KEY] = {"R-1": {"file": "a.xlsx", "row": 2}, "R-2": {"file": "a.xlsx", "row": 3}}
+M.history.clear(); OP.take_out(M, ["R-1"])
+check("the history says one row was taken out, and only that", [h[3] for h in M.history] == ["1 row from their matrix taken out"], M.history)
+
 print("OK" if all(checks) else "FAILED", f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)

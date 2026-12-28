@@ -5,7 +5,8 @@ marked, until the person keeps it or takes it out. Rules only; nothing leaves th
 import compliance as C
 import setupdoc as SD
 import shredtypes as ST
-from outsideplan import KEY, WORDS, Plan, _cut, keep, theirs, words
+from counted import s as _pl
+from outsideplan import KEY, WORDS, Plan, _cut, _unmark, theirs, words
 
 
 class Later(Plan):
@@ -87,8 +88,8 @@ class Later(Plan):
             it.clear(); it.update(full)
         M.items[:] = [it for it in M.items if id(it) not in gone]
         self._follow(ids)
-        keep(M, [r["n"] for r in self.rows if r["on"] and r["id"]])
-        M.log("matrix", f"{len(ids)} row(s) from their matrix found in the customer's documents")
+        _unmark(M, [r["n"] for r in self.rows if r["on"] and r["id"]])
+        M.log("matrix", f"{len(ids)} row{_pl(len(ids))} from their matrix found in the customer's documents")
         return {"rows": len(ids)}
 
     def _follow(self, ids):
