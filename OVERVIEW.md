@@ -368,6 +368,7 @@ or if the network audit finds an unreviewed link. (v1.6.0 shipped the official W
 | skia-python / Skia | 144.1 | BSD-3-Clause | Draws SVG pictures for OCR (v1.8.0+) | Google Skia (US) |
 | SCOWL common-word list | 2020.12.07 | permissive (SCOWL notice) | Stops ordinary words ending a sentence from being reported as abbreviations | Kevin Atkinson (US) |
 | English Speller Database (SCOWL) word list | git 2026-11 (sizes up to 70, American) | permissive (ESDB notice, in the file) | Technical Edit's spelling check (3.54.0) | Kevin Atkinson (US) |
+| U.S. Census Bureau name files | 1990 (common last and first names) | Public domain (U.S. Government work) | Sets people's names apart on Acronyms > Decide (4.365.0) | U.S. Census Bureau (US) |
 | lxml / libxml2 | 6.1.3 | BSD-3-Clause / MIT | Office XML parsing (hardened) | lxml project |
 | defusedxml | 0.7.1 | PSF-2.0 | Safe XML parsing for openpyxl | Christian Heimes |
 | openpyxl / et_xmlfile | 3.1.5 / 2.0.0 | MIT | Excel cell reading | openpyxl project |

@@ -363,6 +363,7 @@ def _together(page):
     page.showing.setWordWrap(True)
     lv.addWidget(page.showing)                             # seen only when nothing is left to decide
     lv.addWidget(page.table, 1)
+    __import__("skqt.acrordinaryui", fromlist=["x"]).install(page)      # 4.365.0 (OG-A): the last row of the Term List
     page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
     saved = CP._saved("decide_terms")

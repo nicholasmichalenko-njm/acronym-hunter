@@ -16,6 +16,7 @@ import acrdoubt as DB
 import acrlater as LT
 import acrpages as AG
 import diag
+from . import acrordinaryui as OU
 from . import parttabs as PT
 
 ONLY_LATER = "Only finds marked for later are left."
@@ -50,9 +51,15 @@ def unboxed(op):
     return op.__dict__.setdefault("nobox_pass", set())
 
 
+def shown(op):
+    """The pages Next to Decide has shown in this pass: once every page was shown, the likely ordinary words come (4.365.0)."""
+    return op.__dict__.setdefault("shown_pass", set())
+
+
 def clear_pass(op):
     skipped(op).clear()
     unboxed(op).clear()
+    shown(op).clear()
 
 
 def _open_here(op, i, later=False):
@@ -65,6 +72,8 @@ def _open_here(op, i, later=False):
     if not DB.open_at(s, op.key, x["term"]):               # 4.348.0 (HP-A): or a held place of a term on the list
         return False
     if (op.key, x["term"]) in skipped(op) or __import__("acrskiphere").has(s, op.key, x["term"]):
+        return False
+    if not later and x["term"] in OU.among(op.page):       # 4.365.0 (OG-A): likely ordinary words come last, in their group
         return False
     return (x["term"] in LT.marks(s)) == later
 
@@ -88,24 +97,46 @@ def _pages(op):
 
 def _open_page(op, p, later=False):
     """True when the page has a term to serve: still to decide (or marked Later, with later), not skipped there."""
-    mk = LT.marks(op.session)
+    mk, apart = LT.marks(op.session), {} if later else OU.among(op.page)
     if p["key"] in unboxed(op):
         return False
     for t, st in p["terms"].items():
-        if st != "decide" or (p["key"], t) in skipped(op):
+        if st != "decide" or t in apart or (p["key"], t) in skipped(op):
             continue
         if (t in mk) == later:
             return True
     return False
 
 
-def next_page(op, later=False):
+def next_page(op, later=False, but=()):
     pgs = _pages(op)
     keys = [p["key"] for p in pgs]
     k = keys.index(op.key) + 1 if op.key in keys else 0
     for p in pgs[k:] + pgs[:k]:
-        if p["key"] != op.key and _open_page(op, p, later):
+        if p["key"] != op.key and p["key"] not in but and _open_page(op, p, later):
             return p["key"]
+    return None
+
+
+def next_press(op):
+    """Next to Decide: the next page with a term to decide, its first find selected. 4.365.0 (OG-A; his card 2026-12-27: "Last,
+    after the other terms"): once every such page was shown, the likely ordinary words' group opens, and the next press
+    starts again at the first page."""
+    group = bool(OU.here(op.page))
+    if group:
+        shown(op).add(op.key)
+    nxt = next_page(op, but=shown(op) if group else ())
+    if nxt:
+        go_then(op, nxt, stay=True)
+        return nxt
+    if group:
+        i = next_here(op)
+        if i is not None and not op.sel and len(shown(op)) == 1:       # only the page showing has a term, not looked at yet
+            serve(op, i)
+            return op.key
+        OU.last(op)
+        return None
+    _say(op, NOTHING if not any(p["to_decide"] for p in op.shown_pages()) else "No other page has finds to decide.")
     return None
 
 
@@ -189,7 +220,10 @@ def move_on(op, after):
 
 def _end(op):
     """No page is left with a find to serve in this pass: end the pass and say what is left; else the Later finds; else
-    nothing is left."""
+    nothing is left. 4.365.0: the likely ordinary words' group is what comes last."""
+    last = OU.last(op)
+    if last:
+        return last
     if skipped(op) or unboxed(op):                    # only skipped finds, or finds no page boxes, are left: the pass ends
         left = sum(p["to_decide"] for p in _pages(op))
         nobox = bool(unboxed(op)) and not skipped(op)
@@ -268,9 +302,11 @@ def undo_last(op):
     u = op.undo
     if not u:
         return 0
+    n = u["fn"]() if u.get("fn") else 0
+    if n == OU.KEPT:                                 # 4.365.0: it could not be taken back (it said why): Undo stays
+        return 0
     op.undo = None
     op.undo_lab.setText("")
-    n = u["fn"]() if u.get("fn") else 0
     op.page.fill()
     key, at = u.get("find") or (None, None)
     if key and at is not None:

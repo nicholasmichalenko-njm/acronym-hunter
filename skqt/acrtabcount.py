@@ -17,6 +17,11 @@ def _decide(main):
     return int((c or {}).get("To decide", 0) or 0)
 
 
+def _ordinary(main, n):
+    ap = getattr(main, "acronym_page", None)
+    return __import__("skqt.acrordinaryui", fromlist=["x"]).split(ap, n)[1] if ap is not None else 0
+
+
 def _lists(main):
     """4.230.0 (DL1): what is left to decide on Lists, each volume's newest draft against the list (green plus red)."""
     return __import__("skqt.listgroups", fromlist=["x"]).count(main)
@@ -38,10 +43,13 @@ def of(main, key):
         return 0
 
 
-def tip(key, n):
+def tip(key, n, words=0):
     """4.357.0 (I2): what the number on a tab counts, so it is not taken for a page's or a draft's own count."""
     if not n:
         return ""
+    if key == "acronyms" and words:                        # 4.365.0 (OG-A): the likely ordinary words named apart
+        from .acrordinaryui import words as said
+        return (f"{n - words} term{'' if n - words == 1 else 's'} to decide and " if n > words else "To decide: ") + said(words) + ", in every document read"
     s = "" if n == 1 else "s"
     return {"acronyms": f"{n} term{s} to decide, in every document read",
             "acrlist": f"{n} difference{s} between the newest drafts and the effort's list",
@@ -63,7 +71,7 @@ def refresh(main, known=None):
         text = f"{names[k]} ({n})" if n else names[k]
         if bar.tabText(i) != text:
             bar.setTabText(i, text)
-        bar.setTabToolTip(i, tip(k, n))
+        bar.setTabToolTip(i, tip(k, n, _ordinary(main, n) if k == "acronyms" else 0))
         out[k] = n
     from . import programdocpick as PDP                   # 4.295.0 (PB-B): each program document's own count
     PDP.count(main)

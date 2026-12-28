@@ -145,14 +145,16 @@ def kept(s):
     return set(got) if isinstance(got, dict) else set()
 
 
-def _save(s, terms):
-    if getattr(s, "ws", None) is not None:
+def _save(s, terms, was):
+    if terms != was and getattr(s, "ws", None) is not None:
         s.ws.set(KEY, {t: True for t in sorted(terms)})
 
 
 def keep(s, terms):
-    _save(s, kept(s) | set(terms))
+    was = kept(s)
+    _save(s, was | set(terms), was)
 
 
 def unkeep(s, terms):
-    _save(s, kept(s) - set(terms))
+    was = kept(s)
+    _save(s, was - set(terms), was)

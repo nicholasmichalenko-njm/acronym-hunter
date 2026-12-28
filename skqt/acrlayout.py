@@ -293,7 +293,12 @@ def showing_line(page):
     if doubts(page) == {}:
         return f"Nothing left in doubt; {left} to decide"
     total = sum(1 for d in s.results.values() if not (d.get("plural_of") or d.get("form_of") or d.get("part_of")))
-    return (f"{left} to decide of {total}" if left else f"Nothing left to decide of {total}") + \
+    from . import acrordinaryui as OU
+    rest, words = OU.split(page, left)                     # 4.365.0 (OG-A): two counts, each named
+    line = f"{left} to decide of {total}" if left else f"Nothing left to decide of {total}"
+    if words:
+        line = (f"{rest} to decide and {OU.words(words)}" if rest else f"Nothing left but {OU.words(words)}") + f" of {total}"
+    return line + \
         ("" if shown >= total else f"; showing {shown}")
 
 

@@ -254,8 +254,11 @@ class AcronymPage(QWidget):
         if doubt is not None:
             self.only = set(doubt)
         q, out, mk = " ".join(self.f_search.text().split()), [], LT.marks(s)      # 4.168.3 (SR1): the term exactly as typed
-        from . import acrdecidetab as DT
+        from . import acrdecidetab as DT, acrordinaryui as OU
+        apart = OU.listed(self)                              # 4.365.0 (OG-A): in their own group under the list
         for term, d in s.results.items():
+            if term in apart:
+                continue
             if d.get("excluded") and not (self.f_excl.isChecked() or fstat == "Not a term"):
                 continue
             if (d.get("plural_of") or d.get("form_of") or d.get("part_of")) and not (self.f_forms.isChecked() or (q and q == term)):
@@ -284,6 +287,7 @@ class AcronymPage(QWidget):
         s = self.session
         PDP.PD.sync(s)                                       # 4.295.0 (PB-B): what the program's other documents decided
         keep = self.current()
+        __import__("skqt.acrordinaryui", fromlist=["x"]).work_out(self)      # 4.365.0 (OG-A)
         self.terms = self.rows()
         has = bool(s and s.results)
         self.show_bulk()
@@ -335,6 +339,7 @@ class AcronymPage(QWidget):
         self.p_new.setText(f"{n['candidate']} new candidates"); self.p_new.set_tone("cust" if n["candidate"] else "ok")
         self.showing.setText(__import__("skqt.acrlayout", fromlist=["x"]).showing_line(self) if has else "")   # 4.140.0 (OL1)
         __import__("skqt.acrfilter", fromlist=["x"]).refresh(self)      # 4.292.0: the Filter button says what is narrowed
+        __import__("skqt.acrordinaryui", fromlist=["x"]).refresh(self)
         self.b_again.setEnabled(bool(s and s.last_scan) and self.worker is None)
         if keep in self.terms:
             self.select(keep)

@@ -1,6 +1,13 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+LIKELY ORDINARY WORDS (4.365.0)
+  - Acronyms > Decide keeps words, people's names and misreads in capitals in a group of their own under the Term List.
+    Click Likely Ordinary Words to open it. Nothing is left out until you press the button.
+  - Untick any real term, then press Leave Out the Ticked Words. Goes To says Every Effort (the shared Ordinary Words
+    list) or This Effort; click it to change it. One Undo takes it all back.
+  - An unticked one joins the Term List, and a new scan does not put it back in the group.
+
 SMALL WINDOWS AND LARGE SIZES (4.364.0)
   - Rows of buttons go on to a second line and cards go one under the other, so the main button stays on the screen.
   - Styles, Formatting, Quick Parts and Templates have one row of buttons with one More menu.
@@ -466,7 +473,7 @@ ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)
   around a reading longer than its find offers the whole reading.
 - Fix only: decide it after (was Fix and skip): the corrected term waits to decide, not on the list.
 - Read this area again says it is reading, then what it read, or that nothing was read.
-- An ordinary word written in capitals says so on its card. Show: Ordinary words in capitals lists them.
+- An ordinary word written in capitals says so on its card. Since 4.365.0 they are under Likely Ordinary Words on Decide.
 - The list: double-click a term (or right-click, Fix the term (read wrong)...) to fix a misread; the right term takes
   the row with its meaning.
 - The Acronyms page fits a narrower window and never scrolls sideways. Right-click a column heading to hide or show

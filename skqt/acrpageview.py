@@ -217,7 +217,7 @@ class OnPage(QWidget):
             self.key = None
             self.show_empty("Scan the customer documents (in The list, More): every page with a find shows here.")
         elif cur is None or cur not in [p["key"] for p in pgs]:
-            self.go(AG.next_page(pgs) or pgs[0]["key"])
+            self.go(__import__("skqt.acrordinaryui", fromlist=["x"]).first_page(self, pgs))
         else:
             self.redraw()
         self.left_lab.setText(f"{self.left_here()} to decide on this page" if self.key else "")
@@ -746,12 +746,7 @@ class OnPage(QWidget):
 
     def next_page(self):
         """Next page with finds (the tab's main button): the next page with finds to decide, its first find selected."""
-        nxt = MV.next_page(self)
-        if nxt:
-            MV.go_then(self, nxt, stay=True)
-        else:
-            MV._say(self, MV.NOTHING if not any(p["to_decide"] for p in self.shown_pages()) else "No other page has finds to decide.")
-        return nxt
+        return MV.next_press(self)
 
     def show_term(self, term):
         """From The list: the first page the term is on, with its finds selected."""

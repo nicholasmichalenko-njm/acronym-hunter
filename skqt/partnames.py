@@ -58,6 +58,7 @@ DECIDE = [
     ("Command Bar", "Scan Again; Next to Decide (the Main Button); Filter; Suggest Meanings (every term still to decide with a proposed meaning, to review); Key."),
     ("Document Chooser", "Which document's finds to show: under Filter in an effort; in a program, right of the tabs, the one program document Decide, Lists and First Use are on."),
     ("Term List", "The terms to decide, left of the Preview. A click opens the term's first find with its Decision Card."),
+    ("Likely Ordinary Words", "The last row of the Term List, closed at first: words, names and misreads in capitals, still to decide. Open, it is a tick list with one button, Leave Out the Ticked Words."),
     ("Filter Button", "On the Command Bar: another kind of term, or one document's terms; and the Include Comments, Show Not a Term and Keep My Zoom and Place ticks. While the Term List is narrowed, its words say to what."),
     ("Color Key", "On the Command Bar's Key button: what each Box color and Badge means."),
     ("Place Line", "The document, section and paragraph of what the Preview shows."),

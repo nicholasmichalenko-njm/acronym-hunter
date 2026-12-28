@@ -242,7 +242,7 @@ act(m.sub_show, "every term").trigger(); drain()
 check("Show, every term: the list shows them and the button says so", AL.current_count(ap) is None and "every term" in ap.b_filter.text(), ap.b_filter.text())
 FI.back(ap); drain()
 check("Back puts the list and the button as they were", ap.terms == usual and ap.b_filter.text() == "Filter", (ap.terms, usual, ap.b_filter.text()))
-for kind in (AL.CAPS, AL.LEFT):
+for kind in (AL.ASKED, AL.LEFT):          # 4.365.0: Ordinary words in capitals is a group now
     FI._pick_show(ap, ap.show_box.findData(kind)); drain()
     m = FI.menu(ap)
     check(f"Show, {kind}: the button names it, and it is the one ticked", ap.b_filter.text() == f"Filter: {kind}"

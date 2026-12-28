@@ -80,8 +80,8 @@ check("SF2: OC-N, letters and one letter, is found whole by itself (4.356.0, D57
 # SF9: ordinary words in capitals
 from skqt import acrlayout as AL
 check("SF9: WARNING is found, to decide", AG.state_of(s.results.get("WARNING") or {}) == "decide", sorted(s.results))
-got = AL.show(ap, AL.CAPS); app.processEvents()
-check("SF9: Show: Ordinary words in capitals lists it, and only such words", got == ["WARNING"] and ap.show_box.findData(AL.CAPS) >= 0, got)
+check("SF9: it is in Likely Ordinary Words, and only such words (4.365.0; was a Show choice)", ap.ordinary_group.terms() == ["WARNING"] and "WARNING" not in ap.terms
+      and ap.show_box.findData(AL.CAPS) < 0, ap.ordinary_group.terms())
 AL.show(ap, None); app.processEvents()
 op.go(AG.place_of(s.results["WARNING"]["locations"][0])); op.wait(); app.processEvents()
 k = next(i for i, x in enumerate(op.items) if x["term"] == "WARNING")

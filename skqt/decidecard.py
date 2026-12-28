@@ -468,8 +468,9 @@ def _head(op, f, v, terms, mk):
     fa = KB.found_as_line(s, t, op.key)
     if fa:
         col.addWidget(D.label(html.escape(fa), "muted"))
-    if __import__("draftvols").plain_word(t):             # SF9 (4.167.4)
-        f.caps_word = D.label(SB.CAPS_WORD, None)
+    why = __import__("skqt.acrordinaryui", fromlist=["x"]).warning(op.page, t)
+    if why:                                                # SF9 (4.167.4); 4.365.0: a word, a name or a misread
+        f.caps_word = D.label(why, None)
         f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); col.addWidget(f.caps_word)
     f.several = None
     if several_known(s, t):                                # 4.233.0 (MM1; his card 2026-12-18 19:55 MT: "Decide once, warn on doubt")

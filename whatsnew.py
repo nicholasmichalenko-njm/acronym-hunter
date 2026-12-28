@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.365.0": ["Decide sets words, people's names and misreads written in capitals apart, such as BRACKET, PATEL and T0RQUE. They are under the Term List in Likely Ordinary Words, closed at first. They are still to decide and still count.",
+                "Next to Decide goes through every other term first, then opens the group.",
+                "The group is a tick list. Untick any real term, then press Leave Out the Ticked Words: words are left out of every effort, names and misreads of this one, and Goes To changes either. An unticked one joins the Term List and stays there. One Undo takes it all back.",
+                "Filter no longer has Ordinary words in capitals; the group takes its place."],
     "4.364.0": ["Decide gives the page more room: the list opens narrower, and the divider stays where you put it, also after the window was small or the app was closed.",
                 "Styles, Formatting, Quick Parts and Templates have one row of buttons with one More menu. While a page is empty, its way in is in the middle of the page and nowhere else.",
                 "The main button stays on the screen in a small window or at a large Size. Rows of buttons go on to a second line, and cards that sit side by side go one under the other."],
