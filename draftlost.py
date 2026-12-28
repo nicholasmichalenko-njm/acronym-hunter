@@ -22,7 +22,7 @@ import collections, difflib, hashlib, re, zipfile
 from lxml import etree
 
 import acrfix as F
-from docversions import _own_words
+from docversions import _own_words, same_sentence
 from onpurpose import _END
 
 MARK = "\ufffc"                                           # one number Word writes itself
@@ -271,14 +271,16 @@ def _between(reads, base, end, new):
                 state = BOTH
         put(kind, state, s, fresh, j, j, l, ("at", j), N[j]["section"])
     held = {l for l, _s in al.values()}
-    own = [j for j in range(len(N)) if j not in {j for j, _s in an.values()}]
+    taken = {j for j, _s in an.values()}
+    own = [(j, _own_words(N[j]["key"])) for j in range(len(N)) if j not in taken]
     for l, s in enumerate(L):
         if l in held or cA[s["key"]] >= cL[s["key"]] or cN[s["key"]] >= cL[s["key"]]:
             continue
-        alike = [j for j in own if difflib.SequenceMatcher(None, s["key"], N[j]["key"], autojunk=False).quick_ratio() >= ALIKE
-                 and __import__("docversions").same_sentence(s["key"], N[j]["key"], ALIKE)]
-        if alike:
-            put(ADDED, BOTH, None, s, alike[0], alike[0], l, ("at", alike[0]), N[alike[0]]["section"])
+        words = _own_words(s["key"])                      # the words first: comparing letters is slow
+        alike = next((j for j, w in own if not (w and words and len(w & words) / len(w | words) < 0.4)
+                      and same_sentence(s["key"], N[j]["key"], ALIKE)), None)
+        if alike is not None:
+            put(ADDED, BOTH, None, s, alike, alike, l, ("at", alike), N[alike]["section"])
             continue
         place = _place(L, l, ln)
         at = -1 if place[1] is None else place[1] + (-.5 if place[0] == "before" else .5)

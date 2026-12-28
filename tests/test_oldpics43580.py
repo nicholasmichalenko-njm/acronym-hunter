@@ -99,6 +99,19 @@ for f, was in ((p2, 3200400 * (1000 / 1200) / (700 / 1200)), (c, CX * 1000 / 120
     check("another shape: the width stays, the height follows, no crop, and the comment says so", int(got.group(1)) == CX and abs(int(got.group(2)) - was) < 2000
           and "srcRect" not in ins and "height" in remarks(out)[0][1], (got.groups(), was))
 
+def screen(words, h=600):
+    im = Image.new("RGB", (900, h), "white"); g = ImageDraw.Draw(im)
+    g.rectangle((60, 60, 840, 540), outline="black", width=4); g.text((100, 100), words, fill="black")
+    return png(im)
+
+
+two = []
+for i, words in enumerate(("Uplink 5", "Uplink 6")):
+    data = screen(words); f = hashlib.sha256(data).hexdigest() + ".png"
+    open(os.path.join(tmp, f), "wb").write(data); two.append((i, os.path.join(tmp, f), f))
+check("a picture cut a little at the foot is still told between two versions that are nearly alike",
+      [OP._match(screen(w, 594), two) for w in ("Uplink 5", "Uplink 6")] == [0, 1])
+
 svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
 add(svg, "Kestrel flow v6.svg", flow); approve(flow, 5); store.save(eid, st)
 did = PB.write(p2, out, [DL.read(p2)], [], ["Draft 3"], OP.old(p2, folder))
