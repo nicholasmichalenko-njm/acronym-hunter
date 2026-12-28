@@ -427,12 +427,12 @@ def w20(r):
         ui.click("Check a Draft", kind="button")
         ui.settle()
         ui.click("Partner section", part=True, kind="row", box=True)
-        ui.click("Audit", kind="button")
+        ui.click("Check", kind="button")
         ui.settle()
-        ui.wait_for("Auditing", 120, gone=True)
+        ui.wait_for("Checking", 120, gone=True)
         first = next((x for x in rows(ui) if x.startswith("Captions") or x.startswith("Area")), None)
         got = " | ".join(every_row(ui, first)) if first else all_words(r)
-        r.note("Audit", got)
+        r.note("Check a Draft", got)
         r.check("It names the partner's styles or fonts", any(w in got for w in ("Partner Body", "Partner Heading", "Verdana", "Calibri")), got,
                 "Partner Heading, Partner Body, Calibri, Verdana")
 
