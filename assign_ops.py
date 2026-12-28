@@ -48,9 +48,11 @@ class Review:
         return items[k] if k is not None else None
 
     def files(self):
+        """The documents the pieces are from; never a matrix made outside the app that rows came from (4.366.0)."""
+        books = set(SD.setup_of(self.M).get("their_files") or ()) - {s[0] for s in self.M.sources if s}
         out = []
         for it in self.M.items:
-            if it.get("file") and it["file"] not in out:
+            if it.get("file") and it["file"] not in out and it["file"] not in books:
                 out.append(it["file"])
         return out
 

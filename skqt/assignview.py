@@ -175,9 +175,10 @@ class AssignView(Placing, QWidget):
         imp = self._importance()                                          # 4.112.0 (SM5)
         self._m_ids = self._ms(M)
         from .leadcell import lead_of
+        theirs = __import__("outsideplan").theirs(M)                      # 4.366.0: rows not found in a customer document yet
         for r, d in enumerate(self.data):
             e = last.get(d["id"])
-            for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]),
+            for c, text in enumerate((d["ref"] + ("\nFrom their matrix" if d["id"] in theirs else ""), " ".join(d["text"].split()), "; ".join(d["sections"]),
                                       lead_of(M, d["sections"][0]) if d["sections"] else "", d["suggested"], d["mark"], LC.text(e),
                                       imp.get(d["id"], ("", ""))[0] if d["id"] in self._m_ids else "")):
                 it = QTableWidgetItem(text)

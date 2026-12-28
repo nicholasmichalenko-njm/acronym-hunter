@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.366.0": ["A compliance matrix made outside Stationkeeper can be brought in: Matrix, More, Bring In a Matrix... Pick the Excel file and check what each column was read as. Its sections, owners, status and notes go onto the rows with the same words. The customer's words always stay.",
+                "Nothing is guessed for you. Rows whose words differ, values we already have, and rows the RFP does not have are listed for you to tick. A section or status word we do not have is asked once. One Undo takes it all back.",
+                "With nothing shredded, Bring In a Matrix... is on the empty Matrix page and starts the matrix from their rows, marked From their matrix. Shred a customer document later and a line on Matrix says how many were found; those take the customer's words, page and place and keep their section, owner, status and notes."],
     "4.365.0": ["Decide sets words, people's names and misreads written in capitals apart, such as BRACKET, PATEL and T0RQUE. They are under the Term List in Likely Ordinary Words, closed at first. They are still to decide and still count.",
                 "Next to Decide goes through every other term first, then opens the group.",
                 "The group is a tick list. Untick any real term, then press Leave Out the Ticked Words: words are left out of every effort, names and misreads of this one, and Goes To changes either. An unticked one joins the Term List and stays there. One Undo takes it all back.",

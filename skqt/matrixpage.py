@@ -154,6 +154,8 @@ class MatrixPage(QWidget):
         self.bar.more_sep()
         self.bar.more("Merge another copy's matrix...", lambda: self.bring_back(merge=True),
                       "Another copy of this effort's matrix: its values listed beside ours, ours kept unless you take theirs")
+        self.bar.more("Bring In a Matrix...", lambda: self.bring_in(),                    # 4.366.0 (OX-1)
+                      "A compliance matrix made outside Stationkeeper, in Excel: its sections, owners, status and notes go onto our rows")
         self.bar.more("Save as the team default", self.team_save, "New matrices start with this design")
         self.bar.more("Use the team default", self.team_use)
         self.bar.export("The compliance package...", self.export_package,
@@ -161,6 +163,8 @@ class MatrixPage(QWidget):
         self.bar.export("Cross-Reference Table...", self.export_crossref, "Each customer heading, its title and where we answer it")
         v.insertWidget(0, self.bar)
         v.insertWidget(1, self.live_line)
+        self.theirs_line = __import__("skqt.outsidematrixview", fromlist=["x"]).TheirsLine(self)   # 4.366.0 (OX-2)
+        v.insertWidget(2, self.theirs_line)
         self.timer = QTimer(self, singleShot=True, interval=250, timeout=self.preview)
         self.b_design.setChecked(MatrixPage.design_open)
         self.design_w.setVisible(MatrixPage.design_open)
@@ -274,13 +278,14 @@ class MatrixPage(QWidget):
     # ------------------------------------------------------------ the design
     def refresh(self):
         R = self.host.review
-        self.setEnabled(True); __import__("skqt.emptyview", fromlist=["x"]).matrix(self, R is None)   # 4.62.0
+        self.setEnabled(True); __import__("skqt.emptyview", fromlist=["x"]).matrix(self, R is None or not (R.M.items or R.M.outline))   # 4.62.0; 4.366.0: or undone to nothing
         if R is None:                                # 3.34.1: nothing of the effort open before
             self.model.clear()
             self.info.setText("No matrix yet: read the customer's documents first.")
+            self.theirs_line.fill()
             return
         self.d = MD.design_for(R.M, self.host.config_dir, self.effort_type())
-        self.live_line.fill()
+        self.live_line.fill(); self.theirs_line.fill()
         self.show_design()
         self.preview()
         if self.view:                                                     # 4.115.0
@@ -615,6 +620,11 @@ class MatrixPage(QWidget):
         """3.73.0: an edited export (or another copy's matrix) brought back after the person looks at every change."""
         from .matrixbackview import bring_back
         return bring_back(self, path, merge, accept, picks)
+
+    def bring_in(self, path=None, accept=None):
+        """4.366.0: a matrix made outside the app, onto ours or to start from."""
+        from .outsidematrixview import bring_in
+        return bring_in(self, path, accept)
 
     def export_package(self, folder=None):
         """Matrix, Response Setup, coverage report and L/M crosswalk in one dated folder."""

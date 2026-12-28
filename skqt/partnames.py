@@ -59,6 +59,8 @@ DECIDE = [
     ("Document Chooser", "Which document's finds to show: under Filter in an effort; in a program, right of the tabs, the one program document Decide, Lists and First Use are on."),
     ("Term List", "The terms to decide, left of the Preview. A click opens the term's first find with its Decision Card."),
     ("Likely Ordinary Words", "The last row of the Term List, closed at first: words, names and misreads in capitals, still to decide. Open, it is a tick list with one button, Leave Out the Ticked Words."),
+    ("Bring In a Matrix", "Matrix, More, and the empty Matrix page: a compliance matrix made outside Stationkeeper, in Excel. One window: Columns, Not in ours yet (sections and status words, asked once), and What will happen, in groups with a number on each."),
+    ("From their matrix", "A row that started the matrix from an outside file and is not in a customer document yet. A line on Matrix says how many were found; Look at Them opens the same groups."),
     ("Filter Button", "On the Command Bar: another kind of term, or one document's terms; and the Include Comments, Show Not a Term and Keep My Zoom and Place ticks. While the Term List is narrowed, its words say to what."),
     ("Color Key", "On the Command Bar's Key button: what each Box color and Badge means."),
     ("Place Line", "The document, section and paragraph of what the Preview shows."),

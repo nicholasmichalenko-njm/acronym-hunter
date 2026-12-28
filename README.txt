@@ -1,6 +1,15 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+A MATRIX MADE OUTSIDE STATIONKEEPER (4.366.0)
+  - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm). With nothing
+    shredded yet, the same button is on the empty page and their rows start the matrix.
+  - Check Columns first: each heading and what it was read as. It is remembered for the next file with those headings.
+  - Their sections, owners, status and notes go onto the rows with the same words. The customer's words are never changed.
+    Rows whose words differ, values you already have and rows not in the RFP are listed; tick the ones you want.
+  - Rows that started the matrix say From their matrix. Shred a document later and Look at Them matches them.
+  - Their file is not changed. A dated copy is kept in the effort's Matrix Versions folder. One Undo takes it all back.
+
 LIKELY ORDINARY WORDS (4.365.0)
   - Acronyms > Decide keeps words, people's names and misreads in capitals in a group of their own under the Term List.
     Click Likely Ordinary Words to open it. Nothing is left out until you press the button.

@@ -75,6 +75,8 @@ def bring_back(page, path=None, merge=False, accept=None, picks=None):
     try:
         dlg = MatrixBack(page, path, merge)
     except ValueError as e:
+        if __import__("skqt.outsidematrixview", fromlist=["x"]).outside_file(page, path, accept):    # 4.366.0: made outside the app
+            return None
         page.host.status(str(e))
         return None
     page.back_dialog = dlg

@@ -175,6 +175,9 @@ check("home folders", json.load(open(os.path.join(_hd, _HO.FILE), encoding="utf-
 import matrixlive as _ML                                                    # 4.185.0 (ER5): the matrix workbook's cells as last read
 _md = os.path.join(tmp, "matrixbase"); _ML._save_base(_md, {}, [])
 check("matrix base", json.load(open(os.path.join(_md, _ML.BASE), encoding="utf-8"))["format"] == F.number("matrix base") == _ML.FORMAT)
+import outsidematrix as _OX                                              # 4.366.0 (OX-1)
+_OX.remember(cfg, {"heads": {0: "Requirement"}}, {0: "requirement"})
+check("outside matrix columns", json.load(open(os.path.join(cfg, _OX.FILE), encoding="utf-8"))["format"] == F.number("outside matrix columns") == _OX.FORMAT)
 import grmodel as GRM                                       # GR1: Graphics Review's effort file, its settings and its packs
 import grstore as GRS
 check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))

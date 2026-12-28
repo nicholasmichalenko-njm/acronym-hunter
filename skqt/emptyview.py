@@ -29,11 +29,11 @@ def _widgets(x):
                                                   _widgets(x.itemAt(i).layout()) if x.itemAt(i).layout() else [])]
 
 
-def _state(page, title, body, action, fn, at=1):
+def _state(page, title, body, action, fn, at=1, also=()):
     """The page's one-sentence block, made the first time it is needed."""
     w = getattr(page, "none", None)
     if w is None:
-        w = page.none = D.EmptyState(title, body, action, fn)
+        w = page.none = D.EmptyState(title, body, action, fn, also)
         page.layout().insertWidget(at, w, 1)
     return w
 
@@ -64,9 +64,10 @@ def deliverables(page, empty):
 
 
 def matrix(page, empty):
-    """Matrix: with nothing shredded, the sentence and Open Shred; no bar of buttons that cannot be used."""
+    """Matrix: with nothing shredded, the sentence, Open Shred and a matrix made outside (4.366.0); no bar of buttons that cannot be used."""
     w = _state(page, "No matrix yet", "The matrix is made from the customer's documents. Shred one first.",
-               "Open Shred", lambda: page.host.go("assign"), at=0)
+               "Open Shred", lambda: page.host.go("assign"), at=0,
+               also=("Bring In a Matrix...", lambda: page.bring_in(), "Start from a compliance matrix made outside Stationkeeper, in Excel"))   # 4.366.0
     page.bar.setVisible(not empty)
     page.design_w.parentWidget().setVisible(not empty)
     w.setVisible(empty)
