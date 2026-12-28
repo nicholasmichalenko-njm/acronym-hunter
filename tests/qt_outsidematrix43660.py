@@ -12,7 +12,7 @@ tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 import compliance as C, effort as E, matrixdesign as MD, setupdoc as SD
-import outside_kestrel as K
+import outside_fixture as K
 import outsideplan as OP
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest

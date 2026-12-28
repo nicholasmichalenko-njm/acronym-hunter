@@ -10,7 +10,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "data")
 os.environ["AH_TEST"] = "1"
 import app_gui as A  # noqa: F401
 import assign_ops as AO, compliance as C, matrixdesign as MD, matrixlive as ML, setupdoc as SD
-import outside_kestrel as K
+import outside_fixture as K
 import outsidelater as OL, outsidematrix as OM, outsideplan as OP
 
 checks = []
