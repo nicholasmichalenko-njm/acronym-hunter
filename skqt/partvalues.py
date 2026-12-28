@@ -9,6 +9,7 @@ effort types it is for and its status. These were on a second page of Quick Part
   categories(page), in_category(page, rows)   the numbered categories of the tab, and one category's rows
 
 Rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QInputDialog, QHBoxLayout, QVBoxLayout
 
 import diag
@@ -90,6 +91,13 @@ def status(page, ids, key):
     return n
 
 
+def types_after(have, states):
+    """A part's effort types once the boxes are answered: True is on, False is off, None leaves it as the part had it."""
+    if states.get(LC.ALL) or (states.get(LC.ALL) is None and LC.ALL in have):
+        return [LC.ALL]
+    return [e for e in dict.fromkeys(list(have) + list(states)) if e != LC.ALL and (e in have if states.get(e) is None else states[e])]
+
+
 def effort_types(page, ids, ets=None):
     """ets: [LC.ALL] or ids (tests). Returns how many changed."""
     from .importbrowser import effort_type_names
@@ -100,17 +108,25 @@ def effort_types(page, ids, ets=None):
         d = QDialog(page); d.setWindowTitle("Effort Types"); v = QVBoxLayout(d)
         v.addWidget(D.label(f"The effort types {'this Quick Part is' if len(ids) == 1 else f'these {len(ids)} Quick Parts are'} for. A profile offers "
                             "the parts for its effort type first.", "muted"))
-        have = LC.effort_types(page.lib.get(ids[0]))
-        every = QCheckBox("Every effort type"); every.setChecked(LC.ALL in have); v.addWidget(every)
-        boxes = {}
+        haves = [LC.effort_types(page.lib.get(i)) for i in ids]
+        every = QCheckBox("Every effort type"); v.addWidget(every)
+        boxes = {LC.ALL: every}
         for eid, nm in dict(effort_type_names(page.cfg())).items():
-            boxes[eid] = QCheckBox(nm); boxes[eid].setChecked(eid in have); v.addWidget(boxes[eid])
+            boxes[eid] = QCheckBox(nm); v.addWidget(boxes[eid])
+        for k, c in boxes.items():                       # filled in: some of the parts picked have it, and keep it as it is
+            n = sum(k in h for h in haves)
+            c.setTristate(0 < n < len(ids))
+            c.setCheckState(Qt.Checked if n == len(ids) else Qt.PartiallyChecked if n else Qt.Unchecked)
+        if any(c.isTristate() for c in boxes.values()):
+            v.addWidget(D.label("A filled box is on for some of them. Left as it is, each part keeps its own.", "muted"))
         b = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); b.accepted.connect(d.accept); b.rejected.connect(d.reject)
         v.addWidget(b)
         if d.exec() != QDialog.Accepted:
             return 0
-        ets = [LC.ALL] if every.isChecked() else [e for e, c in boxes.items() if c.isChecked()]
-    n = LC.set_effort_types(page.lib, ids, ets)
+        states = {k: None if c.checkState() == Qt.PartiallyChecked else c.isChecked() for k, c in boxes.items()}
+        n = sum(LC.set_effort_types(page.lib, [i], types_after(h, states)) for i, h in zip(ids, haves))
+    else:
+        n = LC.set_effort_types(page.lib, ids, ets)
     _again(page)
     return n
 

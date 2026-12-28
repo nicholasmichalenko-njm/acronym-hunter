@@ -74,6 +74,9 @@ check("... and the row says it", "fills 3 pages (typed)" in words(), words())
 partvalues.status(pp, [one[2:]], "retired")
 check("Status is kept, and the row says a retired part is", LC.status(TL.Library(cfg).get(one[2:])) == "retired" and "Retired" in words(), words())
 partvalues.status(pp, [one[2:]], "approved")
+T = partvalues.types_after
+check("several parts: a box left filled keeps each part's own types; an answered one goes to all", T(["a"], {LC.ALL: False, "a": None, "b": True}) == ["a", "b"]
+      and T(["c"], {LC.ALL: False, "a": None, "b": True, "c": False}) == ["b"] and T([LC.ALL], {LC.ALL: None, "a": False}) == [LC.ALL] and T(["a"], {LC.ALL: True}) == [LC.ALL])
 check("Effort Types... tags it", partvalues.effort_types(pp, [one[2:]], [LC.ALL]) == 1 and LC.effort_types(TL.Library(cfg).get(one[2:])) == [LC.ALL])
 
 d = partvalues.window(pp, one[2:], run=False)
