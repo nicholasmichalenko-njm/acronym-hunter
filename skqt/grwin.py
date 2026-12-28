@@ -179,6 +179,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         for w in (fit, out, self.zoom_text, zin):
             zl.addWidget(w)
         self.stage.toolbar.setWindowOpacity(0.9)
+        box.setMinimumWidth(max(self.stage.toolbar.sizeHint().width(), self.stage.zoombar.sizeHint().width()) + 28)   # 4.364.0: its tools stay whole
         self.floating = FloatingThread(self.bus, self.stage)
         lay.addWidget(self.stage, 1)
         return box

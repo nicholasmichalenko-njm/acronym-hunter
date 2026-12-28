@@ -80,7 +80,8 @@ check("Decide: All documents shows them all", {"KGS", "KQZ", "KLMB"} <= set(ap.t
 
 # ---- Decide: the wider term list, kept as dragged
 sp = ap.decide_split
-check("Decide: the term list opens wider than before (520)", DP.list_width() == 520 and sp.sizes()[0] >= 400, sp.sizes())
+check("Decide: the term list opens at 320, the page with the most room (I1, his pick 2026-12-27; 520 before)",
+      DP.list_width() == 320 and sp.sizes()[0] == 320 and ap.onpage.width() > 2 * sp.sizes()[0], (DP.list_width(), sp.sizes()))
 sp.setSizes([610, 800]); sp.splitterMoved.emit(610, 1); app.processEvents()
 t0 = time.time()
 while MO.settings().get(DP.LIST_KEY) is None and time.time() - t0 < 3:
@@ -95,6 +96,26 @@ check("Decide: nothing over the list is cut off when it is narrow", all(x.mapTo(
 check("Decide: the list and the page start right under the bar; the color key is on its button (4.310.0)", sp.y() <= 2, sp.geometry())
 MO.save(**{DP.LIST_KEY: 150})
 check("Decide: a narrow width is kept for next time", DP.list_width() == 150, DP.list_width())
+# ---- I1 (4.364.0; his pick 2026-12-27): "a divider that stays where you put it"
+def drag(to):
+    sp.setSizes([to, sum(sp.sizes()) - to]); sp.splitterMoved.emit(sp.sizes()[0], 1); app.processEvents()
+
+
+def spin(n=8):
+    for _ in range(n):
+        app.processEvents(); time.sleep(0.01)
+
+
+drag(420); at = sp.sizes()[0]
+w.resize(1024, 700); spin()
+small = sp.sizes()[0]
+w.resize(1500, 950); spin()
+check("I1: a small window and back, and the divider is where it was put", sp.sizes()[0] == at == 420, (at, small, sp.sizes()))
+w.go("home"); spin(); w.go("acronyms"); spin()
+check("... and after another page", sp.sizes()[0] == at, sp.sizes())
+w.resize(1024, 700); spin(); time.sleep(0.7); spin()
+check("... a window made small is not taken for a drag", DP.list_width() == at, DP.list_width())
+w.resize(1500, 950); spin()
 
 # ---- Lists: the Document chooser
 s.add(["KGS", "KQZ", "KLMB"])
@@ -115,6 +136,8 @@ lp.vol_pick = "All volumes"; lb.setCurrentIndex(0); app.processEvents()
 check("Lists: All documents lists them all", sorted(lp.terms) == ["KGS", "KLMB", "KQZ"], lp.terms)
 check("words: a draft is named Our draft", DP.shown("From our drafts: Technical Volume") == "Our draft: Technical Volume")
 
-w.close()
+w.go("acronyms"); spin()
+drag(260); w.close(); app.processEvents()
+check("I1: closing right after a drag still keeps it", DP.list_width() == 260, DP.list_width())
 print(f"{sum(checks)} of {len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

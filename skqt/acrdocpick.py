@@ -7,7 +7,8 @@ file).
 
 A term is in a document when one of its places names it: the customer's files by file name, our drafts by volume
 ("Our draft: Technical Volume"). Added by hand with no place: in no document. The chooser says how many terms each
-document holds. Decide's term list opens wider and keeps the width it is dragged to (settings "acr_decide_list_w").
+document holds. Decide's term list keeps the width it is dragged to (settings "acr_decide_list_w"); never dragged, it is
+320 wide since 4.364.0 (item 282, his pick I1 "Give the page more room": two short columns need no more; 520 before).
 
 box(tip) -> the chooser; fill(box, results, terms) -> its items again, the pick kept when it is still there
 docs_of(d) -> the documents a find is in; keep(pick, d) -> whether a term shows under the pick
@@ -18,7 +19,7 @@ import diag
 from . import design as D
 
 ALL = "All documents"
-LIST_W, LIST_KEY = 520, "acr_decide_list_w"
+LIST_W, LIST_KEY = 320, "acr_decide_list_w"
 LIST_MIN = 140                   # 4.292.0 (his words 2026-12-21 19:35 MT: "allow more dragging to the left to be smaller")
 
 
@@ -104,8 +105,9 @@ def list_width():
 
 
 def keep_width(split):
-    """The term list's width, kept for next time (a short wait after the drag ends)."""
-    from PySide6.QtCore import QTimer
+    """The term list's width, kept for next time: a short wait after the drag ends, or at once when the page is left or
+    the app closes before that (4.364.0)."""
+    from PySide6.QtCore import QEvent, QObject, QTimer
 
     def save():
         try:
@@ -115,4 +117,11 @@ def keep_width(split):
             diag.swallowed()
     split._w_timer = QTimer(split, singleShot=True, interval=600, timeout=save)
     split.splitterMoved.connect(lambda *_a: split._w_timer.start())
+
+    class Leave(QObject):
+        def eventFilter(self, _obj, ev):
+            if ev.type() == QEvent.Hide and split._w_timer.isActive():
+                split._w_timer.stop(); save()
+            return False
+    split._w_leave = Leave(split); split.installEventFilter(split._w_leave)
     return save

@@ -379,7 +379,7 @@ def _together(page):
     stack.removeWidget(op)
     page.decide_split.addWidget(page.decide_list); page.decide_split.addWidget(op)
     page.decide_split.setStretchFactor(1, 1)
-    page.decide_split.setSizes([DP.list_width(), 1000])   # 4.214.0 (DP1): wider (was 380), and kept as dragged
+    page.decide_split.setSizes([DP.list_width(), 1000])   # 4.214.0 (DP1): kept as dragged; 4.364.0 (I1): opens at 320
     DP.keep_width(page.decide_split)
     op.margin_follow = __import__("skqt.acrmargin", fromlist=["x"]).Follow(op)    # 4.292.0: the card follows the page's width
     op.setVisible(True)                                    # the stack had hidden it while As a list showed
