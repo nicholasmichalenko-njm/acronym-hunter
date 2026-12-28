@@ -19,6 +19,9 @@ WHATS_NEW = {
                 "One Quick Parts page. A list beside Find shows one of your categories, and a right-click on a part has Every Value..., Pages It Fills..., Effort Types... and Status.",
                 "One page of templates, opened from Template Sets with Other Templates: the ones you built, then the ones Effort Profiles make. Effort Profiles is in its More menu.",
                 "The Training Library shows only for a role that has it ticked in Settings, under each role's tools, and for Admin."],
+    "4.358.0": ["Add a new draft, and Stationkeeper says if it was made from an older one and lost somebody's edits, or shows a picture older than the approved one. A clean draft shows nothing. "
+                "Make a Word Copy puts the edits back as tracked changes and the approved pictures in place. When you have gone through it, Make It the Next Draft makes it the live draft.",
+                "Graphics Review calls each version by the number in its file's name when it has one, so a file named v3 reads v3."],
     "4.357.0": ["Ctrl+K has one line for each page, named as the menu names it: Shred > Matrix, Technical Editing > Copy Review. A page whose name you type comes first.",
                 "Shred's four tabs have their own titles. Matrix, Outline and Setup say so at the top of the page, with Shred above.",
                 "Setup shows the next step only. With no sections yet it has the ways to bring them in and Use These Sections; the counts, Make the Setup and the rest come once there are sections.",

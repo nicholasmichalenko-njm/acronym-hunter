@@ -6203,3 +6203,20 @@ REDLINE ON THE PAGE (4.354.0)
   - More > Compare Versions shows any two side by side: New, Changed, No longer there, Unchanged. Double-click a row to open
     the page there. A redline that did not change keeps its state in the workbook; one that did goes back to Answered.
   - An edit made without Track Changes, or in black in Excel, is listed and not taken in.
+
+WHEN A NEW DRAFT COMES IN (4.358.0)
+  - After a draft is added, Stationkeeper compares it with every earlier draft of the same document. If it was made from an
+    older one and is missing edits made since, or shows a picture older than the version approved in Graphics Review, one
+    window says so. A clean draft shows nothing. Only Word files are compared, their text and pictures; a change of
+    formatting alone is not said. The drafts are never changed.
+  - Close leaves it for later: the draft's Status on Documents says what is missing, and a click on it (or Details...)
+    opens the window again. Tick "is fine as it is" to end it.
+  - Make a Word Copy puts the lost edits back as tracked changes and swaps in the approved pictures, at the same width.
+    A sentence both drafts changed is left as the new draft has it, with a comment that shows both. A picture swap has a
+    comment too.
+  - The copy sits beside the draft, with "not the current draft" in its name. No list or tool takes it for a draft.
+  - Accept or reject the edits in Word, save and close it, then press Make It the Next Draft. It becomes the document's
+    newest version, without Stationkeeper's comments, and the older one is an earlier version. Send that file to the
+    editor, so the next edits start from it.
+  - A sentence that was only added, and is missing with nothing else lost, reads "It may have been cut on purpose."
+  - A picture that was never reviewed, or not matched with confidence, is not mentioned.

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFileDialog, QHBoxLayout, QLabel, Q
 
 import grjoin as J
 import grmodel as M
+import grnum
 import grstore
 
 from . import grdialogs as D
@@ -438,10 +439,11 @@ class ReviewWindow(Packs, Typed, QMainWindow):
             b.setChecked(word == mine)
         locked = bool(v) and M.locked(st, self.pid, self.n)
         if locked:
-            self.lock_line.setText(("v%d is locked. To edit it again, revert to it: right-click the file in Files. "
-                                    "That deletes every version after v%d." % (self.n, self.n)) if M.is_designer(st, me) else
-                                   "v%d is an earlier version, so it is locked. Pick v%d on the file's card to comment or decide."   # 4.356.0 (E34)
-                                   % (self.n, M.newest(M.picture(st, self.pid))["n"]))
+            pic = M.picture(st, self.pid); vn = grnum.word(pic, self.n)          # 4.358.0
+            self.lock_line.setText(("%s is locked. To edit it again, revert to it: right-click the file in Files. "
+                                    "That deletes every version after %s." % (vn, vn)) if M.is_designer(st, me) else
+                                   "%s is an earlier version, so it is locked. Pick %s on the file's card to comment or decide."   # 4.356.0 (E34)
+                                   % (vn, grnum.word(pic, M.newest(pic)["n"])))
         elif mine:
             self.lock_line.setText("You decided %s. You can still reply to comments. To mark it up again or change your "
                                    "decision, use Undo Decision in the file's menu." % mine)
@@ -575,13 +577,14 @@ class ReviewWindow(Packs, Typed, QMainWindow):
 
     def replace_file(self, pid):
         cur = M.newest(M.picture(self.st, pid))
+        vn = grnum.word(M.picture(self.st, pid), cur["n"])
         path = next(iter(self._choose(False)), None)
         if not path:
             return
         keep = True
         if cur["marks"]:
-            word = D.ask(self, "Replace v%d file" % cur["n"], "v%d has %d markup%s. Keep them on the new file, or "
-                         "remove them?" % (cur["n"], len(cur["marks"]), "" if len(cur["marks"]) == 1 else "s"),
+            word = D.ask(self, "Replace %s file" % vn, "%s has %d markup%s. Keep them on the new file, or "
+                         "remove them?" % (vn, len(cur["marks"]), "" if len(cur["marks"]) == 1 else "s"),
                          ["Keep Markups", "Remove Markups", "Cancel"])
             if not word:
                 return
@@ -599,11 +602,12 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         target = M.version(self.st, pid, to_n) if to_n else M.earlier(p, cur)
         if not target or target is cur:
             return
-        text = ("Revert to v%d? This deletes every version after v%d (v%d is the newest), and v%d becomes the current "
-                "version again." % (target["n"], target["n"], cur["n"], target["n"]))
+        to, last = grnum.word(p, target["n"]), grnum.word(p, cur["n"])
+        text = ("Revert to %s? This deletes every version after %s (%s is the newest), and %s becomes the current "
+                "version again." % (to, to, last, to))
         if cur["marks"]:
-            word = D.ask(self, "Revert", text + "\n\nv%d has markups. Keep them (moved onto v%d) or delete them?"
-                         % (cur["n"], target["n"]), ["Keep Markups", "Delete Markups", "Cancel"])
+            word = D.ask(self, "Revert", text + "\n\n%s has markups. Keep them (moved onto %s) or delete them?"
+                         % (last, to), ["Keep Markups", "Delete Markups", "Cancel"])
         else:
             word = D.ask(self, "Revert", text, ["Revert", "Cancel"], danger="Revert")
         if word:
@@ -627,8 +631,9 @@ class ReviewWindow(Packs, Typed, QMainWindow):
             self.commit(M.delete_picture, self.st, pid, self.me)
 
     def delete_version(self, pid, n):
-        if D.ask(self, "Delete a version", "Delete v%d? Its number stays; the version list shows v%d Deleted, and you "
-                 "can restore it there." % (n, n), ["Delete", "Cancel"], danger="Delete"):
+        vn = grnum.word(M.picture(self.st, pid), n)
+        if D.ask(self, "Delete a version", "Delete %s? Its number stays; the version list shows %s Deleted, and you "
+                 "can restore it there." % (vn, vn), ["Delete", "Cancel"], danger="Delete"):
             self.commit(M.delete_version, self.st, pid, n, self.me)
 
     def open_comments(self, pid):
