@@ -211,9 +211,12 @@ class Finder(QDialog):
         q = (text or "").casefold().split()
         self.list.clear()
         shown = 0
-        from .gotopages import rank                      # 4.357.0: the page named comes before one that only mentions it
-        for kind, title, sub, act in sorted(self.entries, key=lambda e: rank(e[1], text)):
+        from .gotopages import old_name, rank            # 4.357.0: the page named comes before one that only mentions it
+        now, opens = old_name(text)                      # 4.363.0: an old name finds the page that does its job now, first
+        for kind, title, sub, act in sorted(self.entries, key=lambda e: -1 if e[3] == ("page", now) else rank(e[1], text)):
             hay = f"{kind} {title} {sub}".casefold()
+            if act == ("page", now):
+                act, hay = ("page", opens), text.casefold()
             if all(w in hay for w in q):
                 it = QListWidgetItem(f"{kind:<9}{title}    {sub}"); it.setData(Qt.UserRole, act); it.setToolTip(sub)
                 self.list.addItem(it)

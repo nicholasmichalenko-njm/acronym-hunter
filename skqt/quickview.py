@@ -112,7 +112,7 @@ def land(host, docs, total, copies, doc_id="", markups=False, vols=0):
         h.go("finalcheck")
         return "finalcheck"
     if copies and not total and markups:                 # 4.107.0: Reviewer markups' own Word files: its page, not Redlining
-        h.go("markups")
+        h.go("markups"); h.markups_page.show_files(True)      # 4.359.0: the Word files are behind the comments
         return "markups"
     if copies and not total:
         h.go("redline")

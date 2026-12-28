@@ -104,9 +104,10 @@ def for_section(rec, label):
 
 
 # ------------------------------------------------------------------ the drafts
-def draft_sections(path, labels):
+def draft_sections(path, labels, sep=" "):
     """{section label or "": text} from a .docx draft: each Heading paragraph that matches a section of the structure
-    starts that section (by its number, or its title); text before any matching heading goes under ""."""
+    starts that section (by its number, or its title); text before any matching heading goes under "". sep: what
+    stands between paragraphs."""
     import setupdoc as SD
     paras = SD.docx_paragraphs(path)
     keys = []
@@ -127,7 +128,7 @@ def draft_sections(path, labels):
                 out.setdefault(cur, [])
                 continue
         out.setdefault(cur, []).append(t)
-    return {k: " ".join(v) for k, v in out.items()}
+    return {k: sep.join(v) for k, v in out.items()}
 
 
 def _count(words, text):

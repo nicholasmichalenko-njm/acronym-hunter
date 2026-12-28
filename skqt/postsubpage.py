@@ -223,7 +223,8 @@ class PostSubPage(QWidget):
             except ValueError:
                 self.host.status("Write the time as 2026-12-15 14:05.")
                 return None
-        got = PS.mark_submitted(self.rec(), when)
+        import docversions as DV                                 # 4.361.0 (G8): which drafts went in
+        got = PS.mark_submitted(self.rec(), when, drafts=PS.newest_drafts(DV.Library(self.host.ws.p("documents")).load()))
         diag.activity("qt_postsub_submitted")
         self.refresh()
         self.host.toast("Marked submitted")

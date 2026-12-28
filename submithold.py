@@ -18,6 +18,12 @@ LINE_RULES = {
     ("Page limits", "Pages ticked out found"): ("S-left_out",),
     ("Format rules", "Against the standards"): ("R9", "L-body_font", "L-body_size"),
     ("Format rules", "Page size"): ("S-page_size",),
+    ("PDF against Word", "The same words, in order"): ("S-pdf_word",),               # 4.361.0 (PW-1)
+    ("PDF against Word", "The same pages, in order"): ("S-pdf_word",),
+    ("PDF against Word", "Comments left in the PDF"): ("S-pdf_comments",),
+    ("PDF against Word", "Blank pages"): ("S-pdf_marks",),
+    ("PDF against Word", "Bookmarks"): ("S-pdf_marks",),
+    ("PDF against Word", "Contents page numbers"): ("S-pdf_marks",),
     ("Leftovers", "Setup text, hidden text, comments, tracked changes, placeholders"): ("placeholders", "file_left"),
     ("Leftovers", "File properties"): ("S-meta",),
     ("Markings", "Proprietary legend on the cover"): ("R3",),

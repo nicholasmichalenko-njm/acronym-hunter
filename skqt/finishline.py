@@ -23,7 +23,7 @@ from .titlecase import keep
 
 JOB_OF = {"library": "documents", "assign": "shred", "matrix": "matrix", "outline": "setup", "setups": "setup",
           "acronyms": "acronyms", "acrlist": "acronyms", "draftacr": "acronyms", "techedit": "techedit", "audit": "formatting",
-          "graphicsreview": "graphics", "redline": "redline", "rcheck": "redline", "exceptions": "redline",
+          "graphicsreview": "graphics", "redline": "redline", "rcheck": "redline",
           "deliverables": "submit", "finalcheck": "submit"}
 TONE = {DL.COMPLETE: "ok", DL.IN_PROGRESS: "warn", DL.LOOK_AGAIN: "accent", DL.WAITING: "muted", DL.NOT_STARTED: "muted"}
 TITLE, SAYS = "Complete means", "Ticks itself as you work. A new draft unticks only what it changed."

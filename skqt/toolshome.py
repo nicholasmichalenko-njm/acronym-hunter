@@ -59,7 +59,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "sort": ("Themes", "Cross-cutting themes on requirements, for filtering and assignments", "page"),
          # 4.60.0 (Nicholas 2026-11-23 11:39: "I want it on the page for quick tools"): a tool on a file, no effort needed
          "redline": ("Make a Word file from a PDF", "A Word file of a PDF or a picture, to mark up and return. No effort needed", "file"),
-         "markups": ("Reviewer markups", "A reviewer's commented PDF, into your Word file as tracked changes and comments", "page")}   # 4.61.0
+         "markups": ("Reviewer Markups", "Every reviewer's comments on a draft in one list, with a decision on each", "page")}   # 4.61.0
 FILE_USE = {"redline": "redline", "qa": "subcheck"}            # a "file" tool: choose files, then this use
 ROLE_PINS = {"Production": ["acrfinder", "firstuse", "techedit", "templates", "checks", "refs"],
              "Proposal Manager": ["home", "assign", "reviews", "mywork", "acrfinder", "qa"],

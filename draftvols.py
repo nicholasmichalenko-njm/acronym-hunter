@@ -47,6 +47,11 @@ def set_folder(ws, volume, folder):
     return f
 
 
+def _working(name):
+    """4.358.0 (ID-1): the Word copy of a draft with its lost edits put back is not a draft yet."""
+    return __import__("editednext").is_working(name)
+
+
 def newest(folder):
     """The newest .docx in the folder (by when it was saved), or None."""
     if not folder or not os.path.isdir(folder):
@@ -54,7 +59,7 @@ def newest(folder):
     best = None
     for n in os.listdir(folder):
         p = os.path.join(folder, n)
-        if n.lower().endswith(".docx") and not n.startswith("~$") and os.path.isfile(p):
+        if n.lower().endswith(".docx") and not n.startswith("~$") and os.path.isfile(p) and not _working(n):
             t = os.path.getmtime(p)
             if best is None or t > best[0]:
                 best = (t, p)
@@ -71,7 +76,7 @@ def every(folder):
     """4.144.3: every .docx in the folder, newest first (Word's ~$ lock files left out)."""
     if not folder or not os.path.isdir(folder):
         return []
-    got = [os.path.join(folder, n) for n in os.listdir(folder) if n.lower().endswith(".docx") and not n.startswith("~$")]
+    got = [os.path.join(folder, n) for n in os.listdir(folder) if n.lower().endswith(".docx") and not n.startswith("~$") and not _working(n)]
     return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
 
 
