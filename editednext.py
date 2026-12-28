@@ -29,7 +29,7 @@ def is_copy(path):
 
 def _made(name):
     got = COPY.search(name)
-    return (name[:got.start(1) - 2], int(got[1])) if got and got[1] else (os.path.splitext(name)[0], 1)
+    return (name[:got.start(1) - 2], int(got[1])) if got and got[1] else (os.path.splitext(name)[0], 0)
 
 
 def copies(path):
@@ -39,7 +39,7 @@ def copies(path):
         return []
     return [os.path.join(folder, n) for n in sorted(os.listdir(folder), key=_made)
             if n.lower().startswith(stem.lower()) and COPY.fullmatch(n[len(stem):])
-            and n.lower().endswith(".docx") == (ext.lower() == ".docx")]           # a deck beside a Word file of the same name
+            and n.lower().endswith(".pptx") == (ext.lower() in (".pptx", ".pptm"))]     # a deck beside a Word file of the same name
 
 
 def loose(ws, path):

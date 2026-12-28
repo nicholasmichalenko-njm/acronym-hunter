@@ -68,7 +68,13 @@ for c in made:
 check("the copy PowerPoint makes is known as the deck's copy, the last one made offered", all(map(EN.is_copy, made)) and EN.copies(path) == made, EN.copies(path))
 check("... and a Word file's needs its time, as before", not EN.is_copy("Kestrel Review - edited 2026-12-28.docx") and EN.is_copy("Kestrel Review - edited 2026-12-28 1012.docx"))
 doc = os.path.join(tmp, "in", "Kestrel Review.docx"); open(doc, "wb").close()
-check("... not as a Word file's of the same name", EN.copies(doc) == [])
+check("... not as a Word file's of the same name, or a workbook's", EN.copies(doc) == [] and EN.copies(doc[:-5] + ".xlsx") == [])
+one = os.path.join(tmp, "in", "Kestrel Review - edited 2026-12-28 (1).pptx"); deckfix.make(one)
+real = os.listdir
+for flip in (False, True):                                            # whatever order the folder lists them in
+    os.listdir = lambda p, r=flip: sorted(real(p), reverse=r)
+    check("a copy with (1) comes after the one with no number", EN.copies(path)[:2] == [made[0], one], EN.copies(path))
+os.listdir = real
 
 w.close()
 print(f"QT DECK REVIEW {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
