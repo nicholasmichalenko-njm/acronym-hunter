@@ -31,6 +31,8 @@ def check(name, ok, info=""):
 # ---------------------------------------------------------------- the rules, no window
 check("seven roles ship, the five kept and two added", RA.PROFILES == ("Proposal Manager", "Production", "Author", "Reviewer",
       "Capture", "Graphic designer", "Admin"))
+check("4.363.0: a page that folded into another opens for the same roles as that one", RA.FOLDED and all(RA.allowed(r, k) == RA.allowed(r, to) for k, to in RA.FOLDED.items() for r in RA.PROFILES)
+      and not RA.allowed("Author", "qpstd"))
 check("Admin opens every page, even ones no other role has", all(RA.allowed("Admin", k) for k in RA.MENU))
 check("... and is named only for a tool no other role has (4.363.0)", "Admin" not in RA.roles_for("checks") and RA.roles_for("training") == ["Admin"])
 check("a Graphic designer opens Documents, Drafts and Graphics Review, not Shred, Acronyms, Redlining or the standards",

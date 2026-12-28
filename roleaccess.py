@@ -100,7 +100,8 @@ TOOLS[PM] = set(MENU) - {"training"}                                   # 4.283.0
 
 def allowed(profile, step):
     """Whether a profile opens a page. Pages that are not in the menu (inside other pages) are always open, and so is
-    every page for Admin and for a profile no one knows."""
+    every page for Admin and for a profile no one knows. A page that folded into another is open where that one is."""
+    step = FOLDED.get(step, step)
     if profile in EVERY_TOOL or step in ALWAYS or step not in MENU:
         return True
     tools = tools_of(profile)
