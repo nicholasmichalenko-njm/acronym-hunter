@@ -111,6 +111,12 @@ def take(host, doc_id):
     return NV.extract(host, doc_id)
 
 
+def _none_yet(page):
+    """Nothing extracted: no matrix, or one with only the sections typed on Setup (4.367.0, D83: it counted as extracted, so
+    the list stood on a document nobody had picked, and picking it did nothing)."""
+    return page.R is None or not page.R.files()
+
+
 def fill(page):
     """Add the documents to extract to Shred's document list (signals blocked by the caller). Returns {label: doc id}."""
     try:
@@ -130,7 +136,7 @@ def fill(page):
     for lab, did, _p in ents:
         page.files.addItem(lab)
         page.extract_entries[lab] = did
-    if page.R is None:                          # nothing extracted: the list asks for a pick, the page says how
+    if _none_yet(page):                         # nothing extracted: the list asks for a pick, the page says how
         page.files.setCurrentIndex(-1)
         real = [e for e in ents if e[1] != ADD]
         page.files.setPlaceholderText("Pick a document to shred" if real else "No documents on Shred yet")
@@ -152,7 +158,7 @@ def extract(page, doc_id, out=None):
         return None
     if doc_id == ADD:                                     # 4.235.0 (NR2, call c)
         from . import toolpick as TP
-        page.files.blockSignals(True); page.files.setCurrentIndex(-1 if page.R is None else 0); page.files.blockSignals(False)
+        page.files.blockSignals(True); page.files.setCurrentIndex(-1 if _none_yet(page) else 0); page.files.blockSignals(False)
         return TP.choose(page, "shred")
     import toollists as TL
     if any(did == doc_id for _l, did in suggested(h)):    # suggested: on Shred's list once picked, then extracted
@@ -236,6 +242,8 @@ def open_after(page, f):
     page.load_files_keep()
     if page.R is not None and f in page.R.files():
         page.files.setCurrentText(f)
+        if page.file != f:                      # 4.367.0 (D83): the list stood on it already, so no change opened it
+            page.open_file(f)
     return f
 
 

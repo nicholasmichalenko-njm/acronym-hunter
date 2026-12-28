@@ -188,9 +188,10 @@ class _Reader:
         if not got or got[2] or got[1] not in self.names:
             return
         if got[1] in self.seen:                                     # a logo on every slide is read once, and its slides kept
-            on = self.seen[got[1]]["slides"]
-            if self.slide["n"] not in on:
-                on.append(self.slide["n"])
+            had = self.seen[got[1]]
+            if self.slide["n"] not in had["slides"]:
+                had["slides"].append(self.slide["n"])
+            had["hidden"] = had["hidden"] and self.slide["hidden"]
             return
         ext = posixpath.splitext(got[1])[1].lower()
         if ext not in self.A.IMAGE_EXTS | self.A.VECTOR_EXTS or self.z.getinfo(got[1]).file_size > self.A.MAX_EMBEDDED_IMAGE_BYTES:

@@ -72,6 +72,11 @@ check("a word in a picture names its slide and shape", [(f["rule"], f["slide"], 
       [("fig_spelling", 4, at["picture"][1], "picture", "Slides 4 and 5: Growth by Site")] if fig else False, fig)
 check("a picture on many slides names the first ones and how many more", TK.on_slides([2, 3, 9, 10, 11]) == "Slides 2, 3, 9 and 2 more" and
       TK.on_slides([2, 3, 9]) == "Slides 2, 3 and 9" and TK.on_slides([7]) == "Slide 7")
+rd = object.__new__(TK._Reader); rd.seen = {"p": {"slides": [4], "hidden": True}}; rd.names = {"p"}; rd.slide = {"n": 6, "id": 9, "hidden": False}
+rd.picture(__import__("xml.etree.ElementTree", fromlist=["x"]).fromstring(
+    '<p:pic xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><a:blip r:embed="r1"/></p:pic>'), {"r1": ("image", "p", False)})
+check("a picture on a hidden slide and one that shows is not hidden", rd.seen["p"] == {"slides": [4, 6], "hidden": False}, rd.seen)
 one = dict(deck["pictures"][0], slides=[4, 6], hidden=True)
 check("... and is not called hidden when a slide that shows has it", "hidden" not in TK.section({"slides": [{"n": 4, "title": "", "hidden": True}, {"n": 6, "title": "", "hidden": False}]}, one))
 
