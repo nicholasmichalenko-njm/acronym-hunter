@@ -376,7 +376,7 @@ def _again(fn, *a):
 
 def add(tab, items, folder=None):
     """items: [{term, forms?, meaning?, note?, added_from?}] onto a tab, each once (a term already on it is left).
-    Returns how many were added. PermissionError while the workbook is open in Excel."""
+    Returns how many were added; each item that was gets "new": True. PermissionError while the workbook is open in Excel."""
     return _again(_add, tab, items, folder)
 
 
@@ -384,13 +384,14 @@ def _add(tab, items, folder=None, was=None):
     if was is not None:
         _forget(path(folder, tab))
     have = list(_read_file(path(folder, tab), (ORDINARY,))[ORDINARY] if _ordinary(tab, folder) else read(folder)[tab])
-    new = []
+    new, its = [], []
     for it in items:
         term = " ".join(str(it.get("term") or "").split())
         same = (lambda r: _cell(r.get("meaning")).casefold() == _cell(it.get("meaning")).casefold()) if tab == ONLY \
             else (lambda r: True)                    # OM1: one term may be left out as several meanings, a row each
         if not term or any(_matches(tab, r, term) and same(r) for r in have + new):
             continue
+        its.append(it)
         new.append({"term": term, "forms": [f for f in it.get("forms") or [] if f and f != term],
                     "meaning": it.get("meaning") or "", "note": it.get("note") or "", "added_from": it.get("added_from") or "",
                     "added": it.get("added") or datetime.date.today().isoformat()})
@@ -407,6 +408,8 @@ def _add(tab, items, folder=None, was=None):
         for c in _cols(folder):
             ws.cell(row=n, column=hd[c.casefold()] + 1, value=vals[c])
     _save(wb, p, was)
+    for it in its:
+        it["new"] = True
     return len(new)
 
 

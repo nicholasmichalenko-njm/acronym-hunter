@@ -268,20 +268,17 @@ def leave_out(page):
     every, here_, keep = g.plan()
     if s is None or not (every or here_ or keep):
         return None
-    mine = []                                               # the rows this press adds: one another PC added first is not ours to undo
+    items = [{"term": t, "added_from": getattr(s.effort, "name", "") or ""} for t in every]
+    was, off, to = AG.before(s, here_), set(g.off), dict(g.to)
     if every:
         try:
-            had = XL.word_keys()
-            mine = [t for t in every if t.upper() not in had]
-            XL.add(XL.TERMINOLOGY, [{"term": t, "added_from": getattr(s.effort, "name", "") or ""} for t in every])
+            XL.add(XL.TERMINOLOGY, items)
         except PermissionError:
             return MV._say(op, XL.ORDINARY_LOCKED)
         except OSError:
             diag.swallowed()
             return MV._say(op, FAILED)
-        __import__("acrskip").reapply(s)
-    was = AG.before(s, here_)
-    off, to = set(g.off), dict(g.to)
+    mine = [it["term"] for it in items if it.get("new")]    # the rows this press added: one another PC added is not ours to undo
 
     def back():
         if mine:
@@ -297,12 +294,19 @@ def leave_out(page):
         return len(every) + len(here_) + len(keep)
 
     try:
+        if every:
+            __import__("acrskip").reapply(s)
         if here_:
             _not_term(s, here_)
         AO.keep(s, keep)
     except Exception:                                       # the shared list is written already: it goes back too
         diag.swallowed()
-        return MV._say(op, FAILED if back() != KEPT else XL.ORDINARY_LOCKED)
+        try:
+            if back() == KEPT:
+                return None                                 # back() said why
+        except Exception:                                   # the list went back first; what failed above failed here again
+            diag.swallowed()
+        return MV._say(op, FAILED)
     diag.activity("acronym_ordinary_left_out", n=len(every) + len(here_))
     op.sel = []                                             # the find selected has nothing to do with this press
     return op.decided("", undo=back, move=False, line=said(len(every), len(here_), len(keep)))
