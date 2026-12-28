@@ -245,6 +245,25 @@ g.b_out.click(); drain()
 AO.keep = real_keep
 check("a later step fails: it says so, and the shared list is as it was", "SHIELD" not in XL.word_keys() and state("SHIELD") == "decide" and UI.FAILED in op.said, (XL.word_keys(), op.said))
 
+# reading the list again fails after the write: the same
+import acrskip
+real_again, acrskip.reapply = acrskip.reapply, shut
+try:
+    g.b_out.click(); drain()
+except PermissionError:
+    pass
+acrskip.reapply = real_again
+check("reading the shared list again fails: it says so, and the list is as it was", "SHIELD" not in XL.word_keys() and UI.FAILED in op.said, (XL.word_keys(), op.said))
+
+# another PC adds the same word between the look and the write, then a step fails: its word stays
+def first(tab, items, folder=None):
+    real(tab, [{"term": "SHIELD", "added_from": "another PC"}], folder)
+    return real(tab, items, folder)
+XL.add, AO.keep = first, shut
+g.b_out.click(); drain()
+XL.add, AO.keep = real, real_keep
+check("a word another PC added at the same moment stays on the list", "SHIELD" in XL.word_keys(), XL.word_keys())
+
 # the Acronym Finder has no group
 from skqt.acrtool import open_tool
 f = open_tool(cfg); drain()
