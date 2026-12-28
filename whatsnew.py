@@ -43,19 +43,15 @@ WHATS_NEW = {
                 "A damaged PDF in Reviewer Markups or Redlining is named, with the reason. It is no longer added to Documents, and Stationkeeper stays open.",
                 "The copy Strip Setup makes no longer carries the author, the title, the company or the name of the last person who saved it.",
                 "With Stationkeeper Macros 1.70.0: the font checks in Word, PowerPoint and Excel use your Fonts allowed list, and Metadata Clean Copy never replaces an earlier clean copy."],
-    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). "
-                "The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
-                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. "
-                "Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
+    "4.354.0": ["Redlining is done in Stationkeeper now, for Word, PDF and Excel. Open a document in Redlining, select words and press Strike, Replace, Insert After or Comment (or 1 to 4). The page shows each redline at once, and the list beside it is in page order, with Edit and Take It Off on each row.",
+                "Export to Word makes the copy to send: red text and strikethrough, with no names, comments or tracked changes. A second choice makes real tracked changes, for your team to review. Excel gets red text and strikethrough. Every copy is checked against the page, and any formula that now shows an error is listed.",
                 "The copy to send becomes the file of its Redline We Return on Deliverables by itself, and Submission Check says when it is out of date or still holds something that must not go out.",
                 "When a redlined copy comes back, More > Bring In a Returned Copy... asks if it is an update or a replacement. Every version is kept, and any two can be compared: new, changed, no longer there, unchanged.",
                 "Every redline is a row of the effort's new workbook, Effort Redlines."],
-    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, "
-                "a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
+    "4.353.3": ["Work that cannot be saved is no longer lost without a word. When the disk is full, the effort's folder cannot be written in, or it was moved or renamed while the effort is open, a line under the header says what is not saved and why. It is saved by itself as soon as it can be, and closing Stationkeeper or opening another effort asks first.",
                 "An effort's folder moved while it is open is no longer made again, empty, at its old place.",
                 "Changing the colors, or light and dark, takes about a quarter of the time it did when many pages are open."],
-    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in "
-                "at the next check.",
+    "4.353.2": ["Stationkeeper no longer closes by itself, or loses the type and folder you picked, when a file lands in the effort's folder while you are adding documents. The file waits, and comes in at the next check.",
                 "Reviewer markups keeps every reviewer's Word file. A second reviewer's PDF put into the same draft on the same day gets a file of its own, with (2) in its name. A Word file you "
                 "have worked on is never written over, here or on Redlining.",
                 "Shred suggests a type for the pieces of every document, not only the first one you open.",
