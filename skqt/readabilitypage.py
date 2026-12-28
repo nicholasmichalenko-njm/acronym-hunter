@@ -8,6 +8,7 @@ import os
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import diag
+import docchoice as DC
 import techedit as T
 from . import design as D, docpicker
 from counted import s as _pl
@@ -42,7 +43,7 @@ class ReadabilityPage(QWidget):
             self.stats = []; self.t.setRowCount(0); self.sum.setText("")
         if te is not None:
             docpicker._mine(te)
-        self.extra_files = list(getattr(te, "extra_files", [])) if te is not None else []
+        self.extra_files = [p for p in getattr(te, "extra_files", []) if DC.reads("readability", p)] if te is not None else []
         got = docpicker.fill(self, "readability")
         some = bool(got or self.extra_files)
         self.b_read.setEnabled(some)

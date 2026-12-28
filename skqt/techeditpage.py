@@ -16,7 +16,7 @@ Right word. Words the reader was not sure of sit in the Check by eye group. The 
 GS2 (4.266.0): right-click a figure's word, Send to Graphics Review...: the words marked Misspelled, boxed on their
 pictures, in a Review Pack (grsend).
 BD-A (4.298.0, open items 235 and 238): every answer is saved with the effort as it is given, by its words, and the draft's
-counts with it (techkeep.py, workrecord.py)."""
+counts with it (techkeep.py, workrecord.py). 4.367.0 (LD-2): a PowerPoint deck is read too, by slide (deckreview.py)."""
 import html
 import os
 
@@ -30,7 +30,7 @@ import techedit as T
 import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
-from . import design as D, docpicker, editedoffer
+from . import deckreview as DK, design as D, docpicker, editedoffer
 from .adaptive import FlowLayout
 from .techkeep import Keeps
 from counted import s as _pl
@@ -46,6 +46,7 @@ class TechEditPage(QWidget, Keeps):
         self.host = host
         self.extra_files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
         self.read_level = "full"
+        self.deck = None                                      # 4.367.0: the deck as read, when the draft is one
         self._keep_init()
         self.cmp, self.was, self.folded = None, None, {XC.FIXED: True, XC.OK: True}   # 4.254.0 (XR4)
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
@@ -69,9 +70,7 @@ class TechEditPage(QWidget, Keeps):
             self.level.addItem(t, k)
         top.addWidget(self.level)
         self.b_run = D.button("Review", "primary", lambda: self.run())
-        self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
-                               "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
-                               "Apply Cross-reference Fixes")
+        self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), DK.COPY_TIP)
         top.addWidget(self.b_copy); top.addRight(self.b_run)               # 4.309.0: last on the right
         v.addWidget(editedoffer.line(self))                                 # 4.312.0 (G7): the edited copy, the next draft
         self.draft.currentIndexChanged.connect(lambda _i: editedoffer.show(self))
@@ -171,7 +170,7 @@ class TechEditPage(QWidget, Keeps):
     def add_files(self, paths=None, run=False):
         """Files brought from outside Documents (Quick tools): listed on this page for this effort only."""
         docpicker._mine(self)
-        paths = [p for p in (paths or []) if p.lower().endswith(".docx") and os.path.isfile(p)]
+        paths = [p for p in (paths or []) if DK.reads(p) and os.path.isfile(p)]
         self.extra_files += [p for p in paths if p not in self.extra_files]
         self.refresh()
         rp = getattr(self.host, "readability_page", None)
@@ -190,13 +189,11 @@ class TechEditPage(QWidget, Keeps):
             return []
         level = level or self.level.currentData()
         try:
-            src = T.read(path)
-            sheet = TS.for_review(self.host.config_dir, self.host.ws)
             refs = self.refs()
+            found, paras, sheet = DK.text(self, path, level, refs)     # RU1; 4.298.0: skips are matched here
             old = set(sheet.get("skips") or [])
-            found = T.review(src, level, dict(sheet, skips=[]), refs, path=path)   # RU1; 4.298.0: skips are matched here
             self.status, self.before, self.gone_sigs, self.why_back = {}, {}, [], {}
-            self.found, back = self.settle(path, found, src[0])
+            self.found, back = self.settle(path, found, paras)
             if T.rule_on(FSP.RULE, level, sheet):           # GS1 (4.265.0): the draft's figures, with its text
                 self.found += self.figure_findings(path, sheet, refs)
             from . import filewarn
@@ -267,12 +264,12 @@ class TechEditPage(QWidget, Keeps):
         known, sure = FSP.known_words(refs, sheet), FSP.sure_level(sheet.get("values"))
         try:                                                # reading and checking pictures off the window's thread
             finds = offthread.run(self.host, "Reading the figures", os.path.basename(path),
-                                  lambda: FSP.check(FSP.figures(path) if figs is None else figs, known, sure))
+                                  lambda: FSP.check(DK.figures(self, path) if figs is None else figs, known, sure))
         except Exception as e:  # noqa: BLE001  the text's findings stand on their own
             diag.swallowed()
             self.host.status(f"The figures could not be read ({type(e).__name__}); the text was reviewed.")
             return []
-        out, _refs = self.settle(path, [dict(f, of_file=path) for f in FSP.findings(finds)], count=figs is None)
+        out, _refs = self.settle(path, [dict(f, of_file=path) for f in (DK.figure_findings(self, finds) if figs is None else FSP.findings(finds))], count=figs is None)
         return sorted(out, key=lambda f: not f["sure"])
 
     def show_figure_findings(self, findings, name=""):
@@ -316,7 +313,7 @@ class TechEditPage(QWidget, Keeps):
             self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
                              + (f" · {n_ref} cross-reference{_pl(n_ref)}" if n_ref else "") + self.kept_words()
                              if self.found or (self.cur and self.cur == self.draft.currentData()) else self.where_words())
-        self.b_copy.setEnabled(acc > 0)
+        DK.copy_button(self, acc)
         from .onebutton import only
         only(self.b_acc if self.found else self.b_run, self.b_run, self.b_acc)     # 4.309.0: Review until it has run, then Accept
         self.next_open(*was, group=group)
@@ -557,7 +554,7 @@ class TechEditPage(QWidget, Keeps):
             return None
         diag.activity("figspell_sent_to_review", n=got["marks"])
         self.host.toast(f"{os.path.basename(path)}: {got['marks']} word{_pl(got['marks'])} boxed on {got['pictures']} picture{_pl(got['pictures'])}"
-                        + (f"; {got['left_out']} in charts or SmartArt are in the edited copy's comments only" if got["left_out"] else "")
+                        + DK.left_words(self.cur, got["left_out"])
                         + ". The designer opens it in Graphics Review: File > Open a Review Pack.")
         return got
 
@@ -651,6 +648,8 @@ class TechEditPage(QWidget, Keeps):
 
     def make_copy(self, out=None):
         import techeditdocx as TD
+        if DK.no_copy(self):
+            return None
         acc = [f for f in self.found if self.status.get(f["key"]) == "Accepted"
                and not (f["rule"] == FSP.RULE and f.get("para", -1) < 0)]   # GS1: a graphic file's word has no place here
         if not acc or not self.cur:

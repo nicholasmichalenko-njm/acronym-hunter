@@ -8,7 +8,7 @@ the central place for standards and guardrails, RC-A to RC-C, open item 215, his
   follows the view, the search and the filters (rulefacets).
 - Above the list: one search box and one Filter button (From, Applies, Affects, Required), the filters in use as
   removable chips, Clear all and "N of M rules" (skqt/rulesfilter.py).
-- The list: Rule, Value, From, Applies, Required (a check box, ticked on the Global Standards by a PC that keeps them). A value the page-limited preset tightens is written under its rule; a rule
+- The list: Rule, Value, Slides (4.367.0: a check box, whether a writing rule is read on PowerPoint slides too), From, Applies, Required (a check box, ticked on the Global Standards by a PC that keeps them). A value the page-limited preset tightens is written under its rule; a rule
   that does not apply to the effort reads Not in force (skqt/rulecells.py draws the rows).
 - The side panel: the rule, its value changed by its choice buttons (an effort's change is confirmed and marked Set for
   effort, RF1), the page-limited value (Global Standards), when it applies, whether it is Required (ticked in the list on the
@@ -26,12 +26,14 @@ import diag
 import rulefacets as F
 import ruleguard as RG
 import ruleset as RS
+import slideset as SL
 from . import design as D
-from .rulecells import COL_APPLIES, COL_MUST, EDITABLE, GROUP, SUB, SUB_TONE, TONE, RuleCells
+from .rulecells import COL_APPLIES, COL_FROM, COL_MUST, COL_SLIDES, EDITABLE, GROUP, SUB, SUB_TONE, TONE, RuleCells
 from .rulesfilter import FilterBar, FilterPanel, SectionNav
 
 LOCK = "Followed"
-COLS = ["Rule", "Value", "From", "Applies", "Required"]   # his words 2026-12-20 20:36 MT: "Must column should be Required"
+SLIDES_OFF = "The rule is off, so slides are not read for it either."
+COLS = ["Rule", "Value", "Slides", "From", "Applies", "Required"]   # his words 2026-12-20 20:36 MT: "Must column should be Required"
 
 
 def value_cell(r):
@@ -51,6 +53,19 @@ def value_cell(r):
 
 from subreq import NOT_CONFIRMED                            # 4.303.0 (SF-1; his card of 2026-12-22, "Show it, but hold nothing")
 READ_TIP = "Nobody has confirmed what the app read. Until then it is shown here and holds nothing: not Submit, the template or the macros."
+
+
+def yes_no(on):
+    return "Yes" if on else "No"
+
+
+def standard_said(r):
+    """The standard an effort's rule departs from: its value, its Slides (4.367.0), or both."""
+    slides = f"Slides {yes_no(r.get('std_slides'))}"
+    if not r.get("slides_set"):
+        return RS.standard_text(r)
+    same = r.get("value") == r.get("std_value", r.get("value")) and r.get("on") == r.get("std_on", r.get("on")) and r.get("source") != "Customer"
+    return slides if same else f"{RS.standard_text(r)}, {slides}"
 
 
 def pl_line(r, effort_name):
@@ -108,7 +123,7 @@ class RulesView(QWidget):
         self.t.setItemDelegate(RuleCells(self.t))
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
         h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        for c, w in ((1, 150), (2, 100), (3, 120), (4, 76)):
+        for c, w in ((1, 150), (COL_SLIDES, 58), (COL_FROM, 100), (COL_APPLIES, 120), (COL_MUST, 76)):
             h.setSectionResizeMode(c, QHeaderView.Interactive); self.t.setColumnWidth(c, w)
         h.sectionResized.connect(lambda *_a: self.t.resizeRowsToContents())
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
@@ -269,9 +284,10 @@ class RulesView(QWidget):
                 vc.setToolTip(READ_TIP)
             elif r.get("set"):                                   # RF1: the mark, and the standard it departs from
                 vc.setData(TONE, "warn"); vc.setData(SUB, f"Set for {eff}"); vc.setData(SUB_TONE, "warn")
-                vc.setToolTip(f"Set for this effort. The standard: {RS.standard_text(r)}.")
+                vc.setToolTip(f"Set for this effort. The standard: {standard_said(r)}.")
             self.t.setItem(i, 1, vc)
-            self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or RS.OURS))
+            self.t.setItem(i, COL_SLIDES, self._slides_cell(r))
+            self.t.setItem(i, COL_FROM, QTableWidgetItem(r.get("shown") or RS.OURS))
             tag = F.applies_tag(r)
             ap = QTableWidgetItem("" if tag == RG.ALWAYS else tag)
             ap.setData(TONE, "faint" if not r.get("in_force", True) else "head")
@@ -293,6 +309,19 @@ class RulesView(QWidget):
         else:
             self.current = None
             self.show_rule(None)
+
+    def _slides_cell(self, r):
+        """4.367.0 (his card 2026-12-28 08:23 MT): whether a writing rule is read on a PowerPoint slide too."""
+        c = QTableWidgetItem("")
+        if r.get("slides") is None:
+            if r["tab"] == RS.WRITING:
+                c.setToolTip("Does not apply to a PowerPoint deck.")
+            return c
+        c.setData(Qt.UserRole, bool(r["on"] and r["slides"]))
+        c.setData(EDITABLE, bool(r["on"]))
+        c.setToolTip(SLIDES_OFF if not r["on"] else "Copy Review reads this rule on PowerPoint slides." if r["slides"] else
+                     "Not read on PowerPoint slides. It still holds in documents.")
+        return c
 
     # ------------------------------------------------------------ narrowing
     def _view_picked(self, i):
@@ -441,9 +470,9 @@ class RulesView(QWidget):
                                 f"Read from {html.escape(r.get('read_from') or 'elsewhere')}. Change it there.")
             self.p_read.setVisible(True)
         if r.get("set") and eff:
-            self.p_set.setText(f"Set for {name}. The standard is {RS.standard_text(r)}.")
+            self.p_set.setText(f"Set for {name}. The standard is {standard_said(r)}.")
             self.p_set.setVisible(True)
-            self.b_reset.setVisible(r["kind"] != RS.FIXED)
+            self.b_reset.setVisible(r["kind"] != RS.FIXED or bool(r.get("slides_set")))
         if eff and r["kind"] == RS.FIXED and r["tab"] == RS.WRITING:
             self.b_except.setText("Follow the rule again" if r["source"] == "Customer" else "Set aside as the customer asks...")
             self.b_except.setVisible(True)
@@ -506,6 +535,8 @@ class RulesView(QWidget):
         rows = [("From", shown + (f": {guide}" if guide else "") + ("" if shown != RS.OURS or r["tab"] != RS.WRITING else
                  ": no guide holds it" + ("; it starts Off" if r["id"] in RS.START_OFF else ""))), ("Applies", when),
                 ("Required", RG.STRENGTH_TEXT.get(r.get("strength"), "")),
+                ("Slides", "" if r.get("slides") is None else SLIDES_OFF if not r["on"] else
+                 "Read on PowerPoint slides too." if r["slides"] else "Not read on PowerPoint slides."),
                 ("Affects", ", ".join(r.get("affects") or ()) or "Nothing checks it yet"), ("Kept by", r.get("kept") or "")]
         parts = [f"<p><b>{e(k)}</b><br>{e(v)}</p>" for k, v in rows if v]
         if r.get("example"):
@@ -546,11 +577,11 @@ class RulesView(QWidget):
         except Exception:  # noqa: BLE001
             pass
 
-    def confirm_set(self, r, new):
+    def confirm_set(self, r, new, standard=None):
         """RF1 (his words of 2026-12-20 16:34 MT: "If the value is changed for the effort, the app needs to cnfirm
         this"): a value that departs from the standard for this effort is asked first. True to go ahead."""
         name = self.host.effort_name or "this effort"
-        msg = (f"{r['text']}\n\nStandard ({r.get('shown') or RS.OURS}): {RS.standard_text(r)}\nFor {name}: {new}\n\n"
+        msg = (f"{r['text']}\n\nStandard ({r.get('shown') or RS.OURS}): {standard or RS.standard_text(r)}\nFor {name}: {new}\n\n"
                f"Other efforts keep the standard. The rule shows Set for {name} until you put it back, and the Word "
                "macros name it on every run.")
         b = QMessageBox.question(self, f"Set this for {name} only?", msg, QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
@@ -607,17 +638,33 @@ class RulesView(QWidget):
         return "Only a PC that can update the shared Global Standards folder changes it."
 
     def _clicked(self, row, col):
-        if col != COL_MUST:
+        if col not in (COL_MUST, COL_SLIDES):
             return None
         it = self.t.item(row, col)
         rid = self.t.item(row, 0).data(Qt.UserRole) if self.t.item(row, 0) is not None else None
         if it is None or not rid:
             return None
+        if col == COL_SLIDES and it.data(Qt.UserRole) is None:
+            return None
         if not it.data(EDITABLE):
-            self.host.status(self.why_locked())
+            self.host.status(self.why_locked() if col == COL_MUST else SLIDES_OFF)
             return None
         self.select(rid)
+        if col == COL_SLIDES:
+            return self.set_slides(not it.data(Qt.UserRole))
         return self.set_strength(RG.SHOULD if it.data(Qt.UserRole) else RG.MUST)
+
+    def set_slides(self, on):
+        """4.367.0 (LD-2): read on slides or not, for every effort or this one; an effort's own is asked first, like a value."""
+        r = self.current
+        if r is None or r.get("slides") is None:
+            return None
+        if self.scope == "effort" and on != r["std_slides"] and \
+                not self.confirm_set(r, f"Slides {yes_no(on)}", f"Slides {yes_no(r['std_slides'])}"):
+            return None
+        got = SL.set_slides(self.host.config_dir, r["id"], on, self._ws())
+        self._done("slides")
+        return got
 
     def set_strength(self, strength):
         """RC4: Required or not, for every effort; only where can_tick()."""
@@ -648,6 +695,11 @@ class RulesView(QWidget):
     def reset_value(self):
         r = self.current
         if r is None or self.scope != "effort":
+            return None
+        if r.get("slides_set"):
+            SL.set_slides(self.host.config_dir, r["id"], r["std_slides"], self._ws())
+        if r["kind"] == RS.FIXED:                                # set aside for the customer is its own button
+            self._done("reset", "Back to the standard.")
             return None
         if r["tab"] == RG.GRAPHICS:
             got = RG.set_graphics(self.host.config_dir, r["gkey"], None, self._ws()) if r["kind"] != RS.SWITCH else \

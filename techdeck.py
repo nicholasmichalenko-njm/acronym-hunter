@@ -193,7 +193,9 @@ class _Reader:
         self.seen.add(got[1])
         own, name = _id(pic)
         s = self.slide
-        self.pictures.append({"i": self.i, "label": f"{name or 'Picture'} on slide {s['n']} ({sid or own})", "part": got[1], "ext": ext, "slide": s["n"],
+        label = f"{name or 'Picture'} on slide {s['n']}"
+        n = sum(1 for f in self.pictures if f["slide"] == s["n"] and f["name"] == name) + 1
+        self.pictures.append({"i": self.i, "name": name, "label": label + (f" ({n})" if n > 1 else ""), "part": got[1], "ext": ext, "slide": s["n"],
                               "slide_id": s["id"], "hidden": s["hidden"], "shape": sid or own, "in": "picture", "at": 0})
         self.i += 1
 

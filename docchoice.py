@@ -25,7 +25,8 @@ Row = collections.namedtuple("Row", "id name path place version kinds suggested"
 WORD = (".docx",)
 OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm")
 PICTURES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".svg")
-READS = {"techedit": WORD, "readability": WORD, "audit": OFFICE, "fixcopy": OFFICE + (".dotx", ".dotm"),
+DECKS = (".pptx", ".pptm")
+READS = {"techedit": WORD + DECKS, "readability": WORD, "audit": OFFICE, "fixcopy": OFFICE + (".dotx", ".dotm"),
          "graphics": PICTURES + (".docx", ".pptx")}
 SUGGESTS = dict(TL.SUGGESTS, techedit=("draft",), readability=("draft",), audit=("draft",), fixcopy=("draft",))
 ELSEWHERE = "kept elsewhere on this PC"

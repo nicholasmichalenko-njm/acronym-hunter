@@ -24,7 +24,7 @@ OFFICE = (".docx", ".xlsx", ".pptx")
 USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("acronyms", "Find acronyms in an effort or a program", None),
         ("firstuse", "Check first use (First Use Check)", (".docx",)),
-        ("copyreview", "Copy Review (Technical Edit), in an effort", (".docx",)),
+        ("copyreview", "Copy Review (Technical Edit), in an effort", (".docx", ".pptx", ".pptm")),
         ("fulltext", "Pull out all the text (Full Text)", None),
         ("shred", f"{DR.NAMES['shred']}: {DR.WHAT['shred']}", (".pdf", ".docx", ".pptx", ".xlsx")),   # 4.54.0: the door's own route
         ("library", "Add to Documents, in an effort or a program", None),

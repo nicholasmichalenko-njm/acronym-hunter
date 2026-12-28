@@ -30,7 +30,7 @@ from skqt import design as theme
 from skqt.mainwin import MainWindow
 import ruleset as RS
 import rulefacets as F
-from skqt.rulecells import SUB
+from skqt.rulecells import COL_FROM, SUB
 
 checks = []
 
@@ -56,7 +56,7 @@ def ids():
 
 
 def froms():
-    return {v.t.item(i, 2).text() for i in range(v.t.rowCount()) if v.t.item(i, 2)}
+    return {v.t.item(i, COL_FROM).text() for i in range(v.t.rowCount()) if v.t.item(i, COL_FROM)}
 
 
 def views():
@@ -70,7 +70,7 @@ def set_count():
 
 # 4.270.0 (RC1, his card "Views, sections, search, chips"): RF1's Show menus are replaced; its From labels, confirm and
 # Set for effort mark stay. The Affects column moved to the panel and the Filter.
-check("five columns: Rule, Value, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Required"])
+check("six columns: Rule, Value, Slides, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(6)] == ["Rule", "Value", "Slides", "From", "Applies", "Required"])
 check("Filter's From offers each guide and Ours (4.271.0, his card 2026-12-20 22:37 MT)", [x for k, _n, vals in F.FACETS if k == "from" for x in vals] == list(F.FROM))
 check("Filter's Affects offers the five", [x for k, _n, vals in F.FACETS if k == "affects" for x in vals] == list(RS.AFFECTS))
 v.set_scope("standards"); v.show_tab("Technical Editing"); app.processEvents()
@@ -100,7 +100,7 @@ ANSWER[0] = QMessageBox.Yes
 v.use_value("Spaced en dash"); app.processEvents()
 i = v.row_of("dash_break")
 check("... confirmed: set for effort, From stays Chicago 6.91", RS.get(cfg, "dash_break", w.ws)["value"] == "Spaced en dash"
-      and "Set for" in (v.t.item(i, 1).data(SUB) or "") and v.t.item(i, 2).text() == "Chicago 6.91")
+      and "Set for" in (v.t.item(i, 1).data(SUB) or "") and v.t.item(i, COL_FROM).text() == "Chicago 6.91")
 check("... the Set for effort view appears with its count", set_count() == 1, views())
 n = len(ASKED)
 v.select("passive"); v.switch(not RS.get(cfg, "passive", w.ws)["on"]); app.processEvents()

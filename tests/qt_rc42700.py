@@ -86,7 +86,7 @@ v.remove_chip("strength"); app.processEvents()
 check("taking the chip off shows every rule again", len(ids()) == n_all and not v.bar.chips)
 
 # columns: Applies and Must
-check("columns Rule, Value, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Required"])
+check("columns Rule, Value, Slides, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(6)] == ["Rule", "Value", "Slides", "From", "Applies", "Required"])
 v.show_tab("Submission"); app.processEvents()
 i = v.row_of("S-pages")
 check("a page-limited rule carries its Applies tag; a Required rule its ticked box", v.t.item(i, COL_APPLIES).text() == RG.PL

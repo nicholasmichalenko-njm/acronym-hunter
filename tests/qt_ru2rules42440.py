@@ -38,7 +38,7 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel"); app.processEvents()
 import effortformat as EFM, ruleset as RS
-from skqt.rulecells import SUB
+from skqt.rulecells import COL_FROM, SUB
 
 w.go("rules"); app.processEvents()
 pg = w.rules_page; v = pg.view
@@ -57,7 +57,7 @@ check("... the panel says where the value comes from, in order, and what it reac
 v.set_scope("effort"); app.processEvents()
 v.select("long_sentence"); v.use_value("35"); app.processEvents()
 check("for this effort: 35, This effort as the source, set for effort, Back to the Global Standards offered", RS.get(cfg, "long_sentence", w.ws)["value"] == 35
-      and RS.get(cfg, "long_sentence", w.ws)["source"] == "This effort" and v.t.item(v.row_of("long_sentence"), 2).text() == RS.get(cfg, "long_sentence", w.ws)["shown"]   # From: the standard's guide (4.271.0)
+      and RS.get(cfg, "long_sentence", w.ws)["source"] == "This effort" and v.t.item(v.row_of("long_sentence"), COL_FROM).text() == RS.get(cfg, "long_sentence", w.ws)["shown"]   # From: the standard's guide (4.271.0)
       and "Set for" in (v.t.item(v.row_of("long_sentence"), 1).data(SUB) or "") and v.b_reset.isVisibleTo(v)
       and RS.get(cfg, "long_sentence")["value"] != 35)     # 4.270.0: the effort's set stays as it was
 v.reset_value(); app.processEvents()
@@ -74,7 +74,7 @@ r = v.select("L-body_size")
 check("Look: a formatting value, kept in Settings", r is not None and "Settings: body_size" in v.p_info.text() and v.value_shown() is not None)
 v.use_value("12"); app.processEvents()
 check("... changed for this effort: Effort Formatting's layer holds it", EFM.get(cfg, w.ws, "body_size")["effort"] == 12
-      and v.t.item(v.row_of("L-body_size"), 2).text() == "Ours" and RS.get(cfg, "L-body_size", w.ws)["set"])
+      and v.t.item(v.row_of("L-body_size"), COL_FROM).text() == "Ours" and RS.get(cfg, "L-body_size", w.ws)["set"])
 v.reset_value(); app.processEvents()
 check("... and back", EFM.get(cfg, w.ws, "body_size")["effort"] is None)
 

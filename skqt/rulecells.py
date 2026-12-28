@@ -1,6 +1,7 @@
 """How a row of the Rules list is drawn (RC1/RC2 of claude/stationkeeper-rules-direction.md, mockup "Rules as the central
 standards page"): the rule's sentence with its page-limited value under it in a smaller line, the value with Set for
-the effort or the customer's limit under it, the Applies tag as a small pill, and a Required check box. Group headings
+the effort or the customer's limit under it, the Applies tag as a small pill, and the Slides (4.367.0) and Required check
+boxes; a rule with no meaning on a slide has no Slides box. Group headings
 are quiet bands across the row. Drawing only; the page fills the cells."""
 from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QPainter, QPen
@@ -13,8 +14,8 @@ SUB_TONE = Qt.UserRole + 2     # its color token: muted, warn, crit
 GROUP = Qt.UserRole + 3        # True on a group heading row
 TONE = Qt.UserRole + 4         # the main text's color token: text, crit, warn, faint
 PAD_X, PAD_Y, GAP = 10, 7, 2
-COL_RULE, COL_VALUE, COL_FROM, COL_APPLIES, COL_MUST = range(5)
-EDITABLE = Qt.UserRole + 20           # the Required box can be ticked here (the Global Standards, on a PC that keeps them)
+COL_RULE, COL_VALUE, COL_SLIDES, COL_FROM, COL_APPLIES, COL_MUST = range(6)
+EDITABLE = Qt.UserRole + 20           # the box can be ticked here (Required: the Global Standards, on a PC that keeps them)
 
 
 class RuleCells(QStyledItemDelegate):
@@ -97,7 +98,7 @@ class RuleCells(QStyledItemDelegate):
                 p.drawRoundedRect(box, 4, 4)
                 p.setPen(D.color("faint" if off else "head"))
                 p.drawText(box, Qt.AlignCenter, text)
-        elif col == COL_MUST:                              # his words 2026-12-20: Required, as a check box
+        elif col == COL_MUST or (col == COL_SLIDES and index.data(Qt.UserRole) is not None):     # his words 2026-12-20: Required, as a check box
             o = QStyleOptionButton()
             size = 16
             o.rect = QRect(inner.left() + 4, inner.top() + (QFontMetrics(option.font).height() - size) // 2 + 1, size, size)
@@ -105,6 +106,6 @@ class RuleCells(QStyledItemDelegate):
                 QStyle.State_Enabled if index.data(EDITABLE) else QStyle.State_None)
             st = option.widget.style() if option.widget is not None else QApplication.style()
             if not index.data(EDITABLE):
-                p.setOpacity(0.4)                          # greyed: set on the Global Standards, by a PC that keeps them
+                p.setOpacity(0.4)                          # greyed: it is not changed here; the tip says why
             st.drawPrimitive(QStyle.PE_IndicatorCheckBox, o, p, option.widget)
         p.restore()

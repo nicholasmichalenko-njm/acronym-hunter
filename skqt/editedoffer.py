@@ -5,7 +5,7 @@ from .offerline import Offer
 
 
 def line(page):
-    page.edited_offer = Offer(EN.BUTTON, lambda: file(page), "A copy is kept on Documents as the newest version of the draft, with its tracked changes. "
+    page.edited_offer = Offer(EN.BUTTON, lambda: file(page), "A copy is kept on Documents as the newest version of the draft, with the changes made in it. "
                               "The file beside the draft stays as it is")
     return page.edited_offer
 
