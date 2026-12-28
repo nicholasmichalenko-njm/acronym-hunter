@@ -27,7 +27,7 @@ def w2(r):
             ui.settle()
         r.note("After it is used", r.read())
     with r.step("Two drafts are filed under two volumes"):
-        for name, vol in ((VOL + "Red team.docx", "Volume I:"), ("A2614 Vol II Management - Red team.docx", "Volume II:")):
+        for name, vol in ((VOL + "Red team.docx", "Volume I"), ("A2614 Vol II Management - Red team.docx", "Volume II")):
             def pick(ui, vol=vol):
                 there = ui.has("Pick a volume", kind="chooser")
                 r.check("The draft can be filed under " + vol, there, r.read(), "a list of the five volumes")
