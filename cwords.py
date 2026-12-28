@@ -189,6 +189,18 @@ def xlsx_value(text, cfg=None, it=None):
     return spaced_rich()(*[TextBlock(font, t) if w else t for t, w in segs if t])
 
 
+def words_only(wb):
+    """4.368.0 (D86): a cell that starts with "=" stays the customer's words. openpyxl writes it as a formula, and the
+    requirement was gone when the matrix was opened again. For a workbook with no formula of the app's own."""
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                if c.data_type == "f" and isinstance(c.value, str):
+                    c.data_type = "s"
+                    c.quotePrefix = True                 # Excel keeps it as words when somebody edits the cell
+    return wb
+
+
 _SPACED = []
 
 

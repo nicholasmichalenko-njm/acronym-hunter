@@ -6,6 +6,9 @@ SMALLER WINDOWS (4.368.0)
     narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.
   - Setup with no sections yet: Use These Sections stays on the screen in a short window or at a large Size.
   - Graphics Review: every drawing tool is whole in a small window.
+  - Compliance matrix: a requirement that starts with an equals sign stays as words. It was lost when the matrix was opened
+    again; one lost before this version has to be added again.
+  - Rules workbooks: a word in On or Slides that is neither yes nor no changes nothing.
 
 COPY REVIEW READS POWERPOINT DECKS (4.367.0)
   - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
