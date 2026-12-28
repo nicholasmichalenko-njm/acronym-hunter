@@ -702,8 +702,8 @@ _OCR_CACHE = {}   # sha1(image bytes) -> text; a logo repeated on 50 slides is O
 _SKIPPED = []     # (location label, reason) for content that could not be scanned
 
 def note_skip(label, reason):
-    if (label, reason) not in _SKIPPED:
-        _SKIPPED.append((label, reason))
+    if (label, reason) not in (got := getattr(_typed_only, "skips", _SKIPPED)):   # 4.362.0: a reader beside the scan keeps its own
+        got.append((label, reason))
 
 def _ocr_lines(img, x_off=0, y_off=0):
     """[(x0, y0, x1, y1, text)] for lines at or above min_confidence, in full-image coordinates."""

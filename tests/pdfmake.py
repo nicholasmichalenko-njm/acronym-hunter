@@ -1,17 +1,43 @@
 """A plain PDF for the Final Check tests (3.58.0): one page per list of lines, Helvetica. Fictional content."""
 
 
-def make_pdf(path, pages, title=""):
-    """A plain PDF, one page per list of lines (Helvetica), for the tests."""
-    objs = ["<< /Type /Catalog /Pages 2 0 R >>", None, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+def make_pdf(path, pages, title="", marks=None, comment=None, glyphs=None):
+    """A plain PDF, one page per list of lines (Helvetica), for the tests. "scan" in place of the lines: a picture of a page.
+    4.361.0: marks: {bookmark: page index}; comment: (page index, who, words), a note as a reviewer leaves one;
+    glyphs: {letter: what a reader gets for it}, as Microsoft Print to PDF writes joined letters."""
+    safe = lambda t: t.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")     # noqa: E731
+    objs = ["", None, ""]
+    uni = ""
+    if glyphs:
+        rows = "\n".join(f"<{ord(k):02X}> <{ord(v):04X}>" for k, v in glyphs.items())
+        cmap = ("/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /T def /CMapType 2 def\n1 begincodespacerange <00> <FF> "
+                f"endcodespacerange\n{len(glyphs)} beginbfchar\n{rows}\nendbfchar\nendcmap end end")
+        objs.append(f"<< /Length {len(cmap)} >>\nstream\n{cmap}\nendstream")
+        uni = f" /ToUnicode {len(objs)} 0 R"
+    objs[2] = f"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica{' /Encoding /WinAnsiEncoding' if glyphs else ''}{uni} >>"
     kids = []
-    for lines in pages:
-        esc = [l.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for l in lines]
-        body = "BT /F1 11 Tf 72 740 Td 14 TL " + " ".join(f"({l}) Tj T*" for l in esc) + " ET"
+    for n, lines in enumerate(pages):
+        if lines == "scan":
+            body = "q 612 0 0 792 0 0 cm BI /W 1 /H 1 /CS /G /BPC 8 /F /AHx ID DD> EI Q"
+        else:
+            body = "BT /F1 11 Tf 72 740 Td 14 TL " + " ".join(f"({safe(x)}) Tj T*" for x in lines) + " ET"
         objs.append(f"<< /Length {len(body)} >>\nstream\n{body}\nendstream")
-        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {len(objs)} 0 R /Resources << /Font << /F1 3 0 R >> >> >>")
+        c, note = len(objs), ""
+        if comment and comment[0] == n:
+            objs.append(f"<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T ({safe(comment[1])}) /Contents ({safe(comment[2])}) >>")
+            note = f" /Annots [{len(objs)} 0 R]"
+        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {c} 0 R /Resources << /Font << /F1 3 0 R >> >>{note} >>")
         kids.append(len(objs))
     objs[1] = f"<< /Type /Pages /Kids [{' '.join(f'{k} 0 R' for k in kids)}] /Count {len(kids)} >>"
+    outline = ""
+    if marks:
+        top = len(objs) + 1
+        objs.append(f"<< /Type /Outlines /First {top + 1} 0 R /Last {top + len(marks)} 0 R /Count {len(marks)} >>")
+        for k, (t, n) in enumerate(marks.items(), 1):
+            near = (f" /Prev {top + k - 1} 0 R" if k > 1 else "") + (f" /Next {top + k + 1} 0 R" if k < len(marks) else "")
+            objs.append(f"<< /Title ({safe(t)}) /Parent {top} 0 R{near} /Dest [{kids[n]} 0 R /Fit] >>")
+        outline = f" /Outlines {top} 0 R"
+    objs[0] = f"<< /Type /Catalog /Pages 2 0 R{outline} >>"
     if title:
         objs.append(f"<< /Title ({title}) /Author (A. Writer) >>")
     out, offs = b"%PDF-1.4\n", []

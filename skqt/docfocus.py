@@ -225,6 +225,9 @@ def needs(page, d):
         return f"Cancelled with {was}", "muted"
     if d.get("withdrawn") or page.lib.role_of(d) == "not_needed":
         return "", ""
+    lost = __import__("incoming").row_words(page.host.ws, d) if d.get("draft") and page.host.ws is not None else ""
+    if lost:                                                 # 4.358.0 (ID-1): what its newest version is missing, until settled
+        return lost, "warn"
     ch = DS._changes(page, d)
     if ch is not None and (not ch[0] or ch[1]):
         return ("Changes to review" + (f" ({ch[1]})" if ch[0] and ch[1] else ""), "warn")
@@ -279,7 +282,7 @@ def fill_row(page, r, d, st, terms, item):
     page.table.setItem(r, 2, item(SIDE_NAMES[side]))
     gv = vs[-1] if vs else {}
     when = say_day(gv.get("arrived_on") or gv.get("added"))     # 4.84.0: the release's date, when it has one
-    gov = (gv.get("label") or "") + (f"  ·  {when}" if when else "")
+    gov = __import__("skqt.dochub", fromlist=["x"]).label_of(page, gv) + (f"  ·  {when}" if when else "")
     tip = gv.get("file", "") + (f"\nArrived {say_day(gv['arrived_on'])}; added {say_day(gv.get('added', ''))}" if gv.get("arrived_on") else "")
     page.table.setItem(r, 3, item(gov, None, tip))
     __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type
@@ -287,6 +290,8 @@ def fill_row(page, r, d, st, terms, item):
     ci = item(txt)
     if txt:
         ci.setForeground(D.color(tone)); ci.setIcon(D.dot_icon(D.color(tone)))
+        if d.get("draft") and page.host.ws is not None and __import__("incoming").row_words(page.host.ws, d) == txt:
+            ci.setToolTip("Click to see them")
     page.table.setItem(r, 5, ci)
     tint = D.color("cust_soft" if side == "customer" else "accent_soft")     # a light tint says whose it is
     for c in range(len(COLUMNS)):

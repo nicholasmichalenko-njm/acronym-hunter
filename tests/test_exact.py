@@ -49,6 +49,10 @@ check("Word is asked for the entry by name and category, paths in the environmen
       and lines[0].endswith(".dotx"), lines)
 check("the pages are kept on the library item (measured)", res == {iid: 3} and TL.Library(cfg).get(iid)["pages"] == 3
       and TL.Library(cfg).get(iid)["pages_how"] == "measured", res)
+# 4.363.0: a cmdlet's answer handed straight to Word (Join-Path inside the call) never came back; the path goes as plain text
+import re as _re
+check("the PDF's path goes to Word as plain text", "ExportAsFixedFormat([string](" in QM._SCRIPT
+      and not _re.search(r"\$(?:d|app|bb)\.\w+\(\((?:Join|Get|Resolve)-", QM._SCRIPT))
 check("the work copy is taken away", not os.path.isdir(os.path.join(lib.root, "_measuring")))
 r2 = QM.measure(TL.Library(cfg), [iid], runner=lambda *a: json.dumps([{"pages": 0, "why": "missing"}]))
 check("a Quick Part Word cannot find says so, and keeps its pages", "did not find" in r2[iid] and TL.Library(cfg).get(iid)["pages"] == 3, r2)

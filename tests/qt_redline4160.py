@@ -56,14 +56,10 @@ check("Check: no difference, and every comment listed", res and not res["differe
 check("... each with what it became and its page", any("replacement: three" in cp.table.item(r, 2).text() for r in range(cp.table.rowCount()))
       and all(cp.table.item(r, 3).text() for r in range(cp.table.rowCount())))
 check("... one placed by position says so", any(t.endswith("by position") for t in rows), rows)
-w.go("exceptions"); ex = w.exceptions_page if hasattr(w, "exceptions_page") else None
-if ex is None:
-    from skqt.redlinepage import ExceptionsPage
-    ex = ExceptionsPage(w)
-got = ex.read(copy)
+import redlineexcept as EX      # 4.359.0: its page is gone; Redlining's Export menu writes the table
+got = EX.rows(copy)
 kinds = {r["Kind"] for r in got}
-check("Exceptions: the copy's tracked changes and comments are rows", {"Replaced", "Deleted", "Inserted", "Comment"} <= kinds
-      and "comment" in ex.say.text(), (kinds, ex.say.text()))
+check("Exceptions: the copy's tracked changes and comments are rows", {"Replaced", "Deleted", "Inserted", "Comment"} <= kinds, kinds)
 plain = pp.make(comments=False); app.processEvents()
 check("Prepare it without the comments: a clean copy", plain and "comments from the PDF" not in toasts[-1], toasts[-1])
 import redlineprep as RP0

@@ -3,7 +3,7 @@ the text style of a Text mark, people and roles, the effort tick list for Review
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFontComboBox, QHBoxLayout,
-                               QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox,
+                               QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox,
                                QTextBrowser, QVBoxLayout, QWidget)
 
 import grmodel as M
@@ -49,6 +49,43 @@ def ask_text(parent, title, label, text="", ok="Save"):
     lay.addWidget(bb)
     d.resize(380, 10)
     return e.text().strip() if d.exec() == QDialog.Accepted else None
+
+
+class WhatToChange(QDialog):
+    """Not Approved, Changes Required with nothing said yet (4.360.0, GR-Q3, his card 2026-12-27 "Ask once what needs to
+    change"): the words are posted as the person's comment, or skipped."""
+
+    def __init__(self, parent, name):
+        super().__init__(parent)
+        self.setWindowTitle("What needs to change?")
+        lay = QVBoxLayout(self)
+        t = QLabel("Tell the designer what to change in %s. It is posted as your comment." % name)
+        t.setTextFormat(Qt.PlainText); t.setWordWrap(True); lay.addWidget(t)
+        self.words = QPlainTextEdit(); self.words.setAccessibleName("What needs to change"); self.words.setTabChangesFocus(True)
+        lay.addWidget(self.words)
+        row = QHBoxLayout()
+        self.back, self.skip, self.post = QPushButton("Go Back"), QPushButton("Decide Without a Comment"), QPushButton("Post and Decide")
+        row.addWidget(self.back); row.addStretch(1); row.addWidget(self.skip); row.addWidget(self.post)
+        lay.addLayout(row)
+        self.post.setDefault(True); self.post.setEnabled(False)
+        self.said = None
+        self.words.textChanged.connect(lambda: self.post.setEnabled(bool(self.words.toPlainText().strip())))
+        self.back.clicked.connect(self.reject)
+        self.skip.clicked.connect(lambda: self._say(""))
+        self.post.clicked.connect(lambda: self._say(self.words.toPlainText().strip()))
+        self.resize(460, 210)
+
+    def _say(self, words):
+        self.said = words
+        self.accept()
+
+
+def ask_change(parent, name):
+    """What the person wrote, "" to decide without a comment, None to go back."""
+    d = WhatToChange(parent, name)
+    d.words.setFocus()
+    d.exec()
+    return d.said
 
 
 class TextStyle(QDialog):
@@ -229,7 +266,8 @@ dropdown to look back.</li>
 <li><b>Check the last round</b>: comments still open on an earlier version show on the newest one. Whoever opened a
 comment, or a Designer, presses Fixed or Not Fixed.</li>
 <li><b>See what changed</b>: above the picture, the version before, Slide, and What Changed. The outlines are a guide only.</li>
-<li><b>Send it</b>: File &gt; Export &gt; Review Pack. The other side opens it with File &gt; Open a Review Pack.</li>
+<li><b>Send it</b>: Send Review, at the top right, saves this effort's Review Pack in a folder you pick once, such as one
+you share. Its arrow changes the folder. The other side opens it with File &gt; Open a Review Pack.</li>
 </ol>"""
 
 KEYS = """<h3>Keyboard shortcuts</h3>

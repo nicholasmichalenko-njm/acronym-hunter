@@ -61,7 +61,6 @@ check("I8: with less room it wraps, and every button is whole inside it", len({b
       and all(b.x() >= 0 and b.geometry().right() < bar.width() and b.geometry().bottom() < bar.height() and b.width() >= b.minimumSizeHint().width()
               for b in bar.commands + [bar.b_more]), [(b.text(), b.geometry()) for b in bar.commands] + [bar.geometry()])
 check("... the main button still at the right", bar.width() - main.geometry().right() <= 2, (main.geometry(), bar.width()))
-from PySide6.QtWidgets import QPushButton, QWidget
 from skqt.flow import FlowLayout
 fw = QWidget(); fl = FlowLayout(fw); fb = [QPushButton(x) for x in ("One", "Two", "Three", "First")]
 for x in fb[:2]:

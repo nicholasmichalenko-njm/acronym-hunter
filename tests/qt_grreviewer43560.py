@@ -30,6 +30,7 @@ def ask(_p, title, text, buttons, danger=None):
 
 
 D.ask, D.tell = ask, lambda _p, t, x: told.append((t, x))
+D.ask_change = lambda _p, name: ""                       # 4.360.0 (GR-Q3): Not Approved with nothing said asks; here it is skipped
 clock = [0]
 
 
@@ -78,6 +79,7 @@ a.decide(M.APPROVED_AS_IS); d.open_pack(pack(a))
 check("what came in says which decision, and whose", M.APPROVED_AS_IS in news(d) and SAM in news(d), news(d))
 stale = pack(d)
 a.undo_decision(P); a.open_pack(stale)
+check("a pack opens on the picture not looked at yet (4.360.0, GR-Q2)", a.pid == Q); a.pick_picture(P)
 check("the designer's older pack does not bring the withdrawn decision back", dec(a, P) == {}, dec(a, P))
 check("... and the picture stays open to the reviewer", a.decide_btns[M.APPROVED_AS_IS].isEnabled())
 d.open_pack(pack(a))

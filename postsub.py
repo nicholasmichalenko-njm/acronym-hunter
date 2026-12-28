@@ -152,11 +152,28 @@ def move(rec, iid, step):
     return True
 
 
-def mark_submitted(rec, when="", who=None):
+def mark_submitted(rec, when="", who=None, drafts=()):
+    """drafts: the ids of the drafts' versions that went in (newest_drafts). They stay marked when a revision follows."""
     d = data(rec)
     d["submitted"] = when or _now()
+    if drafts:
+        d.setdefault("sent", []).append({"at": d["submitted"], "drafts": list(drafts)})
     rec.log("effort", "Proposal submitted " + d["submitted"].replace("T", " "), who=who, save=True)
     return d["submitted"]
+
+
+def newest_drafts(lib):
+    """4.361.0 (G8): the version id of each draft as it stands in Documents, the one that goes in."""
+    return [d["versions"][-1]["id"] for d in lib.all if d.get("draft") and d.get("versions")] if lib is not None else []
+
+
+def sent(rec):
+    """{version id: when it was submitted}, the first time for one that went in twice."""
+    out = {}
+    for x in ((rec.data.get("postsub") or {}).get("sent") or []) if rec is not None else ():
+        for v in x.get("drafts") or ():
+            out.setdefault(v, x.get("at", ""))
+    return out
 
 
 def progress(rec):

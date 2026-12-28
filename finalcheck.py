@@ -1,7 +1,7 @@
 """The Submission Check's report (3.58.0 as Final Check, claude/stationkeeper-final-check-decisions-2026-11-05.md; 4.91.0:
 the entry opens on it, claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md): one report per volume,
-on its Word file and its PDF together. Eight sections, each line Pass, Fail or Needs a person, with where and what to
-do: Compliance, Page limits, Format rules, Structure, Acronyms, Leftovers, Markings, Files. Every page counts against a
+on its Word file and its PDF together. Nine sections, each line Pass, Fail or Needs a person, with where and what to
+do: Compliance, Page limits, Format rules, Structure, PDF against Word (4.361.0, finalpdf.py), Acronyms, Leftovers, Markings, Files. Every page counts against a
 page limit until it is ticked out (the cover, the TOC, the acronym list, resumes, dividers). The markings checked are the
 proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)). Reads only; nothing is changed.
 Rules only; nothing leaves the PC.
@@ -12,7 +12,7 @@ and not to one volume (the RFP's written rules, the response elements, the packa
 page held; stamp(), changed() and as_of() keep when the last check ran and say which files changed since.
 
 4.92.0: the three sections he asked for are in subsections.py. Deliverables is a part of its own, for the whole effort,
-and leads the report; each volume's part leads with Outline and Template (FIRST), then the eight sections above. The
+and leads the report; each volume's part leads with Outline and Template (FIRST), then the nine sections above. The
 order of the report: Deliverables, The whole effort, then each volume.
 
 4.108.0: ctx one_file (the Submission Check on one file, in quick work from Quick tools): only what the file alone can
@@ -34,16 +34,17 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > By Requirement", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup",
-         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
+         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup", "graphicsreview": "Graphics Review",
+         "pdfbeside": "The PDF beside Word", "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
+OLD_PICTURES = "Pictures against Graphics Review"
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
-SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
+SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "PDF against Word", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
            ("resumes", "Resumes"), ("dividers", "Dividers and blank pages"), ("appendices", "Appendices"))   # 3.66.0: appendices
 LEGEND = "shall not be disclosed outside the Government"            # FAR 52.215-1(e) title page legend
 PAGE_MARK = "Use or disclosure of data contained on this sheet"     # FAR 52.215-1(e) page marking
 _MARKLINE = re.compile(r"(?i)use or disclosure of data|subject to the restriction|proprietary information|^\s*(page\s+)?\d+\s*$")
-_TOC_LINE = re.compile(r"^(?P<t>[A-Z0-9][^\n]{2,120}?)\s*(?:\.{2,}|\s{2,}|\t)\s*\.*\s*(?P<n>\d{1,4})\s*$", re.M)
+_TOC_LINE = re.compile(r"^(?P<t>[A-Z0-9][^\n]{2,120}?)\s*(?:\.{2,}|\s{2,}|\t)\s*\.*\s*(?P<n>(?:[A-Z]{1,4}[-\u2013.])?\d{1,4}(?:[-\u2013]\d{1,4})?)\s*$", re.M)
 
 
 def _flat(s):
@@ -165,31 +166,6 @@ def limit_read(rows, name):
     return f" The app read a limit of {r['value']} ({r['subject']}): confirm it on Submission Checklist to check against it." if r else ""
 
 
-def toc_mismatches(texts):
-    """[(title, TOC page, page it is on)] TOC lines whose heading sits on a page with another printed number."""
-    printed = []
-    for t in texts:
-        lines = [x.strip() for x in t.strip().splitlines() if x.strip()]
-        nums = [x for x in (lines[-2:] if lines else []) if re.fullmatch(r"(?:Page\s+)?\d{1,4}(?:\s+of\s+\d+)?", x, re.I)]
-        printed.append(int(re.search(r"\d+", nums[-1]).group(0)) if nums else None)
-    toc = classify(texts)["toc"]
-    out = []
-    for p in toc:
-        for m in _TOC_LINE.finditer(texts[p - 1]):
-            title, n = m.group("t").strip(" ."), int(m.group("n"))
-            key = _flat(title)[:60]
-            if len(key) < 6:
-                continue
-            for i, t in enumerate(texts, 1):
-                if i in toc or i == 1:
-                    continue
-                if key in _flat(t) and printed[i - 1] is not None:
-                    if printed[i - 1] != n:
-                        out.append((title, n, printed[i - 1]))
-                    break
-    return out
-
-
 # ------------------------------------------------------------------ the report
 def _line(section, check, status, detail="", open=""):
     return {"section": section, "check": check, "status": status, "detail": detail, "open": open}
@@ -213,7 +189,7 @@ def run(volume, ctx=None):
     ctx = ctx or {}
     name = volume.get("name") or os.path.splitext(os.path.basename(volume.get("docx") or volume.get("pdf") or ""))[0]
     docx, pdf = volume.get("docx") or "", volume.get("pdf") or ""
-    has_docx, has_pdf = bool(docx) and os.path.isfile(docx), bool(pdf) and os.path.isfile(pdf)
+    has_docx, has_pdf = docx.lower().endswith((".docx", ".docm")) and os.path.isfile(docx), bool(pdf) and os.path.isfile(pdf)
     lines = []
     P = read_pdf(pdf) if has_pdf else {"texts": [], "meta": {}, "error": "not set"}
     texts = P["texts"]
@@ -234,8 +210,9 @@ def run(volume, ctx=None):
                            (f"{len(unp)} requirement{_pl(len(unp))} not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
                            if unp else "Every requirement and context is placed.", "place"))
     if ctx.get("amendments") and not one:
-        lines.append(_line("Compliance", "Amendments acknowledged", HUMAN,
-                           f"The Library holds {ctx['amendments']} amendment{_pl(ctx['amendments'])}: confirm each is acknowledged where the RFP asks.", "library"))
+        am = ctx["amendments"]                             # 4.361.0 (G1): each by name, and whether its signed form is here
+        lines.append(_line("Compliance", "Amendments acknowledged", HUMAN, " ".join(a["said"] for a in am)
+                           + ("" if all(a["here"] for a in am) else " Deliverables offers it.") + " Confirm each is acknowledged where the RFP asks.", "deliverables"))
 
     # 2 page limits
     limit, subject = limit_for(ctx.get("rows"), name)
@@ -304,6 +281,13 @@ def run(volume, ctx=None):
                                else "Figures and tables in order, every reference resolves.", "checks"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Structure", "Numbering and cross-references", HUMAN, f"Not read ({type(e).__name__})."))
+        try:                                                             # 4.361.0 (W19): an older picture than the approved one
+            import incoming as IN
+            old = IN.old_pictures(docx, ctx.get("graphics_review") or "", ctx.get("pictures_settled") or ())
+            if old:
+                lines.append(_line("Structure", OLD_PICTURES, FAIL, " ".join(old[:6]) + (" ..." if len(old) > 6 else ""), "graphicsreview"))
+        except Exception as e:  # noqa: BLE001
+            lines.append(_line("Structure", OLD_PICTURES, HUMAN, f"Not checked ({type(e).__name__})."))
         if ctx.get("recipes"):                                           # 3.66.0: the team's field recipes
             import fieldrecipes as FR
             rows = FR.check(FR.read_fields(docx), ctx["recipes"])
@@ -314,11 +298,6 @@ def run(volume, ctx=None):
                                          + [f"the bookmark {b} is missing" for b in miss])
                                + (" ..." if len(bad) > 5 else "") if bad or miss else
                                f"{FR.summary(rows)['matches']} field{_pl(FR.summary(rows)['matches'])} match a recipe."))
-    if has_pdf:
-        mm = toc_mismatches(texts)
-        lines.append(_line("Structure", "Table of contents page numbers", FAIL if mm else (PASS if classify(texts)["toc"] else HUMAN),
-                           "; ".join(f"{t} says {a}, on page {b}" for t, a, b in mm[:6]) if mm else
-                           ("The page numbers match the PDF." if classify(texts)["toc"] else "No table of contents found in the PDF.")))
     if M is not None:                                # 4.21.0: the customer's required structure, checked at the end too
         try:
             import setupdoc as SD
@@ -330,6 +309,10 @@ def run(volume, ctx=None):
                                    "Our outline holds every required heading, by its name and in its order.", "outline"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Structure", "The required structure", HUMAN, f"Not checked ({type(e).__name__})."))
+
+    # the PDF against its Word file (4.361.0, PW-1): and what the PDF alone can tell, the contents' page numbers with it
+    import finalpdf as PW
+    lines += PW.lines(docx if has_docx else "", pdf if has_pdf else "", _line, ctx.get("marking") or "", not one)
 
     # 5 acronyms
     qr = ctx.get("qa_report")
@@ -407,10 +390,12 @@ def run(volume, ctx=None):
         lines.append(dict(no_pdf, section="Files", check="The PDF as the portal takes it"))
     else:
         import pkgcheck as PK
-        r = PK.check([pdf], [], ctx.get("size_mb"), ctx.get("must_contain") or (), (), tuple(ctx.get("allowed_sizes") or ("Letter",)))
+        import filerule as NR
+        r = PK.check([pdf], [x for x in (NR.rule(ctx.get("rows")),) if x], ctx.get("size_mb"), ctx.get("must_contain") or (), (),
+                     tuple(ctx.get("allowed_sizes") or ("Letter",)), ctx.get("solicitation") or "")
         f = r["files"][0]
         probs = [p for p in f["problems"] if "page size" not in p]
-        lines.append(_line("Files", "The PDF as the portal takes it", FAIL if probs else PASS,
+        lines.append(_line("Files", "The PDF as the portal takes it", FAIL if probs else HUMAN if r["names"] else PASS,
                            "; ".join(probs) if probs else f"{f['pages']} pages, {f['mb']:.1f} MB, fonts embedded, searchable text"
                            + (f"; {'; '.join(f['notes'])}" if f["notes"] else "") + "."))
     if ctx.get("datum_line"):                               # 4.47.1 (decision 36): what the checks above worked from
@@ -482,10 +467,12 @@ def whole(ctx=None):
         if pk is None:
             lines.append(_line("Files", "The package folder", HUMAN, "No package folder chosen yet: the folder with the PDFs you will upload.", "checks"))
         else:
-            n, miss = pk.get("problems", 0), list(pk.get("missing") or [])
-            lines.append(_line("Files", "The package folder", FAIL if n or miss else PASS,
+            n, miss, named = pk.get("problems", 0), list(pk.get("missing") or []), list(pk.get("names") or [])
+            asks = (f" The customer's file name rule, not confirmed yet, does not fit {', '.join(named[:4])}{' ...' if len(named) > 4 else ''}: Use These Words there "
+                    "holds every name to it.") if named else ""          # 4.361.0 (G10)
+            lines.append(_line("Files", "The package folder", FAIL if n or miss else HUMAN if named else PASS,
                                (f"{n} problem{_pl(n)} in {len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}" + (". No file for: " + ", ".join(miss[:6]) if miss else "") + ".")
-                               if n or miss else f"{len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}, each as the portal takes it; every required file is there.",
+                               + asks if n or miss else asks.strip() or f"{len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}, each as the portal takes it; every required file is there.",
                                "checks"))
     return {"volume": WHOLE, "docx": "", "pdf": "", "whole": True, "lines": lines, "counts": _counts(lines)}
 

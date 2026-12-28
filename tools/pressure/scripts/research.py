@@ -18,7 +18,6 @@ V2 = "A2614 Vol II Management - Red team.docx"
 V3 = "A2614 Vol III Past Performance - Gold team.docx"
 V5 = "A2614 Vol V Contract Documentation - draft.docx"
 FINAL = "_VolI.pdf"
-WALL = "Wall of Truth"
 BESIDE = "Stress - 340 page"
 
 
@@ -70,13 +69,25 @@ def report(r):
     return got
 
 
-def aside_pages(r):
-    """Wall of Truth and Color Reviews were taken off the menu on purpose (2026-11-05). They are tried with them shown."""
+def facts(r):
+    """The Facts and Numbers tab (4.355.0; the Wall of Truth page set aside before it)."""
+    page(r.ui, "Facts and Numbers")
+    r.ui.settle()
+
+
+def check_facts(r, over):
+    """Check the drafts, to its end; the line, the pairs and every row of the lists named."""
     ui = r.ui
-    page(ui, "Settings")
-    ui.click("Roles", kind="row", part=True)
-    ui.click("Show the pages set aside for now", part=True)
+    ui.click("Check the drafts", kind="button")
     ui.settle()
+    ui.wait_for("still being read", 120, gone=True)
+    ui.settle()
+    got = r.read()
+    for on in over:
+        ui.wheel(12, "Check the drafts")              # the lists are under the wall, down the page
+        if on in rows(ui):
+            got += " | " + " | ".join(every_row(ui, on))
+    return got
 
 
 def truth(r, what, value, beside="", never="", kind="Number"):
@@ -224,17 +235,12 @@ def w15(r):
         r.note("Found on Documents", got)
         for f in ("A2614 Vol II Management", "Resume - Dana Whitfield", "Program office chart"):
             r.check("Found: " + f, f in got, got, f)
-    with r.step("The name is changed on the Wall of Truth, a page set aside today"):
-        aside_pages(r)
-        page(ui, "Drafts")
-        ui.click(WALL, kind="tab")
-        ui.settle()
+    with r.step("The name is changed on Facts and Numbers"):
+        facts(r)
         r.note("The wall, empty", r.read())
         truth(r, "Program Manager", new, never=old, kind="Name")
         r.note("The wall", r.read())
-        ui.click("Check the drafts", kind="button")
-        ui.settle()
-        got = all_words(r)
+        got = check_facts(r, ("Volume II", "Program office chart"))
         r.note("What it found", got)
         r.check("The new sentence and the new table's row are listed", "leads the program office" in got and "Program Manager " + old in got, got, "both")
         r.check("The resume is listed", "Resume - Dana" in got, got, "the resume file")
@@ -252,18 +258,16 @@ def w16(r):
         in_volume(r, one, "Volume I:")
         in_volume(r, two, "Volume II:")
     with r.step("The app says so with no fact set by anyone"):
-        got = report(r)
+        facts(r)
+        got = check_facts(r, ())
+        r.note("What it says", got)
         r.check("The two counts are shown together", "3 ground station sites" in got and "4 ground station sites" in got, got, "both sentences, side by side")
-    with r.step("With the fact on the Wall of Truth, a page set aside today"):
-        aside_pages(r)
-        page(ui, "Drafts")
-        ui.click(WALL, kind="tab")
-        truth(r, "Ground station sites", "3", beside="ground station sites")
-        ui.click("Check the drafts", kind="button")
+    with r.step("Use This puts Volume I's 3 on the wall"):
+        ui.click("Use This", kind="button")
         ui.settle()
-        got = all_words(r)
+        got = all_words(r, "Volume II")
         r.note("What it found", got)
-        r.check("Volume II's 4 is found", "4 ground station sites" in got and "Vol II" in got, got, "4 beside ground station sites, Volume II", "Wall of Truth key")
+        r.check("Volume II's 4 is found", "4 ground station sites" in got and "Volume II" in got, got, "4 beside ground station sites, Volume II", "Wall of Truth key")
         r.check("Volume I's 3 is not called wrong", "has 3 ground station sites" not in got, got, "only the wrong one")
 
 
@@ -279,32 +283,41 @@ def w17(r):
         PM.reviewer_pdf(first, second, [("Rita Okafor", "lowest-risk path", "Keep this sentence. It is our win theme.")])
         late = os.path.join(r.folder, "A2614 Vol I Technical - Author draft (late comments).docx")
         r.note("The late Word comments are on", PM.word_comments(src, late, [(3, "Tom Alvarez", "Too long. Cut to two sentences.")]))
-    for n, pdf in enumerate((first, second), 1):
-        with r.step("Reviewer %d's PDF goes into the Word file" % n, must=True):
+    for n, (copy, who) in enumerate(((first, "Ben Carter"), (second, "Rita Okafor"), (late, "Tom Alvarez")), 1):
+        with r.step("Reviewer %d's copy joins the list" % n if n < 3 else "The late Word file with comments joins too", must=True):
             page(ui, "Drafts")
-            ui.click("Reviewer markups", kind="tab")
-            ui.click("Put a PDF's comments into my Word file...", kind="button")
-            ui.pick_files(pdf)
+            ui.click("Reviewer Markups", kind="tab")
+            ui.click("Add a Reviewed Copy", kind="button")
+            ui.pick_files(copy)
+            ui.wait_for("from " + who, 240, kind="label")
             ui.settle()
-            if ui.ask(ui._file_window) is not None:
-                ui.pick_files(src)
-            ui.wait_for("The window answers again", 240, gone=True)
-            ui.settle()
-            r.note("After reviewer %d" % n, all_words(r))
-            r.note("Whose comments the Word files hold", PM.commenters(os.path.join(r.folder, "Efforts", "C2RS")))
+            r.note("After copy %d" % n, r.read())
     with r.step("One list holds every reviewer's comments"):
-        who = PM.commenters(os.path.join(r.folder, "Efforts", "C2RS"))
-        r.check("The first reviewer's Word file is still there", "Ben Carter" in str(who), who, "Ben Carter's comments, in this file or one of their own")
         got = all_words(r)
-        r.check("Both reviewers' comments show together", "Ben Carter" in got and "Rita Okafor" in got,
-                got, "one list with both reviewers' lines")
-        r.check("What each reviewer wrote can be read in the list", "It is our win theme" in got, got, "Keep this sentence. It is our win theme.")
-        r.check("The two that disagree are shown together", "conflict" in got.lower() or "disagree" in got.lower(), got,
+        r.check("Every reviewer's comments show together", all(x in got for x in ("Ben Carter", "Rita Okafor", "Tom Alvarez")), got, "one list with all three reviewers' lines")
+        r.check("What each reviewer wrote can be read in the list", "It is our win theme" in got and "Cut to two sentences" in got, got, "Keep this sentence. It is our win theme. Too long. Cut to two sentences.")
+        ui.click("Same Words", kind="button", part=True)
+        got = all_words(r)
+        r.check("The two that disagree are shown together", "reviewers on the same words" in got and "Ben Carter" in got and "Rita Okafor" in got, got,
                 "take out and keep, on 'We believe this is the lowest-risk path.'")
-        r.check("Each can be given a decision", ui.has("Accept", kind="button") or ui.has("Decided", part=True), got, "who, where, how serious, what was decided")
-    with r.step("The late Word file with comments can join"):
-        way = [t for k, t, _on in ui.screen() if k == "button" and "word" in t.lower() and "comment" in t.lower() and "pdf" not in t.lower()]
-        r.check("There is a way in for a Word file's comments", bool(way), r.read(), "a button that takes a Word file with comments")
+        r.check("Each can be given a decision", got.count("To Decide") > 2, got, "each says To Decide")
+        ui.click("All", kind="button")
+    with r.step("Each comment is decided"):
+        for _ in range(12):                              # a person at the keyboard: A takes the comment lit, Down goes on
+            ui.click("To Decide", kind="button")
+            row = next((x for x in rows(ui) if "To Decide" in x), None)
+            if row is None:
+                break
+            ui.click(row, kind="row")
+            ui.key("A")
+        ui.click("All", kind="button")
+        r.check("Nothing is left to decide", ui.has("all decided"), r.read(), "all decided")
+        r.check("A comment that lost says whose was taken", "edit accepted instead" in all_words(r), all_words(r), "Rejected: ...'s edit accepted instead")
+    with r.step("What was accepted goes into one Word copy"):
+        ui.click("Export to Word", kind="button")
+        ui.wait_for("Your draft is not changed", 240)
+        r.check("One copy, checked against the draft", ui.has("it is your draft, word for word"), r.read(), "word for word")
+        r.note("Whose comments the Word files hold", PM.commenters(os.path.join(r.folder, "Efforts", "C2RS")))
 
 
 @scenario("W18", "Two people edited the same draft, and both files are called the latest", 900)
@@ -368,6 +381,10 @@ def w19(r):
         p = os.path.join(r.folder, "A2614 Vol II Management - Red team.docx")
         PM.say(r.f(V2), p, ["Figure 9-1 shows the concept of operations."], heading="Concept of Operations", picture=r.f(fig % 2))
         in_volume(r, p, "Volume II:")
+        if ui.has("older than the approved"):                    # 4.358.0 (ID-1): the window that says so as the draft is added
+            r.note("As the draft is added", r.read())
+            ui.click("Close", kind="button")
+            ui.settle()
     with r.step("The app names the old one"):
         got = report(r)
         r.check("Submission Check says the figure is not the approved one", "v2" in got or ("ConOps" in got and "approved" in got.lower()), got,
@@ -533,7 +550,7 @@ def w23(r):
         got = report(r)
         new = " | ".join(x for x in got.split(" | ") if x not in clean.split(" | "))
         r.note("What the report says now and did not before", new)
-        r.check("The pages out of order are named", "20" in new and "page number" in new.lower(), new, "pages 20 and 21")
+        r.check("The pages out of order are named", "20 and 21 are swapped" in new, new, "pages 20 and 21")
         r.check("The bookmark that is gone is named", "bookmark" in new.lower(), new, made["bookmark gone"])
         r.check("The comment left in is named", "comment" in new.lower() or "rita" in new.lower(), new, "a comment on page 10")
         r.check("The blank page is named", "31" in new, new, "page 31")

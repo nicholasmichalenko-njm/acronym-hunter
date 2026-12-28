@@ -92,6 +92,8 @@ aw.pick_picture(pid)
 os.makedirs(os.path.join(tmp, "back"))
 back = aw.export_packs(os.path.join(tmp, "back"), [aw.eid])[0]
 dw.open_pack(back); app.processEvents()
+check("the author's pack opens on the picture they added (4.360.0, GR-Q2)", M.picture(dw.st, dw.pid)["name"] == "author_sketch.png")
+dw.pick_picture(pid); app.processEvents()
 check("the author's pack comes back to the designer's side", any(c["text"] == "Arrow points at the wrong box"
       for m in dw.version()["marks"] for c in m["comments"]) and M.role_of(dw.st, "M. Chen") == "Author")
 dw.bus.resolve.emit(dmid); app.processEvents()

@@ -22,6 +22,7 @@ import diag
 from saydate import day as say_day
 
 VERSION = Qt.UserRole + 2            # on an older version's row: the version's id
+STATUS = 5                        # docfocus.COLUMNS: what the document needs
 ARROW = Qt.UserRole + 3              # on a document's row with older versions: "open" or "closed"
 SIDE_SHOWS = (("", "Everything"), ("side:customer", "From the customer"), ("side:ours", "Internal"))
 INDENT = "        "
@@ -178,6 +179,11 @@ def mark_row(page, r, d):
     return state
 
 
+def label_of(page, v):
+    """A version's label, with the mark of a draft that was submitted (4.361.0, G8)."""
+    return (v.get("label") or "") + (", submitted" if v.get("id") in getattr(page, "sent", {}) else "")
+
+
 def version_row(page, r, d, v, item, ncol):
     """An older version's row: indented, grey, its date, and Compare with the version after it."""
     from . import design as D
@@ -186,11 +192,11 @@ def version_row(page, r, d, v, item, ncol):
     when = say_day(v.get("arrived_on") or v.get("added"))
     it = item(INDENT + (v.get("label") or v.get("file", "")), d["id"], v.get("file", ""))
     it.setData(VERSION, v["id"]); it.setIcon(_arrow("")); it.setForeground(grey)
-    it.setData(Qt.AccessibleTextRole, f"{d['name']}, older version {v.get('label') or v.get('file', '')}")
+    it.setData(Qt.AccessibleTextRole, f"{d['name']}, older version {label_of(page, v) or v.get('file', '')}")
     t.setItem(r, 0, it)
     nxt = after(d, v)
     for c in range(1, ncol):
-        ci = item((v.get("label") or "") + (f"  ·  {when}" if when else "") if c == 3 else "")
+        ci = item(label_of(page, v) + (f"  ·  {when}" if when else "") if c == 3 else "")
         ci.setForeground(grey)
         if c == ncol - 1 and nxt is not None:
             ci.setText(f"Compare with {nxt.get('label') or nxt.get('file', '')}")
@@ -263,7 +269,8 @@ def compare(page, r=None, d=None, v=None):
         return ""
     if h.go("compare") is False:
         return ""
-    h.compare_space.show_files(pa, pb)
+    h.compare_space.show_files(pa, pb, [(f"{label_of(page, x) or 'Version'}: {os.path.basename(p)}", p) for x, p in     # 4.361.0 (G8): every draft
+                                        ((x, page.lib.path_of(x)) for x in d["versions"]) if p and os.path.isfile(p)])
     diag.activity("documents_compare_files")
     return "files"
 
@@ -284,6 +291,8 @@ def _clicked(page, r, c):
         return compare(page, r)
     if v is None and c == 0 and page.table.item(r, 0).data(ARROW) and page._hub_keys.on_arrow(r):
         return toggle(page, d["id"])
+    if v is None and c == STATUS and d.get("draft") and __import__("incoming").row_words(page.host.ws, d):
+        return __import__("skqt.incomingwin", fromlist=["x"]).see(page, d["id"])      # 4.358.0 (ID-1): what the draft is missing
     return None
 
 
