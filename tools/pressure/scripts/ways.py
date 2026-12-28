@@ -6,7 +6,7 @@ import re
 
 import drafts_made as DM
 from blocks import add_documents, copy_review, decide, every_row, new_effort, new_versions, page, rows, to_row
-from drive import StepFailed
+from drive import StepFailed, plain
 from run import scenario
 from scripts.acronyms import draft, on_list, terms
 from scripts.drafts import with_section_l
@@ -96,7 +96,11 @@ def w3(r):
             to_row(ui, t)
             ui.click(t, kind="row")
             ui.settle()
-            r.check("The draft's own meaning is offered: " + t, ui.has(means, part=False), "No meaning yet", means)
+            if t == "NOIA":                                     # its card first asks: NOIA is part of NOIA-26-R-0042 here
+                r.check("The card asks which term it is: " + t, ui.has(t + " is part of "), r.read(), "NOIA is part of NOIA-26-R-0042 here")
+            else:
+                r.check("The draft's own meaning is offered: " + t, any(plain(x).startswith(plain(means)) and "from the text" in plain(x)
+                        for _k, x, _on in ui.screen()), "No meaning yet", means + ", From the text")
             decide(ui, t, means)
     with r.step("Draft 2 comes in with a section and a term that are new", must=True):
         p = os.path.join(r.folder, "A2614 Vol I Technical - Second.docx")
@@ -177,7 +181,7 @@ def w5(r):
         r.note("Clicks for fifty decisions", ui.n - n0)
         r.note("Seconds each, slowest five", sorted(slow)[-5:])
         after = len(terms(ui))
-        r.same("Fifty fewer to decide", before - after, 50)
+        r.check("Fifty fewer to decide, or more where one decision settles two forms", before - after >= 50, before - after, "50 or more")
 
 
 @scenario("W6", "Cannot decide yet: ask the author, find it again tomorrow", 900)
