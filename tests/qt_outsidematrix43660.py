@@ -84,6 +84,11 @@ check("the page shows the matrix now", mp.bar.isVisible() and not mp.none.isVisi
 mp.switch("sentences"); pump()
 cells = [mp.grid.table.item(r, 0).text() for r in range(mp.grid.table.rowCount())]
 check("By Requirement marks each of them From their matrix", len(cells) == 9 and all("From their matrix" in c for c in cells), cells)
+t = mp.grid.table                                     # the words are on the screen, not only in the cell (seen cut off in the built app)
+wants = [t.itemDelegate().sizeHint(__import__("PySide6.QtWidgets", fromlist=["x"]).QStyleOptionViewItem(), t.model().index(r, 0)) for r in range(9)]
+check("the mark is on the row's one line, and the column is wide enough for it", all("\n" not in c for c in cells)
+      and all(t.fontMetrics().horizontalAdvance(c) <= t.columnWidth(0) for c in cells) and all(z.height() <= t.rowHeight(r) for r, z in enumerate(wants)),
+      (t.columnWidth(0), [(z.height(), t.rowHeight(r)) for r, z in enumerate(wants)][:3]))
 w.go("assign"); pump()
 docs = [w.assign_page.files.itemText(i) for i in range(w.assign_page.files.count())]
 check("Shred does not offer their workbook as a customer document", not any("Capture matrix" in x for x in docs), docs)
