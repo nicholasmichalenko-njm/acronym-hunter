@@ -1,6 +1,16 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+COPY REVIEW READS POWERPOINT DECKS (4.367.0)
+  - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
+    whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
+  - The deck is never changed, and no edited copy is made of one. Make the changes in PowerPoint. Accept and Skip are kept
+    for the next version, as they are for a Word draft.
+  - Rules has a Slides column. A writing rule is read on slides when it is On and Slides is ticked. These start unticked:
+    numbers one to nine spelled out, a number starting a sentence, sentence length, a list's lead-in, a short last line,
+    blank paragraphs and captions. Tick or untick one for every effort, or for one effort; it asks first for one effort.
+  - The Rules tab of both workbooks has a Slides column after On: Yes, No, or blank where it does not apply.
+
 A MATRIX MADE OUTSIDE STATIONKEEPER (4.366.0)
   - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm). With nothing
     shredded yet, the same button is on the empty page and their rows start the matrix.

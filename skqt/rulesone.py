@@ -123,7 +123,7 @@ class RulesView(QWidget):
         self.t.setItemDelegate(RuleCells(self.t))
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
         h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        for c, w in ((1, 150), (COL_SLIDES, 58), (COL_FROM, 100), (COL_APPLIES, 120), (COL_MUST, 76)):
+        for c, w in ((1, 118), (COL_SLIDES, 54), (COL_FROM, 92), (COL_APPLIES, 98), (COL_MUST, 72)):
             h.setSectionResizeMode(c, QHeaderView.Interactive); self.t.setColumnWidth(c, w)
         h.sectionResized.connect(lambda *_a: self.t.resizeRowsToContents())
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
@@ -137,7 +137,7 @@ class RulesView(QWidget):
         split.addWidget(mid)
         split.addWidget(self._build_panel())
         split.setStretchFactor(1, 1)
-        split.setSizes([262, 610, 360])
+        split.setSizes([240, 652, 340])
 
     # ------------------------------------------------------------ the side panel
     def _build_panel(self):

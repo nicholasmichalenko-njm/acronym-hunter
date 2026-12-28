@@ -52,7 +52,7 @@ class TechEditPage(QWidget, Keeps):
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         outer.setSpacing(D.SPACE["m"])
         outer.addWidget(D.label("Copy Review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
-                                "the edited copy holds the accepted ones as tracked changes, and the draft itself is never changed.", "muted"))
+                                "a Word draft's edited copy holds the accepted ones as tracked changes, and the draft itself is never changed.", "muted"))
         outer.addWidget(self._review_tab(), 1)
 
     # ------------------------------------------------------------ building
