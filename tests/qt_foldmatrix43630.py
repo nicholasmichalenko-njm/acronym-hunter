@@ -165,6 +165,11 @@ check("who shreds can place: Author, Reviewer and Capture open Matrix", all(RA.a
 got = RA._clean({"added": ["Checker"], "roles": {"Checker": {"add": ["crosswalk", "library"], "drop": []}, "Author": {"add": ["prove"], "drop": ["place"]}}})
 check("a role of the team's given Crosswalk or Coverage before now has Matrix", got["roles"]["Checker"]["add"] == ["library", "matrix"]
       and got["roles"]["Author"] == {"add": ["matrix"], "drop": []}, got)
+drops = lambda role, *off, add=(): RA._clean({"roles": {role: {"add": list(add), "drop": list(off)}}})["roles"][role]["drop"]
+check("a role that has Matrix only for the pages it took over doesn't get it when the team had taken all of those away",
+      drops("Author", "place") == ["matrix"] and drops("Capture", "place", "crosswalk") == ["matrix"], drops("Author", "place"))
+check("... but one that still had any of them does, and one that had Matrix itself keeps it", drops("Capture", "place") == [] and drops("Author", "place", add=["prove"]) == []
+      and drops("Reviewer", "place", "prove") == [] and drops("Production", "place") == [])
 from skqt import gotopages as GP
 names_ = [n for n, _s, _k in GP.pages(w, lambda k: True)]
 check("Ctrl+K has Crosswalk and Coverage under Matrix, and no Place", "Shred > Matrix > Crosswalk" in names_ and "Shred > Matrix > Coverage" in names_
