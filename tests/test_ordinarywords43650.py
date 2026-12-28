@@ -39,6 +39,7 @@ for name, want, words in (
     check(name, ok, bad)
 
 check("someone named in the effort is a name, however rare", AO.kind("ZZYVEK") == "" and AO.kind("ZZYVEK", ["Ana Zzyvek"]) == AO.NAME)
+check("a surname typed in capitals leaves the rest of that person's name", AO.kind("ZZYVEKA", ["Zzyveka VAN DER BERG"]) == AO.NAME)
 check("... three letters too, but not a role or a set of initials typed there", AO.kind("LIM", ["Jo Lim"]) == AO.NAME and AO.kind("TBD", ["TBD"]) == "" and AO.kind("PMO", ["PMO Lead"]) == "")
 check("... and a name that is also a word is a word", AO.kind("PARK", ["Jo Park"]) == AO.WORD)
 check("a misread says what it reads as", AO.reads_as("T0RQUE") == "TORQUE" and AO.reads_as("CARGOLATCH") == "CARGO LATCH", (AO.reads_as("T0RQUE"), AO.reads_as("CARGOLATCH")))

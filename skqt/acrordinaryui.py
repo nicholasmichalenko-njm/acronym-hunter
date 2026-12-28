@@ -259,7 +259,8 @@ def refresh(page):
 
 # ------------------------------------------------------------------ the one button
 def leave_out(page):
-    """Leave Out the Ticked Words. The shared list is written first, once: when it can't be, nothing changes."""
+    """Leave Out the Ticked Words. The shared list is written first, once: when it can't be, nothing changes, and when a
+    later step fails it goes back."""
     import exclusionlists as XL
     from . import acrmove as MV
     from .acrdecide import _not_term
@@ -280,9 +281,6 @@ def leave_out(page):
             return MV._say(op, FAILED)
         __import__("acrskip").reapply(s)
     was = AG.before(s, here_)
-    if here_:
-        _not_term(s, here_)
-    AO.keep(s, keep)
     off, to = set(g.off), dict(g.to)
 
     def back():
@@ -298,6 +296,13 @@ def leave_out(page):
         g.off, g.to = set(off), dict(to)
         return len(every) + len(here_) + len(keep)
 
+    try:
+        if here_:
+            _not_term(s, here_)
+        AO.keep(s, keep)
+    except Exception:                                       # the shared list is written already: it goes back too
+        diag.swallowed()
+        return MV._say(op, FAILED if back() != KEPT else XL.ORDINARY_LOCKED)
     diag.activity("acronym_ordinary_left_out", n=len(every) + len(here_))
     op.sel = []                                             # the find selected has nothing to do with this press
     return op.decided("", undo=back, move=False, line=said(len(every), len(here_), len(keep)))

@@ -78,6 +78,7 @@ def scan(paths):
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from skqt import acrdecidetab as DT, acrfilter as FI, acrlayout as AL, acrmove as MV, acrselbar as SB, acrtabcount as TC
+from skqt import acrordinaryui as UI
 import acrordinary as AO, acrpages as AG, exclusionlists as XL
 WORDS = ["BRACKET", "CARGOLATCH", "CHEN", "DRAWN", "PATEL", "SHIELD", "SURFACE", "T0RQUE"]
 TERMS = ["KQV", "KRM", "KTX", "KVX", "PANEL"]
@@ -234,6 +235,15 @@ g.b_out.click(); drain()
 both = {"SHIELD", "DRAWN"} <= XL.word_keys()
 MV.undo_last(op); drain()
 check("Undo takes off only the words this press added: one another PC added first stays", both and "DRAWN" in XL.word_keys() and "SHIELD" not in XL.word_keys(), (both, XL.word_keys()))
+
+# a later step fails: the shared list goes back too
+AO.unkeep(s, ["SHIELD"]); g.open(True); ap.fill(); drain()
+if g.table.item(row("SHIELD"), 0).checkState() != Qt.Checked:
+    click("SHIELD", 0, 10)
+real_keep, AO.keep = AO.keep, shut
+g.b_out.click(); drain()
+AO.keep = real_keep
+check("a later step fails: it says so, and the shared list is as it was", "SHIELD" not in XL.word_keys() and state("SHIELD") == "decide" and UI.FAILED in op.said, (XL.word_keys(), op.said))
 
 # the Acronym Finder has no group
 from skqt.acrtool import open_tool

@@ -53,7 +53,7 @@ def _list_names():
         import app_gui as A
         try:
             with open(A.asset_path("person_names.txt") or "", encoding="utf-8") as f:
-                _names = {w.strip() for w in f if w.strip() and not w.startswith("#")}
+                _names = {w.strip() for w in f if w.strip() and not w.lstrip().startswith("#")}
         except OSError:
             _names = set()
     return _names
@@ -71,9 +71,7 @@ def surnames(people):
     out = set()
     for p in people or ():
         parts = re.findall(r"[^\W\d_]+", str(p or ""))
-        if any(len(x) > 1 and x.isupper() for x in parts):
-            continue
-        out |= {x.upper() for x in parts if len(x) >= 3 and x[0].isupper()}
+        out |= {x.upper() for x in parts if len(x) >= 3 and x[0].isupper() and not x.isupper()}
     return out
 
 
