@@ -11,8 +11,6 @@ import docxw
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 from pdfmake import make_pdf
-from pypdf import PdfReader, PdfWriter
-from pypdf.annotations import Text
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 
@@ -31,15 +29,7 @@ for p in sheets:
     for t in p:
         d.para(t.replace("plan number 45 ", "plan number 46 "))
 docx = os.path.join(tmp, "Volume I Technical.docx"); d.save(docx)
-base = make_pdf(os.path.join(tmp, "base.pdf"), sheets)
-r, wr = PdfReader(base), PdfWriter()
-for i in (0, 1, 3, 2, 4):
-    wr.add_page(r.pages[i])
-wr.add_annotation(page_number=4, annotation=Text(rect=(80, 600, 100, 620), text="is this still true?", title_bar="Rita"))
-wr.insert_blank_page(index=5)
-pdf = os.path.join(tmp, "Volume I Technical.pdf")
-with open(pdf, "wb") as f:
-    wr.write(f)
+pdf = make_pdf(os.path.join(tmp, "Volume I Technical.pdf"), [sheets[i] for i in (0, 1, 3, 2, 4)] + [[]], comment=(4, "Rita", "is this still true?"))
 
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 app = QApplication([]); theme.apply(app)

@@ -101,21 +101,21 @@ def _headings(doc, skip):
             for t2 in (t, (t + " " + rows[k + 1]) if k + 1 < len(rows) else ""):
                 if not t2 or len(t2) > 200:
                     continue
-                for key in {_bare(t2), _bare(_NUMBER.sub("", t2))}:
+                for key in {_bare(t2, doc.get("joined")), _bare(_NUMBER.sub("", t2), doc.get("joined"))}:
                     if key:
                         out.setdefault(key, []).append((i, t2))
     return out
 
 
-def _find(heads, title):
-    got = heads.get(_bare(title))
+def _find(heads, title, joined=None):
+    got = heads.get(_bare(title, joined))
     if got:
         return got
     cut = _NUMBER.sub("", title)
     m = _NUMBER.match(title)
     own = _bare(m.group(0)) if m else ()
     # the same words under another number is another heading
-    return [(i, t) for i, t in heads.get(_bare(cut), ()) if not own or not _NUMBER.match(t) or _bare(_NUMBER.match(t).group(0)) == own]
+    return [(i, t) for i, t in heads.get(_bare(cut, joined), ()) if not own or not _NUMBER.match(t) or _bare(_NUMBER.match(t).group(0)) == own]
 
 
 def alone(pdf, docx="", doc=None):
@@ -130,14 +130,14 @@ def alone(pdf, docx="", doc=None):
     out["blank"] = [i + 1 for i, big in sorted(doc["bare"].items()) if not big]
     toc, entries = contents(doc)
     out["has_contents"] = bool(entries)
-    heads = _headings(doc, set(toc))
+    heads, joined = _headings(doc, set(toc)), doc.get("joined")
     want = []
     label = printed(doc)
     for e in entries:
-        got = next((g for g in (_find(heads, t) for t in e["titles"]) if g), None)
+        got = next((g for g in (_find(heads, t, joined) for t in e["titles"]) if g), None)
         if not got:
             continue
-        title = next(t for t in e["titles"] if _find(heads, t))
+        title = next(t for t in e["titles"] if _find(heads, t, joined))
         if not _FIGURES.match(title):
             want.append((title, got))
         have = [label[i] for i, _t in got if label[i]]

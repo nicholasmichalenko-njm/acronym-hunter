@@ -11,8 +11,6 @@ import docxw   # noqa: E402
 import finalcheck as FC   # noqa: E402
 import finalpdf as PW   # noqa: E402
 from pdfmake import make_pdf   # noqa: E402
-from pypdf import PdfReader, PdfWriter   # noqa: E402
-from pypdf.annotations import Text   # noqa: E402
 
 tmp = tempfile.mkdtemp()
 checks = []
@@ -91,20 +89,12 @@ docx = word(os.path.join(tmp, "Volume I.docx"), [["Volume I Technical", "Kestrel
 
 def marked(path, src=None, titles=None, order=None, blank=None, comment=None, extra=None):
     """The PDF with a bookmark on each heading; titles: {title: page} in place of the right ones."""
-    make_pdf(path, src or sheets)
-    r, w = PdfReader(path), PdfWriter()
-    for i in order or range(len(r.pages)):
-        w.add_page(r.pages[i])
-    for t, n in (titles if titles is not None else {f"{i + 1} {h}": 2 + 2 * i for i, h in enumerate(HEADS)}).items():
-        w.add_outline_item(title=t, page_number=n)
-    if comment is not None:
-        a = Text(rect=(80, 600, 100, 620), text="is this still true?", title_bar="Rita")
-        w.add_annotation(page_number=comment, annotation=a)
+    pages = [(src or sheets)[i] for i in order or range(len(src or sheets))]
+    at = lambda n: n + (blank is not None and n >= blank)                                       # noqa: E731
+    marks = titles if titles is not None else {f"{i + 1} {h}": 2 + 2 * i for i, h in enumerate(HEADS)}
     if blank is not None:
-        w.insert_blank_page(index=blank)
-    with open(path, "wb") as f:
-        w.write(f)
-    return path
+        pages.insert(blank, [])
+    return make_pdf(path, pages, marks={t: at(n) for t, n in marks.items()}, comment=None if comment is None else (at(comment), "Rita", "is this still true?"))
 
 
 def report(d, p, **ctx):
@@ -187,14 +177,8 @@ check("another volume's PDF gets one line, not hundreds", "This PDF does not loo
       and "Different words" not in said(rows) and "missing" not in said(rows), said(rows))
 
 # a scanned page never passes
-from PIL import Image   # noqa: E402
-scan = os.path.join(tmp, "scan1.pdf"); Image.new("RGB", (612, 792), "#dddddd").save(scan)
-r, w = PdfReader(clean), PdfWriter()
-for i, pg in enumerate(r.pages):
-    w.add_page(PdfReader(scan).pages[0] if i == 6 else pg)
-part = os.path.join(tmp, "part scan.pdf")
-with open(part, "wb") as f:
-    w.write(f)
+scan = make_pdf(os.path.join(tmp, "scan1.pdf"), ["scan"])
+part = make_pdf(os.path.join(tmp, "part scan.pdf"), ["scan" if i == 6 else p for i, p in enumerate(sheets)])
 rows = report(docx, part)
 check("a scanned page is said not to be compared, and never passes", any(x["status"] == FC.HUMAN and "Page 7" in x["detail"] and "searchable" in x["detail"] for x in rows), said(rows))
 check("... and it is neither blank nor missing", "blank" not in said(rows) and "missing" not in said(rows), said(rows))
@@ -276,6 +260,63 @@ at = next(i for i, x in enumerate(last[-1]) if i > 3 and not x.strip())
 last[-1][at] = "Nobody approved this closing sentence before the volume was printed today."
 rows = report(docx, marked(os.path.join(tmp, "after.pdf"), last))
 check("words after the Word file's last word are named on their page", "Different words in 1 place: page 12." in said(rows), said(rows))
+# ------------------------------------------------------------------ PDFs made by Word itself (the PC's try of 2026-12-28)
+import zipfile   # noqa: E402
+W14 = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+NOTE = "The count is the one in the customer's own schedule."
+REF = '<w:r><w:footnoteReference w:id="2"/></w:r>'
+
+
+def noted(path, pages):
+    """A Word file with one footnote."""
+    word(path, H0 + pages)
+    with zipfile.ZipFile(path, "a") as z:
+        z.writestr("word/footnotes.xml", f'<w:footnotes {W14}><w:footnote w:id="2"><w:p><w:r><w:t>{NOTE}</w:t></w:r></w:p></w:footnote></w:footnotes>')
+    return path
+
+
+def put(page, *more):
+    out = [list(p) for p in sheets]
+    at = next(i for i, x in enumerate(out[page]) if i > 3 and not x.strip())
+    out[page][at:at + len(more)] = more
+    return out
+
+
+para = lambda a, b="": ("raw", f'<w:p><w:r><w:t>{a}</w:t></w:r>{REF}<w:r><w:t>{b}</w:t></w:r></w:p>')     # noqa: E731
+fn = [list(p) for p in content]; fn[2] += [para("The plan holds 118 units", "."), "The crew follows these steps in order."]
+fdoc = noted(os.path.join(tmp, "note.docx"), fn)
+rows = report(fdoc, marked(os.path.join(tmp, "note.pdf"), put(4, "The plan holds 118 units1.", "The crew follows these steps in order.", "1 " + NOTE)))
+check("a footnote's mark just before a paragraph's last period raises nothing", rows and not bad(rows), said(rows))
+rows = report(fdoc, marked(os.path.join(tmp, "note7.pdf"), put(4, "The plan holds 118 units1.", "The crew follows 7 these steps in order.", "1 " + NOTE)))
+check("... and a number put into the next paragraph is still named", "Different words in 1 place: page 5." in said(rows), said(rows))
+rows = report(fdoc, marked(os.path.join(tmp, "note9.pdf"), put(4, "The plan holds 118 units1.", "9 The crew follows these steps in order.", "1 " + NOTE)))
+check("... and one put before the next paragraph", "Different words in 1 place: page 5." in said(rows), said(rows))
+fn = [list(p) for p in content]; fn[2] += [para("The crew keeps the log"), "The valve is closed in step 120"]
+fdoc = noted(os.path.join(tmp, "step.docx"), fn)
+for name, more in (("on the note's line", ("1 " + NOTE,)), ("on a line of its own", ("1", NOTE)), ("left out as a page number", (NOTE,))):
+    rows = report(fdoc, marked(os.path.join(tmp, "step.pdf"), put(4, "The crew keeps the log1", "The valve is closed in step 120", *more)))
+    check(f"a number just above a footnote is the sentence's own, with the note's number {name}", rows and not bad(rows), said(rows))
+rows = report(fdoc, marked(os.path.join(tmp, "step2.pdf"), put(4, "The crew keeps the log1", "The valve is closed in step", "1 " + NOTE)))
+check("... and is named when the PDF does not have it", "Different words in 1 place: page 5." in said(rows), said(rows))
+
+# Microsoft Print to PDF: joined letters come back as one wrong letter (ff as U+01AF in Aptos, ft as U+014C in Calibri)
+LIG = ("The officer sets off after the shift and the staff offers fifty minutes.", "A second officer signs off on the draft after the staff effort.")
+lg = [list(p) for p in content]; lg[2] += list(LIG)
+ldoc = word(os.path.join(tmp, "lig.docx"), H0 + lg)
+GLYPH = {"\u00a7": "\u01af", "\u00b6": "\u014c"}
+printed = lambda name, lines: make_pdf(os.path.join(tmp, name), put(4, *[x.replace("ff", "\u00a7").replace("ft", "\u00b6") for x in lines]), glyphs=GLYPH)     # noqa: E731
+words = lambda rows: [x for x in bad(rows) if x["check"] == PW.WORDS]     # noqa: E731
+lp = printed("lig.pdf", LIG)
+import pdfword as PDW   # noqa: E402
+check("the made-up printed PDF holds the wrong letters", "o\u01aficer" in PDW.read(lp)["pages"][4]["text"], PDW.read(lp)["pages"][4]["text"][-300:])
+rows = report(ldoc, lp)
+check("joined letters in a printed PDF are the letters they stand for", rows and not words(rows), said(rows))
+rows = report(ldoc, printed("lig2.pdf", (LIG[0].replace("offers", "loses"), LIG[1])))
+check("... a word that differs there is still named", "Different words in 1 place: page 5." in said(rows), said(rows))
+rows = report(ldoc, printed("lig3.pdf", (LIG[0].replace("shift", "shaft"), LIG[1])))
+check("... and so is one that has the joined letters itself", "Different words in 1 place: page 5." in said(rows), said(rows))
+ac = make_pdf(os.path.join(tmp, "accent.pdf"), put(4, LIG[0].replace("officer", "o\u00a7zer"), LIG[1]), glyphs={"\u00a7": "\u0153"})
+check("... and a letter that stands for nothing in the Word file", "Different words in 1 place: page 5." in said(report(ldoc, ac)), said(report(ldoc, ac)))
 asks = marked(os.path.join(tmp, "asks.pdf"), comment=5)
 import finalpdf as FP
 import pdfcomments as PCM

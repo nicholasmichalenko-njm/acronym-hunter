@@ -14,6 +14,7 @@ Rules only; nothing leaves the PC."""
 import bisect
 import copy
 import datetime
+import itertools
 import os
 import re
 import statistics
@@ -29,13 +30,18 @@ _NUMBER = re.compile(r"^\s*(?:(?:section|volume|appendix|chapter)\s+)?(?:\d+(?:[
 _LEFT_BLANK = re.compile(r"(?i)intentionally\s+(?:left\s+)?blank")
 
 
-def toks(text):
-    """[(word as compared, start, end)]"""
-    return [(unicodedata.normalize("NFKC", m.group(0)).casefold(), m.start(), m.end()) for m in _TOK.finditer(text or "")]
+def _plain(word):
+    return unicodedata.normalize("NFKC", word).casefold()
 
 
-def _bare(text):
-    return tuple(t for t, _a, _b in toks(text))
+def toks(text, joined=None):
+    """[(word as compared, start, end)]. joined: a printed PDF's (word pattern, {word there: the word it stands for}), from _joined."""
+    rx, stands = joined or (_TOK, {})
+    return [(stands.get(m.group(0)) or _plain(m.group(0)), m.start(), m.end()) for m in rx.finditer(text or "")]
+
+
+def _bare(text, joined=None):
+    return tuple(t for t, _a, _b in toks(text, joined))
 
 
 # ------------------------------------------------------------------ the Word file
@@ -92,7 +98,7 @@ class _Word:
             tag = {"n": len(self.paras) + 1, "text": text, "kind": kind, "heading": heading, "style": pstyle,
                    "numbered": (num is not None and num.get(W + "val") != "0") or (num is None and pstyle in numbered),
                    "picture": any(True for x in el.iter() if isinstance(x.tag, str) and x.tag.rsplit("}", 1)[-1] in ("blip", "OLEObject", "chart", "relIds", "imagedata")),
-                   "note": any(True for _x in el.iter(W + "footnoteReference", W + "endnoteReference")),
+                   "note": any(True for _x in el.iter(W + "footnoteReference", W + "endnoteReference")), "note_last": self._note_last(el, W),
                    "math": any(isinstance(x.tag, str) and x.tag.endswith("}oMath") for x in el.iter())}
             self.paras.append(tag)
             tag["loose"] = kind == "figure" or el.find(W + "pPr/" + W + "framePr") is not None or self._floating(el, W)
@@ -127,6 +133,14 @@ class _Word:
             return _on(v, W)
         rs = rpr.find(W + "rStyle")
         return rs is not None and LO._style_flag(styles, rs.get(W + "val"), "hidden")
+
+    @staticmethod
+    def _note_last(el, W):
+        """How many notes' marks stand after the paragraph's last word."""
+        n = 0
+        for x in el.iter(W + "t", W + "footnoteReference", W + "endnoteReference"):
+            n = n + 1 if x.tag != W + "t" else 0 if _TOK.search(x.text or "") else n
+        return n
 
     @staticmethod
     def _floating(el, W):
@@ -202,12 +216,51 @@ def read(pdf):
     return doc
 
 
+# the letters a font draws as one, as Word uses them
+_LIGATURES = ("ff", "fi", "fl", "ft", "tt", "ti", "ffi", "ffl", "fft", "tti", "fj", "ffj", "tf", "ttf", "fb", "ffb", "fh", "ffh", "fk", "ffk", "th", "ct", "st")
+
+
+def _joined(doc, w):
+    """Microsoft Print to PDF writes letters a font draws as one (the ff of "officer") as one wrong letter: U+01AF in Aptos,
+    U+014C for Calibri's ft. The page looks right; only its text is wrong. A letter Word's file does not have at all is read
+    as the letters it stands for when that gives a word the Word file has. For toks: (word pattern, {word there: word}), or None."""
+    known = set(w.tok) | {t for _n, words in w.loose for t in words}
+    own = {c for p in w.paras for c in p["text"]} | {c for t in known for c in t}
+    odd = {c for p in doc["pages"] for c in p["text"] if ord(c) > 255 and c not in own and _plain(c) not in own
+           and (unicodedata.category(c)[0] in "LM" or unicodedata.category(c) in ("Sk", "Cn"))}
+    if not odd:
+        return None
+    rx = re.compile("(?:[^\\W\\d_]|[" + "".join(map(re.escape, sorted(odd))) + r"])+|\d+")
+    could, votes = {}, Counter()
+    for word in {m.group(0) for p in doc["pages"] for m in rx.finditer(p["text"])}:
+        signs = sorted(set(word) & odd)
+        if not signs or _plain(word) in known:
+            continue
+        could[word] = []
+        for put in itertools.product(_LIGATURES, repeat=len(signs)) if len(signs) < 3 else ():
+            as_word = _plain("".join(dict(zip(signs, put)).get(c, c) for c in word))
+            if as_word in known:
+                could[word].append((as_word, tuple(zip(signs, put))))
+        for sign in {x for _t, pairs in could[word] for x in pairs}:
+            votes[sign] += 1
+    best = {}
+    for (c, letters), _n in votes.most_common():
+        best.setdefault(c, letters)
+    stands = {}
+    for word, ways in could.items():
+        if ways:
+            stands[word] = max(ways, key=lambda x: sum(votes[pair] for pair in x[1]))[0]
+        elif any(c in best for c in word):                             # half a word at a line's end, or a word that does differ
+            stands[word] = _plain("".join(best.get(c, c) for c in word))
+    return (rx, stands) if stands else None
+
+
 def body_lines(doc, i, margins=(), marking="", once=False, text=""):
     """The page's own lines (index, line): not its header, footer or page marking. once: with a line at the page's edge that
     is on no other page. text (all of Word's words): with a line at the edge that goes on into the page's text in Word, so a
     table row or a last line that reads like another page's is not taken for a header."""
     import finalcheck as FC
-    p = doc["pages"][i]
+    p, joined = doc["pages"][i], doc.get("joined")
     marks = [re.compile(r"\b" + r"\W+".join(map(re.escape, m.split()[:8])), re.I) for m in (FC.PAGE_MARK, marking) if m and m.split()]
     out = []
     for k, ln in enumerate(p["lines"]):
@@ -216,7 +269,7 @@ def body_lines(doc, i, margins=(), marking="", once=False, text=""):
         cut = min((m.start() for m in (rx.search(ln["text"]) for rx in marks) if m), default=None)
         if cut is not None:                                            # the marking, at times on the end of the text's last line
             ln = dict(ln, text=ln["text"][:cut], b=ln["a"] + cut)
-        w = _bare(ln["text"])
+        w = _bare(ln["text"], joined)
         if not w:
             continue
         edge = ln["box"][1] < 0.15 * p["h"] or ln["box"][3] > 0.85 * p["h"]
@@ -230,23 +283,24 @@ def body_lines(doc, i, margins=(), marking="", once=False, text=""):
         lo, hi = own[0], own[-1]
 
         def whole(n):                                                  # a line of the text, and not one that every page has
-            words = _bare(out[n][1]["text"])
-            return len(words) >= 5 and doc["same"].get(words, 0) < 3 and " " + " ".join(words) + " " in text
+            words = _bare(out[n][1]["text"], joined)
+            return len(words) >= 5 and doc["same"].get(_bare(out[n][1]["text"]), 0) < 3 and " " + " ".join(words) + " " in text
         for n in range(lo - 1, -1, -1):                                # the lines between it and the text come with it
-            if whole(n) or n == lo - 1 and _goes_on(_bare(out[n][1]["text"]), _near_words(out[lo:]), text):
+            if whole(n) or n == lo - 1 and _goes_on(_bare(out[n][1]["text"], joined), _near_words(out[lo:], joined=joined), text):
                 lo = n
         for n in range(hi + 1, len(out)):
-            if whole(n) or n == hi + 1 and " " + " ".join(_near_words(out[:hi + 1], True) + _bare(out[n][1]["text"])) + " " in text:
+            if whole(n) or n == hi + 1 and " " + " ".join(_near_words(out[:hi + 1], True, joined) + _bare(out[n][1]["text"], joined)) + " " in text:
                 hi = n
-        out = [x for n, x in enumerate(out) if lo <= n <= hi and (n in own or n < own[0] or n > own[-1] or " " + " ".join(_bare(x[1]["text"])) + " " in text)]
+        out = [x for n, x in enumerate(out) if lo <= n <= hi and (n in own or n < own[0] or n > own[-1] or " " + " ".join(_bare(x[1]["text"], joined)) + " " in text)]
     return out
 
 
-def _near_words(rows, last=False, n=6):
+def _near_words(rows, last=False, joined=None, n=6):
     """The first (or last) words of the lines."""
     got = ()
     for _k, ln in (reversed(rows) if last else rows):
-        got = _bare(ln["text"]) + got if last else got + _bare(ln["text"])
+        here = _bare(ln["text"], joined)
+        got = here + got if last else got + here
         if len(got) >= n:
             break
     return got[-n:] if last else got[:n]
@@ -374,14 +428,15 @@ def compare(docx, pdf, marking="", doc=None):
     w = _Word(docx)
     out = {"words": [], "pages": [], "extra": [], "unread": [i + 1 for i, big in sorted(doc["bare"].items()) if big], "unlike": False,
            "later": saved_later(docx, pdf)}
+    doc["joined"] = _joined(doc, w)
     pages, text = {}, " " + " ".join(w.tok) + " "
     edge = text + "".join("| " + " ".join(words) + " " for _n, words in w.loose)
     for i in range(len(doc["pages"])):
         if i in doc["bare"]:
             continue
-        pages[i] = [(t, i, ln["a"] + a, ln["a"] + b) for _k, ln in body_lines(doc, i, w.margins, marking, text=edge) for t, a, b in toks(ln["text"])]
+        pages[i] = [(t, i, ln["a"] + a, ln["a"] + b) for _k, ln in body_lines(doc, i, w.margins, marking, text=edge) for t, a, b in toks(ln["text"], doc["joined"])]
     pages = {i: v for i, v in pages.items() if v}
-    loose = _pull(pages, w, text)
+    loose = _pull(doc, pages, w, text)
     pages = {i: v for i, v in pages.items() if v}
     index = {}
     for q in range(len(w.tok) - 3):
@@ -447,7 +502,7 @@ def _order(starts, out):
     return want
 
 
-def _pull(pages, w, text):
+def _pull(doc, pages, w, text):
     """Takes the words of text boxes, frames and notes out of the pages, where they stand among the text of another
     paragraph. Returns them with whether each was found: [[paragraph or -1, words, found]]."""
     out = [[n, words, False] for n, words in w.loose]
@@ -458,6 +513,16 @@ def _pull(pages, w, text):
         for k, x in enumerate(ws):
             n += len(x[0]); ends[n] = k + 1
         return "".join(x[0] for x in ws), ends
+    notes = sum(1 for n, _words in w.loose if n < 0)
+
+    def own_number(i, k):
+        """Whether the number before the note is the note's own: on its line, or alone on the line above. Printed PDFs put it on
+        a line of its own, and it may be left out by now as a page's number: then the number is the last of the text above."""
+        ws, text_ = pages[i], doc["pages"][i]["text"]
+        if "\n" not in text_[ws[k - 1][3]:ws[k][2]]:
+            return True
+        alone_ = k < 2 or "\n" in text_[ws[k - 2][3]:ws[k - 1][2]]
+        return alone_ and int(ws[k - 1][0]) <= notes
     have = {i: flat(ws) for i, ws in pages.items()}
     for x in sorted(out, key=lambda x: -len(x[1])):
         say = "".join(x[1])
@@ -468,7 +533,7 @@ def _pull(pages, w, text):
             if at < 0 or at not in ends or at + len(say) not in ends:
                 continue
             k, j = ends[at], ends[at + len(say)]
-            if x[0] < 0 and k and pages[i][k - 1][0].isdigit():        # a note's own number
+            if x[0] < 0 and k and pages[i][k - 1][0].isdigit() and own_number(i, k):        # a note's own number
                 k -= 1
             del pages[i][k:j]
             have[i] = flat(pages[i])
@@ -490,7 +555,7 @@ def _words(doc, w, pages, order, starts, out, loose):
     def edge_words(i):
         if i not in furniture and 0 <= i < len(doc["pages"]):
             own = {k for k, _ln in body_lines(doc, i, w.margins, text=text)}
-            furniture[i] = " " + " ".join(t for k, ln in enumerate(doc["pages"][i]["lines"]) if k not in own for t in _bare(ln["text"])) + " "
+            furniture[i] = " " + " ".join(t for k, ln in enumerate(doc["pages"][i]["lines"]) if k not in own for t in _bare(ln["text"], doc["joined"])) + " "
         return furniture.get(i, "")
 
     def page_at(k):
@@ -649,6 +714,13 @@ def _only_pdf(w, A, a1, a2, B, b1, b2, loose, prose):
         if w.paras[here]["note"] and all(A[k].isdigit() for k in ks):
             return []                                                  # a note's raised number
         prev = w.para[b1 - 1] if b1 else 0
+        if b1 in w.start:                                              # the mark after the last word of the paragraph before
+            n = 0
+            while n < min(w.paras[prev]["note_last"], len(ks)) and A[ks[n]].isdigit():
+                n += 1
+            ks = ks[n:]
+            if not ks:
+                return []
         if (b1 in w.start or b1 >= len(B)) and any(p["picture"] or p["loose"] for p in w.paras[max(0, prev - 1):here + 2]) \
                 and not (b1 >= len(B) and not any(p["picture"] for p in w.paras[max(0, prev - 1):])) and not prose(ks):
             return []                                                  # words drawn inside a picture: Word's text does not hold them
