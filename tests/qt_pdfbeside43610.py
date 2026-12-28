@@ -68,8 +68,23 @@ check("... the mark is on the word that differs", dlg.rects and 72 < dlg.rects[0
 import skqt.pdfbeside as PB
 got = PB.joined_boxes([(100, 50, 112, 62), (109, 48, 125, 62), (111, 50, 118, 62), (124.5, 53, 140, 62)])       # "officer" as a printed PDF gives it
 check("a word whose boxes overlap gets one box", got == [(100, 48, 140, 62)], got)
-got = PB.joined_boxes([(100, 50, 140, 62), (300, 50, 340, 62), (100, 64, 140, 76)])
-check("... another column and the next line keep their own", len(got) == 3, got)
+got = PB.joined_boxes([(314.2, 77.6, 318.5, 83.5), (319.8, 75.1, 326.6, 83.5), (327.3, 77.6, 336.7, 83.5)])      # "after", measured on a page
+check("... with a gap between its letters too", got == [(314.2, 75.1, 336.7, 83.5)], got)
+got = PB.joined_boxes([(100, 50, 140, 62), (72, 64, 110, 76)])
+check("... and a stretch that goes on to the next line has one on each", len(got) == 2, got)
+
+
+class _Text:
+    """A page's text as the reader gives it: two words that differ, 1.2 points apart."""
+    def get_size(self): return (612, 792)
+    def get_textpage(self): return self
+    def close(self): pass
+    def count_rects(self, a, n): return 1
+    def get_rect(self, i): self.n = getattr(self, "n", -1) + 1; return [(100, 700, 120, 706), (121.2, 700, 140, 706)][self.n]
+
+
+got = PB.rects_of(_Text(), {"page": 1, "spans": [[1, 0, 4], [1, 9, 12]]})
+check("two places on one line keep a box each, however near", len(got) == 2, got)
 check("the Word text is on the right, with the same word marked", "46" in [x for x in dlg.marked], dlg.marked)
 long = {"page": 1, "say": "x", "word": [{"n": k, "text": "The crew loads the pallet and signs the sheet. " * 12, "marks": [[4, 8]] if k == 7 else []} for k in range(9)]}
 at = dlg.at; dlg.at = long; dlg.show_word(); app.processEvents(); app.processEvents()
