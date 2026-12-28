@@ -233,7 +233,8 @@ usual = list(ap.terms)
 check("nothing sits over the term list: no drop-down, no count line", not ap.show_box.isVisibleTo(w)
       and not ap.showing_box.isVisibleTo(w) and not ap.showing.isVisibleTo(w))
 check("the usual view: the button says Filter, and its hover how many are left", ap.b_filter.text() == "Filter"
-      and "to decide of" in ap.b_filter.toolTip(), (ap.b_filter.text(), ap.b_filter.toolTip()))
+      and (f"{len(usual)} to decide and {len(ap.ordinary)} likely ordinary word" if ap.ordinary else "to decide of") in ap.b_filter.toolTip(),
+      (ap.b_filter.text(), ap.b_filter.toolTip()))      # 4.365.0: with a picture reader, KESTREL and DIAGRAM are in the group
 m = FI.menu(ap)
 check("Filter holds Show and Document, with the one in use ticked", act(m.sub_show, "To decide").isChecked()
       and act(m.sub_doc, "All documents").isChecked(), [a.text() for a in m.sub_show.actions()])
