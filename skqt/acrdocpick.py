@@ -13,14 +13,15 @@ document holds. Decide's term list keeps the width it is dragged to (settings "a
 box(tip) -> the chooser; fill(box, results, terms) -> its items again, the pick kept when it is still there
 docs_of(d) -> the documents a find is in; keep(pick, d) -> whether a term shows under the pick
 Plain Qt; rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import QEvent, QObject
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
+from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QSplitter, QWidget
 
 import diag
 from . import design as D
 
 ALL = "All documents"
 LIST_W, LIST_KEY = 320, "acr_decide_list_w"
+LIST_LEAST = 220                 # 4.368.0 (D84): as narrow as a small window makes it: Term and Count still fit
 LIST_MIN = 140                   # 4.292.0 (his words 2026-12-21 19:35 MT: "allow more dragging to the left to be smaller")
 
 
@@ -105,6 +106,49 @@ def list_width():
         return LIST_W
 
 
+class ListSplit(QSplitter):
+    """Decide's Term List and its page. 4.368.0 (D84): in a small window the list gives the page and the card their room,
+    down to LIST_LEAST, and is as wide as he left it again when there is room. Nothing here is saved."""
+
+    def __init__(self):
+        super().__init__(Qt.Horizontal)
+        self.usual = None                                  # the list's width before a small window took from it
+        self.seen = False                                  # resized on screen: before that its sizes are Qt's own guesses
+        self.splitterMoved.connect(lambda *_a: self.dragged())
+
+    def left_at(self):
+        """The list's width as he left it."""
+        return self.usual if self.usual is not None else self.sizes()[0]
+
+    def _give(self, page_w, least):
+        """The page given page_w, as far as the list can go (least)."""
+        room = sum(self.sizes())
+        self.setSizes([max(least, room - page_w), min(page_w, room - least)])
+
+    def resizeEvent(self, e):
+        usual = self.left_at() if self.seen else list_width()
+        super().resizeEvent(e)
+        if self.count() < 2:
+            return
+        self.seen = self.seen or self.isVisible()
+        from . import acrmargin as MG
+        want, room = MG.margin() + MG.PAGE_LEAST, sum(self.sizes())
+        if room - usual < want:
+            self.usual = usual
+            self._give(want, min(usual, LIST_LEAST))
+        elif self.usual is not None:
+            self.usual = None
+            self.setSizes([usual, room - usual])
+
+    def dragged(self):
+        """The divider stops where the narrowest card and a strip of the page still fit."""
+        from . import acrmargin as MG
+        self.usual, self.seen = None, True
+        least = MG.MIN_W + 2 * MG.GAP + MG.STRIP
+        if self.sizes()[1] < least:
+            self._give(least, LIST_MIN)
+
+
 class Leave(QObject):
     """The divider going out of view with a drag not saved yet: it is saved then."""
 
@@ -128,7 +172,7 @@ def keep_width(split):
     def save():
         try:
             from . import modes as MO
-            MO.save(**{LIST_KEY: int(split.sizes()[0])})
+            MO.save(**{LIST_KEY: int(split.left_at())})
         except Exception:  # noqa: BLE001
             diag.swallowed()
     split._w_timer = QTimer(split, singleShot=True, interval=600, timeout=save)

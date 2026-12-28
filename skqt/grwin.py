@@ -5,7 +5,7 @@ floating at its top, zoom at its bottom), Comments. Menus: File, Edit, View, Hel
 every change goes through commit(), which keeps an undo step and saves at once."""
 import os
 
-from PySide6.QtCore import QPoint, Qt, QTimer
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import (QButtonGroup, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton,
                                QSplitter, QToolButton, QVBoxLayout, QWidget)
@@ -61,6 +61,14 @@ class Stage(QWidget):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.place()
+
+    def minimumSizeHint(self):
+        """4.368.0 (D83): never narrower than its tools, asked each time: the window's look makes them wider once it is on."""
+        return super().minimumSizeHint().expandedTo(QSize(max(w.sizeHint().width() for w in self.overlays) + 12, 0))
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.updateGeometry()
 
     def place(self):
         for w in self.overlays:
@@ -184,7 +192,6 @@ class ReviewWindow(Packs, SendBack, Typed, QMainWindow):
         for w in (fit, out, self.zoom_text, zin):
             zl.addWidget(w)
         self.stage.toolbar.setWindowOpacity(0.9)
-        box.setMinimumWidth(max(self.stage.toolbar.sizeHint().width(), self.stage.zoombar.sizeHint().width()) + 28)   # 4.364.0: its tools stay whole
         self.floating = FloatingThread(self.bus, self.stage)
         lay.addWidget(self.stage, 1)
         return box

@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.368.0": ["In a small window, Decide shows the page beside the whole Decision Card. The page was blank and the card was cut off at its right edge. The Term List and the card get narrower to make the room, and go back to your widths in a bigger window.",
+                "Setup keeps Use These Sections on the screen in a short window or at a large Size, and Graphics Review's first and last drawing tools are no longer cut in a small window."],
     "4.367.0": ["Copy Review reads PowerPoint decks. Pick a .pptx in Draft and press Review: the list says the slide each finding is on, in titles, text, tables, charts, SmartArt, speaker notes and the words in pictures. Hidden slides are read and marked. The deck is never changed, and no edited copy is made of one: make the changes in PowerPoint.",
                 "Rules has a Slides column: tick the writing rules to read on slides, for every effort or for one. Spelled-out numbers, sentence length, list lead-ins and four others start unticked. A rule that is not read on slides still holds in documents. Both rules workbooks have the column too.",
                 "In a new effort with sections typed on Setup, the first document picked in Shred is read and its page opens. It stayed blank until the app was started again."],

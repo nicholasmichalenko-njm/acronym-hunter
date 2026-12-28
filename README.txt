@@ -1,6 +1,12 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+SMALLER WINDOWS (4.368.0)
+  - Acronyms > Decide in a small window: the page shows beside the whole Decision Card. The Term List and the card get
+    narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.
+  - Setup with no sections yet: Use These Sections stays on the screen in a short window or at a large Size.
+  - Graphics Review: every drawing tool is whole in a small window.
+
 COPY REVIEW READS POWERPOINT DECKS (4.367.0)
   - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
     whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
