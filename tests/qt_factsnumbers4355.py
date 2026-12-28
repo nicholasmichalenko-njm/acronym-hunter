@@ -48,7 +48,7 @@ w.page_tabs.setCurrentIndex(3); app.processEvents()
 check("the tab opens the page, and the menu lights Technical Editing", w.stack.currentWidget() is w.truth_page and w.step_btns["techedit"].isChecked())
 check("every role opens it", all(RA.allowed(p, "truth") for p in RA.PROFILES), [p for p in RA.PROFILES if not RA.allowed(p, "truth")])
 pages = {e[3][1]: e[1] for e in Finder(w).entries if e[0] == "Page"}
-check("Ctrl+K lists it as Facts and Numbers", pages.get("truth") == "Facts and Numbers", pages.get("truth"))
+check("Ctrl+K lists it as Facts and Numbers", pages.get("truth") == "Technical Editing > Facts and Numbers", pages.get("truth"))
 check("the pinned strip stays set aside", "truth" not in MF.hidden({}) and w.home_page.set_strip("truth", True) is False)
 check("the Settings line does not call it a page set aside", "Wall of Truth, Data calls" not in MF.names())
 

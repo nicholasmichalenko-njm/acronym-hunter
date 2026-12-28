@@ -72,8 +72,8 @@ check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.curr
 check("Sort and Accuracy light Shred (4.19.0; 4.158.0: rare tools under Tools)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "assign")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()
-check("Matrix: one page, Shred's tab (MP1; 4.115.0, M1)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred"
-      and w.page_crumb.text() == "", (w._tab_keys, w.page_title.text()))
+check("Matrix: one page, Shred's tab (MP1; 4.115.0, M1)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Matrix"
+      and w.page_crumb.text() == "Shred", (w._tab_keys, w.page_title.text()))
 w.rail_go("drafts"); app.processEvents()
 check("Drafts: Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside); the acronyms are their own item (4.114.0); Graphics is its last tab (4.118.0)", w._tab_keys == ["drafts", "markups", "graphics"]
       and w.page_title.text() == "Drafts" and w.stack.currentWidget() is w.drafts_page, w._tab_keys)   # 4.114.0: Drafts opens on Status

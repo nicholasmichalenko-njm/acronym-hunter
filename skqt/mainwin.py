@@ -1078,8 +1078,11 @@ class MainWindow(QMainWindow):
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
-        if step not in ("overview", "home", "library") and self.statusBar().currentMessage() == getattr(self, "_next_said", None):
-            self.statusBar().clearMessage()          # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+        if step not in ("overview", "home", "library") and getattr(self, "_next_said", None):
+            if self.toaster.isVisible() and self.toaster.said == self._next_said:
+                self.toaster.hide()                  # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+            if self.statusBar().currentMessage() == self._next_said:
+                self.statusBar().clearMessage()      # 4.357.0: where a notice goes that a job's cover hid (offthread._hide_note)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         SP = __import__("skqt.setplace", fromlist=["x"])
         btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))
@@ -1094,6 +1097,7 @@ class MainWindow(QMainWindow):
         self.page_title.setText(SP.title(self, step, t))         # 4.305.0 (SF-3), 4.333.0: the effort's name, or the Global set's
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to
+        __import__("skqt.fieldnames", fromlist=["x"]).name_all(pg, step)   # 4.357.0 (I9): every field has a name for a screen reader
         self.page_sub.setVisible(False)            # 4.242.0 (LF3, his card L2): titles speak, the line is the title's tooltip
         self.page_title.setToolTip(sub)
         try:
@@ -1204,8 +1208,8 @@ class MainWindow(QMainWindow):
         self.task.end()
 
     def toast(self, text):
+        self.statusBar().clearMessage()            # 4.357.0 (I2, "Say each thing once"): the notice says it; the status bar does not repeat it
         self.toaster.show_text(text)
-        self.status(text)
 
     def title(self):
         dirty = self.review is not None and self.review.M.pending

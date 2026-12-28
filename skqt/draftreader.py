@@ -252,9 +252,10 @@ class Reader(QObject):
             DT.say_reads(host.acronym_page)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        host.status(text)
-        if getattr(host, "toaster", None) is not None:
+        if getattr(host, "toaster", None) is not None:      # 4.357.0 (I2): said once
             host.toaster.show_text(text, 7000, OPEN, self.open_changes)
+        else:
+            host.status(text)
         diag.activity("draft_read_kept")
         return row
 

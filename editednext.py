@@ -14,8 +14,16 @@ BUTTON = "Add as the next draft"
 COPY = re.compile(r" - edited \d{4}-\d{2}-\d{2} \d{4}\.docx$", re.I)
 
 
+# 4.358.0 (ID-1): a draft's Word copy with lost edits put back (incoming.py) is a working file until it is made the next draft
+WORKING = re.compile(r" - not the current draft \d{4}-\d{2}-\d{2} \d{4}\.docx$", re.I)
+
+
+def is_working(path):
+    return bool(WORKING.search(os.path.basename(path or "")))
+
+
 def is_copy(path):
-    return bool(COPY.search(os.path.basename(path or "")))
+    return bool(COPY.search(os.path.basename(path or ""))) or is_working(path)
 
 
 def copies(path):

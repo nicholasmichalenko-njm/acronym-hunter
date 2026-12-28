@@ -82,7 +82,20 @@ def heading(host):
     return f"{host.effort_name} Template" if effort_open(host) else "Template"
 
 
+def shred_tab(host, step):
+    """4.357.0 (I5, his words 2026-12-27: "Give Shred's four tabs their own titles"): a page that stands under one of Shred's
+    other tabs (Matrix, Outline, Setup, and what opens from them), while Shred is a pillar here (never in a program)."""
+    from .menudef import HEAD_OF, SHOWN_AS
+    if HEAD_OF.get(step) != "assign" or __import__("skqt.programsview", fromlist=["x"]).hidden_head(host, "assign"):
+        return ""
+    tab = SHOWN_AS.get(step, step)
+    return "" if tab == "assign" else tab
+
+
 def title(host, step, t):
+    if shred_tab(host, step) == step:
+        from .menudef import TABS
+        return dict(TABS["assign"])[step]
     if in_set(host, step):
         return set_name(host) if step in ("styles", "setfmt", "designs") else f"{set_name(host)} {NAMED.get(step, t)}"
     if effort_open(host) and step in NAMED and not (step == "rules" and ES.viewing_global()):
@@ -93,6 +106,8 @@ def title(host, step, t):
 def crumb(host, step, was):
     if in_set(host, step):
         return "Template Sets"
+    if shred_tab(host, step):
+        return "Shred"
     return heading(host) if step in PART_OF or step in MAKING else was
 
 

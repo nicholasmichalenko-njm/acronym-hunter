@@ -106,11 +106,10 @@ def install(page, side="all"):
     page.d_taken.setVisible(False)
     from . import design as D
     lay = page.empty.parentWidget().layout()
-    i = lay.indexOf(page.empty)
     new = D.EmptyState("No documents yet",
                        "Add the customer's files and your own, or drop files or a folder on this page.",
                        "Add Documents...", lambda: page.add())
-    lay.insertWidget(i, new)
+    lay.insertWidget(lay.indexOf(page.table), new, 1)      # 4.357.0 (I11): in the table's place, not under it
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new
     DH.install(page)                                 # 4.170.0 (DH1): one row, no More, the line under the list
@@ -226,6 +225,9 @@ def needs(page, d):
         return f"Cancelled with {was}", "muted"
     if d.get("withdrawn") or page.lib.role_of(d) == "not_needed":
         return "", ""
+    lost = __import__("incoming").row_words(page.host.ws, d) if d.get("draft") and page.host.ws is not None else ""
+    if lost:                                                 # 4.358.0 (ID-1): what its newest version is missing, until settled
+        return lost, "warn"
     ch = DS._changes(page, d)
     if ch is not None and (not ch[0] or ch[1]):
         return ("Changes to review" + (f" ({ch[1]})" if ch[0] and ch[1] else ""), "warn")
@@ -288,6 +290,8 @@ def fill_row(page, r, d, st, terms, item):
     ci = item(txt)
     if txt:
         ci.setForeground(D.color(tone)); ci.setIcon(D.dot_icon(D.color(tone)))
+        if d.get("draft") and page.host.ws is not None and __import__("incoming").row_words(page.host.ws, d) == txt:
+            ci.setToolTip("Click to see them")
     page.table.setItem(r, 5, ci)
     tint = D.color("cust_soft" if side == "customer" else "accent_soft")     # a light tint says whose it is
     for c in range(len(COLUMNS)):
