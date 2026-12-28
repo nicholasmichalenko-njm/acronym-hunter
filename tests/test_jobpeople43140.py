@@ -39,6 +39,8 @@ pm = lambda page: RA.allowed(RA.PM, page)
 author = lambda page: RA.allowed("Author", page)
 check("named: only that person's, whatever the role", JP.mine(g, t1, "dana reed", pm) and not JP.mine(g, t1, "Lee Park", pm) and JP.mine(g, t2, "Lee Park", author))
 check("no name on it: the roles that open its tool", JP.mine(g, "graphics", "Lee Park", pm) and JP.mine(g, "acronyms", "Lee Park", author) and not JP.mine(g, "formatting", "Lee Park", author))
+check("4.363.0: Check a Draft is on for every role; the Formatting job stays with the roles that check formatting", RA.allowed("Author", "audit")
+      and set(RA.roles_for(JP.role_page("formatting"))) == {RA.PM, "Production", "Reviewer"}, RA.roles_for(JP.role_page("formatting")))
 check("a person who gave no name still has the role's jobs", JP.mine(g, "acronyms", "", author) and not JP.mine(g, t1, "", pm))
 
 b = SB.board(ws, path)

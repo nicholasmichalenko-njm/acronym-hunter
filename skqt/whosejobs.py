@@ -9,7 +9,6 @@ from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayo
 import diag
 import jobpeople as JP
 import roleaccess as RA
-import standboard as SB
 from . import design as D
 from .standcard import Line
 from .titlecase import keep, tc
@@ -71,7 +70,7 @@ class Dialog(QDialog):
     def _row(self, grid, n, r, lab, g):
         key = r["key"]
         box = QComboBox(); keep(box); box.setFixedWidth(260); box.setAccessibleName(f"Who has {r['name']}")
-        box.addItem(SAME if "|" in key else NOBODY + (", ".join(RA.roles_for(SB.PAGE[key])) or "everyone"), "")
+        box.addItem(SAME if "|" in key else NOBODY + (", ".join(RA.roles_for(JP.role_page(key))) or "everyone"), "")
         now = JP.own(g, key)
         for name in self.names + ([now] if now and now not in self.names else []):
             box.addItem(name, name)
