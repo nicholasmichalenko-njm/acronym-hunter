@@ -624,7 +624,7 @@
     "why": "a storyboard review (the color team's review)"
    },
    {
-    "s": "Pick the draft (any Word file on Documents; the last",
+    "s": "Pick the draft (any Word file or PowerPoint deck o",
     "why": "Technical Edit's Review button (copy review, a verb)"
    }
   ],
@@ -1300,6 +1300,14 @@
    {
     "s": "Press Review to go on.",
     "why": "names Copy Review's own Review button"
+   }
+  ]
+ },
+ "techdeck.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
    }
   ]
  },
