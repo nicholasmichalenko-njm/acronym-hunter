@@ -80,4 +80,5 @@ check("... with the same point at its top left corner (the page did not jump)", 
 check("PK.nearest picks the find nearest the click", PK.nearest([(0, 0, 10, 10), (300, 400, 340, 420)], (1, 0, 0, 320, 410)) == 1)
 k = sum(checks)
 print(f"{k}/{len(checks)} passed")
-sys.exit(0 if k == len(checks) else 1)
+import hangguard   # 4.364.0: the picked page may still be reading; leaving at once, or Qt aborts on the thread it finds running
+hangguard.end(0 if k == len(checks) else 1)
