@@ -131,7 +131,12 @@ class ListSplit(QSplitter):
         if self.count() < 2:
             return
         self.seen = self.seen or self.isVisible()
+        self.fit(usual)
+
+    def fit(self, usual=None):
+        """The list as wide as he left it, less what the page and the card (at the width he set) need."""
         from . import acrmargin as MG
+        usual = usual or self.left_at()
         want, room = MG.margin() + MG.PAGE_LEAST, sum(self.sizes())
         if room - usual < want:
             self.usual = usual

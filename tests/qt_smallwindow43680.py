@@ -109,6 +109,11 @@ w.resize(1600, 1000); pump()
 DP_SAVED = DP.list_width()
 check("... back in a big window, the usual widths again", ap.decide_split.sizes()[0] == DP_SAVED and op.bar.width() == MG.CARD_W
       and op.text.viewportMargins().right() == MG.margin(), (said(), DP_SAVED))
+w.resize(1280, 700); pump()
+MG.resize_to(op, (MG.MAX_W, 400)); pump()
+check("... in between, a card he makes wider is that wide: the Term List gives way", op.bar.width() == MG.MAX_W and view().width() >= 180
+      and card_whole(), said())
+MG.set_size(None); MG.resize_to(op, (MG.CARD_W, 700)); pump()
 w.resize(1024, 700); pump(); w.go("home"); w.go("acronyms"); DT.go_term(ap, "KRM"); pump()
 check("... and the same when Decide is opened in a small window", card_whole() and view().width() >= 180, said())
 

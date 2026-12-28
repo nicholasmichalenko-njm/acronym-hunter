@@ -128,6 +128,10 @@ def resize_to(op, wh):
     """The card at this size from now on (this PC); pinned, the margin follows its width."""
     b = getattr(op, "bar", None)
     set_size((width(), wh[1]) if wh[0] == width(op) else wh)     # D84: only made taller, a card narrowed by a small window keeps his width
+    split = getattr(getattr(op, "page", None), "decide_split", None)
+    if split is not None:                                # D84: a wider card takes from the Term List, not from the page
+        split.fit()
+        op.room_w = op.stack.width()
     if b is not None:
         b.setFixedWidth(width(op)); b.base_h = 0
         if free_at() is not None:
