@@ -46,5 +46,16 @@ L.undo(); L.undo(); L.decide(by[B, "48 hours"], "")
 res = RO.export(L, tmp)
 check("comments not decided are left out and counted", (res["edits"], res["open"]) == (1, 3) and "Name them." not in [c["text"] for c in RM.read_back(res["path"])["comments"]], (res["edits"], res["open"]))
 check("a second copy the same day has a name of its own", len([x for x in os.listdir(tmp) if "reviewer edits" in x]) == 2)
+import redlinewrite as RW
+L.decide(by[B, "Unsupported."], "Accept")
+fits = RW._fits
+RW._fits = lambda texts, m: fits(texts, m) and not (m["kind"] == "Comment" and m["note"] == "Unsupported.")
+try:
+    res = RO.export(L, tmp)
+finally:
+    RW._fits = fits
+back = RM.read_back(res["path"])
+check("an edit only part of which can be placed is left out whole, and named", [x["id"] for x in res["not_placed"]] == [by[B, "Unsupported."]]
+      and ("Ben Carter", "world-class ") not in back["deleted"] and res["differences"] == [], (res["not_placed"], back["deleted"], res["differences"]))
 print("TEST_REVIEWOUT43590", "OK" if all(checks) else "FAILED", f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

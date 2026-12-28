@@ -119,5 +119,48 @@ other = RR.Record(tmp); other.data["notes"] = [{"text": "kept by another page"}]
 L2.decide(next(x["id"] for x in L2.rows()), "")
 check("what another page saved meanwhile is not lost", RR.Record(tmp).data["notes"] == [{"text": "kept by another page"}])
 check("each draft in the list is only read", RD.Doc(D1).paras and [q.text() for q in RD.Doc(D1).paras] == T1)
+# ---------------------------------------------------------------- a save that is refused
+L3 = RL.Reviews(RR.Record(tmp), "doc1", "Volume I", [V1])
+pair = next((x, y) for x in L3.rows() for y in L3.clashes(x) if x["kind"] != "Comment")
+for x in pair:
+    L3.decide(x["id"], "")
+had = lambda: {c["id"]: c.get("disposition", "") for c in RR.Record(tmp).data[DP.KEY]}   # noqa: E731
+real, was, undos = RR.Record.save, had(), len(L3._undo)
+
+
+def refusing(after):
+    """A record whose save is refused after so many went through."""
+    left = [after]
+
+    def save(self):
+        if left[0] <= 0:
+            raise OSError(28, "full")
+        left[0] -= 1
+        real(self)
+    return save
+
+
+def refused(do, after=0):
+    RR.Record.save = refusing(after)
+    try:
+        do()
+    except OSError:
+        return True
+    finally:
+        RR.Record.save = real
+    return False
+
+
+went = refused(lambda: L3.decide(pair[0]["id"], "Accept"), 1)
+now = had()
+check("an edit accepted and the one it rejects are saved together or not at all", (now == was) if went else (now[pair[0]["id"]], now[pair[1]["id"]]) == ("Accept", "Reject"), (went, now))
+if not went:
+    L3.undo()
+check("a decision that could not be saved changes nothing", refused(lambda: L3.decide(pair[0]["id"], "Accept")) and had() == was and L3.state(L3.get(pair[0]["id"])) == RL.OPEN)
+check("... and leaves nothing to undo", len(L3._undo) == undos, (len(L3._undo), undos))
+check("nor does a name that could not be saved", refused(lambda: L3.give(pair[0]["id"], "Dana Whitlock")) and len(L3._undo) == undos and not L3.get(pair[0]["id"]).get("owner"))
+L3.decide(pair[0]["id"], "Accept")
+check("an Undo that could not be saved can be tried again", refused(L3.undo) and len(L3._undo) == undos + 1 and L3.state(L3.get(pair[0]["id"])) == RL.YES)
+check("... and then puts it back", L3.undo() and had() == was and len(L3._undo) == undos)
 print("TEST_REVIEWLIST43590", "OK" if all(checks) else "FAILED", f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

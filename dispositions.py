@@ -60,7 +60,7 @@ def add(rec, stage, text, author="", where="", source="packet", file="", iid="",
     return c["id"]
 
 
-def set_disposition(rec, cid, disposition="", reason=None, owner=None, due=None, who=None):
+def set_disposition(rec, cid, disposition="", reason=None, owner=None, due=None, who=None, save=True):
     """Set a comment's disposition (Accept, Reject, Done, or '' to reopen), reason, owner and due date. A Reject needs
     a reason, but not on Reviewer Markups (4.359.0). Returns '' when saved, else why not."""
     c = get(rec, cid)
@@ -80,7 +80,8 @@ def set_disposition(rec, cid, disposition="", reason=None, owner=None, due=None,
         c["owner"] = _clean(owner, 80)
     if due is not None:
         c["due"] = _clean(due, 16)
-    rec.save()
+    if save:                                      # 4.359.0: several set at once are saved once, by the caller
+        rec.save()
     return ""
 
 

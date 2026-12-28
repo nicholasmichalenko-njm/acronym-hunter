@@ -180,7 +180,7 @@ class Reviews:
         if not self._undo:
             return False
         self._fresh()
-        was, copies = self._undo.pop()
+        was, copies = self._undo[-1]
         kept = []
         for c in self.rec.data.get(DP.KEY, []):
             if c.get("id") not in was:
@@ -191,14 +191,23 @@ class Reviews:
         if copies is not None:
             self.rec.data[COPIES] = copies
         self._save()
+        self._undo.pop()                                      # only now: one that could not be saved can be tried again
         return True
 
     def _fresh(self):
         """The record as it is on disk now: another page may have saved to it since."""
         self.rec.load(); self._rows = None
 
-    def _save(self):
-        self.rec.save(); self._rows = None
+    def _save(self, kept=False):
+        """kept: this is a change _keep noted for Undo. A save that is refused leaves the list and Undo as they were."""
+        try:
+            self.rec.save()
+        except OSError:
+            if kept:
+                self._undo.pop()
+            self._fresh()
+            raise
+        self._rows = None
 
     def clashes(self, x):
         """The comments that cannot stay as they are when an edit is accepted: another edit on its words, and another
@@ -239,11 +248,11 @@ class Reviews:
             self._set(y["id"], "Reject", f"{x['author']}'s edit accepted instead", None, cid)
         for y in back:
             self._set(y["id"], "", "", None)
-        self._save()
+        self._save(kept=True)
         return why
 
     def _set(self, cid, what, reason, owner, instead=""):
-        why = DP.set_disposition(self.rec, cid, what, reason=reason, owner=owner, who=self.who)
+        why = DP.set_disposition(self.rec, cid, what, reason=reason, owner=owner, who=self.who, save=False)
         c = DP.get(self.rec, cid)
         if instead:
             c["for"] = instead
@@ -258,7 +267,7 @@ class Reviews:
         self._fresh()
         self._keep([cid])
         DP.get(self.rec, cid)["owner"] = " ".join((owner or "").split())[:80]
-        self._save()
+        self._save(kept=True)
 
     # -------------------------------------------------------------- a marked-up copy
     def best(self, texts):
@@ -323,7 +332,7 @@ class Reviews:
                               save=False, sig=f"{cid}|{n}", doc=self.doc_id, copies=[cid], on=[newest], pdf=got["kind"] == "PDF",
                               **{k: x[k] for k in ("kind", "words", "new", "note", "date", "page", "near", "before", "after", "rel")}))
         self._undo[-1][0].update(dict.fromkeys(ids))
-        self._save()
+        self._save(kept=True)
         at = [self.get(i)["at"] for i in ids if self.get(i)]
         return {"added": len(ids), "had": len(old), "same": False, "who": info["who"], "found": sum(1 for a in at if a), "lost": sum(1 for a in at if a is None),
                 "edits": len(info["edits"]), "from": ver["label"] if ver["id"] != newest else "", "copy": cid}

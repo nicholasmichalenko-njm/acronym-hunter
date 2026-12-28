@@ -63,7 +63,9 @@ def export(reviews, folder):
     stem = os.path.splitext(os.path.basename(path))[0]
     out = RP._unused(os.path.join(folder, f"{stem} - reviewer edits - {datetime.date.today().isoformat()}{RK._word_kind(path)}"))
     res = RW.tracked(path, _own(reviews.doc) + got, out)
-    left = {m["group"] for m in res["not_placed"]}
+    left = {m["group"] for m in res["not_placed"]} & {x["id"] for x in used}
+    if left:                                               # an edit goes in whole or not at all
+        res = RW.tracked(path, _own(reviews.doc) + [m for m in got if m["group"] not in left], out)
     lost += [x for x in used if x["id"] in left]
     used = [x for x in used if x["id"] not in left]
     edits = sum(1 for x in used if x["kind"] != "Comment")

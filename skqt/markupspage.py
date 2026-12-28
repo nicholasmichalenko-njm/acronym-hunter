@@ -309,7 +309,6 @@ class MarkupsPage(QWidget):
     def _not_saved(self):
         diag.swallowed()
         self.host.status("The effort's record could not be saved, so nothing changed. Check that the effort's folder can be reached, then try again.")
-        self.reviews._fresh(); self.reviews._undo and self.reviews._undo.pop()
         self._changed()
         return False
 
