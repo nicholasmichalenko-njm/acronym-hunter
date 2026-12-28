@@ -10,7 +10,7 @@ import copy, os
 
 TERM_KEYS = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts")     # kept by term
 PLACE_KEYS = ("pictures", "first_use_set")                                                    # kept by file or by term
-SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places")   # 4.348.0: acrdoubt.KEY
+SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places", "acr_ordinary_kept")   # acrdoubt.KEY, acrordinary.KEY
 READS, ACTS = "draft_reads", "acr_list_keeps"     # 4.230.0 (DL1): Keep on Lists (was acr_change_acts, Changes)
 
 

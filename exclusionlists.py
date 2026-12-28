@@ -351,8 +351,9 @@ def _save(wb, p, was=None):
 
 
 def _matches(tab, row, term):
-    if tab == TERMINOLOGY:
-        return str(term).upper() in {w.upper() for w in [row["term"]] + list(row["forms"])}
+    if tab == TERMINOLOGY:                          # 4.365.0: several terms at once, for remove
+        any_of = {str(t).upper() for t in (term if isinstance(term, frozenset) else (term,))}
+        return not any_of.isdisjoint(w.upper() for w in [row["term"]] + list(row["forms"]))
     return term in writings(row) or _dn().covered(term, {_dn().rule_letters(row["term"])} - {""})   # 4.275.0 (DN-A): KF#
 
 
@@ -458,7 +459,16 @@ def _edit_once(tab, term, change, folder=None, was=None, legacy=False):
 
 
 def remove(tab, terms, folder=None):
-    """Takes rows off a tab (by the term or any of its writings). Returns how many terms were taken off."""
+    """Takes rows off a tab (by the term or any of its writings). Returns how many terms were taken off. 4.365.0: several
+    ordinary words come off in one write (Undo of Leave Out the Ticked Words)."""
+    if tab == TERMINOLOGY and len(terms) > 1:
+        off = set()
+
+        def change(cells, row):
+            off.update(t for t in terms if _matches(tab, row, t))
+            return "delete"
+        _edit(tab, frozenset(terms), change, folder)
+        return len(off)
     return sum(1 for t in terms if _edit(tab, t, lambda cells, row: "delete", folder))
 
 

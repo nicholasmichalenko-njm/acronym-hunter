@@ -26,7 +26,7 @@ WHAT = (("customer", "Customer document", "customer", "matrix"),
         ("ours", "One of our drafts", "ours", "reference"))
 KEEP = {"lists", "last_list.txt"}                       # of the Finder's own folder: the other lists, and which was open
 LAID = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts", "first_use_set", "pictures")
-SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places")   # 4.348.0: acrdoubt.KEY
+SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places", "acr_ordinary_kept")   # acrdoubt.KEY, acrordinary.KEY
 
 
 def _json(path, default=None):
