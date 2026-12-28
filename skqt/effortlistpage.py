@@ -15,7 +15,7 @@ import effort as E
 from . import acrwords as W
 from . import acrlistmarks as LM
 from . import design as D
-from .adaptive import FlowLayout
+from .adaptive import FlowLayout, ShownStack
 from counted import s as _pl
 
 COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Flagged", "Notes"]   # 4.248.0 (WT2): Flagged   # 4.213.0 (AM4, C34): Volumes
@@ -57,7 +57,7 @@ class EffortListPage(QWidget):
         self.view_group.idClicked.connect(lambda i: self.show_view("submit" if i == 1 else "list"))
         sw.addStretch(1)
         outer.addWidget(self.switch_row); self.switch_row.setVisible(False)
-        self.views = QStackedWidget(); outer.addWidget(self.views, 1)
+        self.views = ShownStack(); outer.addWidget(self.views, 1)
         self.list_view = QWidget(); self.views.addWidget(self.list_view)
         from .listspage import ListsPage
         self.submit = ListsPage(host); self.views.addWidget(self.submit)

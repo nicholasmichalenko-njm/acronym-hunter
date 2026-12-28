@@ -11,6 +11,7 @@ import effortfolders as EF
 import volcheck as V
 import acrsay as SAY                 # 4.46.0: the decision in the page's words, on screen and in the export
 from . import design as D
+from .adaptive import FlowLayout
 from counted import s as _pl
 
 MODES = (("per", "One list per volume"), ("master", "One master list for all volumes"), ("both", "Both"))
@@ -57,7 +58,7 @@ class ListsPage(QWidget):
         self.where = D.label("<b>END</b> &nbsp;The acronym lists that go in your submission: only the terms each volume uses, "
                              "with the acronym list's definitions. Built from the latest Submission Check.", "muted")
         self.where.setTextFormat(Qt.RichText); v.addWidget(self.where)
-        mrow = QHBoxLayout(); v.addLayout(mrow)
+        mrow = FlowLayout(); v.addLayout(mrow)
         mrow.addWidget(D.label("Lists", "label", wrap=False))
         self.mode = QButtonGroup(self)
         for k, text in MODES:

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
 import branding as BR
 import diag
 from . import design as D
-from .adaptive import FlowLayout
+from .adaptive import FlowLayout, Fold
 from counted import s as _pl
 
 PIC = 132                    # the effort picture on the banner, square
@@ -108,7 +108,9 @@ class EffortBanner(QFrame):
         # which sat over the due date in 4.24.0 (Nicholas's recording, 2026-11-12 20:25)
         # 3.12.0: the full banner, and the condensed line that keeps only the essentials on screen
         self.full = QWidget(); self.full.setObjectName("bannerFull"); outer.addWidget(self.full)
-        h = QHBoxLayout(self.full); h.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["m"]); h.setSpacing(D.SPACE["l"])
+        both = QHBoxLayout(self.full); both.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["m"]); both.setSpacing(D.SPACE["l"])
+        h = QHBoxLayout(); h.setSpacing(D.SPACE["l"]); both.addLayout(h, 1)
+        self.fold = Fold(self.full, both)                # 4.364.0 (I8): in a small window the due date goes under the rest
         self.pic = PictureBox(self); h.addWidget(self.pic, 0, Qt.AlignTop)
         mid = QVBoxLayout(); mid.setSpacing(6); h.addLayout(mid, 1)
         top = QHBoxLayout(); top.setSpacing(D.SPACE["s"]); mid.addLayout(top)
@@ -144,7 +146,7 @@ class EffortBanner(QFrame):
         tg.addWidget(self.cond_btn)
         self.cond_btn.setVisible(False)                  # 4.24.0: one fold button, in one place (fold_btn, top right)
         # the countdown
-        right = QFrame(); right.setObjectName("countdown"); h.addWidget(right, 0, Qt.AlignTop)
+        right = QFrame(); right.setObjectName("countdown"); both.addWidget(right, 0, Qt.AlignTop)
         self.due_box = right
         rv = QVBoxLayout(right); rv.setContentsMargins(D.SPACE["l"], D.SPACE["m"] + 22, D.SPACE["l"], D.SPACE["m"]); rv.setSpacing(0)
         # 4.24.0 (Nicholas 17:00): the due date is set right here: click it (no trip through Edit details)

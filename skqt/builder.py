@@ -284,7 +284,7 @@ class BuilderPage(QWidget):
         for x in (self.unp_label, self.unp_list, self.unp_btn):
             x.setVisible(False)
         split.addWidget(right)
-        for wdg, mn in ((left, 300), (mid, 260), (right, 220)):
+        for wdg, mn in ((left, 250), (mid, 250), (right, 180)):
             wdg.setMinimumWidth(mn)
         split.setSizes([480, 380, 280])
         self.split = split

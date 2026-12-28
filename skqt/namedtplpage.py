@@ -177,7 +177,7 @@ class NamedTemplatesPage(QWidget):
             n[st] += 1
             c = TemplateCard(self, t, TP.rows(cfg, t, lib), st, why, TPF.check(cfg, t, lib=lib) if st != NT.NEW else [])
             self.grid.addWidget(c, i // self.COLUMNS, i % self.COLUMNS); self.cards[t["id"]] = c
-        self.area.setVisible(bool(self.rows)); self.empty.setVisible(not self.rows and not self.archived)
+        self.area.setVisible(bool(self.rows)); self.empty.setVisible(not self.rows and not self.archived); self.host.std_bar.again(self)     # 4.364.0
         self.b_arch.setText(f"Archived ({n_arch})"); self.b_arch.setChecked(self.archived); self.b_arch.setVisible(n_arch > 0)
         can = self.can_change()
         for c in self.cards.values():

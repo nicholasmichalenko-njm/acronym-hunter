@@ -22,6 +22,7 @@ import prodrules as PRL
 from partdesigns import part_of, design_of, apply_design  # noqa: F401
 from prodengine.pe import pagenum as PN, rules as PR
 from . import design as D
+from .adaptive import FlowLayout, Fold
 
 PARTS = [("part_cover", "cover", "Cover"), ("part_front", "front", "Front matter"), ("part_body", "body", "Response"),
          ("part_appendix", "appendix", "Appendices"), ("part_backer", "backer", "Back cover")]
@@ -222,6 +223,7 @@ def build(page, v, section):
     page.part_ui = getattr(page, "part_ui", {})
     page.part_ui[key] = st
     top = QHBoxLayout(); v.addLayout(top)
+    st["fold"] = Fold(v.parentWidget(), top)              # 4.364.0 (I8): in a small window the preview goes under
     left = QVBoxLayout(); top.addLayout(left, 3)
     prev = PartPreview(page, key); st["preview"] = prev
     pv = QVBoxLayout(); pv.addWidget(prev)
@@ -229,7 +231,7 @@ def build(page, v, section):
     bb.addWidget(D.button("Open a sample in Word", None, lambda: open_sample(page, key),
                           "A sample template with every section (this one included) in the Samples folder, opened in Word"))
     pv.addLayout(bb)
-    bb2 = QHBoxLayout()
+    bb2 = FlowLayout()
     bb2.addWidget(D.button("Save this section as a design...", None, lambda: save_design(page, key),
                            "Its numbering, header and footer, kept designs, cover page and captions, kept in the template library"))
     bb2.addWidget(D.button("Use a saved design...", None, lambda: use_design(page, key), "A section design from the template library"))
@@ -238,7 +240,7 @@ def build(page, v, section):
     w = st["w"]
     # where it starts and how it is numbered
     c = D.Card("Where it starts and how it is numbered", "This section only. The same values as Document sections > Sections in order.")
-    f = QFormLayout(); c.body.addLayout(f); left.addWidget(c)
+    f = QFormLayout(); f.setRowWrapPolicy(QFormLayout.WrapLongRows); c.body.addLayout(f); left.addWidget(c)
     w["start"] = QLineEdit(); w["start"].setPlaceholderText("The style its first paragraph has (for example Heading 1)")
     if key in ("cover", "backer"):
         w["start"].setEnabled(False)
@@ -264,7 +266,7 @@ def build(page, v, section):
     c2 = D.Card("Header and footer", "This section only. Word's tab stops, a table at inch widths (one width: center; two: left "
                 "and right; three: all three), or a Quick Part kept as built. Tokens: {volume_name} {solicitation} {company} "
                 "{page} {pages} {chapter} and your fields as {key}.")
-    f2 = QFormLayout(); c2.body.addLayout(f2); left.addWidget(c2)
+    f2 = QFormLayout(); f2.setRowWrapPolicy(QFormLayout.WrapLongRows); c2.body.addLayout(f2); left.addWidget(c2)
     for kind in ("header", "footer"):
         row = QHBoxLayout()
         for s in ("left", "center", "right"):
@@ -282,14 +284,14 @@ def build(page, v, section):
     for k, t in (("none", "None"), ("bottom", "A line under"), ("grid", "Grid")):
         w["borders"].addItem(t, k)
     f2.addRow("Table borders", w["borders"])
-    th = QHBoxLayout()                                     # 3.42.0: built here as a table, logos and Rule 7's footer too
+    th = FlowLayout()                                     # 3.42.0: built here as a table, logos and Rule 7's footer too
     th.addWidget(D.button("Build the header as a table...", None, lambda: build_table(page, key, "header"),
                           "Columns at inch widths, lines of words and fields, a logo; save it as a Quick Part"))
     th.addWidget(D.button("Build the footer as a table...", None, lambda: build_table(page, key, "footer"),
                           "Columns at inch widths, lines of words and fields, a logo; or Rule 7's footer"))
     th.addStretch(1); c2.body.addLayout(th)
     st["table_lab"] = D.label("", "muted"); c2.body.addWidget(st["table_lab"])
-    qh = QHBoxLayout()
+    qh = FlowLayout()
     qh.addWidget(D.button("Use a Quick Part as the header...", None, lambda: _qp(page, key, "header")))
     qh.addWidget(D.button("Use a Quick Part as the footer...", None, lambda: _qp(page, key, "footer")))
     qh.addWidget(D.button("Clear this part's kept design", "ghost", lambda: clear_design(page, key)))
@@ -301,7 +303,7 @@ def build(page, v, section):
                     "a template or document, or take one from the template library.")
         left.addWidget(c3)
         st["page_lab"] = D.label("", None); c3.body.addWidget(st["page_lab"])
-        ph = QHBoxLayout()
+        ph = FlowLayout()
         ph.addWidget(D.button("Import from a file...", None, lambda: page.import_file(section="pages")))
         ph.addWidget(D.button("Template library...", None, lambda: page.library()))
         ph.addWidget(D.button("Edit the layout...", "primary", lambda: edit_layout(page, key),
@@ -310,7 +312,7 @@ def build(page, v, section):
                               "A dated copy opens in Word; what you save is kept as a new version (the page before it stays)"))
         ph.addWidget(D.button("Clear", "ghost", lambda: clear_page(page, key)))
         ph.addStretch(1); c3.body.addLayout(ph)
-        nh = QHBoxLayout()                                 # 3.34.0: built here, from a blank page or a saved layout
+        nh = FlowLayout()                                 # 3.34.0: built here, from a blank page or a saved layout
         nh.addWidget(D.button("New from a blank page...", None, lambda: new_page(page, key),
                               "A blank page in the standard's paper and margins: add a background picture and text blocks"))
         nh.addWidget(D.button("From a saved cover layout...", None, lambda: new_page(page, key, from_layout=True),
@@ -321,7 +323,7 @@ def build(page, v, section):
                     "blocks that show the volume's fields. The structure's Title page element is replaced by it in Make the setup.", say=True)
         left.addWidget(c5)
         st["title_lab"] = D.label("", None); c5.body.addWidget(st["title_lab"])
-        th = QHBoxLayout()
+        th = FlowLayout()
         th.addWidget(D.button("New from a blank page...", None, lambda: new_page(page, "title")))
         th.addWidget(D.button("From a saved cover layout...", None, lambda: new_page(page, "title", from_layout=True)))
         th.addWidget(D.button("Edit the layout...", "primary", lambda: edit_layout(page, "title")))

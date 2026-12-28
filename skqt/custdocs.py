@@ -14,6 +14,7 @@ import docversions as DV
 import effortrec as R
 import subreq as SR
 from . import design as D
+from .adaptive import FlowLayout
 from .doctypeui import follow, type_box
 from counted import s as _pl
 from saydate import day as say_day
@@ -196,7 +197,7 @@ class DocsPage(QWidget):
         self.host = host
         self.ctx = None
         v = _scroll_page(self)
-        top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
+        top = FlowLayout(None, D.SPACE["m"]); v.addLayout(top)       # 4.364.0 (I8): both rows wrap
         self.p_docs = D.Pill("0 documents", "accent"); self.p_ver = D.Pill("0 versions", "accent"); self.p_rev = D.Pill("0 to review", "ok")
         self.p_id = D.Pill("every document identified", "ok")
         for p in (self.p_docs, self.p_ver, self.p_rev, self.p_id):
@@ -205,7 +206,7 @@ class DocsPage(QWidget):
         self.b_folder = D.button("Add from the customer folder", None, lambda: self.add(self.ctx.unadded() if self.ctx else []),
                                  "Files in the effort's customer documents folder not added yet")
         top.addWidget(self.b_folder)
-        top.addWidget(D.button("Add files...", "primary", lambda: self.add()))
+        top.addRight(D.button("Add files...", "primary", lambda: self.add()))
         card = D.Card("Documents and their versions", "Every version is kept with its text, so What changed works even when the file moves.")
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Document / version", "Initial", "Type", "File", "Added", "Pieces",
                                                               "Changes", "Reviewed"])
@@ -214,7 +215,7 @@ class DocsPage(QWidget):
         self.tree.setColumnWidth(6, 260); self.tree.setMinimumHeight(420)
         self.tree.itemDoubleClicked.connect(lambda i, c: self.identity() if c in (1, 2) else None)
         card.add(self.tree)
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row = FlowLayout(None, D.SPACE["s"])
         for text, kind, fn in (("Mark reviewed", None, lambda: self.mark_reviewed()),
                                ("Initial and type...", None, lambda: self.identity()), ("Rename...", None, lambda: self.rename()),
                                ("A version of another document...", None, lambda: self.move()),
@@ -774,7 +775,7 @@ class ImpactPage(QWidget):
         self.r = None
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        top = QHBoxLayout(); top.setSpacing(D.SPACE["s"]); v.addLayout(top)
+        top = FlowLayout(None, D.SPACE["s"]); v.addLayout(top)       # 4.364.0 (I8)
         top.addWidget(D.label("Version", "label", wrap=False))
         self.pick = QComboBox(); self.pick.setMinimumWidth(420); self.pick.activated.connect(lambda _i: self.build())
         top.addWidget(self.pick); top.addStretch(1)

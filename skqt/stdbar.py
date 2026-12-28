@@ -13,6 +13,10 @@ pages are the effort's own and a Global set is opened from Template Sets).
   the notices           how many cells of the workbook the app could not use (it opens the list: tab, row, column, what
                         was typed, what is allowed) and how many columns of the person's own the workbook holds.
 
+4.364.0 (item 282, his pick "I6 One More menu per page"): a page's own bar (Rename..., More) joins the three buttons here,
+so Styles, Formatting, Quick Parts and Templates have one bar with one More, which also holds the template line's two
+entries (settplview). While such a page is empty, its middle offers the way in and the bar does not offer it again.
+
 Setup of the shared folder stays in Settings. Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -28,6 +32,8 @@ PAGES = frozenset(EV.STANDARDS | {"refs", "effortfmt"} | set(SP.PART_OF))
 SHARED_ONLY = frozenset({"refs"})                 # the team's lists: one set, no copy of an effort's own
 ADD, BRING, EXCEL = "Add...", "Bring in from a Word file...", "Open in Excel"
 ALL = "All Sets"
+JOINED = frozenset({"styles", "effortfmt", "designs", "templates"})      # the pages whose own bar is in this one
+EMPTY_HAS = {"styles": "bring", "designs": "bring", "templates": "add"}  # what the middle of the page offers while it is empty
 
 
 def entering(host, step):
@@ -64,7 +70,8 @@ class StdBar(QFrame):
         self.b_version = QPushButton(""); self.b_version.setObjectName("stdLink")
         self.b_version.setToolTip("Who is on which version, and a newer version to use")
         self.b_version.clicked.connect(lambda _c=False: self.open_version()); top.addWidget(self.b_version)
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); v.addLayout(row)
+        from .adaptive import FlowLayout
+        row = self.row = FlowLayout(spacing=D.SPACE["s"]); v.addLayout(row)      # 4.364.0: wraps in a narrow window
         self.b_add = D.button(ADD, None, lambda: self.act("add"))
         self.b_bring = D.button(BRING, None, lambda: self.act("bring"), "A Word file or template is read (never changed); you tick what comes in")
         self.b_excel = D.button(EXCEL, None, lambda: self.open_excel())
@@ -78,15 +85,16 @@ class StdBar(QFrame):
                                "What each part of the volume reads at the foot of its pages, and a draft checked against it")
         self.b_every = D.button("Every Setting", None, lambda: self.host.go("prodstd"), "The full editor on this set: every value, table and part")
         row.addWidget(self.b_back); row.addWidget(self.b_every); row.addWidget(self.b_layout); row.addWidget(self.b_nums)
-        row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
         self.b_refused.setToolTip("The cells of the workbook the app could not use, and what each accepts. No cell is changed.")
         self.b_refused.clicked.connect(lambda _c=False: self.open_refused()); row.addWidget(self.b_refused)
         self.own = D.label("", "muted", wrap=False)
         self.own.setToolTip("Columns you added to the workbook. They are kept as you wrote them and are never sent to Word.")
-        row.addWidget(self.own); row.addStretch(1)
+        row.addWidget(self.own)
         self.tpl = __import__("skqt.settplview", fromlist=["x"]).TemplateLine(host); v.addWidget(self.tpl)     # 4.335.0 (TS-4)
         self.actions = {}
+        self.joined = {}                                          # {step: the page's own bar, now in this row}
+        self._middle = ""
         self.setVisible(False)
 
     def _link(self, text, fn, tip):
@@ -175,6 +183,7 @@ class StdBar(QFrame):
             self.tpl.show_for(""); self.setVisible(False)
             return False
         self.step, self.page = step, page
+        self.join(step, page)
         try:
             self.actions = dict(page.std_actions()) if hasattr(page, "std_actions") else {}
         except Exception:  # noqa: BLE001
@@ -182,6 +191,29 @@ class StdBar(QFrame):
         self.fill()
         self.setVisible(True); self.tpl.show_for(step)
         return True
+
+    def join(self, step, page):
+        """The page's own bar, put after the three buttons the first time the page opens and shown with its page."""
+        if step in JOINED and step not in self.joined:
+            bar = self.joined[step] = page.bar
+            if step in __import__("skqt.settplview", fromlist=["x"]).ON:
+                bar.more_sep()
+                for text, fn in self.tpl.entries():
+                    bar.more(text, fn)
+            self.row.insertWidget(self.row.indexOf(self.b_refused), bar)
+        for k, bar in self.joined.items():
+            bar.setVisible(k == step and (k != "effortfmt" or SP.effort_open(self.host)))
+        self.tpl.b_more.setVisible(step not in self.joined)
+
+    def again(self, page):
+        """The page in view went from empty to filled, or back: the way in moves to the bar, or to the middle."""
+        if page is self.page and self.in_middle() != self._middle:
+            self.fill()
+
+    def in_middle(self):
+        """"add" or "bring" while the empty page offers it in its middle."""
+        empty = getattr(self.page, "empty", None)
+        return EMPTY_HAS.get(self.step, "") if empty is not None and not empty.isHidden() else ""
 
     def fill(self):
         h, side = self.host, self.side()
@@ -198,9 +230,10 @@ class StdBar(QFrame):
         self.b_rules.setText(f"Back to {h.effort_name}'s Rules".replace("&", "&&") if side == "shared" else "Rules for Every Effort and Program")
         self.where.setText(self.where_words())
         self.b_version.setText(self.version_words()); self.b_version.setVisible(side == "shared")
-        self.b_add.setVisible(callable(self.actions.get("add")))
+        there = self._middle = self.in_middle()                 # an empty page has its one way in, in its middle
+        self.b_add.setVisible(callable(self.actions.get("add")) and there != "add")
         self.b_add.setToolTip(self.actions.get("add_tip") or "A new one, or a copy of the one selected to change")
-        self.b_bring.setVisible(callable(self.actions.get("bring")))
+        self.b_bring.setVisible(callable(self.actions.get("bring")) and there != "bring")
         self.b_back.setVisible(self.step in ("formatstd", "layoutstd", "prodstd", "pagenums") and (in_set or own))
         self.b_every.setVisible(self.step == "setfmt")
         self.b_layout.setVisible(self.step in ("prodstd", "effortfmt", "setfmt"))

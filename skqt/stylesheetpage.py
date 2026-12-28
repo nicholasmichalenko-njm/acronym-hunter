@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QHeaderVie
 import techedit as T
 import techsheet as TS
 from . import design as D
+from .adaptive import Fold
 from counted import s as _pl
 
 
@@ -68,6 +69,17 @@ class StyleSheetPage(QWidget):
         self.weak = QListWidget(); self.weak.setSelectionMode(QListWidget.ExtendedSelection); weak.add(self.weak)
         weak.add(self._pair("Add words...", self.add_weak, self.remove_weak))
         g.addWidget(weak, 1, 2)
+        self.cards = (terms, words, rules, keep, proper, weak)
+        self.fold = Fold(self.body, g, need=self._three_across, turn=self._stack)       # 4.364.0 (I8)
+
+    def _three_across(self):
+        return 3 * max(c.minimumSizeHint().width() for c in self.cards) + 2 * D.SPACE["m"]
+
+    def _stack(self, on):
+        """Two cards a row in a small window, three when there is room."""
+        g, n = self.body.layout(), 2 if on else 3
+        for i, c in enumerate(self.cards):
+            g.addWidget(c, i // n, i % n)
 
     def _pair(self, add_text, add, remove):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 0, 0, 0)

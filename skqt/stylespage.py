@@ -9,7 +9,7 @@ from PySide6.QtCore import QMimeData, Qt
 from PySide6.QtGui import QColor, QDrag, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFontComboBox,
                                QFormLayout, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-                               QMenu, QPushButton, QVBoxLayout, QWidget)
+                               QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 import diag
 import stylelib as SL
@@ -224,16 +224,20 @@ class StylesPage(QWidget):
         nh.addWidget(self.b_move); nh.addWidget(self.b_keep)
         self.notice.hide(); mid.addWidget(self.notice)
         self.strip = SVV.ItemStrip(self, "style", lambda: self.review(self.cur_item())); mid.addWidget(self.strip)     # 4.334.0 (TS-3)
+        wide = QWidget(); wv = QVBoxLayout(wide); wv.setContentsMargins(0, 0, 0, 0); wv.setSpacing(D.SPACE["s"])
+        self.wide = QScrollArea(); self.wide.setWidgetResizable(True); self.wide.setFrameShape(QFrame.NoFrame)
+        self.wide.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff); self.wide.setWidget(wide)   # 4.364.0 (I8): in a small window
+        # the headings and the rows scroll sideways together, and the page keeps to the window
         self.head_box = QWidget(); head = QHBoxLayout(self.head_box); head.setContentsMargins(8, 0, 8, 0)
         for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W - 8)):     # 4.28.1; 4.97.0
             lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
             head.addWidget(D.label(t, "label", wrap=False), 1)
-        mid.addWidget(self.head_box)
+        wv.addWidget(self.head_box); mid.addWidget(self.wide, 1)
         self.rows = Rows(self)
         self.rows.itemSelectionChanged.connect(lambda: self.strip.show_item(self.cur_item()))
         self.rows.itemDoubleClicked.connect(lambda li: self.review(li.data(Qt.UserRole)))    # 4.30.1: review or change it here
-        mid.addWidget(self.rows, 1)
+        wv.addWidget(self.rows, 1)
         self.empty = D.EmptyState("No styles yet", "Bring in the styles of a Word file or template you already use: each one is "
                                   "kept with Word's own definition, and you choose which come in. Or make one here with Add....",
                                   "Bring in from a Word file...", lambda: self.bring_in())
@@ -289,7 +293,8 @@ class StylesPage(QWidget):
         only = SV.add_tab_only(self)                       # 4.97.0: the tab's rows the app does not have, greyed
         SV.fill_line(self)
         has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
-        self.rows.setVisible(has); self.head_box.setVisible(has); self.empty.setVisible(not has)
+        self.rows.setVisible(has); self.head_box.setVisible(has); self.wide.setVisible(has); self.empty.setVisible(not has)
+        self.host.std_bar.again(self)                      # 4.364.0: Bring In is in the middle or on the bar, never both
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style{_pl(len(rows))}" if k else f"{len(rows)} style{_pl(len(rows))} · {len(SL.sets(self.lib))} set{_pl(len(SL.sets(self.lib)))}")

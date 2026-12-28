@@ -3,104 +3,70 @@ scrolls only when the window is smaller than the page needs; every table and tre
 dragging (double-click a column edge to fit it), long text ends in "..." with the full text on hover, and a table
 wider than its space scrolls left and right. Nothing here changes what a page does."""
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer
-from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
-                               QTreeView, QTreeWidget, QVBoxLayout, QWidgetItem)
+from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QCalendarWidget, QComboBox, QFrame, QHeaderView, QScrollArea, QStackedWidget, QTableWidget,
+                               QTreeView, QTreeWidget, QVBoxLayout, QWidget)
 
 from . import nameroom
+from .flow import FlowLayout                                # noqa: F401  (its home until 4.364.0; most pages import it from here)
 
 
-class FlowLayout(QLayout):
-    """A row of controls that wraps onto the next line when the window is too narrow. addStretch is accepted (it ends a
-    group: the next controls start after a wider gap) so a QHBoxLayout can be swapped for it."""
+class Fold(QObject):
+    """4.364.0 (item 282, I8 "cards that stack"): parts that sit side by side go one under the other while the page has
+    less room than they need, and back when it has it. row: the layout that holds them. need and turn are for parts that
+    are not in one row (a grid): need() is the width they take side by side, turn(True) stacks them."""
 
-    def __init__(self, parent=None, spacing=8):
+    def __init__(self, owner, row, need=None, turn=None):
+        super().__init__(owner)
+        self.owner, self.row, self.area, self.stacked = owner, row, None, False
+        self.need = need or self._width
+        self.turn = turn or (lambda on: row.setDirection(QBoxLayout.TopToBottom if on else QBoxLayout.LeftToRight))
+        owner.installEventFilter(self)
+
+    def _width(self):
+        its = [self.row.itemAt(i) for i in range(self.row.count())]
+        its = [it for it in its if not it.isEmpty()]
+        m = self.row.contentsMargins()
+        return sum(it.minimumSize().width() for it in its) + self.row.spacing() * max(0, len(its) - 1) + m.left() + m.right()
+
+    def look(self):
+        if self.area is None:
+            p = self.owner.parentWidget()
+            while p is not None and not isinstance(p, QScrollArea):
+                p = p.parentWidget()
+            if p is None:
+                return
+            self.area = p; p.viewport().installEventFilter(self)
+        page = self.area.widget()
+        if page is None or not page.isAncestorOf(self.owner):
+            return
+        room, p = self.area.viewport().width(), self.owner
+        while p is not page:                               # less the margins of everything it is in
+            p = p.parentWidget()
+            m = p.layout().contentsMargins() if p.layout() is not None else None
+            room -= m.left() + m.right() if m is not None else 0
+        on = self.need() > room
+        if on != self.stacked:
+            self.stacked = on
+            self.turn(on)
+
+    def eventFilter(self, obj, ev):
+        if QEvent is None:                                 # the app is closing and this module's names are gone
+            return False
+        if ev.type() in (QEvent.Resize, QEvent.Show, QEvent.LayoutRequest) and self.owner.isVisible():
+            self.look()
+        return False
+
+
+class ShownStack(QStackedWidget):
+    """4.364.0: as narrow as the page it shows; a hidden page that needs more room does not widen the window's page."""
+
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self._items = []
-        self._gap_after = set()
-        self._right = None                          # 4.309.0: the control that ends the row at the right edge
-        self.setSpacing(spacing)
-        self.setContentsMargins(0, 0, 0, 0)
+        self.currentChanged.connect(lambda _i: self.updateGeometry())
 
-    def addStretch(self, _n=0):
-        if self._items:
-            self._gap_after.add(len(self._items) - 1)
-
-    def addSpacing(self, _n):
-        self.addStretch()
-
-    def insertWidget(self, i, w, *_a):
-        self.addChildWidget(w)
-        self._items.insert(max(0, min(i, len(self._items))), QWidgetItem(w))
-        self.invalidate()
-
-    def addWidget(self, w, *_a):
-        super().addWidget(w)
-
-    def addRight(self, w):
-        """The row's main button: at the right edge, last."""
-        self._right = w
-        super().addWidget(w)
-
-    def addItem(self, item):
-        self._items.append(item)
-
-    def count(self):
-        return len(self._items)
-
-    def itemAt(self, i):
-        return self._items[i] if 0 <= i < len(self._items) else None
-
-    def takeAt(self, i):
-        if 0 <= i < len(self._items):
-            it = self._items.pop(i)
-            self._gap_after = {g - 1 if g > i else g for g in self._gap_after if g != i}
-            return it
-        return None
-
-    def expandingDirections(self):
-        return Qt.Orientations(0)
-
-    def hasHeightForWidth(self):
-        return True
-
-    def heightForWidth(self, w):
-        return self._lay(QRect(0, 0, w, 0), True)
-
-    def setGeometry(self, rect):
-        super().setGeometry(rect)
-        self._lay(rect, False)
-
-    def sizeHint(self):
-        w = sum(it.sizeHint().width() for it in self._items if not it.isEmpty()) + self.spacing() * max(0, len(self._items) - 1)
-        h = max((it.sizeHint().height() for it in self._items), default=0)
-        return QSize(w, h)
-
-    def minimumSize(self):
-        s = QSize()
-        for it in self._items:
-            s = s.expandedTo(it.minimumSize())
-        return s
-
-    def _lay(self, rect, test):
-        x, y, line = rect.x(), rect.y(), 0
-        sp = self.spacing()
-        for k, it in enumerate(self._items):
-            if it.isEmpty():
-                continue
-            hint = it.sizeHint()
-            if it.hasHeightForWidth():                # 3.20.3: wrapped text (a tile's caption) gets the height it needs
-                hint = QSize(hint.width(), max(hint.height(), it.heightForWidth(hint.width())))
-            nx = x + hint.width()
-            if nx > rect.right() + 1 and line > 0:
-                x, y, line = rect.x(), y + line + sp, 0
-                nx = x + hint.width()
-            if self._right is not None and it.widget() is self._right:
-                x = max(x, rect.right() + 1 - hint.width()); nx = x + hint.width()
-            if not test:
-                it.setGeometry(QRect(QPoint(x, y), hint))
-            x = nx + sp + (sp * 2 if k in self._gap_after else 0)
-            line = max(line, hint.height())
-        return y + line - rect.y()
+    def minimumSizeHint(self):
+        w = self.currentWidget()
+        return w.minimumSizeHint().expandedTo(w.minimumSize()) if w is not None else super().minimumSizeHint()
 
 
 class TopColumn(QVBoxLayout):

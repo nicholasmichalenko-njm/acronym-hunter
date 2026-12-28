@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 import diag
 import overview as OV
 from . import design as D
+from .adaptive import Fold
 
 
 def _clear(lay):
@@ -60,6 +61,7 @@ class OverviewPage(QWidget):
         self.body = QWidget(); v.addWidget(self.body, 1)
         bv = QVBoxLayout(self.body); bv.setContentsMargins(0, 0, 0, 0); bv.setSpacing(D.SPACE["m"])
         cols = QHBoxLayout(); cols.setSpacing(D.SPACE["m"]); bv.addLayout(cols, 1)
+        self.fold = Fold(self.body, cols)                                              # 4.364.0 (I8)
         left = QVBoxLayout(); left.setSpacing(D.SPACE["m"]); cols.addLayout(left, 3)
         right = QVBoxLayout(); right.setSpacing(D.SPACE["m"]); cols.addLayout(right, 2)
         # ---- left

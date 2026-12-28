@@ -12,6 +12,7 @@ import diag
 import effortrec as R
 import partplan as PP
 from . import design as D
+from .adaptive import FlowLayout
 from counted import s as _pl
 
 
@@ -59,7 +60,7 @@ class StudioPage(QWidget):
         self.ptab.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.ptab.itemSelectionChanged.connect(self.show_part)
         pl.addWidget(self.ptab, 1)
-        br = QHBoxLayout(); pl.addLayout(br)
+        br = FlowLayout(); pl.addLayout(br)
         br.addWidget(D.button("+ Part", None, lambda: self.add_part()))
         br.addWidget(D.button("Up", "ghost", lambda: self.move(-1))); br.addWidget(D.button("Down", "ghost", lambda: self.move(1)))
         br.addWidget(D.button("Remove", "danger", lambda: self.remove()))
@@ -86,7 +87,7 @@ class StudioPage(QWidget):
         self.e_orient = QComboBox(); self.e_orient.addItems(PP.ORIENT); orow.addWidget(self.e_orient)
         self.e_paper = QComboBox(); self.e_paper.addItems(PP.PAPER); orow.addWidget(self.e_paper)
         f.addRow("Orientation and paper", orow)
-        crow = QHBoxLayout()
+        crow = FlowLayout()                                  # 4.364.0 (I8): wraps in a small window
         self.e_counts = QComboBox(); self.e_counts.addItems(PP.COUNTS); crow.addWidget(self.e_counts)
         crow.addWidget(D.label("an 11x17 sheet counts as", None, wrap=False))
         self.e_fold = QSpinBox(); self.e_fold.setRange(1, 4); crow.addWidget(self.e_fold)

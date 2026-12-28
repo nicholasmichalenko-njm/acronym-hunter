@@ -16,6 +16,7 @@ import grstore
 
 from . import grdialogs as D
 from . import grstyle as S
+from .flow import FlowLayout
 from .grcanvas import TOOL_NAMES, TOOLS, ReviewCanvas, tool_icon
 from .grcompare import Compare
 from .grfiles import FilesPanel, FilesStrip
@@ -138,7 +139,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
     def _middle(self):
         box = QWidget(); box.setObjectName("center")
         lay = QVBoxLayout(box); lay.setContentsMargins(8, 8, 8, 8); lay.setSpacing(6)
-        drow = QHBoxLayout(); drow.addStretch(1)
+        drow = FlowLayout(None, 6, center=True)             # 4.364.0 (I8): the decisions wrap in a small window
         self.decide_btns = {}
         self.decide_group = QButtonGroup(self); self.decide_group.setExclusive(False)
         for word in M.DECISIONS:
@@ -146,7 +147,6 @@ class ReviewWindow(Packs, Typed, QMainWindow):
             b.clicked.connect(lambda _=False, w=word: self.decide(w))
             self.decide_btns[word] = b
             drow.addWidget(b)
-        drow.addStretch(1)
         lay.addLayout(drow)
         self.questions = QLabel(QUESTIONS); self.questions.setAlignment(Qt.AlignCenter); self.questions.setWordWrap(True)
         self.questions.setStyleSheet("color: %s;" % S.MUTED)     # 4.323.0: words to read before deciding, nothing to tick

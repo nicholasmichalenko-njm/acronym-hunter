@@ -15,6 +15,7 @@ import diag
 import rulebook as RB
 import suggestrules as SR
 from . import design as D
+from .adaptive import FlowLayout
 from counted import s as _pl
 
 READING = ("Who acts: a piece where the Offeror or the Contractor acts can be a requirement; one where the Government "
@@ -52,7 +53,7 @@ class RulesPage(QWidget):
         top = D.Card("Rules", "Every rule that shapes a document: what it says, the value you can change, where the value "
                      "came from and how it is kept.")
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)
-        sw = QHBoxLayout(); sw.setSpacing(D.SPACE["s"])
+        sw = FlowLayout(None, D.SPACE["s"])                 # 4.364.0 (I8): wraps in a small window
         sw.addWidget(D.label("Show", "label", wrap=False))
         self.b_ours = QPushButton("Standards and guardrails"); self.b_theirs = QPushButton("Reading the customer's documents")
         self.b_recipes = QPushButton("Field recipes")                               # 3.66.0: the team's field codes

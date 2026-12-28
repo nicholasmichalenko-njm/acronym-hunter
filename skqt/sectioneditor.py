@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFormLayout, QHBoxL
 import sectioncontents as SC
 from partdesigns import part_of
 from . import design as D
+from .adaptive import FlowLayout
 
 
 MIME = "application/x-stationkeeper-section-item"
@@ -97,7 +98,7 @@ class SectionEditor(QWidget):
         self.library = LibraryList(); self.library.setMaximumHeight(150)
         self.library.itemDoubleClicked.connect(lambda it: self.drop([it.data(Qt.UserRole)], self.list.count()))
         lib.addWidget(self.library)
-        row = QHBoxLayout(); v.addLayout(row)
+        row = FlowLayout(); v.addLayout(row)                  # 4.364.0 (I8): wraps in a small window
         self.add_btns = [D.button("+ Element...", None, lambda: self.add_element(), "A table of contents, list, acronyms or another response element"),
                          D.button("+ Quick Part...", None, lambda: self.add_quickpart(), "One of this standard's Quick Parts"),
                          D.button("+ Placeholder...", None, lambda: self.add_placeholder(), "A heading and the pages authors fill")]

@@ -32,10 +32,14 @@ class TemplateLine(QWidget):
         self.files = QLabel(""); self.files.setTextFormat(Qt.RichText); self.files.linkActivated.connect(lambda i: self.open(int(i)))
         h.addWidget(self.files, 1)
         self.b_more = D.button("More", None, None); m = QMenu(self.b_more); self.b_more.setMenu(m); h.addWidget(self.b_more)
-        m.addAction("Open the Folder", lambda: self.open_folder())
-        m.addAction("Other Templates", lambda: self.host.go("templates"))
+        for text, fn in self.entries():
+            m.addAction(text, fn)
         self.watch = QTimer(self); self.watch.setInterval(EVERY_MS); self.watch.timeout.connect(lambda: self.look())
         self.setVisible(False)
+
+    def entries(self):
+        """What its More holds; on a page with a bar of its own, that bar's More has them instead (stdbar.join)."""
+        return (("Open the Folder", lambda: self.open_folder()), ("Other Templates", lambda: self.host.go("templates")))
 
     # ------------------------------------------------------------------ what is in view
     def place(self):

@@ -10,6 +10,7 @@ import diag
 import effortrec as R
 import shredtypes as ST
 from . import design as D
+from .adaptive import FlowLayout
 from counted import s as _pl
 
 
@@ -34,7 +35,7 @@ class EvalPage(QWidget):
         self.f_parent = QComboBox(); add.addWidget(self.f_parent, 1)
         self.f_imp = QComboBox(); self.f_imp.addItems(F.IMPORTANCE); self.f_imp.setCurrentText("Not stated"); add.addWidget(self.f_imp, 1)
         add.addWidget(D.button("Add", "primary", lambda: self.add(self.f_name.text(), self.f_parent.currentData() or "", self.f_imp.currentText())))
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); v.addLayout(row)
+        row = FlowLayout(None, D.SPACE["s"]); v.addLayout(row)                       # 4.364.0 (I8)
         row.addWidget(D.button("Deliverables it judges...", None, lambda: self.tie_dialog()))
         self.imp_set = QComboBox(); self.imp_set.addItems(F.IMPORTANCE)
         row.addWidget(self.imp_set)
@@ -47,7 +48,8 @@ class EvalPage(QWidget):
         self.hot_list = D.label("", None); self.hot_list.setWordWrap(True); self.hot_list.setTextFormat(Qt.RichText)
         self.hot_list.linkActivated.connect(lambda h: self.remove_hot(h))
         v.addWidget(self.hot_list)
-        v.addWidget(D.SectionTitle("Evaluation pieces from the shred (Section M, and pieces said to be an Evaluation Criterion)"))
+        said = D.SectionTitle("Evaluation pieces from the shred (Section M, and pieces said to be an Evaluation Criterion)")
+        said.setWordWrap(True); v.addWidget(said)                                      # 4.364.0 (I8)
         self.mtab = QTableWidget(0, 3); self.mtab.setHorizontalHeaderLabels(["ID", "The customer's words", "In the shred"])
         self.mtab.verticalHeader().setVisible(False); self.mtab.setEditTriggers(QTableWidget.NoEditTriggers)
         self.mtab.setSelectionBehavior(QTableWidget.SelectRows); self.mtab.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)

@@ -31,6 +31,7 @@ import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
 from . import design as D, docpicker, editedoffer
+from .adaptive import FlowLayout
 from .techkeep import Keeps
 from counted import s as _pl
 
@@ -56,7 +57,7 @@ class TechEditPage(QWidget, Keeps):
     # ------------------------------------------------------------ building
     def _review_tab(self):
         w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, D.SPACE["s"], 0, 0)
-        top = QHBoxLayout(); v.addLayout(top)
+        top = FlowLayout(); v.addLayout(top)                                # 4.364.0 (I8): wraps in a small window
         top.addWidget(D.label("Draft", "label", wrap=False))
         self.draft = QComboBox(); self.draft.setMinimumWidth(260); top.addWidget(self.draft, 1)
         self.draft.currentIndexChanged.connect(lambda _i: None if self.found else self.fill())   # 4.298.0: where it stands
@@ -71,7 +72,7 @@ class TechEditPage(QWidget, Keeps):
         self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
                                "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
                                "Apply Cross-reference Fixes")
-        top.addWidget(self.b_copy); top.addWidget(self.b_run)               # 4.309.0: last on the right
+        top.addWidget(self.b_copy); top.addRight(self.b_run)               # 4.309.0: last on the right
         v.addWidget(editedoffer.line(self))                                 # 4.312.0 (G7): the edited copy, the next draft
         self.draft.currentIndexChanged.connect(lambda _i: editedoffer.show(self))
         flt = QHBoxLayout(); v.addLayout(flt)
