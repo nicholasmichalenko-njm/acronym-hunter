@@ -213,11 +213,13 @@ class Library(PartNames):
         if self._tx is not None:
             yield self
             return
-        self._tx = {"items": copy.deepcopy(self.items), "kits": copy.deepcopy(self.kits), "files": []}
+        tx = self._tx = {"items": copy.deepcopy(self.items), "kits": copy.deepcopy(self.kits), "files": []}
         try:
             yield self
+            self._tx = None
+            self.save()                                  # 4.363.0: inside the try, so an index that can't be written puts it all back too
         except BaseException:
-            tx, self._tx = self._tx, None
+            self._tx = None
             self.items, self.kits = tx["items"], tx["kits"]
             for path, old in reversed(tx["files"]):
                 try:
@@ -229,8 +231,6 @@ class Library(PartNames):
                 except OSError:
                     pass
             raise
-        self._tx = None
-        self.save()
 
     def _wrote(self, path):
         """Called before a file is written inside a transaction: what to put back if it fails."""

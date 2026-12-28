@@ -96,6 +96,15 @@ except OSError:
 LC.set_effort_types = real
 check("several parts: when one can't be saved, none is changed", len(qs) == 2 and failed
       and [LC.effort_types(pp.lib.get(q)) for q in qs] == was == [LC.effort_types(TL.Library(cfg).get(q)) for q in qs])
+index = os.path.join(pp.lib.root, "index.json.tmp")
+os.makedirs(index)                                     # the index itself can't be written
+try:
+    partvalues.answer_types(pp.lib, qs, {LC.ALL: False, "zz": True}); failed = False
+except OSError:
+    failed = True
+os.rmdir(index)
+check("... nor when the library itself can't be saved, here or in the file", failed
+      and [LC.effort_types(pp.lib.get(q)) for q in qs] == was == [LC.effort_types(TL.Library(cfg).get(q)) for q in qs])
 check("Effort Types... tags it", partvalues.effort_types(pp, [one[2:]], [LC.ALL]) == 1 and LC.effort_types(TL.Library(cfg).get(one[2:])) == [LC.ALL])
 
 d = partvalues.window(pp, one[2:], run=False)
