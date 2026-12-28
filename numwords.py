@@ -27,7 +27,7 @@ def _value(words):
                 return None
             part += _TENS[w]
         elif w == "hundred":
-            if not 0 < part < 100 or total:
+            if not 0 < part < (10 if total else 100):      # fifteen hundred, but never two thousand fifteen hundred
                 return None
             part *= 100
         else:

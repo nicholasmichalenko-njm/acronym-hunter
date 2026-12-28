@@ -115,6 +115,7 @@ check("the right number spelled out agrees", one("Our four ground sites are read
 check("a spelled-out number that counts something else is no disagreement", one("Two teams visit our sites.") == [] and one("At one of the sites, two crews work.") == [])
 import numwords as NW
 check("fifteen hundred is 1500", [x[2] for x in NW.spelled("We trained fifteen hundred people.")] == ["1500"])
+check("... and two thousand five hundred is 2500, one thousand two hundred and six 1206", [x[2] for x in NW.spelled("Two thousand five hundred people, one thousand two hundred and six sites.")] == ["2500", "1206"])
 check("a word ending in -oes counts with its singular", FP._single("heroes") == "hero" and FP._single("shoes") == "shoe")
 n = sum(checks)
 print(f"FACT PAIRS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
