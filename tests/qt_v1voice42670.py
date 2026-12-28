@@ -18,6 +18,7 @@ QMessageBox.information = staticmethod(lambda *a, **k: None)
 QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)   # 4.268.0: an effort's own value is asked first
 from skqt import design as theme
 from skqt.mainwin import MainWindow
+from skqt.rulecells import COL_FROM
 
 checks = []
 
@@ -41,7 +42,7 @@ v.show_tab("Writing"); app.processEvents()
 for rid in ("voice_person", "voice_tense", "voice_weak"):
     r = v.select(rid); app.processEvents()
     check(f"Rules: {rid} reads Ours in the Source column, never Chicago", r is not None
-          and v.t.item(v.row_of(rid), 2).text() == "Ours" and "CMOS" not in v.p_info.text())
+          and v.t.item(v.row_of(rid), COL_FROM).text() == "Ours" and "CMOS" not in v.p_info.text())
     check(f"... the panel says what {rid} belongs to", "What it belongs to" in v.p_info.text() and "Ours" in v.p_info.text())
 v.select("voice_tense")
 check("Rules: the tense row says it rests on plain language", "plain language" in v.p_info.text().lower())
@@ -52,7 +53,7 @@ v.use_value("We"); app.processEvents()
 check("... picked for every effort, Copy Review reads it", RS.writing_values(cfg, w.ws)["voice_person"] == "We"
       and TS.for_review(cfg, w.ws)["values"]["voice_person"] == "We")
 v.select("serial_comma")
-check("a Chicago rule still names its paragraph", "CMOS 6.19" in v.p_info.text() and v.t.item(v.row_of("serial_comma"), 2).text() != "Ours")
+check("a Chicago rule still names its paragraph", "CMOS 6.19" in v.p_info.text() and v.t.item(v.row_of("serial_comma"), COL_FROM).text() != "Ours")
 
 w.go("stylesheet"); app.processEvents()
 sp = w.stylesheet_page if hasattr(w, "stylesheet_page") else None
