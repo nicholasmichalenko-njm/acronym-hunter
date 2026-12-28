@@ -61,8 +61,12 @@ import slideset as SL
 SL.set_slides(cfg, "passive", False, w.ws); pg.run(); app.processEvents()
 check("a rule turned off for slides on Rules is not read", "passive" not in {f["rule"] for f in pg.found})
 
-copy = os.path.join(tmp, "in", "Kestrel Review - edited 2026-12-28 1012.pptx"); deckfix.make(copy)
-check("the copy PowerPoint makes is known as the deck's copy, and offered", EN.is_copy(copy) and EN.copies(path) == [copy])
+names = ["Kestrel Review - edited 2026-12-28.pptx"] + [f"Kestrel Review - edited 2026-12-28 ({n}).pptx" for n in (2, 10)]   # the names SKP_TcStart gives
+made = [os.path.join(tmp, "in", n) for n in names]
+for c in made:
+    deckfix.make(c)
+check("the copy PowerPoint makes is known as the deck's copy, the last one made offered", all(map(EN.is_copy, made)) and EN.copies(path) == made, EN.copies(path))
+check("... and a Word file's needs its time, as before", not EN.is_copy("Kestrel Review - edited 2026-12-28.docx") and EN.is_copy("Kestrel Review - edited 2026-12-28 1012.docx"))
 doc = os.path.join(tmp, "in", "Kestrel Review.docx"); open(doc, "wb").close()
 check("... not as a Word file's of the same name", EN.copies(doc) == [])
 

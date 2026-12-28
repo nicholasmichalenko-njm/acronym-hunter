@@ -241,9 +241,10 @@ def open_after(page, f):
     page.note.setText("")
     page.load_files_keep()
     if page.R is not None and f in page.R.files():
+        was = page.file
         page.files.setCurrentText(f)
-        if page.file != f:                      # 4.367.0 (D83): the list stood on it already, so no change opened it
-            page.open_file(f)
+        if page.file == was:                    # 4.367.0 (D83): the list stood on it already, so no change opened it (or drew
+            page.open_file(f)                   # what was just read)
     return f
 
 

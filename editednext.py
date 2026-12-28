@@ -11,7 +11,8 @@ import draftoffer as DO
 import draftvols as DV
 
 BUTTON = "Add as the next draft"
-COPY = re.compile(r" - edited \d{4}-\d{2}-\d{2} \d{4}\.(?:docx|pptx|pptm)$", re.I)          # 4.367.0 (LD-2): a deck's, made in PowerPoint
+COPY = re.compile(r" - edited \d{4}-\d{2}-\d{2}(?: \d{4}\.docx|(?: \((\d+)\))?\.pptx)$", re.I)   # 4.367.0 (LD-2): a deck's has its day, and (2) for
+#                                                          a second one that day: the names SKP_TcStart (the macros' SKP_TeCopy) gives
 
 
 # 4.358.0 (ID-1): a draft's Word copy with lost edits put back (incoming.py) is a working file until it is made the next draft
@@ -26,12 +27,17 @@ def is_copy(path):
     return bool(COPY.search(os.path.basename(path or ""))) or is_working(path)
 
 
+def _made(name):
+    got = COPY.search(name)
+    return (name[:got.start(1) - 2], int(got[1])) if got and got[1] else (os.path.splitext(name)[0], 1)
+
+
 def copies(path):
     """The edited copies beside the file, oldest first (the stamp in the name sorts by when each was made)."""
     folder, (stem, ext) = os.path.dirname(path or ""), os.path.splitext(os.path.basename(path or ""))
     if not stem or not os.path.isdir(folder):
         return []
-    return [os.path.join(folder, n) for n in sorted(os.listdir(folder))
+    return [os.path.join(folder, n) for n in sorted(os.listdir(folder), key=_made)
             if n.lower().startswith(stem.lower()) and COPY.fullmatch(n[len(stem):])
             and n.lower().endswith(".docx") == (ext.lower() == ".docx")]           # a deck beside a Word file of the same name
 

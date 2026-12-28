@@ -43,6 +43,10 @@ check("the sections typed made a matrix with no document in it", w.review is not
 
 def pick(did):
     pg.files.setCurrentText(next(k for k, v in pg.extract_entries.items() if v == did))
+    wait()
+
+
+def wait():
     t0 = time.time()
     while (w.read_page.running() or getattr(w.read_page, "_then", None)) and time.time() - t0 < 120:
         app.processEvents(); time.sleep(0.02)
@@ -56,6 +60,9 @@ check("its page and its pieces are drawn", getattr(pg, "canvas", None) is not No
 check("the sections typed are still there", [o["title"] for o in w.review.M.outline][:1] == ["Technical Approach"], w.review.M.outline[:2])
 pick(ids[1])
 check("a second document picked opens too", pg.file == "SOW.pdf" and pg.files.currentText() == "SOW.pdf" and len(pg.view.boxes) > 5, (pg.file, pg.files.currentText()))
+from skqt import shredpick as SP
+old = list(pg.view.boxes.values()); SP.extract_file(w, "SOW.pdf"); wait()
+check("the open document read again is drawn again, from what was just read", pg.file == "SOW.pdf" and len(pg.view.boxes) > 5 and not any(a is b for a, b in zip(old, pg.view.boxes.values())))
 n = sum(checks)
 print(f"QT FIRST DOCUMENT {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.stdout.flush()
