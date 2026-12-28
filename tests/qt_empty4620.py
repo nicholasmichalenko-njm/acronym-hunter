@@ -59,7 +59,7 @@ check("Redlining with nothing marked: one line, one button, no tab bar for one t
       and not w.page_tabs_box.isVisibleTo(w), (seen(rp), w._tab_keys))
 w.go("matrix"); app.processEvents()
 mp = w.matrix_page
-check("Matrix with nothing shredded: the sentence and Open Shred, which can be pressed", seen(mp) == ["Open Shred"] and mp.none.isVisibleTo(w)
+check("Matrix with nothing shredded: the sentence, Open Shred, and a matrix made outside (4.366.0)", seen(mp) == ["Open Shred", "Bring In a Matrix..."] and mp.none.isVisibleTo(w)
       and not mp.bar.isVisibleTo(w) and mp.isEnabled(), seen(mp))
 w.go("outline"); app.processEvents()
 op = w.outline_page
