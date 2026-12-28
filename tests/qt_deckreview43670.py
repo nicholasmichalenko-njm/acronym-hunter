@@ -47,7 +47,7 @@ rows = [[pg.t.item(r, c).text() for c in range(6)] for r in range(pg.t.rowCount(
 check("the list says the slide", any(r[4].startswith("Slide 2 (hidden)") for r in rows) and any(r[4] == "Slide 3, notes" for r in rows), sorted({r[4] for r in rows}))
 check("what starts off for slides is not there", "numbers_small" not in rules)
 fig = next(f for f in pg.found if f["rule"] == "fig_spelling")
-check("a picture's word, on its slide", fig["section"].startswith("Slide 4") and fig["slide"] == 4 and fig["figure"].endswith("on slide 4"), (fig["section"], fig["figure"]))
+check("a picture's word, on its slide", fig["section"].startswith("Slides 4 and 5: ") and fig["slide"] == 4 and fig["figure"].endswith("on slide 4"), (fig["section"], fig["figure"]))
 two = [f for f in pg.found if f["rule"] == "passive"][:1] + [f for f in pg.found if f["rule"] == "customer_terms"][:1]
 pg.mark("Accepted", two[:1]); pg.mark("Skipped", two[1:]); app.processEvents()
 check("accepted: still no copy, and it says why", not pg.b_copy.isEnabled() and pg.make_copy() is None and EN.copies(path) == [])

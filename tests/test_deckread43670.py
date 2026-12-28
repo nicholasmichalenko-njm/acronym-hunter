@@ -69,7 +69,11 @@ check("the same words are known on the next deck", [f["sig"] for f in found] == 
 figs = [dict(f, how="picture", text="Telemtry", para=f["i"]) for f in deck["pictures"]]
 fig = TK.picture_findings(FSP.check(figs, (), 0.8, fixes={}), deck)
 check("a word in a picture names its slide and shape", [(f["rule"], f["slide"], f["shape"], f["in"], f["section"]) for f in fig] ==
-      [("fig_spelling", 4, at["picture"][1], "picture", "Slide 4: Growth by Site")] if fig else False, fig)
+      [("fig_spelling", 4, at["picture"][1], "picture", "Slides 4 and 5: Growth by Site")] if fig else False, fig)
+check("a picture on many slides names the first ones and how many more", TK.on_slides([2, 3, 9, 10, 11]) == "Slides 2, 3, 9 and 2 more" and
+      TK.on_slides([2, 3, 9]) == "Slides 2, 3 and 9" and TK.on_slides([7]) == "Slide 7")
+one = dict(deck["pictures"][0], slides=[4, 6], hidden=True)
+check("... and is not called hidden when a slide that shows has it", "hidden" not in TK.section({"slides": [{"n": 4, "title": "", "hidden": True}, {"n": 6, "title": "", "hidden": False}]}, one))
 
 folder = os.path.join(tmp, "Kestrel", "Stationkeeper Data"); name = os.path.basename(path)
 place = {"doc": "d1", "draft": "v1", "label": "Draft 1"}

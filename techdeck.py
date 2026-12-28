@@ -116,7 +116,7 @@ class _Reader:
         import app_gui as A
         self.A, self.z, self.names = A, z, set(z.namelist())
         self.paras, self.pictures, self.i, self.slide, self.above = [], [], 0, {}, {}
-        self.seen = set()
+        self.seen = {}
 
     def part(self, name):
         return self.A._xml(self.z, name) if name in self.names else None
@@ -185,18 +185,23 @@ class _Reader:
     def picture(self, pic, rels, sid=None):
         blip = next(pic.iter(_q("a", "blip")), None)
         got = rels.get(blip.get(_q("r", "embed"))) if blip is not None else None
-        if not got or got[2] or got[1] not in self.names or got[1] in self.seen:
-            return                                                  # a logo on every slide is read once
+        if not got or got[2] or got[1] not in self.names:
+            return
+        if got[1] in self.seen:                                     # a logo on every slide is read once, and its slides kept
+            on = self.seen[got[1]]["slides"]
+            if self.slide["n"] not in on:
+                on.append(self.slide["n"])
+            return
         ext = posixpath.splitext(got[1])[1].lower()
         if ext not in self.A.IMAGE_EXTS | self.A.VECTOR_EXTS or self.z.getinfo(got[1]).file_size > self.A.MAX_EMBEDDED_IMAGE_BYTES:
             return
-        self.seen.add(got[1])
         own, name = _id(pic)
         s = self.slide
         label = f"{name or 'Picture'} on slide {s['n']}"
         n = sum(1 for f in self.pictures if f["slide"] == s["n"] and f["name"] == name) + 1
         self.pictures.append({"i": self.i, "name": name, "label": label + (f" ({n})" if n > 1 else ""), "part": got[1], "ext": ext, "slide": s["n"],
-                              "slide_id": s["id"], "hidden": s["hidden"], "shape": sid or own, "in": "picture", "at": 0})
+                              "slide_id": s["id"], "hidden": s["hidden"], "shape": sid or own, "in": "picture", "at": 0, "slides": [s["n"]]})
+        self.seen[got[1]] = self.pictures[-1]
         self.i += 1
 
     def tree(self, node, rels, bl):
@@ -248,10 +253,19 @@ def read(path):
 
 
 # ------------------------------------------------------------------ the review
+def on_slides(ns):
+    """Slides 4 and 5; a picture on many names three and how many more."""
+    if len(ns) == 1:
+        return f"Slide {ns[0]}"
+    first, last = (ns[:3], f"{len(ns) - 3} more") if len(ns) > 4 else (ns[:-1], ns[-1])
+    return f"Slides {', '.join(map(str, first))} and {last}"
+
+
 def section(deck, p):
-    """What the list says a finding is on."""
+    """What the list says a finding is on: its slide, or every slide its picture is on."""
     s = next(s for s in deck["slides"] if s["n"] == p["slide"])
-    head = f"Slide {s['n']}" + (" (hidden)" if s["hidden"] else "")
+    ns = p.get("slides") or [s["n"]]
+    head = on_slides(ns) + (" (hidden)" if all(x["hidden"] for x in deck["slides"] if x["n"] in ns) else "")
     return head + ", notes" if p["in"] == "notes" else head + (f": {s['title']}" if s["title"] else "")
 
 
