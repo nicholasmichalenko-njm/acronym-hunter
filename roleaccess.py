@@ -130,10 +130,19 @@ FOLDED = {"place": "matrix", "prove": "matrix", "crosswalk": "matrix",       # 4
           "fixcopy": "audit"}   # B1, B2: one Quick Parts page, one of templates
 
 
-def _keys(ch, k):
-    """A role's added or dropped tools, as the menu has them now: one added that folded into Matrix gives Matrix."""
-    had = [x for x in (ch.get(k) or []) if isinstance(x, str)]
-    return sorted({FOLDED.get(x, x) if k == "add" else x for x in had} & set(MENU))
+MATRIX_FROM = {"Author": {"place"}, "Capture": {"place", "crosswalk"}}   # 4.363.0: had these, not Matrix, before it took them over
+
+
+def _keys(ch, k, name=""):
+    """A role's added or dropped tools, as the menu has them now. One added that folded into another page gives that page.
+    One dropped is forgotten, since its new page does much more; but a role that has Matrix only for the pages it took
+    over, and had all of those taken away, doesn't get Matrix by it."""
+    had = {x for x in (ch.get(k) or []) if isinstance(x, str)}
+    if k == "add":
+        had = {FOLDED.get(x, x) for x in had}
+    elif MATRIX_FROM.get(name, {""}) <= had and "matrix" not in _keys(ch, "add"):
+        had.add("matrix")
+    return sorted(had & set(MENU))
 
 
 def _clean(d):
@@ -143,7 +152,7 @@ def _clean(d):
             added.append(name.strip())
     for name, ch in ((d.get("roles") or {}) if isinstance(d, dict) else {}).items():
         if (name in PROFILES or name in added) and name not in EVERY_TOOL and isinstance(ch, dict):
-            roles[name] = {k: _keys(ch, k) for k in ("add", "drop")}
+            roles[name] = {k: _keys(ch, k, name) for k in ("add", "drop")}
     return {"roles": roles, "added": added}
 
 
