@@ -116,7 +116,7 @@ def _sheet(ws):
     score, k, g = best
     n, r = rows[k]
     width = max((max(x) for _n, x in rows[k:]), default=0) + 1
-    heads, seen = {}, {}
+    heads, seen = {}, set()
     from openpyxl.utils import get_column_letter
     for c in range(width):
         h = " ".join(r.get(c, "").split())
@@ -124,8 +124,12 @@ def _sheet(ws):
             if not any(c in x for _n, x in rows[k + 1:]):
                 continue                              # an empty column
             h = f"Column {get_column_letter(c + 1)}"
-        seen[h.casefold()] = seen.get(h.casefold(), 0) + 1
-        heads[c] = h if seen[h.casefold()] == 1 else f"{h} ({seen[h.casefold()]})"
+        name, again = h, 1
+        while name.casefold() in seen:                # Extra, Extra (2): also when a heading is already called that
+            again += 1
+            name = f"{h} ({again})"
+        seen.add(name.casefold())
+        heads[c] = name
     return {"name": ws.title, "heads": heads, "head_row": n, "rows": rows[k + 1:], "guess": {c: g.get(c, "") for c in heads}, "score": score}
 
 
@@ -200,11 +204,12 @@ def remember(config_dir, sheet, roles):
     d.pop(_key(sheet), None)
     d[_key(sheet)] = [roles.get(c, "") for c in sheet["heads"]]
     p = os.path.join(config_dir, FILE)
+    tmp = f"{p}.{os.getpid()}.tmp"                    # two copies of the app never write the same one
     try:
         os.makedirs(config_dir, exist_ok=True)
-        with open(p + ".tmp", "w", encoding="utf-8") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"format": FORMAT, "columns": dict(list(d.items())[-KEEP:])}, f, indent=1)
-        os.replace(p + ".tmp", p)
+        os.replace(tmp, p)
     except OSError:                                   # remembered next time; the matrix still comes in
         diag.swallowed()
 

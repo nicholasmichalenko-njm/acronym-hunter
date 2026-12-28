@@ -260,5 +260,24 @@ SD.setup_of(M)[OP.KEY] = {"R-1": {"file": "a.xlsx", "row": 2}, "R-2": {"file": "
 M.history.clear(); OP.take_out(M, ["R-1"])
 check("the history says one row was taken out, and only that", [h[3] for h in M.history] == ["1 row from their matrix taken out"], M.history)
 
+# ------------------------------------------------------------------ from the review of PR 192
+H = K.book(os.path.join(tmp, "Heads.xlsx"), rows=[["Words that are long enough to be a requirement.", "one", "two", "three", "L"]],
+           heads=["Requirement", "Extra", "Extra", "Extra (2)", "Type"], first="")
+hs = OM.read(H)["sheets"][0]
+check("no two columns share a name, also when a heading already ends in (2)", len({h.casefold() for h in hs["heads"].values()}) == 5
+      and set(OM.rows(hs, {0: "requirement", 1: "own", 2: "own", 3: "own"})[0][0]["own"].values()) == {"one", "two", "three"}, hs["heads"])
+other = os.path.join(cfg, OM.FILE + ".tmp")
+with open(other, "w") as f:
+    f.write("another copy of Stationkeeper is writing this")
+OM.remember(cfg, S, want)
+check("remembering the columns never writes over what another copy is writing", os.path.isfile(other) and open(other).read().startswith("another copy")
+      and [x for x in os.listdir(cfg) if x.endswith(".tmp")] == [OM.FILE + ".tmp"], os.listdir(cfg))
+M = K.matrix(os.path.join(tmp, "held")); it = K.by_text(M, K.IMS); it.update(decision="Keep", map="1.2 Vehicle Design")
+P = OP.Plan(M, [dict(next(r for r in rows if r["n"] == 7), section="7 Risk")], "Capture matrix.xlsx")
+P.sections[0]["pick"] = OP.ADD
+was = [dict(o) for o in M.outline]
+n = P.apply(AO.Review(M))
+check("ours kept on a section clash: their section is not added to the outline either", it["map"] == "1.2 Vehicle Design" and M.outline == was and n["sections"] == 0, (it["map"], M.outline))
+
 print("OK" if all(checks) else "FAILED", f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)

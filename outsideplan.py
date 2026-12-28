@@ -591,7 +591,7 @@ class Plan:
             held[r["n"]] = {f for f in (self._clash(r, it, copies) if it else ()) if (r["n"], f) not in self._take}
         new = {}
         heads = SD.volumes_of(M)[2]
-        want = {x[1] for v in vals.values() for x in v.get("section", ([],))[0] if isinstance(x, tuple)}
+        want = {x[1] for n, v in vals.items() if "section" not in held[n] for x in v.get("section", ([],))[0] if isinstance(x, tuple)}
         for a in self.sections:
             if a["key"] in want:
                 new[a["key"]] = add_section(M, a["key"][0] if self.several or heads else "", self._asis[a["key"]])
