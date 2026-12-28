@@ -25,21 +25,30 @@ class Looker(QObject):
     def __init__(self, page):
         super().__init__(page)
         self.page, self.queue, self.worker, self.found = page, [], None, []
+        self.ws, self.id, self.asked = None, "", False    # the check under way
 
     def busy(self):
         return self.worker is not None or bool(self.queue)
 
     def look(self, ids, asked=False):
-        """asked: the person pressed the row, so a draft with nothing wrong is said too."""
+        """asked: the person pressed the row, so a draft with nothing wrong is said too. A draft pressed again while it is
+        being checked is not checked twice; one filed again is, since its newest version may be a later one."""
         ws = self.page.host.ws
-        self.queue += [(ws, i, asked) for i in ids if ws is not None and not any(q[1] == i and q[0] is ws for q in self.queue)]
+        for i in ids if ws is not None else ():
+            k = next((n for n, q in enumerate(self.queue) if q[0] is ws and q[1] == i), None)
+            if k is not None:
+                self.queue[k] = (ws, i, self.queue[k][2] or asked)
+            elif asked and self.worker is not None and self.ws is ws and self.id == i:
+                self.asked = True
+            else:
+                self.queue.append((ws, i, asked))
         self._next()
 
     def _next(self):
         if self.worker is not None or not self.queue:
             return
         ws, i, self.asked = self.queue.pop(0)
-        self.ws = ws
+        self.ws, self.id = ws, i
 
         def job(_progress, _stop):
             import draftvols as DVO
@@ -62,7 +71,11 @@ class Looker(QObject):
                 r, changed = r
                 if changed:                                # else the list stays as it is, with what was just added picked
                     page.fill()
-                if r is not None:
+                self.found = [x for x in self.found if x["doc"] != self.id]      # what this check says takes its place
+                now = getattr(page, "incoming", None)
+                if r is not None and now is not None and now.isVisible() and (now.r["doc"], now.r["version"]) == (r["doc"], r["version"]):
+                    pass                                    # its window is open already
+                elif r is not None:
                     diag.activity("draft_missing_edits", n=len(r["edits"]) + len(r["pictures"]))
                     self.found.append(r)
                     self.show_next()

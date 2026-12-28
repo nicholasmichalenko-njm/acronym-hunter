@@ -30,6 +30,7 @@ def ask(_p, title, text, buttons, danger=None):
 
 
 D.ask, D.tell = ask, lambda _p, t, x: told.append((t, x))
+D.ask_change = lambda _p, name: ""                       # 4.360.0 (GR-Q3): Not Approved with nothing said asks; here it is skipped
 clock = [0]
 
 
@@ -78,6 +79,7 @@ a.decide(M.APPROVED_AS_IS); d.open_pack(pack(a))
 check("what came in says which decision, and whose", M.APPROVED_AS_IS in news(d) and SAM in news(d), news(d))
 stale = pack(d)
 a.undo_decision(P); a.open_pack(stale)
+check("a pack opens on the picture not looked at yet (4.360.0, GR-Q2)", a.pid == Q); a.pick_picture(P)
 check("the designer's older pack does not bring the withdrawn decision back", dec(a, P) == {}, dec(a, P))
 check("... and the picture stays open to the reviewer", a.decide_btns[M.APPROVED_AS_IS].isEnabled())
 d.open_pack(pack(a))
@@ -203,6 +205,29 @@ def refuses(*_a, **_k):
 z.bus.typed[zm] = (z.eid, z.pid, "Typed while the disk was full."); told.clear(); answer[0] = "Post It"; z.store.save = refuses
 check("a comment that cannot be saved stops the close and stays typed", not z.close() and z.isVisible() and zm in z.bus.typed
       and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == before and any("the disk is full" in m for _t, m in told), (told, z.bus.typed))
+
+
+def merges(_eid, st):
+    M.mark(st, z.pid, 1, zm)["comments"].append(dict(M.mark(st, z.pid, 1, zm)["comments"][0], id="peer1", by="Ann Peer", text="From another PC."))
+    raise OSError("the disk is full")
+
+
+z.store.save = merges; z.close()
+check("what came in from another PC with the refused save stays", [c["text"] for c in M.mark(z.st, z.pid, 1, zm)["comments"]] ==
+      ["First note.", "From another PC."] and zm in z.bus.typed, M.mark(z.st, z.pid, 1, zm)["comments"])
+
+
+def breaks(*_a):
+    raise RuntimeError("something else")
+
+
+z.store.save = breaks; told.clear()
+try:
+    shut = z.close()
+except RuntimeError:
+    shut = "raised"
+check("any other trouble while posting keeps the words too", shut is False and zm in z.bus.typed and len(told) == 1
+      and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == 2, (shut, told))
 z.store.save = real
 check("and once the disk takes it, it is posted once and saved", z.close() and not z.bus.typed and
       [c["text"] for c in M.mark(z.store.load(z.eid), z.pid, 1, zm)["comments"]].count("Typed while the disk was full.") == 1)

@@ -48,6 +48,8 @@ def use(T):
     QLabel#tag {{ border-radius: 8px; padding: 1px 6px; font-size: 10.5px; font-weight: 600; }}
     QPushButton#openTag {{ background: {T['warn_soft']}; color: {T['warn']}; border: none; border-radius: 8px; padding: 1px 6px;
                           font-size: 10.5px; font-weight: 600; min-height: 0; }}
+    QFrame#fileCard QLabel#lookTag {{ background: {BLUE}; color: {T['accent_fg']}; border-radius: 8px; padding: 1px 6px; font-size: 10.5px;
+                      font-weight: 600; }}
     QLabel#dlName {{ color: #ced4da; }}
     QLabel#dlWhen {{ color: {T['rail_dim']}; font-size: 11px; }}
     QWidget#comments {{ background: {T['surface']}; }}
@@ -80,6 +82,15 @@ def use(T):
 
 
 use(DARK)
+
+
+def send_sheet():
+    """Send Review: the accent color, its small arrow part of the same button."""
+    T = TOKENS
+    return ("QToolButton { background: %s; color: %s; border: none; border-radius: 6px; padding: 5px 26px 5px 12px; font-weight: 600; }"
+            "QToolButton:disabled { background: %s; color: %s; }"
+            "QToolButton::menu-button { border: none; border-left: 1px solid %s; width: 18px; }"
+            % (BLUE, T["accent_fg"], T["head_soft"], T["muted"], T["surface"]))
 
 
 def clear(layout):

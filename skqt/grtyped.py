@@ -1,8 +1,6 @@
 """Words typed in a comment box and not posted (4.356.0, error E33), part of Graphics Review's window (skqt/grwin.py). They stay
 in their box while the screen changes (ThreadBus.typed), and nothing that would send or close the review leaves them behind
 without asking."""
-import copy
-
 import grjoin as J
 import grmodel as M
 
@@ -41,18 +39,28 @@ class Typed:
                 J.label(st, M.mark(st, at, home["n"], mid)), M.picture(st, at)["name"], short), [POST, LEAVE, BACK])
             if said not in (POST, LEAVE):
                 return False
-            del self.bus.typed[mid]
-            if said == POST:
-                before = copy.deepcopy(st)
-                try:
-                    M.add_comment(st, at, home["n"], mid, self.me, words)
-                    if st is not self.st:
-                        self.store.save(eid, st)
-                    elif why := self.save():
-                        raise OSError(why)
-                except (M.Locked, M.NotAllowed, KeyError, ValueError, OSError) as e:
-                    st.clear(); st.update(before)         # not posted: the words go back in the box, so they are not there twice
-                    self.bus.typed[mid] = (eid, at, words)
-                    D.tell(self, title, "The comment could not be posted: " + str(e))
-                    return False
+            why = self._post_typed(st, eid, at, home["n"], mid, words) if said == POST else ""
+            if why:                                       # the words stay in their box
+                D.tell(self, title, "The comment could not be posted: " + why)
+                return False
+            self.bus.typed.pop(mid, None)
         return True
+
+    def _post_typed(self, st, eid, pid, n, mid, words):
+        """Post and save. "", or why not: the comment is then taken out again and nothing else is, because the save may
+        have brought in another PC's work before it was refused."""
+        cid = None
+        try:
+            cid = M.add_comment(st, pid, n, mid, self.me, words)
+            if st is self.st:
+                return self._taken(st, cid, self.save())
+            self.store.save(eid, st)
+            return ""
+        except Exception as e:                            # whatever went wrong, typed words are not lost to it
+            return self._taken(st, cid, str(e) or type(e).__name__)
+
+    def _taken(self, st, cid, why):
+        if why and cid:
+            for m in (m for p in st["pics"] for v in p["versions"] for m in v["marks"]):
+                m["comments"][:] = [c for c in m["comments"] if c["id"] != cid]
+        return why

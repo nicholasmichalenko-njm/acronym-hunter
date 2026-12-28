@@ -239,9 +239,9 @@ class MainWindow(QMainWindow):
         self.effortfmt_page = EffortFormatPage(self); self.tplsets_page = __import__("skqt.tplsetspage", fromlist=["x"]).SetsPage(self)   # 3.36.0; 4.333.0 (TS-2)
         from .datacallspage import DataCallsPage
         self.datacalls_page = DataCallsPage(self)      # 3.39.0: internal data calls
-        from .redlinepage import CheckPage, ExceptionsPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
-        self.redline_page, self.rcheck_page, self.exceptions_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self), ExceptionsPage(self)
-        from .markupspage import MarkupsPage              # 4.25.3: a reviewer's commented PDF of one of our drafts
+        from .redlinepage import CheckPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
+        self.redline_page, self.rcheck_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self)
+        from .markupspage import MarkupsPage              # 4.359.0 (RL-C): every reviewer's comments on a draft in one list
         self.markups_page = MarkupsPage(self)
         self.graphics_page = __import__("skqt.graphicspage", fromlist=["x"]).GraphicsPage(self)     # 4.25.5
         from .rulespage import RulesPage
@@ -286,7 +286,7 @@ class MainWindow(QMainWindow):
                       "crosswalk": self.assign_page, "place": self.assign_page, "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "pagenums": __import__("skqt.pagenumspage", fromlist=["x"]).PageNumbersPage(self), "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
-                      "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
+                      "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
@@ -1078,8 +1078,11 @@ class MainWindow(QMainWindow):
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
-        if step not in ("overview", "home", "library") and self.toaster.isVisible() and self.toaster.said == getattr(self, "_next_said", None):
-            self.toaster.hide()                      # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+        if step not in ("overview", "home", "library") and getattr(self, "_next_said", None):
+            if self.toaster.isVisible() and self.toaster.said == self._next_said:
+                self.toaster.hide()                  # 4.356.0 (E18): "Next: add the customer's documents" on Shred
+            if self.statusBar().currentMessage() == self._next_said:
+                self.statusBar().clearMessage()      # 4.357.0: where a notice goes that a job's cover hid (offthread._hide_note)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         SP = __import__("skqt.setplace", fromlist=["x"])
         btn = self.step_btns.get(SP.lit(self, step, step)) or self.step_btns.get(RAIL_OF.get(step, head))

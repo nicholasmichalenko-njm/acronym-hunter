@@ -650,7 +650,7 @@ class Library(PathsMixin, MarksMixin):
         [(sentence index, sentence)] for up to 3 sentences that hold them all (docsearch.lines; more: {file: [words]}, what
         Shred shows of a file); name and tag matches first."""
         import docsearch as DS
-        words = [w for w in re.findall(r"[\w&-]+", (query or "").lower()) if w]
+        words, more = [w for w in re.findall(r"[\w&-]+", (query or "").lower()) if w], DS.own(more, self.all)
         if not words:
             return []
         out = []
@@ -666,7 +666,7 @@ class Library(PathsMixin, MarksMixin):
                 if low is None:
                     sents = self.text(v)
                     low = _TEXTS[key] = [(x.get("x") or "") for x in sents]
-                hits = DS.lines(low, words, (more or {}).get(v.get("file", "")))
+                hits = DS.lines(low, words, more.get(v.get("file", "")))
             if in_meta or hits:
                 out.append((d, hits, in_meta))
             if len(out) >= limit:

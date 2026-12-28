@@ -10,6 +10,7 @@ from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequ
 from PySide6.QtWidgets import (QButtonGroup, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton,
                                QSplitter, QToolButton, QVBoxLayout, QWidget)
 
+import grhere as H
 import grjoin as J
 import grmodel as M
 import grnum
@@ -21,6 +22,7 @@ from .grcanvas import TOOL_NAMES, TOOLS, ReviewCanvas, tool_icon
 from .grcompare import Compare
 from .grfiles import FilesPanel, FilesStrip
 from .grpacks import ERRORS, News, Packs
+from .grsendback import SendBack
 from .grtyped import Typed
 from .grthreads import CommentsPanel, FloatingThread, ThreadBus
 
@@ -68,13 +70,14 @@ class Stage(QWidget):
         tb.raise_(); zb.raise_()
 
 
-class ReviewWindow(Packs, Typed, QMainWindow):
+class ReviewWindow(Packs, SendBack, Typed, QMainWindow):
     def __init__(self, store=None, version_text="", edition="full", me="", designer=False):
         super().__init__()
         self.store = store or grstore.Store()
         self.version_text = version_text
         self.edition, self.designer = edition, designer      # 4.285.0/4.286.0: skqt/gredition.py
         self.me = me or self.store.me()
+        self.here = H.Here(os.path.join(self.store.here or self.store.home, H.FILE))   # 4.360.0: kept on this PC
         self.bus = ThreadBus()
         self.undo_stack = []
         self.cache = {}
@@ -134,6 +137,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         row.addLayout(mid)
         self.saved = QLabel(""); self.saved.setObjectName("saved"); self.saved.setStyleSheet("border: none;")
         row.addWidget(self.saved, 1, Qt.AlignRight | Qt.AlignVCenter)
+        row.addWidget(self.send_button(), 0, Qt.AlignVCenter)     # aligned: else its fixed height holds the whole row to its own
         return bar
 
     def _middle(self):
@@ -429,7 +433,8 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         self.person_btn.setIcon(dot_icon(M.color_of(st, me)))
         if "saved" in st and not self.saved.text():
             self.save()
-        self.files.fill(st, me, self.pid, self.shown)
+        self.files.fill(st, me, self.pid, self.shown, self.looks())
+        self.send_state()
         v = self.version()
         live = bool(v) and M.live(st, self.pid, self.n, me)
         mine = M.my_decision(v, me) if v else None
@@ -438,8 +443,7 @@ class ReviewWindow(Packs, Typed, QMainWindow):
             b.setChecked(word == mine)
         locked = bool(v) and M.locked(st, self.pid, self.n)
         if locked:
-            pic = M.picture(st, self.pid)
-            vn = grnum.word(pic, self.n)          # 4.358.0
+            pic = M.picture(st, self.pid); vn = grnum.word(pic, self.n)          # 4.358.0
             self.lock_line.setText(("%s is locked. To edit it again, revert to it: right-click the file in Files. "
                                     "That deletes every version after %s." % (vn, vn)) if M.is_designer(st, me) else
                                    "%s is an earlier version, so it is locked. Pick %s on the file's card to comment or decide."   # 4.356.0 (E34)
@@ -709,20 +713,6 @@ class ReviewWindow(Packs, Typed, QMainWindow):
         text = D.ask_text(self, "Edit comment", "Your comment", c["text"])
         if text:
             self.commit(M.edit_comment, self.st, self.pid, n, mid, cid, self.me, text)
-
-    def decide(self, word):
-        if not self.pid:
-            return
-        p = self.picture()
-        k = len(J.to_check(p)) if p and M.live(self.st, self.pid, self.n, self.me) else 0
-        if k and not D.ask(self, "Decide", "%d comment%s from earlier versions %s not checked." % (
-                k, "" if k == 1 else "s", "is" if k == 1 else "are"), ["Decide Anyway", "Go Back"]):
-            self.refresh()                                    # the button pressed lifts again
-            return
-        if not self.settle("Decide", pid=self.pid):
-            self.refresh()
-            return
-        self.commit(M.decide, self.st, self.pid, self.n, self.me, word)
 
     # ---------------------------------------------------------------- people and efforts
     def _fill_people(self):

@@ -111,5 +111,20 @@ g = DL.lost(R)
 s = time.perf_counter() - t
 check(f"2,100 sentences compared quickly ({s:.2f} s)", s < 4 and len(g["edits"]) == sum(i % 40 == 3 and "crew" in x for i, x in enumerate(big)), (s, len(g["edits"])))
 
+# two drafts with much new text of their own: every new sentence is looked for among the other draft's new ones
+import random
+R = random.Random(7)
+word = ["".join(R.choice("aeiostrnlmdpc") for _ in range(R.randint(3, 9))) for _ in range(2000)]
+new = lambda n: [" ".join(R.choice(word) for _ in range(16)).capitalize() + "." for _ in range(n)]
+first, one, two = new(100), new(250), new(250)
+one[40] = "The night crew checks the antenna controller before each pass."
+two[90] = "The night crew checks the antenna controller after each pass."
+R = [rd(["# 1 Volume"] + x) for x in (first, first + one, first + two)]
+t = time.perf_counter()
+g = DL.lost(R)
+s = time.perf_counter() - t
+both = [(e["new"], e["now"]) for e in g["edits"] if e["state"] == DL.BOTH]
+check(f"250 new sentences on each side compared quickly ({s:.2f} s)", s < 4 and len(g["edits"]) == 250 and both == [(one[40], two[90])], (s, len(g["edits"]), both))
+
 print(f"DRAFT LOST {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

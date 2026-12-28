@@ -93,8 +93,10 @@ def _match(data, versions):
     looks.sort(key=lambda q: float(_apart(x, q[1]).mean()))
     best = looks[0]
     for _k, v in looks[1:]:
-        there = _apart(best[1], v) > DIFFERS
-        if not there.any() or _apart(x, best[1])[:there.shape[0]][there].mean() > CLEARLY * _apart(x, v)[:there.shape[0]][there].mean():
+        h = min(x.shape[0], best[1].shape[0], v.shape[0])      # one cut a little at the foot has fewer rows
+        a, b, c = x[:h], best[1][:h], v[:h]
+        there = _apart(b, c) > DIFFERS
+        if not there.any() or _apart(a, b)[there].mean() > CLEARLY * _apart(a, c)[there].mean():
             return None                                   # two versions this picture could be
     return best[0]
 

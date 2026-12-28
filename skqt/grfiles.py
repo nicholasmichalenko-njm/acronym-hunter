@@ -118,7 +118,7 @@ def own_name(p, v):
 
 
 class FileCard(QFrame):
-    def __init__(self, panel, st, p, number, shown_n, me):
+    def __init__(self, panel, st, p, number, shown_n, me, look=""):
         super().__init__()
         self.setObjectName("fileCard")
         self.pid = p["id"]
@@ -144,7 +144,7 @@ class FileCard(QFrame):
         else:
             self.badge.setEnabled(True); self.badge.setFocusPolicy(Qt.NoFocus)
             self.badge.setToolTip("Version %d" % grnum.no(p, shown_n))
-        if own_no not in (None, grnum.no(p, shown_n)):
+        if own_no not in (None, grnum.no(p, shown_n)):     # 4.358.0: the badge says the file's number; only one that goes back is told apart
             self.badge.setToolTip("Version %d in this review; the file's name says v%d" % (grnum.no(p, shown_n), own_no))
         dots = QToolButton(); dots.setObjectName("dots"); dots.setText("⋮"); dots.setAccessibleName("File menu")
         dots.setPopupMode(QToolButton.InstantPopup); dots.setMenu(self._card_menu(st, p, cur, v, me))
@@ -160,6 +160,11 @@ class FileCard(QFrame):
         self.upload = up
         up.setVisible(M.is_designer(st, me))             # 4.285.0 (call b): a new version is the designer's
         lay.addWidget(up)
+        self.look = None
+        if look:                                         # 4.360.0 (GR-Q2): why it needs a look, until it is seen
+            self.look = QLabel(look); self.look.setObjectName("lookTag"); self.look.setToolTip("Came in with a Review Pack; open it to look")
+            row = QHBoxLayout(); row.addWidget(self.look); row.addStretch(1)
+            lay.addLayout(row)
         foot = QHBoxLayout(); foot.setSpacing(6)
         below = foot
         word = M.strictest(v)
@@ -355,8 +360,8 @@ class FilesPanel(QWidget):
         lay.addWidget(split, 1)
         self.card_of = {}
 
-    def fill(self, st, me, current_pid, shown):
-        """shown: {pid: version number shown on that card}."""
+    def fill(self, st, me, current_pid, shown, looks=None):
+        """shown: {pid: version number shown on that card}. looks: {pid: why it needs a look}."""
         S.clear(self.cards)
         self.card_of = {}
         pics = M.live_pictures(st)
@@ -365,7 +370,7 @@ class FilesPanel(QWidget):
             empty.setWordWrap(True); empty.setStyleSheet("color: #ced4da; padding: 8px;")
             self.cards.addWidget(empty)
         for i, p in enumerate(pics, 1):
-            card = FileCard(self, st, p, i, shown.get(p["id"], M.newest(p)["n"]), me)
+            card = FileCard(self, st, p, i, shown.get(p["id"], M.newest(p)["n"]), me, (looks or {}).get(p["id"], ""))
             card.set_current(p["id"] == current_pid)
             self.cards.addWidget(card)
             self.card_of[p["id"]] = card
