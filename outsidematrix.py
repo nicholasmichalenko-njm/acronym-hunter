@@ -23,12 +23,12 @@ _GUESS = tuple((r, re.compile(p)) for r, p in (
     ("", r"^(#|no|id|item|row|order|s no)$|\b(req|reqt|requirement|item|row|matrix|line)s? ?(#|no\b|num\b|number|id\b)"),
     ("status", r"status|\bcompliant\b|complete"),
     ("owner", r"\bowner|author|assign|responsib|\blead\b|\bpoc\b|writer"),
-    ("section", r"(proposal|response|our|outline|volume|vol) ?/? ?(section|sect|para|outline|location|ref)|addressed in|where addressed"),
+    ("section", r"(proposal|response|our|outline|volume|vol) ?/? ?(section|sect|para(s|graphs?)?\b|outline|location|ref)|addressed in|where addressed"),
     ("volume", r"^vol"),
     ("source", r"\bsource|document|\bdoc\b|attachment|\bfile\b"),
     ("type", r"\btype|category|\bl/m|\bkind\b"),
     ("notes", r"comment|\bnotes?\b|remark"),
-    ("ref", r"\bpara|\bref\b|reference|clause|citation|(rfp|solicitation|l/m|sow) ?(section|sect|no|number)|section ?(no\b|number|#)"),
+    ("ref", r"\bpara(s|graphs?)?\b|\bref\b|reference|clause|citation|(rfp|solicitation|l/m|sow) ?(section|sect|no|number)|section ?(no\b|number|#)"),
     ("requirement", r"requirement|\bshall\b|verbatim|\btext\b|wording|statement|description|instruction"),
     ("section?", r"^(section|sect)\b")))
 _CUSTOMER = re.compile(r"^(section )?[LMC]\b[.\-]?\d*", re.I)      # L.5.1, M.3, C.4: a place in the customer's documents

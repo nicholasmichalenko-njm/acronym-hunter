@@ -266,6 +266,8 @@ H = K.book(os.path.join(tmp, "Heads.xlsx"), rows=[["Words that are long enough t
 hs = OM.read(H)["sheets"][0]
 check("no two columns share a name, also when a heading already ends in (2)", len({h.casefold() for h in hs["heads"].values()}) == 5
       and set(OM.rows(hs, {0: "requirement", 1: "own", 2: "own", 3: "own"})[0][0]["own"].values()) == {"one", "two", "three"}, hs["heads"])
+got = {h: OM._guess_heads({0: h}, [])[0] for h in ("Parameter", "Performance Parameters", "Response Parameters", "Para", "Para No.", "RFP Paragraph", "Paragraphs", "Proposal Para")}
+check("a column of parameters is not taken for a paragraph reference or a section", [got[h] for h in got] == ["", "", "", "ref", "ref", "ref", "ref", "section"], got)
 other = os.path.join(cfg, OM.FILE + ".tmp")
 with open(other, "w") as f:
     f.write("another copy of Stationkeeper is writing this")
