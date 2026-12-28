@@ -66,6 +66,24 @@ class SendBack:
         p = M.picture(self.st, self.pid)
         return "" if J.said_why(p, self.version(), self.me) else D.ask_change(self, p["name"])
 
+    def decide(self, word):
+        if not self.pid:
+            return
+        p = self.picture()
+        k = len(J.to_check(p)) if p and M.live(self.st, self.pid, self.n, self.me) else 0
+        if k and not D.ask(self, "Decide", "%d comment%s from earlier versions %s not checked." % (
+                k, "" if k == 1 else "s", "is" if k == 1 else "are"), ["Decide Anyway", "Go Back"]):
+            self.refresh()                                    # the button pressed lifts again
+            return
+        if not self.settle("Decide", pid=self.pid):
+            self.refresh()
+            return
+        words = self.why_not(word)
+        if words is None:
+            self.refresh()
+            return
+        self.commit(J.decide_saying, self.st, self.pid, self.n, self.me, word, words)
+
     # ---------------------------------------------------------------- Send Review
     def send_button(self):
         b = self.send_btn = QToolButton()
@@ -95,8 +113,9 @@ class SendBack:
         if not self.settle("Send Review", eids=[self.eid]):
             self.refresh()
             return None
-        if not self.save():
-            D.tell(self, "Send Review", "Your last changes could not be saved, so no Review Pack was made. " + self.saved.text())
+        why = self.save()                                # "", or why it could not be written
+        if why:
+            D.tell(self, "Send Review", "Your last changes could not be saved, so no Review Pack was made: " + why)
             return None
         self.refresh()
         folder = self.here.folder(self.eid) or pick_folder(self, "")

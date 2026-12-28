@@ -294,10 +294,10 @@ def parse(book, profile):
                 sections.append(cur)
         if num and re.match(rf"(appendix|annex|attachment)\s+{re.escape(num)}\b", name, re.I):
             num = ""                                              # "A", "Appendix A: Resumes": said once
-        if vol and name and not num and (first := next((x for x in sections if (x["num"], x["title"]) == ("", name)
-                                                        and x["in"] != vol), None)):
-            name = f"{name} ({vol})"                              # each volume's own Cover
-            if not any((x["num"], x["title"]) == ("", name) for x in sections):
+        if vol and (num or name) and (first := next((x for x in sections if (x["num"], x["title"]) == (num, name or num)
+                                                     and "in" in x and x["in"] != vol), None)):
+            name = f"{name or num} ({vol})"                       # each volume's own Cover, and its own 1 Introduction
+            if not any((x["num"], x["title"]) == (num, name) for x in sections):
                 problems.append(f"Row {r['row']}: {first['title']} is in {first['in']} too; here it is {name}")
         if num or name:
             if cur is None or num != cur["num"] or (name and name != cur["title"]):

@@ -107,14 +107,19 @@ def _named(table):
     never taken for a volume."""
     cells = [" ".join((s.get("x") or "").split()) for s in table]
     head = next((i for i, c in enumerate(cells[:MOST]) if re.search(r"\bvol(?:umes?|\.)?(?:\s|$)", c, re.I) and not _volume(c, False)), None)
-    got, start = [], 0 if head is None else head + 1
+    got, start, last = [], 0 if head is None else head + 1, 0
+    keys = [SR.volume_key(f"Volume {k}") for k in range(1, 9)]
     for i in range(start, len(cells)):
-        want = SR.volume_key(f"Volume {len(got) + 1}")
-        if not want or _volume(cells[i], head is not None) != want:
+        want = _volume(cells[i], head is not None)
+        k = keys.index(want) + 1 if want in keys else 0
+        plain = cells[i].isdigit()                       # "2" may be a count of copies: only the very next number is a volume
+        if not k or k <= last or plain and k != last + 1:
             continue
         m = _TITLED.match(cells[i])
         after = cells[i + 1] if i + 1 < len(cells) and not _volume(cells[i + 1], True) else ""
         title = m.group(1).strip() if m else _title(after)
+        if title or not plain:
+            last = k                                     # one with no title in its row is passed, and the rest still read
         if title:
             got.append((want, title, table[i].get("l", "")))
     return got if len(got) > 1 else []

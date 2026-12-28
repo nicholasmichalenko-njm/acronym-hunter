@@ -173,7 +173,7 @@ def word_copy(path, folder):
     os.makedirs(folder, exist_ok=True)
     out = os.path.join(folder, RC.copy_name(path))
     if os.path.abspath(out) == os.path.abspath(path):
-        raise ValueError("This Word file is already today's working copy.")
+        raise Told("This Word file is already today's working copy.")
     out = _unused(out)                             # a copy marked up today is never written over: Prepare again adds (2)
     shutil.copyfile(path, out)
     paras = [p for p in CK.docx_paragraphs(out, reject=True) if p["text"].strip()]
@@ -185,7 +185,11 @@ def word_copy(path, folder):
             "word": True}
 
 
-class Unreadable(ValueError):
+class Told(ValueError):
+    """Its words say all of it: nothing to read in Shred first (4.356.0)."""
+
+
+class Unreadable(Told):
     """4.354.1 (error E19): a file that does not open (damaged, cut short, locked). Its words name the file and say why."""
 
 
@@ -197,7 +201,7 @@ def unreadable(*paths):
 
 def told(e):
     """What to say of a ValueError from here: a file with no words yet is read in Shred; one that does not open is not."""
-    return str(e) + ("" if isinstance(e, Unreadable) else " Read its pages in Shred first.")
+    return str(e) + ("" if isinstance(e, Told) else " Read its pages in Shred first.")
 
 
 @contextlib.contextmanager
@@ -291,7 +295,7 @@ def _into_word(path, docx, folder, copies_folder):
     into, sha = os.path.basename(docx), RC._sha(pdf)
     out = _place(folder, into_name(docx), source_sha256=sha, into=into, into_sha256=RC._sha(docx))
     if os.path.abspath(os.path.join(folder, into_name(docx))) == os.path.abspath(docx):
-        raise ValueError("The Word file is already a prepared copy of today: pick the file it was made from.")
+        raise Told("The Word file is already a prepared copy of today: pick the file it was made from.")
     clean = [p for p in CK.docx_paragraphs(docx, reject=True) if p["text"].strip()]
     shutil.copyfile(docx, out)
     recs = RM.apply(out, pinned, stream, src)

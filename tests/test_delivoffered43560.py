@@ -37,6 +37,8 @@ vols = lambda sents: [(s, v) for _k, s, v, _x, _l in TL.volumes(sents)]
 check("every volume of the table, with its title", vols(cells(T)) == ALL, vols(cells(T)))
 check("... volumes written in words, the title in the same cell",
       vols(cells([["Proposal Volume", "Pages"], ["Volume 1 - Technical", "30"], ["Volume 2 - Management", "20"]])) == ALL[:2])
+gap = [T[0], ["I", "", "40 pages", "2"], *T[2:]]
+check("... one with no title in its row leaves the others", vols(cells(gap)) == ALL[1:], vols(cells(gap)))
 heads = [said("Describe the approach.", "Volume I: Technical"), said("Name the lead.", "Volume II: Management"), said("More.", "Volume II: Management")]
 check("... or named only in headings", vols(heads) == ALL[:2], vols(heads))
 check("a table of anything else names no volume", vols(cells([["Item", "Title", "Copies"], ["1", "Status report", "2"], ["2", "Plan", "1"]])) == [])

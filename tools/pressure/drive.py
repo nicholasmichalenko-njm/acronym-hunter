@@ -250,7 +250,7 @@ class Ui:
                 if key in seen:
                     continue
                 seen.add(key)
-                words = ix.data()
+                words = ix.data() or ix.data(_qt().AccessibleTextRole)      # a row drawn by hand says what it holds to a screen reader
                 if words not in (None, ""):
                     out.append((str(words), "row", port, rect.center(), bool(m.flags(ix) & _qt().ItemIsEnabled)))
             y += max(6, tall)
@@ -367,6 +367,8 @@ class Ui:
             from PySide6.QtCore import QEvent, QPointF
             from PySide6.QtGui import QContextMenuEvent, QMouseEvent
             at, up = QPointF(p), QPointF(w.mapToGlobal(p))
+            if self.app.activeWindow() is None:      # off screen nothing gives the focus back when a file window closes; a click does on a PC
+                w.window().activateWindow()
 
             def put(kind, button, held):
                 self.app.postEvent(w, QMouseEvent(kind, at, up, button, held, mod))
@@ -424,10 +426,11 @@ class Ui:
                 raise StepFailed("no chooser shows: %s" % (chooser or near))
 
             def at():
-                for i in range(hit.count()):
-                    if plain(hit.itemText(i)) == plain(item) or part and plain(item) in plain(hit.itemText(i)):
-                        return i
-                return -1
+                names, want = [plain(hit.itemText(i)) for i in range(hit.count())], plain(item)
+                tests = [lambda t: t == want]
+                if part:                                   # whole words first: "Volume I" is not "Volume II"
+                    tests += [lambda t: re.search(re.escape(want) + r"(?!\w)", t), lambda t: want in t]
+                return next((i for test in tests for i, t in enumerate(names) if test(t)), -1)
             i = self.ask(at)
             if i < 0:
                 raise StepFailed("the chooser has no: %s. It has: %s" % (item, "; ".join(self.ask(

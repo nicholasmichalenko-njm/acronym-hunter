@@ -235,7 +235,7 @@ def decided(op, msg="", undo=None, move=True, line=None):
     undo, tabs = PT.answered(op, undo, move, line)   # 4.297.0 (FP-A): a part's or the full find's own answer
     if op.undo and line is not None and undo is not None:
         op.undo["fn"] = undo
-    if msg:
+    if msg and line is None:                         # 4.357.0 (I2): the line beside the page says it, once
         op.page.host.toast(msg)
     op.sel, op.new_text, op.new_area = [], "", None
     op.close_bar()

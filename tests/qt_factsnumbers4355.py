@@ -48,7 +48,7 @@ w.page_tabs.setCurrentIndex(3); app.processEvents()
 check("the tab opens the page, and the menu lights Technical Editing", w.stack.currentWidget() is w.truth_page and w.step_btns["techedit"].isChecked())
 check("every role opens it", all(RA.allowed(p, "truth") for p in RA.PROFILES), [p for p in RA.PROFILES if not RA.allowed(p, "truth")])
 pages = {e[3][1]: e[1] for e in Finder(w).entries if e[0] == "Page"}
-check("Ctrl+K lists it as Facts and Numbers", pages.get("truth") == "Facts and Numbers", pages.get("truth"))
+check("Ctrl+K lists it as Facts and Numbers", pages.get("truth") == "Technical Editing > Facts and Numbers", pages.get("truth"))
 check("the pinned strip stays set aside", "truth" not in MF.hidden({}) and w.home_page.set_strip("truth", True) is False)
 check("the Settings line does not call it a page set aside", "Wall of Truth, Data calls" not in MF.names())
 
@@ -63,6 +63,7 @@ lib = DV._library(w.ws)
 d, _v = lib.add(draft("one.docx", "Our cargo capacity is 3,300 kg."), S, doc_name="Technical", category="ours", draft=True)
 d["draft"] = True; d["volume"] = "Volume I"
 lib.add(draft("two.docx", "The vehicle offers 3,800 kg of pressurized cargo capacity, above the 3,500 kg threshold."), S, doc_id=d["id"]); lib.save()
+WP = type(pg)
 got = pg.check(); app.processEvents()
 check("only the newest draft of the volume on Documents is read", {x["volume"] for x in got} == {"Volume I"} and len(got) == 1, got)
 check("... two numbers in one sentence are listed under To Look At, not as a disagreement", pg.found.rowCount() == 0
@@ -78,6 +79,11 @@ open(os.path.join(vdir, "Volume III.docx"), "wb").write(b"damaged")
 got = pg.check(); app.processEvents()
 check("a Word file in the Volumes folder is read too", [(x["volume"], x["found"]) for x in got] == [("Volume II", "3,200")] and pg.found.rowCount() == 1, got)
 check("... and one that could not be read is said", "Could not read: Volume III" in pg.summary.text() and "1 place disagrees" in pg.summary.text(), pg.summary.text())
+said = [WP.said(0, 0, {"read": r, "unread": ["Volume III"], "facts": 2, "absent": []}) for r in (["a", "b"], ["a"], [])]
+check("4.356.0 (D73): with a draft unread it is named first, and the drafts read are said to agree, not every draft", said ==
+      ["Could not read: Volume III. The 2 drafts read agree: 2 drafts and 2 facts checked.",
+       "Could not read: Volume III. The 1 draft read agrees: 1 draft and 2 facts checked.",
+       "Could not read: Volume III. 0 drafts and 2 facts checked."], said)
 pg.check([]); pg.ignore(); app.processEvents()
 check("after a check that finds no drafts, Right as Written does not bring back the old counts", "checked" not in pg.summary.text()
       and "Volume III" not in pg.summary.text() and "No drafts yet" in pg.summary.text() and pg.summary.toolTip() == "", (pg.summary.text(), pg.summary.toolTip()))

@@ -185,8 +185,9 @@ def _show_panels(page):
     page.made_panel.setVisible(key == MADE)
     if page.trash_panel is not None:
         page.trash_panel.setVisible(key == TRASH)
-    for w in (page.table, page.foot):
-        w.setVisible(key not in (MADE, TRASH))
+    listed = key not in (MADE, TRASH)
+    page.foot.setVisible(listed)
+    page.table.setVisible(listed and page.empty.isHidden())      # 4.357.0 (I11): no empty table over the way in
     if key in (MADE, TRASH):
         page.folder_empty.setVisible(False)
 

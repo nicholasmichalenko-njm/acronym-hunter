@@ -35,7 +35,7 @@ TOOLS = {
     DESIGNER: {"library", "compare", "graphicsreview", "drafts", "reviews", "truth", "finalcheck"},   # 4.283.0 (PR-A)
 }
 for _r, _ks in TOOLS.items():                       # 4.283.0: once always open; Graphic designer has no Redlining
-    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "exceptions", "deliverables", "markups"))
+    _ks.update(("deliverables", "markups") if _r == DESIGNER else ("redline", "rcheck", "deliverables", "markups"))
 for _r in ("Production", "Author", "Reviewer"):     # 4.285.0 (GI-A): Graphics Review (Author and Reviewer mark up)
     TOOLS[_r].add("graphicsreview")
 for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms follows Drafts
@@ -91,7 +91,7 @@ def profile_of(role_text):
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
-        "redline", "rcheck", "exceptions", "markups")   # 4.283.0: no longer always open
+        "redline", "rcheck", "markups")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU)                                   # 4.283.0: every tool by default; the team can change it
 
 

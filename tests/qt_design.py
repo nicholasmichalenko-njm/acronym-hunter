@@ -65,7 +65,7 @@ check("... a card's title sits in its own header row; a key card is marked", c.h
       and k.property("key") is True and D.Card().head is None)
 check("... status pills are as tall as their text", w.saved.sizePolicy().verticalPolicy() == w.saved.sizePolicy().Policy.Fixed
       and w.saved.height() < 30, w.saved.height())
-check("... the page's step shows above its title (3.96.0)", w.page_crumb.text() == "")       # 4.60.0: no step numbers
+check("... the page's step shows above its title (3.96.0)", w.page_crumb.text() == "Shred")       # 4.60.0: no step numbers; 4.357.0 (I5): the pillar it stands under
 check("... menu entries in regular weight", "font-weight: 400" in D.qss(D.LIGHT).split("QPushButton#rail {")[1].split("}")[0])
 w.toast("Saved"); app.processEvents()
 check("a toast shows and names what happened", w.toaster.isVisible() and w.toaster.text() == "Saved")

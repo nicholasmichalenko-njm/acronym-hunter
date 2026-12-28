@@ -25,6 +25,7 @@ from . import design as D
 from .commandbar import CommandBar
 from .offerline import Offer
 from . import sectionrows as SR
+from . import namewrap as NW
 from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
@@ -71,11 +72,14 @@ class FinalCheckPage(QWidget):
         self.b_check = self.bar.primary("Check now", lambda: self.check(), "Reads every volume as it stands. Nothing is changed")
         self.vcard = card = D.Card("Volumes", "Each volume's Word file, and the PDF you will upload once there is one. Every page "
                                    "counts against the limit until you tick it out.", key=True)
+        self._rows = QTimer(self, singleShot=True, interval=0, timeout=self.size_rows)
         self.vols = QTableWidget(0, 3); self.vols.setHorizontalHeaderLabels(["Word file", "PDF", "Pages that do not count"])
         self.vols.verticalHeader().setVisible(False); self.vols.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.vols.setSelectionBehavior(QAbstractItemView.SelectRows); self.vols.setSelectionMode(QAbstractItemView.SingleSelection)
         hh = self.vols.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.Stretch); hh.setSectionResizeMode(1, QHeaderView.Stretch); self.vols.setColumnWidth(2, 260)
+        NW.whole_names(self.vols)                                # 4.357.0 (I12): a long name wraps, never cut off
+        hh.sectionResized.connect(lambda *_a: self._rows.start())
         card.add(self.vols)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         row.addWidget(D.button("Set the PDF...", None, lambda: self.set_pdf(), "The PDF you will upload for the selected volume"))
@@ -88,6 +92,7 @@ class FinalCheckPage(QWidget):
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
         self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250); self._cols = (300, 250)
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
+        NW.whole_names(self.tree, 0)
         rc.add(self.tree)
         self.note = rc.add(D.label("", "muted"))
         self.quickline = rc.add(D.label(QUICK_LINE, "muted"))      # 4.108.0: one file, in quick work
@@ -162,9 +167,14 @@ class FinalCheckPage(QWidget):
             c = QTableWidgetItem(", ".join(names[x] for x in vol["exclude"] if x in names) or "every page counts")
             for col, it in enumerate((a, b, c)):
                 self.vols.setItem(k, col, it)
-        self.vols.setFixedHeight(min(150, self.vols.horizontalHeader().height() + 4 + sum(self.vols.rowHeight(i) for i in range(self.vols.rowCount()))))
+        self.size_rows()
         if self.vols.rowCount():
             self.vols.selectRow(min(max(keep, 0), self.vols.rowCount() - 1))
+
+    def size_rows(self):
+        """Each volume's row as tall as its longest name; the list as tall as its rows, up to about four."""
+        self.vols.resizeRowsToContents()
+        self.vols.setFixedHeight(min(240, self.vols.horizontalHeader().height() + 4 + sum(self.vols.rowHeight(i) for i in range(self.vols.rowCount()))))
 
     def _sel(self):
         r = self.vols.currentRow()

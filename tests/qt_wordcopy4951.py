@@ -91,6 +91,7 @@ check("... and the cover is gone and the window answers", not w.overlay.isVisibl
 seen["threads"].clear(); os.remove(out); os.remove(out + RC.SIDE) if os.path.isfile(out + RC.SIDE) else None
 mp = getattr(w, "markups_page", None)
 if mp is not None:
+    mp = mp.pane                                 # 4.359.0: the Word files made from PDFs are under More
     out2 = mp.from_pdf(PDF); app.processEvents()
     check("Reviewer markups: the Word file is made off the window's thread too", out2 and os.path.isfile(out2)
           and seen["threads"] and all(th is not MAIN for th in seen["threads"]), (out2, seen["threads"]))

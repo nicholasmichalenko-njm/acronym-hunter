@@ -70,6 +70,10 @@ def add_documents(r, files, kind=None, folder=None, more=None):
         more(ui)
     ui.click("Add %d Document" % len(files), part=True, seconds=20)
     ui.settle()
+    doing = "Adding %d document" % len(files)
+    if ui.has(doing):                                      # a very large file: what it says of the versions comes at the end
+        ui.wait_for(doing, 900, gone=True)
+        ui.settle()
     if ui.has("Done", part=False, kind="button") and not ui.has("New versions"):
         r.note("What the app says after adding", r.read())       # a change notice, or attachments not here
         ui.click("Done", kind="button")

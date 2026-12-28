@@ -24,7 +24,7 @@ from . import design as D
 from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
-from .closing import done
+from .closing import done, hold
 from .progress import JobWorker, TaskPanel
 from counted import s as _pl
 from saydate import day as say_day
@@ -327,10 +327,7 @@ class LibraryPage(QWidget):
         q = self.search.text().strip()
         self.found = {}
         if q:
-            more = {}                                     # 4.356.0 (E24): a scan's words as Shred shows them
-            for it in (self.host.review.M.items if getattr(self.host, "review", None) is not None else ()):
-                more.setdefault(it.get("file", ""), []).append(it.get("text", ""))
-            res = lib.search(q, docs, more=more)
+            res = lib.search(q, docs, more=__import__("skqt.docgroups", fromlist=["x"]).shred_words(self.host))   # 4.356.0 (E24)
             self.found = {d["id"]: hits for d, hits in res}
             docs = [d for d, _h in res]
         return docs
@@ -914,8 +911,15 @@ class LibraryPage(QWidget):
         self.worker.start()
         return self.worker
 
+    def drop_read(self):
+        """4.354.1: Yes to closing while documents are read: what was read is thrown away."""
+        self.worker = PR.let_go(self.worker); self.lock(False)
+        self.panel.stopped("Nothing added", "Stationkeeper was closing.", "Add them again when you are ready.")
+
     def _planned(self, res):
         """The files are read: the window, then the adding. The add stays under way from one job to the next (D60)."""
+        if self.worker is None or hold(self.host, lambda: self._planned(res)):   # 4.354.1: dropped, or the question is up
+            return
         self.worker = PR.let_go(self.worker)
         if done(self.host):                               # 4.354.1 (error E20): the window has closed: nothing opens
             return
@@ -1028,6 +1032,7 @@ class LibraryPage(QWidget):
             self.last_summary = after_add(self, plan, made, sums)
             if focus:                                                # 4.313.0 (G12): one line with the next step
                 __import__("skqt.nextline", fromlist=["x"]).added(self.host, plan, made)
+        __import__("skqt.incomingwin", fromlist=["x"]).after_add(self, made)   # 4.358.0 (ID-1): edits a new draft lost, old pictures
         then, self.then = getattr(self, "then", None), None   # 4.52.0: Shred to setup goes on to Shred once the add ends
         then(made) if then is not None else None
 

@@ -188,6 +188,49 @@ check("a reply to an earlier version's thread is still kept as said on the newes
 M.resolve(y.st, X, 1, mine, SAM) if M.is_designer(y.st, SAM) else M.mark(y.st, X, 1, mine).update(resolved={"by": JO, "at": tick()})
 y.comments_view() if hasattr(y, "comments_view") else y._comments_view()
 check("a resolved thread takes none", not y.comments.cards[mine].reply.isEnabled())
+y.bus.typed[mine] = (y.eid, X, "Typed before it was resolved."); told.clear()
+check("words typed in a thread that was closed meanwhile are shown before they go", y.settle("Close") and not y.bus.typed
+      and any("Typed before it was resolved." in m for _t, m in told), told)
+
+# a review that cannot be written (disk full, folder gone): "Post It" while closing keeps the window and the words
+z = win("full", "Zed Cole", designer=True)
+z.upload([F2]); zm = note(z, "First note."); app.processEvents()
+real, before = z.store.save, len(M.mark(z.st, z.pid, 1, zm)["comments"])
+
+
+def refuses(*_a, **_k):
+    raise OSError("the disk is full")
+
+
+z.bus.typed[zm] = (z.eid, z.pid, "Typed while the disk was full."); told.clear(); answer[0] = "Post It"; z.store.save = refuses
+check("a comment that cannot be saved stops the close and stays typed", not z.close() and z.isVisible() and zm in z.bus.typed
+      and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == before and any("the disk is full" in m for _t, m in told), (told, z.bus.typed))
+
+
+def merges(_eid, st):
+    M.mark(st, z.pid, 1, zm)["comments"].append(dict(M.mark(st, z.pid, 1, zm)["comments"][0], id="peer1", by="Ann Peer", text="From another PC."))
+    raise OSError("the disk is full")
+
+
+z.store.save = merges; z.close()
+check("what came in from another PC with the refused save stays", [c["text"] for c in M.mark(z.st, z.pid, 1, zm)["comments"]] ==
+      ["First note.", "From another PC."] and zm in z.bus.typed, M.mark(z.st, z.pid, 1, zm)["comments"])
+
+
+def breaks(*_a):
+    raise RuntimeError("something else")
+
+
+z.store.save = breaks; told.clear()
+try:
+    shut = z.close()
+except RuntimeError:
+    shut = "raised"
+check("any other trouble while posting keeps the words too", shut is False and zm in z.bus.typed and len(told) == 1
+      and len(M.mark(z.st, z.pid, 1, zm)["comments"]) == 2, (shut, told))
+z.store.save = real
+check("and once the disk takes it, it is posted once and saved", z.close() and not z.bus.typed and
+      [c["text"] for c in M.mark(z.store.load(z.eid), z.pid, 1, zm)["comments"]].count("Typed while the disk was full.") == 1)
 
 print(f"QT GRAPHICS REVIEWER {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 __import__("hangguard").end(0 if all(checks) else 1) if os.path.exists(os.path.join(ROOT, "tests", "hangguard.py")) or os.path.exists(os.path.join(ROOT, "hangguard.py")) else sys.exit(0 if all(checks) else 1)

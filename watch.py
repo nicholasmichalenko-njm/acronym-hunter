@@ -165,6 +165,8 @@ def _inside(p, roots):
 
 def _made_here(p):
     """4.59.3: the file is a redline copy the app made (its name and the note Prepare keeps beside it)."""
+    if __import__("editednext").is_working(p):               # 4.358.0 (ID-1): a draft's copy with lost edits put back
+        return True
     if " - redline copy - " not in os.path.basename(p):
         return False
     try:

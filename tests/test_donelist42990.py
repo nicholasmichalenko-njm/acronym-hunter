@@ -130,5 +130,5 @@ import standboard as SB
 s = DL.status("documents", {"typed": {"left": 3, "total": 4}, "changes": {"left": 4, "total": 5}}, WR.Record(WS()))
 check("answers given count before a line is finished", s["says"] == "In progress: 0 of 3 done, 2 answered so far" and SB.says_of(s).startswith("0 of 3 done, 2 answered so far."), (s["says"], SB.says_of(s)))
 said = DR.said(WS(), {"label": "Draft 1", "volume": "Volume I", "at": "2026-12-26T10:00"}, finds=71)
-check("the count after a reading is the draft's own", said.endswith("71 of its finds are to decide on Decide."), said)
+check("the count after a reading is the draft's own", said.endswith("71 finds to decide in this draft are on Decide."), said)
 print(f"{sum(checks)}/{len(checks)}"); sys.exit(0 if all(checks) else 1)
