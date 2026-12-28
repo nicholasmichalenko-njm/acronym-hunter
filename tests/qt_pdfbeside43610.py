@@ -65,6 +65,11 @@ check("a line opens the window", bool(opened) and dlg is not None and dlg.isVisi
 check("it says which place of how many", dlg.count.text() == "1 of 4", dlg.count.text())
 check("the PDF page is on the left, with the place marked", dlg.at["page"] == 2 and dlg.pic.pixmap() and not dlg.pic.pixmap().isNull() and len(dlg.rects) == 1, (dlg.at, dlg.rects))
 check("... the mark is on the word that differs", dlg.rects and 72 < dlg.rects[0][0] < 540, dlg.rects)
+import skqt.pdfbeside as PB
+got = PB.joined_boxes([(100, 50, 112, 62), (109, 48, 125, 62), (111, 50, 118, 62), (124.5, 53, 140, 62)])       # "officer" as a printed PDF gives it
+check("a word whose boxes overlap gets one box", got == [(100, 48, 140, 62)], got)
+got = PB.joined_boxes([(100, 50, 140, 62), (300, 50, 340, 62), (100, 64, 140, 76)])
+check("... another column and the next line keep their own", len(got) == 3, got)
 check("the Word text is on the right, with the same word marked", "46" in [x for x in dlg.marked], dlg.marked)
 long = {"page": 1, "say": "x", "word": [{"n": k, "text": "The crew loads the pallet and signs the sheet. " * 12, "marks": [[4, 8]] if k == 7 else []} for k in range(9)]}
 at = dlg.at; dlg.at = long; dlg.show_word(); app.processEvents(); app.processEvents()

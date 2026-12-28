@@ -30,6 +30,24 @@ def places(report):
     return [(x, p) for x in report.get("lines") or () if x.get("section") == FP.SECTION for p in x.get("places") or ()]
 
 
+def joined_boxes(rects):
+    """One box for pieces that touch on one line: a printed PDF gives a word with joined letters in several boxes, one over the other."""
+    out = []
+    for box in sorted(rects):
+        k = 0
+        while k < len(out):
+            o = out[k]
+            high = min(o[3] - o[1], box[3] - box[1])
+            if min(o[3], box[3]) - max(o[1], box[1]) >= 0.5 * high and max(o[0], box[0]) - min(o[2], box[2]) <= 0.2 * high:
+                box = (min(o[0], box[0]), min(o[1], box[1]), max(o[2], box[2]), max(o[3], box[3]))
+                del out[k]
+                k = 0
+            else:
+                k += 1
+        out.append(box)
+    return out
+
+
 def rects_of(page, place):
     """The boxes to mark on the open page, in points from its top left."""
     if place.get("rects"):
@@ -44,7 +62,7 @@ def rects_of(page, place):
                     out.append((l, h - top, r, h - bot))
     finally:
         tp.close()
-    return out
+    return joined_boxes(out)
 
 
 class Beside(QDialog):
