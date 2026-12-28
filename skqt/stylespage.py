@@ -16,6 +16,7 @@ import stylelib as SL
 import styleown as SO
 import templatelib as TL
 from . import design as D, setvaluesview as SVV
+from . import stdbar as SB
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from . import stylestockview as SV          # 4.97.0 (FS1): where each style is kept, the count line, Rename
@@ -294,7 +295,7 @@ class StylesPage(QWidget):
         SV.fill_line(self)
         has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
         self.rows.setVisible(has); self.head_box.setVisible(has); self.wide.setVisible(has); self.empty.setVisible(not has)
-        self.host.std_bar.again(self)                      # 4.364.0: Bring In is in the middle or on the bar, never both
+        SB.again(self)                      # 4.364.0: Bring In is in the middle or on the bar, never both
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style{_pl(len(rows))}" if k else f"{len(rows)} style{_pl(len(rows))} · {len(SL.sets(self.lib))} set{_pl(len(SL.sets(self.lib)))}")

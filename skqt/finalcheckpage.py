@@ -22,6 +22,7 @@ import diag
 import finalcheck as FC
 import subvols as SV
 from . import design as D
+from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .offerline import Offer
 from . import sectionrows as SR
@@ -54,7 +55,7 @@ class FinalCheckPage(QWidget):
                                   also=("Add volumes...", lambda: self.add_volumes(), "Other Word files you will submit"), width=640)
         v.addWidget(self.ready, 1)
         self.offer = Offer("Use the newest", lambda: self.check_newest(run=False)); v.addWidget(self.offer)
-        self.top = QWidget(); top = QHBoxLayout(self.top); top.setContentsMargins(0, 0, 0, 0); top.setSpacing(D.SPACE["s"])
+        self.top = QWidget(); top = FlowLayout(self.top, D.SPACE["s"])        # 4.364.0 (I8)
         v.addWidget(self.top)
         self.p_fail, self.p_human, self.p_pdf, self.p_pass = (D.Pill("0 fail", "ok"), D.Pill("0 need a person", "ok"),
                                                               D.Pill("0 need the PDF", "ok"), D.Pill("0 pass", "ok"))
@@ -66,7 +67,7 @@ class FinalCheckPage(QWidget):
         self.hold = D.label("", "crit"); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
         v.addWidget(self.hold)                                       # its own line: beside the counts it made the page wider than the window. 4.270.0 (RC-C): "Submit is held: N Required findings..." 
         top.addStretch(1)
-        self.bar = CommandBar(); top.addWidget(self.bar)
+        self.bar = CommandBar(); top.addRight(self.bar)
         self.bar.more("Add volumes...", lambda: self.add_volumes(), "Word files you will submit")
         self.bar.more("Export the report...", lambda: self.export(), "The report as an Excel file, recorded in the effort record")
         self.b_check = self.bar.primary("Check now", lambda: self.check(), "Reads every volume as it stands. Nothing is changed")

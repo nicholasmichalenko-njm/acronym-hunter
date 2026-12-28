@@ -36,6 +36,13 @@ JOINED = frozenset({"styles", "effortfmt", "designs", "templates"})      # the p
 EMPTY_HAS = {"styles": "bring", "designs": "bring", "templates": "add"}  # what the middle of the page offers while it is empty
 
 
+def again(page):
+    """A page whose list was just filled: the bar over it looks again (a page can also stand alone, with no bar)."""
+    bar = getattr(page.host, "std_bar", None)
+    if bar is not None:
+        bar.again(page)
+
+
 def entering(host, step):
     """Before a page reads its values: leaving the standards pages puts the effort's own set back in view and shares what
     was saved in the Global one. Returns True when a Global set left view."""

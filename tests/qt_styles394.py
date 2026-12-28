@@ -34,8 +34,8 @@ w.go("styles"); app.processEvents()
 sp = w.styles_page
 check("Styles is a tab of Standards", ("styles", "Styles") in dict(__import__("skqt.mainwin", fromlist=["x"]).RAIL)["Template"])   # 4.28.0: a menu entry of Templates
 check("empty: one way in", sp.empty.isVisible() and not sp.rows.isVisible())
-check("4.175.0 (RA1): Add... and Bring in from a Word file... are in the bar at the top of the page; the page's own bar has no main button",
-      w.std_bar.b_add.isVisibleTo(w) and w.std_bar.b_bring.isVisibleTo(w) and w.std_bar.b_bring.text() == "Bring in from a Word file..."
+check("4.364.0 (I6): Add... is in the bar at the top; Bring in is in the middle of the empty page only; the page's own bar has no main button",
+      w.std_bar.b_add.isVisibleTo(w) and not w.std_bar.b_bring.isVisibleTo(w) and w.std_bar.b_bring.text() == "Bring in from a Word file..."
       and sp.bar.main is None and len(sp.bar.commands) <= 5)
 DOC = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 rfp = sp.new_set(name="RFP volume")

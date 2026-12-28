@@ -3,7 +3,7 @@ one row. One main button (the screen's job, on the right), at most four more com
 (one level, labeled) and one Export menu for every output. tests/qt_screenrules.py holds every bar to MAX.
 4.364.0 (item 282, his pick "I8 Keep main buttons on the screen"): with less room than its buttons need, a bar goes on
 to a second line; the main button stays at the right edge."""
-from PySide6.QtWidgets import QMenu, QPushButton, QWidget
+from PySide6.QtWidgets import QMenu, QPushButton, QSizePolicy, QWidget
 
 from . import design as D
 from .adaptive import FlowLayout
@@ -45,6 +45,11 @@ class CommandBar(QWidget):
         self._n += 1
         self.commands.append(b)
         return m
+
+    def one_row(self):
+        """Beside words that wrap: the words give way, not the bar."""
+        self.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Preferred)
+        return self
 
     def primary(self, text, fn, tip=""):
         """The screen's one main button, on the right."""

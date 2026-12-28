@@ -450,7 +450,7 @@ class RequirementsPage(QWidget):
                                      checkable=True)
         self.cbar.export("Export...", lambda: self.export(), "The rules, each with its source and history")
         # 4.112.0 (SM1; his mark of 2026-12-04 10:27 MT): no Add a rule...; rules are marked in Shred's menu
-        top.addWidget(self.cbar)
+        top.addWidget(self.cbar.one_row())
         split = QSplitter(Qt.Horizontal)
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Rule", "Now", "Changed by", "Source", "Used by"])  # 4.6.0: Used by
         self.tree.setColumnWidth(0, 230); self.tree.setColumnWidth(1, 260); self.tree.setColumnWidth(2, 150); self.tree.setColumnWidth(3, 150)

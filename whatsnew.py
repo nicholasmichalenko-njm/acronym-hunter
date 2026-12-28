@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.364.0": ["Decide gives the page more room: the list opens narrower, and the divider stays where you put it, also after the window was small or the app was closed.",
+                "Styles, Formatting, Quick Parts and Templates have one row of buttons with one More menu. While a page is empty, its way in is in the middle of the page and nowhere else.",
+                "The main button stays on the screen in a small window or at a large Size. Rows of buttons go on to a second line, and cards that sit side by side go one under the other."],
     "4.363.0": ["Check a Draft is a tab of Drafts. It starts with the newest draft of each volume, and nothing else; Select a Document... adds any other. Press Check, and the findings are listed by area and rule.",
                 "Readability starts on your newest draft, whatever document you were on before.",
                 "Matrix has four views: By Section, By Requirement, Crosswalk and Coverage. Placing is done in By Requirement: it shows the suggested section and why, Enter takes it, and a right-click leaves a piece out, sends the rest of a heading along or opens the customer's page in Shred. The Place page is gone.",

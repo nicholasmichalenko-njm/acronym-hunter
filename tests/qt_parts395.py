@@ -55,7 +55,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.go("designs"); app.processEvents()
 pp = w.designs_page
 check("empty: one way in", pp.empty.isVisibleTo(w) and not pp.rows.isVisibleTo(w) and pp.bar.main is None
-      and w.std_bar.b_bring.isVisibleTo(w) and w.std_bar.b_add.isVisibleTo(w))   # 4.175.0 (RA1): both ways in are at the top of the page
+      and not w.std_bar.b_bring.isVisibleTo(w) and w.std_bar.b_add.isVisibleTo(w))   # 4.364.0 (I6): the bar does not offer it a second time
 check("the kinds are tabs", [pp.tabs.tabText(i) for i in range(pp.tabs.count())] ==
       ["Covers", "Marking pages", "Title pages", "Front matter", "Tables", "Callouts", "Headers and footers", "Back covers", "Quick Parts"])
 ps = pp.new_set(name="Page-limited RFP")

@@ -38,8 +38,8 @@ w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.p
 check("the menu reads Styles, Formatting, Quick Parts (4.333.0)", [t for _k, t in dict(MW.RAIL)["Template"]] == ["Styles", "Formatting", "Quick Parts"])
 w.go("templates"); app.processEvents()
 pg = w.named_page
-check("Templates opens the gallery; 4.175.0 (RA1): Add... at the top of the page is New template", w.stack.currentWidget() is pg and pg.bar.main is None
-      and w.std_bar.b_add.isVisibleTo(w) and w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5 and pg.b_arch.isHidden())
+check("Templates opens the gallery; Add... is New template, in the middle while there is none (4.364.0)", w.stack.currentWidget() is pg and pg.bar.main is None
+      and not w.std_bar.b_add.isVisibleTo(w) and pg.empty.isVisibleTo(w) and w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5 and pg.b_arch.isHidden())
 lib = TL.Library(cfg)
 s1, _ = SL.new_style(lib, "Body Text", "paragraph", {"font": "Arial", "size": 11})
 ka = SL.new_set(lib, "RFP volume"); SL.add_to_set(lib, ka["id"], [s1["id"]])

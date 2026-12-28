@@ -93,6 +93,8 @@ for step, has in want.items():
     check(f"I6: {step} has one More", len(got) == 1, len(got))
     low = [x.lower() for x in entries(got[0])] if got and has else []
     check(f"... with everything the page and its template line had ({step})", all(x.lower() in low for x in has), low)
+    said = [b.text() for b in [sb.b_add, sb.b_bring, sb.b_excel] + (sb.joined[step].commands if step in sb.joined else []) if b.isVisible()]
+    check(f"... at most five buttons beside More ({step})", len(said) <= 5, said)
     check(f"... and one bar of commands ({step})", not [b for b in w.pages[step].findChildren(CommandBar) if b.isVisible()])
 for step in ("styles", "designs"):
     w.go(step); pump()
@@ -134,7 +136,7 @@ for key, pg in w.pages.items():
         continue
     seen.append(pg)
     area = pg.parentWidget()                             # the viewport the page sits in (adaptive.PageStack)
-    if QWidget.width(pg) > area.width() + 1:
+    if QWidget.width(pg) > area.width():
         wide.append(f"{key}: {QWidget.width(pg)} in {area.width()}")
     for b in (b for top in (pg, sb) for b in top.findChildren(QPushButton)):
         if b.isVisible() and b.property("kind") == "primary" and right_edge(b) > 1:
@@ -142,6 +144,12 @@ for key, pg in w.pages.items():
 check("every page was opened", len(seen) >= 40, len(seen))
 check("I8: no page is wider than its room", not wide, wide)
 check("I8: every main button is on the screen", not gone, gone)
+
+w.go("overview"); pump(10)
+ov = w.pages["overview"]
+check("I8: in a small window the Overview's cards are one under the other", ov.cust.y() > ov.stand.y() + ov.stand.height() - 1, (ov.stand.geometry(), ov.cust.geometry()))
+w.resize(1500, 950); pump(20)
+check("... and side by side again when there is room", ov.cust.x() > ov.stand.geometry().right(), (ov.stand.geometry(), ov.cust.geometry()))
 
 w.close()
 print(f"QT LAYOUTS {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

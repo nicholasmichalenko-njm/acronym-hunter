@@ -18,6 +18,7 @@ import sectiondesigns as SDZ
 import stylelib as SL
 import templatelib as TL
 from . import design as D, partpaint, partrow, partuses, partvalues as PVL, partversions, setvaluesview as SVV
+from . import stdbar as SB
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
@@ -201,7 +202,7 @@ class PartsPage(QWidget):
         has = any(PT.count(self.cfg(), k, self.lib) for k, _t, _s in PT.KINDS)
         self.nothing.setText("No part here has those words." if self.find.text().strip() else f"No {_count_words(2, self.kind)[2:]} here yet.")
         self.nothing.setVisible(has and not rows)
-        self.rows.setVisible(has and bool(rows)); self.empty.setVisible(not has); self.side.setVisible(has); self.host.std_bar.again(self)     # 4.364.0
+        self.rows.setVisible(has and bool(rows)); self.empty.setVisible(not has); self.side.setVisible(has); SB.again(self)     # 4.364.0
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         word = _count_words(len(rows), self.kind)
         ns = len(SL.sets(self.lib, "part"))

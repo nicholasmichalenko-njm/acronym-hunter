@@ -1,7 +1,7 @@
 """A row of controls that wraps (2.86.0; its own file since 4.364.0, so Graphics Review for Authors can use it without the
 rest of adaptive.py, which its build leaves out)."""
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QLabel, QLayout, QWidgetItem
+from PySide6.QtWidgets import QCheckBox, QLabel, QLayout, QWidgetItem
 
 
 class FlowLayout(QLayout):
@@ -106,7 +106,7 @@ class FlowLayout(QLayout):
         """A finished line: its words level with the middle of its buttons, and the line moved to the middle of the row
         when the row is a centered one."""
         for it in row:
-            if isinstance(it.widget(), QLabel) and it.geometry().height() < tall:
+            if isinstance(it.widget(), (QCheckBox, QLabel)) and it.geometry().height() < tall:
                 it.setGeometry(it.geometry().translated(0, (tall - it.geometry().height()) // 2))
         if self._center and row:
             by = (rect.right() - row[-1].geometry().right()) // 2

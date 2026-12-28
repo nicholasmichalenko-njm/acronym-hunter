@@ -48,7 +48,7 @@ check("... and the bar names the workbook a change goes to", "Global Standards.x
       bar.where.text())
 check("the three buttons, in the same words on every page", (SB.ADD, SB.BRING, SB.EXCEL) == ("Add...", "Bring in from a Word file...", "Open in Excel")
       and [b.text() for b in (bar.b_add, bar.b_bring, bar.b_excel)] == ["Add...", "Bring in from a Word file...", "Open in Excel"])
-want = {"styles": (1, 1, 1), "prodstd": (0, 1, 1), "formatstd": (1, 1, 0), "designs": (1, 1, 0), "templates": (1, 0, 0),
+want = {"styles": (1, 0, 1), "prodstd": (0, 1, 1), "formatstd": (1, 1, 0), "designs": (1, 0, 0), "templates": (0, 0, 0),   # 4.364.0 (I6): an empty page's middle has it
         "rules": (1, 0, 0), "refs": (0, 0, 0)}
 got = {}
 for step in want:

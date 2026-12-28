@@ -13,6 +13,7 @@ document holds. Decide's term list keeps the width it is dragged to (settings "a
 box(tip) -> the chooser; fill(box, results, terms) -> its items again, the pick kept when it is still there
 docs_of(d) -> the documents a find is in; keep(pick, d) -> whether a term shows under the pick
 Plain Qt; rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QSizePolicy, QWidget
 
 import diag
@@ -104,10 +105,25 @@ def list_width():
         return LIST_W
 
 
+class Leave(QObject):
+    """The divider going out of view with a drag not saved yet: it is saved then."""
+
+    def __init__(self, split, save):
+        super().__init__(split)
+        self.split, self.save = split, save
+
+    def eventFilter(self, _obj, ev):
+        if QEvent is None:                                 # the app is closing and this module's names are gone
+            return False
+        if ev.type() == QEvent.Hide and self.split._w_timer.isActive():
+            self.split._w_timer.stop(); self.save()
+        return False
+
+
 def keep_width(split):
     """The term list's width, kept for next time: a short wait after the drag ends, or at once when the page is left or
     the app closes before that (4.364.0)."""
-    from PySide6.QtCore import QEvent, QObject, QTimer
+    from PySide6.QtCore import QTimer
 
     def save():
         try:
@@ -117,11 +133,5 @@ def keep_width(split):
             diag.swallowed()
     split._w_timer = QTimer(split, singleShot=True, interval=600, timeout=save)
     split.splitterMoved.connect(lambda *_a: split._w_timer.start())
-
-    class Leave(QObject):
-        def eventFilter(self, _obj, ev):
-            if ev.type() == QEvent.Hide and split._w_timer.isActive():
-                split._w_timer.stop(); save()
-            return False
-    split._w_leave = Leave(split); split.installEventFilter(split._w_leave)
+    split._w_leave = Leave(split, save); split.installEventFilter(split._w_leave)
     return save

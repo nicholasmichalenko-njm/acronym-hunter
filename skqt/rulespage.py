@@ -15,7 +15,7 @@ import diag
 import rulebook as RB
 import suggestrules as SR
 from . import design as D
-from .adaptive import FlowLayout
+from .adaptive import FlowLayout, ShownStack
 from counted import s as _pl
 
 READING = ("Who acts: a piece where the Offeror or the Contractor acts can be a requirement; one where the Government "
@@ -64,7 +64,7 @@ class RulesPage(QWidget):
         sw.addStretch(1)
         top.body.addLayout(sw)
         outer.addWidget(top)
-        self.stack = QStackedWidget(); outer.addWidget(self.stack, 1)
+        self.stack = ShownStack(); outer.addWidget(self.stack, 1)
         self.stack.addWidget(self._build_ours())
         self.stack.addWidget(self._build_theirs())
         from .recipesview import RecipesView

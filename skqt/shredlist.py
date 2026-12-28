@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDia
 
 import diag
 from . import design as D
+from .adaptive import FlowLayout
 from counted import s as _pl
 
 ALL = "Every document"
@@ -125,8 +126,8 @@ class ListPage(QWidget):
         self.host = host
         self.rows, self.sort_col, self.desc, self._keys = [], None, False, []
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        self.top = QWidget(); top = QHBoxLayout(self.top); top.setContentsMargins(0, 0, 0, 0); v.addWidget(self.top)
-        self.bar = CommandBar(); top.addWidget(self.bar, 1)
+        self.top = QWidget(); top = FlowLayout(self.top, D.SPACE["s"]); v.addWidget(self.top)     # 4.364.0 (I8): the choosers go under the bar
+        self.bar = CommandBar(); top.addWidget(self.bar)
         self.type_menu = self.bar.add_menu("Set type", "Put a type on the selected pieces, or take it off (the page's keys work here too)")
         self.type_menu.aboutToShow.connect(self.fill_type_menu)
         self.type_acts = {}

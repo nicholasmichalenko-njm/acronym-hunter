@@ -82,7 +82,7 @@ class PreparePage(QWidget):
         self.bar.more("Put Its Comments into My Word File...", lambda: self.into_word(), "You already have the Word file "
                      "of the selected PDF: its comments go into a dated copy of your file, as tracked changes and Word "
                      "comments. Your file is not changed.")
-        top.addWidget(self.bar)
+        top.addWidget(self.bar.one_row())
         self.table = _table(["Document", "File", "State", ""])
         self.table.setColumnWidth(0, 250); self.table.setColumnWidth(1, 280); self.table.setColumnWidth(2, 330)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -359,7 +359,7 @@ class CheckPage(QWidget):
         self.bar.add("Check the returned redline...", lambda: self.check_returned(), "The redline the authors sent back: an "
                      "edit made with Track Changes off is listed (Word cannot see it)")
         self.bar.primary("Check the copy", lambda: self.check_copy(), "The copy against its PDF, word for word")
-        top.addWidget(self.bar)
+        top.addWidget(self.bar.one_row())
         self.say = D.label("Pick a Word copy and check it against its PDF, or check a redline that came back.", "muted")
         v.addWidget(self.say)
         self.table = _table(["What", "Was", "Now", "Page", "Under"])
@@ -508,7 +508,7 @@ class ExceptionsPage(QWidget):
         self.bar.primary("Read the redline's changes...", lambda: self.read(), "Pick the redline (a Word file with tracked changes)")
         self.bar.export("Exceptions table (Excel)...", lambda: self.export("xlsx"))
         self.bar.export("Exceptions table (Word)...", lambda: self.export("docx"))
-        top.addWidget(self.bar)
+        top.addWidget(self.bar.one_row())
         import redlineexcept as EX
         self.table = _table(list(EX.COLS[:7]))
         for c, wdt in enumerate((80, 280, 280, 80, 120, 90)):

@@ -1,6 +1,11 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+SMALL WINDOWS AND LARGE SIZES (4.364.0)
+  - Rows of buttons go on to a second line and cards go one under the other, so the main button stays on the screen.
+  - Styles, Formatting, Quick Parts and Templates have one row of buttons with one More menu.
+  - On Decide, drag the divider between the list and the page; it stays where you put it.
+
 FEWER PAGES (4.363.0)
   - Drafts > Check a Draft starts with the newest draft of each volume. Nothing is checked until you press Check.
   - Shred > Matrix has four views: By Section, By Requirement, Crosswalk and Coverage. The Place page is gone; placing is
