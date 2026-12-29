@@ -56,6 +56,7 @@ FORMATS = {
     "own document types": ("owntypes._save -> own_types.json in the config folder", "format", 1),   # 4.337.0 (AD-1): the person's own labels, one list for efforts and one for programs
     "matrix base": ("matrixlive.keep_base -> matrix_base.json in the effort's app data folder", "format", 1),   # 4.185.0 (ER5): the matrix workbook's cells as last read or written
     "outside matrix columns": ("outsidematrix.remember -> outside_matrix.json in the config folder", "format", 1),   # 4.366.0 (OX-1): on this PC only, what each column of a matrix made outside the app was read as, by its headings
+    "matrix answers": ("overanswers.Answers -> matrix_answers.json in the effort's working folder", "format", 1),   # 4.370.0 (MO-1): a row covers a requirement or not, and what goes in the new version, by a fingerprint of the words
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0
     "redline copy": ("redlinecopy.build -> <copy>.skredline.json beside the Word copy in the Redlines folder", "format", 1),   # 4.8.0

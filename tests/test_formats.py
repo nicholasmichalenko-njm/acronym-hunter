@@ -178,6 +178,9 @@ check("matrix base", json.load(open(os.path.join(_md, _ML.BASE), encoding="utf-8
 import outsidematrix as _OUM                                             # 4.366.0 (OX-1)
 _OUM.remember(cfg, {"heads": {0: "Requirement"}}, {0: "requirement"})
 check("outside matrix columns", json.load(open(os.path.join(cfg, _OUM.FILE), encoding="utf-8"))["format"] == F.number("outside matrix columns") == _OUM.FORMAT)
+import overanswers as _OVA                                              # 4.370.0 (MO-1)
+_ow = type("W", (), {"p": lambda _s, *a: os.path.join(tmp, "over", *a)})(); _OVA.Answers(_ow).say("a", "b", "yes")
+check("matrix answers", json.load(open(_ow.p(_OVA.FILE), encoding="utf-8"))["format"] == F.number("matrix answers") == _OVA.FORMAT)
 import grmodel as GRM                                       # GR1: Graphics Review's effort file, its settings and its packs
 import grstore as GRS
 check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
@@ -239,7 +242,7 @@ _was = RLB.write
 RLB.write = lambda *a, **k: (_ for _ in ()).throw(RLB.Locked())
 _rk.change([_row]); RLB.write = _was
 check("redlines waiting", json.load(open(_rk.ws.p(RLW.WAIT), encoding="utf-8"))["format"] == F.number("redlines waiting"))
-check("every kind is checked here", len(F.FORMATS) == 69, len(F.FORMATS))   # 4.366.0: the columns of a matrix made outside; 4.360.0: what this PC remembers for Graphics Review; 4.354.0: the effort's redlines and those waiting; 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+check("every kind is checked here", len(F.FORMATS) == 70, len(F.FORMATS))   # 4.370.0: the answers about a matrix laid over the solicitation; 4.366.0: the columns of a matrix made outside; 4.360.0: what this PC remembers for Graphics Review; 4.354.0: the effort's redlines and those waiting; 4.344.0: Quick Parts for Word; 4.341.0: the technical edit for Word; 4.337.0: own document types; 4.332.0: the template sets; 4.330.0: note topics; 4.315.0: choices made on purpose; 4.298.0: the work record; 4.295.0: a program document and its not terms; 4.284.0: the roles lock; 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

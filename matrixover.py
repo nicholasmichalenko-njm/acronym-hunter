@@ -6,7 +6,7 @@ the share of a requirement's own words, its rare words weighing more, that a row
 A requirement is Found ("ok"), Look At ("look") or Not Found ("no"). A changed number, a shall that became should, a not
 that came or went, a limit turned round or a part left out is Look At, never Found: a wrong Found is worse than a
 question. What the person answered (overanswers) is used in place of the match for that wording.
-Standard library only; rules only (No AI); nothing leaves the PC."""
+Rules only (No AI); nothing leaves the PC."""
 import collections
 import difflib
 import hashlib
@@ -105,6 +105,12 @@ def tokens(text, picture=False):
     return out
 
 
+def page_no(it):
+    """The page a piece is on, from 1 (0 when it is not known)."""
+    m = re.match(r"\s*(\d+)", str(it.get("page") or "")) or re.search(r"(?i)\bp(?:age|\.)?\s*(\d+)", str(it.get("loc") or ""))
+    return int(m.group(1)) if m else 0
+
+
 def passages(items, old=()):
     """The solicitation's pieces, in its order, as what a matrix is laid over. kind: "must" (shall, must, an order), "eval"
     (how it is scored), "soft" (should, may: marked, not counted), "" (background). old: files a newer version replaced."""
@@ -115,6 +121,9 @@ def passages(items, old=()):
         if not text:
             continue
         s = it.get("strength") or ""
+        if not s:                                     # a piece added by hand, or read before 2.0 kept it
+            import compliance as C
+            s = (C.classify(text, lead, (it.get("section", ""), "")) or {}).get("strength", "")
         kind = "eval" if s == "Evaluation" or it.get("type") == "Evaluation" else "must" if s == "Mandatory" else \
             "soft" if s in ("Desired", "Optional") else ""
         out.append({"id": it["id"], "text": text, "lead": lead, "full": f"{lead} {text}" if lead and lead not in text else text, "kind": kind,
@@ -172,6 +181,9 @@ class Over:
         for r in rows:
             for k in self._r[r["n"]].keys:
                 self._post[k].append(r["n"])
+        self._same = collections.defaultdict(list)
+        for r in rows:
+            self._same[key(r["text"])].append(r["n"])
         self._pairs = {p["id"]: self._pair(p) for p in passages}
         self.resolve()
 
@@ -180,6 +192,9 @@ class Over:
         """[(row, share of the requirement it carries, what is different)], the best first."""
         P = self._p[p["id"]]
         whole = sum(map(self._w, P.keys))
+        same = self._same.get(key(p["full"]))
+        if same:                                      # word for word: whatever the words are
+            return [{"rows": [n], "share": 1.0, "have": P.keys, "why": "", "marks": [], "row_marks": [], "same": True} for n in same]
         if not whole or not any(k[0] != "#" for k in P.keys):
             return []
         got = collections.defaultdict(float)
@@ -403,6 +418,8 @@ class Over:
 
     def _enough(self, p, x):
         """One word in common is a match only when the requirement has no other."""
+        if x.get("same"):
+            return True
         P = self._p[p["id"]]
         words = {k for k in P.keys if k[0] != "#"}
         return len({k for k in x["have"] if k[0] != "#"}) >= min(2, len(words))
