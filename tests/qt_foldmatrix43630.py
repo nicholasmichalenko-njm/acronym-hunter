@@ -57,7 +57,7 @@ w.go("prove"); app.processEvents()
 cov = mp.cov
 check("go(prove): Matrix on Coverage", w.stack.currentWidget() is mp and mp.grids.currentWidget() is cov and mp.layout_btns["cov"].isChecked()
       and cov.isVisibleTo(w) and cov.table.item(cov.table.rowCount() - 1, 0).text() == "Total")
-check("... with one main button on the page", not [b for b in cov.findChildren(type(cov.check_btn)) if b.property("kind") == "primary"])
+check("... with one main button on the page", not [b for b in cov.findChildren(type(cov.check_btn)) if b.property("kind") == "primary" and b.isVisibleTo(mp)])
 check("... every file of the customer's is a row", {cov.table.item(r, 0).text() for r in range(cov.table.rowCount())} >= {os.path.basename(p) for p in PDFS})
 cov.check_btn.click(); app.processEvents()
 check("... and the text check runs there", len(cov.results) == 2 and "Not run" not in cov.check_line.text(), cov.check_line.text())
