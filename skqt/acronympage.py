@@ -712,7 +712,7 @@ class AcronymPage(QWidget):
         if rec:
             msg += f". Acronym list: {rec['found']} found again, {rec['new']} new, {rec['gone']} no longer found"
         said = self.from_word()                                          # 4.201.0 (XS-B): Word's Not a term here answers
-        if getattr(self, "read_said", None) is not None:                 # 4.372.0 (D95): the line names the files just read
+        if getattr(self, "read_said", None) is not None and not getattr(self, "tool", False):   # 4.372.0 (D95): the line names the files just read
             __import__("skqt.acrdecidetab", fromlist=["x"]).say_reads(self)
         self.host.toast(msg + __import__("skqt.acrlate", fromlist=["x"]).after_scan(self) + (" " + said if said else ""))      # SF3
         getattr(self, "after_scan", lambda: None)()                      # 4.169.1: the Finder names the job's file
