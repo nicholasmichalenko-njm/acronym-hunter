@@ -148,6 +148,7 @@ def w12(r):
     with r.step("The same with the solicitation number typed as a word every name must hold"):
         ui.type("NOIA-26-R-0042", "Words every file name must hold", enter=True)
         ui.type("Volume I\nVolume II\nVolume III\nVolume IV\nVolume V", "One a line: each volume and form")
+        ui.wheel(-40, "The RFP's Written Rules")                 # the page went down to the boxes; its button is above them
         ui.click("Check the package", kind="button")
         ui.settle()
         got = all_words(r).split("PDFs checked")[-1]
@@ -340,6 +341,9 @@ def w18(r):
         got = r.read()
         r.check("It warns that draft 2's changes are not in this file", "first editor" in got.lower() or "not in this" in got.lower() or "made from draft 1" in got.lower(), got,
                 "two passages of draft 2 are gone from this one")
+        if ui.has("What is missing"):                            # 4.358.0 (ID-1): the window that names them
+            ui.click("Close", kind="button")
+            ui.settle()
         if ui.has("New versions"):
             ui.click("Done", kind="button")
     with r.step("What each of them changed can be seen"):
@@ -387,7 +391,7 @@ def w19(r):
             ui.settle()
     with r.step("The app names the old one"):
         got = report(r)
-        r.check("Submission Check says the figure is not the approved one", "v2" in got or ("ConOps" in got and "approved" in got.lower()), got,
+        r.check("Submission Check says the figure is not the approved one", "version 3 is approved" in got.lower(), got,
                 "ConOps in Volume II is v2; v3 was approved")
         page(ui, "Drafts")
         ui.click("Graphics", kind="tab")
