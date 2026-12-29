@@ -156,14 +156,14 @@ def _plain(data):
                 f.attrib.pop(k, None)
 
 
-def _sheet(b, sheet, S, new, more):
+def _sheet(b, sheet, S, new, more, head):
     root = etree.fromstring(b)
     data = root.find(Q("sheetData"))
     _numbered(data); _plain(data)
     rows = {int(r.get("r")): r for r in data}
     made = {}
-    for after, cells in new:                          # the new row looks like the one it goes under
-        made.setdefault(after, []).append((rows.get(after), cells))
+    for after, cells in new:
+        made.setdefault(after, []).append(cells)
     fixed = {}
     for n, r in rows.items():
         fixed[n] = [(c.get("r"), c.get("s")) for c in r if c.tag == Q("c")]
@@ -173,15 +173,16 @@ def _sheet(b, sheet, S, new, more):
         for c in r.iter(Q("c")):
             c.set("r", re.match(r"[A-Z]+", c.get("r")).group(0) + str(k))
     for after, xs in made.items():
-        base = rows.get(after)
-        at = list(data).index(base) + 1 if base is not None else sum(1 for n in rows if n <= after)
-        for j, (_b, cells) in enumerate(xs):
+        at = sum(1 for n in rows if n <= after)
+        like = after + 1 if after == head else after  # the new row looks like the one it goes under, never like the headings
+        base = rows.get(like)
+        for j, cells in enumerate(xs):
             r = etree.Element(Q("row"))
             for a, v in (base.attrib.items() if base is not None else ()):
                 if a not in ("ht", "customHeight", "hidden", "spans"):
                     r.set(a, v)
             r.set("r", str(S.row(after) + j + 1))
-            style = dict((_col(ref), s) for ref, s in fixed.get(after, ()))
+            style = dict((_col(ref), s) for ref, s in fixed.get(like, ()))
             for col in sorted(set(style) | set(cells)):
                 if col in cells:
                     _put(r, col, cells[col], style.get(col))
@@ -280,7 +281,7 @@ def _workbook(b, sheet, S):
 
 
 def merged(path, sheet):
-    """[(first row, last row)] of the cells merged down rows."""
+    """[(first row, last row, first column, last column)] of the cells merged down rows, columns from 0."""
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read(_sheets(z)[sheet]))
     out = []
@@ -288,13 +289,13 @@ def merged(path, sheet):
         a, _c, b = m.get("ref").partition(":")
         x, y = (int(re.sub(r"\D", "", v)) for v in (a, b or a))
         if y > x:
-            out.append((x, y))
+            out.append((x, y, _col(a), _col(b)))
     return out
 
 
-def insert(src, out, sheet, new, more=()):
+def insert(src, out, sheet, new, more=(), head=0):
     """A copy of src at out with rows put into a sheet. new: [(the row it goes under, {column from 0: text})], those under
-    the same row in this order; more: [(row, column, text, the column it should look like)]."""
+    the same row in this order; more: [(row, column, text, the column it should look like)]; head: the row of headings."""
     S = Shift([a for a, _c in new])
     tmp = out + ".tmp"
     try:
@@ -307,7 +308,7 @@ def insert(src, out, sheet, new, more=()):
                 n = info.filename
                 b = z.read(n)
                 if n == mine:
-                    b = _sheet(b, sheet, S, new, more)
+                    b = _sheet(b, sheet, S, new, more, head)
                 elif n in names and n.endswith(".xml"):
                     b = _other(b, sheet, S, names[n])
                 elif beside.get(n) in ("comments", "threadedComment", "table", "drawing", "vmlDrawing"):

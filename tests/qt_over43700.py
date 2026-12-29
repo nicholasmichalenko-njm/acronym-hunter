@@ -191,7 +191,7 @@ for size in ((1024, 700), (1500, 950)):
             w.grab().save(os.path.join(os.environ["SK_SHOTS"], f"{k}-{size[0]}.png"))
 if os.environ.get("SK_SHOTS"):
     cov.show_view("doc"); o.go_to(pid(K.CARGO)); pump(); w.grab().save(os.path.join(os.environ["SK_SHOTS"], "look.png"))
-    D.set_theme("dark") if hasattr(D, "set_theme") else None
+    D.apply(app, "dark"); cov.show_view("doc")
     pump(); w.grab().save(os.path.join(os.environ["SK_SHOTS"], "dark.png"))
 print(f"OVER QT {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.stdout.flush()

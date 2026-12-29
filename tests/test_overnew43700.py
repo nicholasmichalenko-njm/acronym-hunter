@@ -120,10 +120,15 @@ s3 = book(os.path.join(tmp, "table.xlsx"), table=True)
 _o, p, _n = made(s3, (5,), "c.xlsx")
 ws = openpyxl.load_workbook(p)["Their Matrix"]
 check("a table takes the new last row in", ws.tables["Reqs"].ref == "A2:H6" and ws["D6"].value == A[5], (ws.tables["Reqs"].ref, ws["D6"].value))
-wb = openpyxl.load_workbook(src); w1 = wb.active; w1.merge_cells("B3:B4"); wb.save(os.path.join(tmp, "merged.xlsx"))
-_o, p, _n = made(os.path.join(tmp, "merged.xlsx"), (1,), "d.xlsx")
+wb = openpyxl.load_workbook(src); w1 = wb.active; w1.merge_cells("B3:B4"); w1.merge_cells("C4:C5"); wb.save(os.path.join(tmp, "merged.xlsx"))
+_o, p, _n = made(os.path.join(tmp, "merged.xlsx"), (1, 3), "d.xlsx")
 ws = openpyxl.load_workbook(p)["Their Matrix"]
-check("a new row never splits rows merged together", "B3:B4" in [str(m) for m in ws.merged_cells.ranges] and ws["D5"].value == A[1], ([str(m) for m in ws.merged_cells.ranges], ws["D4"].value))
+check("inside cells merged down a new row joins them, unless they would cover its reference", sorted(str(m) for m in ws.merged_cells.ranges) == ["A12:C13", "B3:B5", "C5:C6"]
+      and [ws[f"D{r}"].value for r in range(3, 8)] == [A[0], A[1], A[2], A[4], A[3]] and ws["C7"].value == "3.4", ([str(m) for m in ws.merged_cells.ranges], ws["D4"].value))
+
+_o, p, _n = made(book(os.path.join(tmp, "first.xlsx"), kept=(1, 2)), (0,), "g.xlsx")
+ws = openpyxl.load_workbook(p)["Their Matrix"]
+check("before the first row: it looks like a row, not like the headings", ws["D3"].value == A[0] and ws["D3"].font.name == "Georgia", (ws["D3"].value, ws["D3"].font.name))
 
 # ---- shared formulas (what Excel writes when one is filled down)
 wb = openpyxl.load_workbook(src); w1 = wb.active; w1["I3"] = "=H3*2"; w1["I4"] = "=H4*2"; w1["I5"] = "=H5*2"; q = os.path.join(tmp, "shared0.xlsx"); wb.save(q)

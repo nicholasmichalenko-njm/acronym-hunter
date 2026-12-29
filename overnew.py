@@ -72,21 +72,21 @@ def write(over, book, sheet, roles, out):
     """Their matrix with the new rows, at out. Returns how many."""
     todo = _under(over)
     if book.get("kind") == "word":
-        import overnewword
-        return overnewword.write(todo, book, sheet, roles, out)
+        import outsideword
+        return outsideword.write(todo, book, sheet, roles, out)
     spans = xlsxrows.merged(book["path"], sheet["name"])
     new, extra = [], None
     for p, n in todo:
         at = n if n is not None else sheet["head_row"]
-        while True:                                   # never between two rows that are merged together
-            top = max((b for a, b in spans if a <= at < b), default=at)
+        c, extra = cells(sheet, roles, p)
+        while True:                                   # inside cells merged down it joins them, unless they would cover its own words
+            top = max((b for a, b, x, y in spans if a <= at < b and any(x <= k <= y for k in c)), default=at)
             if top == at:
                 break
             at = top
-        c, extra = cells(sheet, roles, p)
         new.append((at, c))
     more = [(sheet["head_row"], extra, HEAD, extra - 1)] if extra is not None else []
-    xlsxrows.insert(book["path"], out, sheet["name"], new, more)
+    xlsxrows.insert(book["path"], out, sheet["name"], new, more, sheet["head_row"])
     return len(new)
 
 
@@ -110,7 +110,7 @@ def write_own(over, M, out, effort_name=""):
         for n, r in sheet["rows"]:
             at[r.get(col["Stationkeeper ID"], "")] = n
         new = [(at.get(n, sheet["head_row"]), cells(sheet, roles, p)[0]) for p, n in _under(over)]
-        xlsxrows.insert(tmp, out, sheet["name"], new)
+        xlsxrows.insert(tmp, out, sheet["name"], new, (), sheet["head_row"])
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)

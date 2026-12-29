@@ -131,7 +131,7 @@ class OutsideMatrix(QDialog):
     def _columns(self, v):
         h = QHBoxLayout(); v.addLayout(h)
         h.addWidget(D.SectionTitle("Columns")); h.addStretch(1)
-        self.sheet_box = QComboBox(); self.sheet_box.setAccessibleName("Sheet")
+        self.sheet_box = QComboBox(); self.sheet_box.setAccessibleName("Sheet or table")
         self.sheet_box.addItems([s["name"] for s in self.book["sheets"]])
         self.sheet_box.setCurrentIndex(self.book["best"])
         self.sheet_box.currentIndexChanged.connect(self.use_sheet)
@@ -452,7 +452,7 @@ def bring_in(page, path=None, accept=None):
         host.status("Pick an effort first.")
         return None
     if path is None:
-        path, _ = QFileDialog.getOpenFileName(page, "A matrix made outside Stationkeeper", "", "Excel (*.xlsx *.xlsm)")
+        path, _ = QFileDialog.getOpenFileName(page, "A matrix made outside Stationkeeper", "", OM.FILES)
         if not path:
             return None
     R = host.review

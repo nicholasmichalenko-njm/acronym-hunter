@@ -21,7 +21,6 @@ from . import design as D, offthread, outsidematrixview as OV
 from .overdoc import NAME, TONE, PageSheet, TextSheet, boxes_of, pdf_of
 
 OWN, PICK, COLS = "own", "pick", "cols"
-FILES = "Matrix (*.xlsx *.xlsm)"
 
 
 def marked(text, spans, tone="warn"):
@@ -264,7 +263,7 @@ class OverPage(QWidget):
             return self.lay({"kind": OWN})
         path, src = what, self.src
         if what == PICK:
-            path, _f = QFileDialog.getOpenFileName(self, "The matrix to lay over the solicitation", "", FILES)
+            path, _f = QFileDialog.getOpenFileName(self, "The matrix to lay over the solicitation", "", OM.FILES)
         elif what == COLS:
             path = src["path"]
         if not path:

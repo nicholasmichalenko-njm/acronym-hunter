@@ -11,6 +11,8 @@ import re
 import diag
 
 FILE = "outside_matrix.json"
+WORD = (".docx", ".docm")
+FILES = "Matrix (*.xlsx *.xlsm *.docx *.docm)"         # the file window's filter
 FORMAT = 1                                            # formats.py "outside matrix columns"
 KEEP = 60                                             # files' headings remembered, the newest kept
 ROLES = (("requirement", "Requirement"), ("ref", "Reference"), ("source", "Source"), ("type", "Type"), ("volume", "Volume"),
@@ -104,6 +106,11 @@ def _sheet(ws):
         if r:
             r.update({c: v for c, v in fill.get(n, {}).items() if v and c not in r})
             rows.append((n, r))
+    return shape(rows, ws.title)
+
+
+def shape(rows, title):
+    """Rows [(number, {column: text})] as a matrix, when one of the first reads like its headings (None when none does)."""
     best = None
     for k, (n, r) in enumerate(rows[:LOOK]):
         g = _guess_heads(r, [x for _n, x in rows[k + 1:k + 40]])
@@ -130,12 +137,15 @@ def _sheet(ws):
             name = f"{h} ({again})"
         seen.add(name.casefold())
         heads[c] = name
-    return {"name": ws.title, "heads": heads, "head_row": n, "rows": rows[k + 1:], "guess": {c: g.get(c, "") for c in heads}, "score": score}
+    return {"name": title, "heads": heads, "head_row": n, "rows": rows[k + 1:], "guess": {c: g.get(c, "") for c in heads}, "score": score}
 
 
 def read(path):
     """{"path", "file", "sheets", "best"}: every sheet that reads like a matrix. ValueError, in plain words, when none does."""
     from openpyxl import load_workbook
+    if path.lower().endswith(WORD):                   # 4.370.0 (item 302): kept in a Word table
+        import outsideword
+        return outsideword.read(path)
     name = os.path.basename(path)
     try:
         wb = load_workbook(path, data_only=True)
@@ -162,6 +172,8 @@ def like_matrix(sheet):
 def exported_from(path):
     """The effort's name on a matrix exported from Stationkeeper ("" for any other workbook)."""
     from openpyxl import load_workbook
+    if path.lower().endswith(WORD):
+        return ""
     try:
         wb = load_workbook(path, read_only=True, data_only=True)
         try:
