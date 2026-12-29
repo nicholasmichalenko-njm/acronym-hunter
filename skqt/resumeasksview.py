@@ -9,7 +9,7 @@ import diag
 import resumeasks as RA
 from . import design as D, offthread
 
-SAYS = "Found by rules in the customer documents. The app can miss items, so read the instructions too. Only the ticked ones are kept over the columns."
+SAYS = "Found by rules in the customer documents. The app can miss items, so read the instructions too. Each ticked one shows under its heading."
 NONE = "No heading"
 
 
