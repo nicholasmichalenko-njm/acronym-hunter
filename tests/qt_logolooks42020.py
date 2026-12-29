@@ -81,7 +81,7 @@ cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 prog = os.path.join(tmp, "program"); brand = os.path.join(prog, "assets", "brand"); os.makedirs(brand)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 check("no logo: nothing at the top of the menu", not w.rail_brand.plate.isVisibleTo(w))
-w.go_branding(); app.processEvents()
+w.go("settings"); w.settings_page.jump(w.settings_page.branding_card); app.processEvents()
 bc = w.settings_page.branding_card
 sys._MEIPASS = prog
 bc.refresh()

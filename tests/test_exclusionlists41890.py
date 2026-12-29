@@ -55,8 +55,6 @@ check("deleting its row brings it back to decide", not SK.is_skipped(res["HEREIN
 
 XL.add(XL.ACRONYMS, [{"term": "KQw"}], None)
 check("on the shared workbook too: the shared one is named first", XL.where_left_out("KQw", S) == ("every", XL.ACRONYMS))
-check("the list is worked out: an ordinary word goes to Terminology", XL.tab_for("WARNING") == XL.TERMINOLOGY and XL.tab_for("warning") == XL.TERMINOLOGY
-      and XL.tab_for("KQw") == XL.ACRONYMS and XL.tab_for("Inc.") == XL.ACRONYMS)
 
 # code review, 2026-12-15: Undo takes it off the list it went on; a lock mid-way keeps what was written; draft checks
 # with no session read the open effort's list; a find recorded excluded keeps that

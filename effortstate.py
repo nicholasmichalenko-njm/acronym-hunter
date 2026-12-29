@@ -12,7 +12,6 @@ from counted import s as _pl
 KIND_WORDS = {"customer": "CUSTOMER", "ours": "OURS", "stage": "STAGE", "note": "NOTE", "task": "TASK", "assign": "PEOPLE",
               "requirement": "REQUIREMENT", "effort": "EFFORT", "qa": "QA/QC", "compliance": "COMPLIANCE", "deliverable": "DELIVERABLE",
               "gate": "GATE", "review": "REVIEW"}
-PROVE_CATS = ("unused", "nosection", "ctx", "noowner", "changed", "customer", "all")
 
 
 def prove_items(M, cat):

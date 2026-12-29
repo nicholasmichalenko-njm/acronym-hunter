@@ -300,8 +300,3 @@ def _inner(gh, gv):
     keep_h = [h for h in gh if h not in short_h]
     keep_v = [v for v in gv if v not in short_v]
     return keep_h, keep_v, (sorted(ih), short_v, (x0, y0, x1, y1))
-
-
-def truth_rows(t):
-    """A table as the fixtures' truth holds it: [[{"text","cs","rs"}]]."""
-    return [[{"text": c["text"], "cs": c["cs"], "rs": c["rs"]} for c in row] for row in t["rows"] if row]

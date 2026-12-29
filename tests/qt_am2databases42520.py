@@ -77,7 +77,7 @@ check("Acronym Database cannot be removed", sp.remove_database() is None and len
 
 cl = os.path.join(tmp, "Kestrel_customer_list.csv")
 open(cl, "w", encoding="utf-8").write("Acronym,Definition\nKTS,Kestrel Test Stand\n")
-TL.add_customer(w, [cl]); pump()
+w.acronym_page.client_lists(add_paths=[cl]); TL.refresh(w); pump()
 check("a customer's list: 1 of 1 in use", line.cust.text().startswith("Customer's lists: 1 of 1 in use"), line.cust.text())
 check("its meanings are used", "KTS" in A.CLIENT_DB)
 menu = TL.cust_menu(w)

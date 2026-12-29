@@ -102,14 +102,6 @@ if tp.worker is not None:
 app.processEvents()
 check("a drag on the picture reads that box", tp.region is not None and 20 < tp.region[0] < 40 and [r["text"] for r in tp.rows] == ["Tele"],
       tp.region)
-# Check in picture
-tp.read_lines = lambda crop: lines
-ok = tp.focus_on(PIC, "Deck_slide.png (Image)", "Telemetry")
-if tp.worker is not None:
-    tp.worker.wait()
-app.processEvents()
-check("Check in picture: the line holding the term is outlined", ok and "is line 1" in tp.status.text(), tp.status.text())
-tp.focus_target = tp.focus_term = None
 # the real reader (on the build PC, where the Tesseract engine ships; this container has none)
 tp.read_lines = tp.read_one = None
 tp.load_file(PIC)

@@ -1,10 +1,9 @@
 """Terms: banned words and phrases, auto-replace (misspellings, trademark and registered marks), employee name near
-misses, and the team's custom dictionaries written for Word.
+misses.
 
 scan(pkg, std)  -> [Hit]       read only; text stays in memory for the screens and is never logged
 audit(hits)     -> [Finding]   area "terms"
 op_terms(pkg, std, accept=("W2", "W3"), hit_ids=None)   replace on the guarded write path, keeping run formatting
-export_dictionaries(std, folder) -> report   .dic (words Word accepts) and .lex (words Word flags), UTF-16 LE
 
 Rules:
   W1 banned word or phrase. With a suggestion the fix is offered for review; without one it is report only.
@@ -16,7 +15,6 @@ What is searched: the visible text of the body, headers, footers, footnotes and 
 results of TOC, REF, PAGEREF, STYLEREF and DOCPROPERTY fields are skipped (they come from somewhere else and change
 when Word updates them); deleted text is skipped.
 """
-import os
 import re
 from dataclasses import dataclass
 
@@ -308,33 +306,3 @@ def op_terms(pkg, std, accept=("W2", "W3"), hit_ids=None):
 
 
 # ---------------------------------------------------------------- dictionaries for Word
-def export_dictionaries(std, folder):
-    """Writes each dictionary of std["terms"]["dictionaries"] into folder. Word reads custom dictionaries as
-    Unicode (UTF-16 LE with a byte order mark), one word per line. A dictionary holds single words, so names are
-    split into their words and banned phrases stay in the app's check (listed in the report)."""
-    T = std["terms"]
-    lists = dict(T["lists"])
-    # Word's speller checks single words; a hyphenated compound or a phrase is not reliably flagged, so those stay
-    # in the app's check only
-    single = lambda w: " " not in w and "-" not in w
-    lists["banned_words"] = sorted({b["find"] for b in T["banned"] if single(b["find"])} | set(lists.get("banned_words", [])))
-    os.makedirs(folder, exist_ok=True)
-    report = {"files": {}, "phrases_kept_in_app": [b["find"] for b in T["banned"] if " " in b["find"] or "-" in b["find"]], "skipped": []}
-    for fname, d in T["dictionaries"].items():
-        words = set()
-        for ln in d["lists"]:
-            for entry in lists.get(ln, []):
-                for w in entry.split():
-                    w = w.strip()
-                    if not w or len(w) > 64:
-                        report["skipped"].append(w)
-                        continue
-                    words.add(w)
-        data = "\r\n".join(sorted(words, key=str.lower)) + "\r\n"
-        path = os.path.join(folder, fname)
-        with open(path, "wb") as f:
-            f.write(b"\xff\xfe" + data.encode("utf-16-le"))
-        report["files"][fname] = {"kind": d["kind"], "words": len(words)}
-    if len(T["dictionaries"]) > 9:
-        report["warning"] = "Word lists at most 10 custom dictionaries, CUSTOM.DIC included"
-    return report

@@ -22,10 +22,6 @@ def _n(t):
     return " ".join(str(t if t is not None else "").casefold().split())
 
 
-def _label_of_item(v):
-    return " ".join(str(v or "").split())
-
-
 # ------------------------------------------------------------------ reading a matrix workbook through its design
 def read(path, design):
     """{"layout", "rows": [{key: value}]}: the first sheet's table under the design's headings."""

@@ -74,7 +74,7 @@ check("the folder is shown", bp.where.text() == bk and bp.open_folder() == bk, b
 out = bp.backup_now()
 check("Back up now writes the effort's backup there", out is not None and os.path.isdir(os.path.join(bk, "Heron")), (out, os.listdir(bk)))
 check("... and no readable copy is written beside the effort", not [n for n in os.listdir(tmp) + os.listdir(ED) if "readable copy" in n], os.listdir(ED))
-check("the readable copy is no longer rewritten on a timer", "readable_tick" not in open(MW.__file__, encoding="utf-8").read().split("self.rd_timer = QTimer")[1].split("\n")[0])
+check("the readable copy is no longer rewritten on a timer", not hasattr(w, "readable_tick"))
 
 # Redlining
 w.go("redline"); app.processEvents()

@@ -118,20 +118,6 @@ def _later_row(op, f, v):
     v.addWidget(f.later_w)
 
 
-def open_later(op, f):
-    """The first L: the reasons open on the card; the keys take a reason, Esc closes them."""
-    from . import acrmargin as MG
-    first, second = (r[0] for r in LT.REASONS)
-    if getattr(f, "middle", None) is not None:          # CD1 (4.168.0): in place of the card's middle
-        f.middle.setVisible(False)
-    f.later_w.setVisible(True)
-    f.saved_keys = dict(f.keys)
-    f.keys = {"enter": f.later_btns[first].click, "L": f.later_btns[first].click, "R": f.later_btns[second].click,
-              "Escape": lambda: close_later(op, f)}
-    MG.place(op)
-    return True
-
-
 def close_later(op, f):
     from . import acrmargin as MG
     f.later_w.setVisible(False)

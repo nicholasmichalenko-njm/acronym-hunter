@@ -40,10 +40,9 @@ def run():
     r = C.commit([b])
     assert r == {"n": 1, "Keep": 0, "Context": 1, "Drop": 0, "Undecided": 0, "links": 2}, r
     assert b["decision"] == "Context" and b["context_for"] == "L.4-01; L.5-03" and not b["draft"]
-    assert C.commit_text(r, 1) == "Committed 1 decision: 1 Context with 2 links. 1 draft left."
     r = C.commit(items)
-    assert r["n"] == 1 and d["decision"] == "Drop" and C.commit_text(r, 0).endswith("No drafts left.")
-    assert C.commit_text(C.commit(items), 0) == "Nothing to commit here: no drafts."
+    assert r["n"] == 1 and d["decision"] == "Drop"
+    assert C.commit(items)["n"] == 0
     # an older matrix (no Draft columns) loads with every decision committed
     assert all(x.get("draft", "") == "" for x in N.items if x["id"] in ("L.5-03",))
     # links follow a split or merge, in the committed and the drafted link

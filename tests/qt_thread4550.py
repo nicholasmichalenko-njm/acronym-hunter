@@ -194,7 +194,7 @@ check("a new page opens closed (the session's choice only)", not mp2.design_w.is
 for it in reqs:
     it["map"] = C.outline_label(M.outline[0])
 sp = w.setup_page
-d = MakeDialog(sp, ST.ready(M, None))
+d = MakeDialog(w, ST.ready(M, None))
 check("Make the setup: no reference-text rows", not d.findChildren(QLineEdit) and not d.findChildren(QCheckBox))
 check("... one line: what will be used, with the link", d.ref_line.text().startswith("Reference text: 9 kinds in the file, 9 hidden.")
       and "Change in Formatting" in d.ref_line.text(), d.ref_line.text())
@@ -213,7 +213,7 @@ rd.save()
 o = RT.opts_now(w)
 check("... Save keeps them where Make reads them", o["rfp"]["style"] == "Kestrel RFP Text" and o["pm"]["include"] is False
       and ((w.ws.get("prod_std", {}) or {}).get("over") or {}).get("content_map", {}).get("rfp", {}).get("style") == "Kestrel RFP Text")
-d = MakeDialog(sp, ST.ready(M, None))
+d = MakeDialog(w, ST.ready(M, None))
 check("... the Make line says so", d.ref_line.text().startswith("Reference text: 8 kinds in the file, 7 hidden."), d.ref_line.text())
 out = sp.make_on_templates(go=True)
 doc = zipfile.ZipFile(out[0]["setup"]).read("word/document.xml").decode() if out else ""

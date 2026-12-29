@@ -433,35 +433,6 @@ class EffortListPage(QWidget):
         self.fill()
         return ok
 
-    def fix_term(self, right=None, term=None):
-        """SF11 (4.167.4; his words 2026-12-08: "I need to be able to fix the acronym in the list by double click to fix the
-        read and therefore the acronym in the list"): the term as it is really written takes the row, with its meaning;
-        what was read is Not a term (part of it, where it sits inside); a read from a picture is fixed on this PC."""
-        term = term or (self.selected() or [None])[0]
-        if term is None or self.L is None or term not in self.L.rows:
-            return None
-        if right is None:
-            from . import symbols as SYM
-            right, ok = SYM.ask_text(self, "Fix the term", f"{term} was read wrong. How is it really written?", term)
-            if not ok:
-                return None
-        import acrmore as AM                                         # 4.187.10: "GB (Gb)" is GB, also written Gb
-        right, alt = AM.written(right)
-        if alt and term in (right, alt):
-            got = AM.make_alt(self.session, alt, right) if term == right else AM.make_alt(self.session, term, right)
-            self.fill(); self.select([right])
-            return f"{right}: {alt} is another way of writing it." if got else None
-        if not right or right == term:
-            return None
-        dfn = self.L.rows[term].get("Definition", "") or ""
-        from . import acrpart as APT
-        said = APT.read_as(self, term, right, "" if dfn.startswith("[") else dfn)
-        if alt:
-            AM.make_alt(self.session, alt, right)
-        diag.activity("acronym_list_term_fixed")
-        self.fill(); self.select([right])
-        return said
-
     def remove(self, terms=None):
         terms = terms or self.selected()
         if not terms:

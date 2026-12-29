@@ -110,12 +110,6 @@ class Learner:
             self._placer = placelearn.Placer(self.data, syn)
         return self._placer
 
-    def forget_all(self):
-        self.data["sources"] = {}
-        self.data["placement"] = {"version": 1, "sources": {}}
-        self._placer = None
-        self._totals()
-
     def save(self):
         os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
         tmp = self.path + ".tmp"
@@ -188,42 +182,3 @@ class Learner:
 
 
 # ------------------------------------------------------------------ learned mapping (similar rows already mapped)
-def _vec(item):
-    words = _TOKEN.findall(((item.get("lead") or "") + " " + item.get("text", "")).lower())
-    v = {}
-    for w in words:
-        if len(w) > 2:
-            v[w] = v.get(w, 0) + 1
-    return v
-
-
-def map_from_neighbors(item, items, min_sim=0.35, k=3):
-    """Suggest an outline section from the most similar rows the person already mapped (cosine on TF-IDF).
-    Returns (label, similarity) or ("", 0)."""
-    mapped = [it for it in items if it.get("map") and it is not item and it.get("decision") == "Keep"]
-    if not mapped:
-        return "", 0.0
-    df = {}
-    allv = [_vec(it) for it in mapped]
-    for v in allv:
-        for w in v:
-            df[w] = df.get(w, 0) + 1
-    n = len(mapped) + 1
-    idf = lambda w: math.log(1 + n / (1 + df.get(w, 0)))
-    q = {w: c * idf(w) for w, c in _vec(item).items()}
-    qn = math.sqrt(sum(x * x for x in q.values())) or 1.0
-    sims = []
-    for it, v in zip(mapped, allv):
-        d = {w: c * idf(w) for w, c in v.items()}
-        dot = sum(q[w] * d[w] for w in q if w in d)
-        if dot:
-            sims.append((dot / (qn * (math.sqrt(sum(x * x for x in d.values())) or 1.0)), it["map"]))
-    sims.sort(reverse=True)
-    top = [s for s in sims[:k] if s[0] >= min_sim]
-    if not top:
-        return "", 0.0
-    votes = {}
-    for s, lab in top:
-        votes[lab] = votes.get(lab, 0) + s
-    lab = max(votes, key=votes.get)
-    return lab, round(max(s for s, l in top if l == lab), 2)

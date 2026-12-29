@@ -101,14 +101,6 @@ class EffortTypesDialog(QDialog):
             return True
         return False
 
-    def make_default(self):
-        eid = self.current()
-        if not eid:
-            return False
-        self.data["default_effort_type"] = eid
-        self._save(eid)
-        return True
-
     def remove(self):
         eid = self.current()
         if not PRL.remove_effort_type(self.data, eid):

@@ -66,7 +66,7 @@ check("Take", EFM.get(cfg, w.ws, "body_size")["shown"] == 14 and s.came.text() =
 from skqt.custdocs import Ctx
 Ctx(w).reg.add("Format", "Font", "12-point Arial"); pg.refresh(); pump()
 check("the customer's rule in red where the value breaks it", r.bad and "The customer requires Arial" in r.came.text(), r.came.text())
-pg.use_rfp("body_font"); pump()
+pg.edited("body_font", pg.rfp_map["body_font"][0]); pump()
 check("... and said to be why, once taken", not r.bad and r.came.text() == "The customer requires it", r.came.text())
 pg.table.put("caption_font", "Verdana"); pump()
 m = pg.table.menu("caption_font")

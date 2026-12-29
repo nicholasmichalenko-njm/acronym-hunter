@@ -106,21 +106,6 @@ def quick_parts(lib, config_dir, rec):
     return out
 
 
-def part_pages(config_dir, lib, rec):
-    """The part set's pages (covers, CUI pages...), offered for the starting slots: [(id, name, kind)]."""
-    import partlib as PT
-    import sectiondesigns as SDZ
-    import stylelib as SL
-    k = SL.get_set(lib, rec["part_set"]) if rec["part_set"] else None
-    out = []
-    for pid in (k or {}).get("items", []):
-        if pid.startswith("d:"):
-            x = SDZ.get(config_dir, pid[2:])
-            if x:
-                out.append((x["id"], PT.shown_name(config_dir, x), x["shelf"]))
-    return out
-
-
 def start_files(config_dir, rec):
     """[(slot kind, path of the page's Word file, also in the gallery, name)] for the starting pages that exist."""
     import partlib as PT

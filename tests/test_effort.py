@@ -1,4 +1,4 @@
-"""Effort List workbook: add, update (old definition kept as 'Other'), status (3.76.0: In the list or Not a term), history, reload, exports."""
+"""Effort List workbook: add, update (old definition kept as 'Other'), status (3.76.0: In the list or Not a term), history, reload."""
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import effort as E
@@ -21,8 +21,6 @@ def run():
     assert M.rows["SOW"]["Definition"] == "Scope of Work" and M.rows["SOW"]["Status"] == "In the list"
     assert any("J. Smith" in " ".join(h) for h in M.history), M.history
     assert E.ready(M.rows["SOW"]) and not E.ready(M.rows["TBD"]) and not E.ready(M.rows["kWh"])
-    counts = M.export_views(os.path.join(d, "export.xlsx"))
-    assert counts == {"No definition yet": 1, "Conflicts": 1, "Ready": 1, "All": 3}, counts
     # people edit in Excel: odd status spelling, old names
     from openpyxl import load_workbook
     wb = load_workbook(p); ws = wb["Effort List"]

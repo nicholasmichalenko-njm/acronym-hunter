@@ -326,23 +326,6 @@ class Workspace:
         d = read_json(self.p("session.json"), None)
         return d if isinstance(d, dict) else None
 
-    def save_resume(self, data):
-        data = dict(data, saved_at=datetime.datetime.now().isoformat(timespec="seconds"))
-        self._put(self.p("resume.json"), data)
-
-    def load_resume(self):
-        d = read_json(self.p("resume.json"), {})
-        return d if isinstance(d, dict) else {}
-
-    def last_worked(self):
-        """When this effort was last saved (resume or session), or None."""
-        times = [t for t in ((self.load_resume() or {}).get("saved_at"), ((self.load_session() or {}).get("saved_at")))
-                 if t]
-        try:
-            return max(datetime.datetime.fromisoformat(t) for t in times) if times else None
-        except ValueError:
-            return None
-
     # ------------------------------------------------------------ lock (one window per effort)
     @staticmethod
     def _me():

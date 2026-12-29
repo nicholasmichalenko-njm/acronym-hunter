@@ -165,35 +165,6 @@ def team_save(config_dir, truths):
     os.replace(p + ".tmp", p)
 
 
-def to_team(config_dir, t):
-    """Puts a truth in the Global facts (or updates the one with the same label). Returns True when it changed."""
-    team = team_load(config_dir)
-    keep = {k: t.get(k) for k in ("label", "value", "kind", "context", "wrong", "source", "notes")}
-    keep["confirmed"] = t.get("confirmed", datetime.date.today().isoformat())
-    hit = next((x for x in team if x["label"].casefold() == t["label"].casefold()), None)
-    if hit is not None and all(hit.get(k) == v for k, v in keep.items()):
-        return False
-    if hit is not None:
-        hit.update(keep)
-    else:
-        team.append(keep)
-    team_save(config_dir, team)
-    return True
-
-
-def from_team(rec, config_dir, who=None):
-    """Adds the Global facts this effort does not have yet (by label). Returns how many."""
-    have = {t["label"].casefold() for t in items(rec)}
-    n = 0
-    for x in team_load(config_dir):
-        if x["label"].casefold() in have:
-            continue
-        if add(rec, x["label"], x.get("value", ""), x.get("kind", "Fact"), x.get("context", []), x.get("wrong", []),
-               source=x.get("source", "") or "Global facts", notes=x.get("notes", ""), who=who):
-            n += 1
-    return n
-
-
 # ------------------------------------------------------------------ the drafts
 def sentences(text):
     return [s.strip() for s in _SENT.split(text or "") if s.strip()]

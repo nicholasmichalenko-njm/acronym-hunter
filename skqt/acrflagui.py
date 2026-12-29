@@ -9,7 +9,6 @@ import diag
 from counted import s as _pl
 
 FLAG = "Flag this place..."
-FLAG_DRAFT = "Flag for the author..."
 
 
 def ask(parent, term, words="", kind=None, note=None, run=True):
@@ -79,29 +78,6 @@ def on_view(page, path_of, folder=lambda: ""):
         from .whereview import parse_loc
         return flag_place(page, fv.term, loc, path_of(parse_loc(loc)[0]) or "", folder(), max(0, fv.find_k), kind, note)
     return go
-
-
-def flag_draft(win, f, kind=None, note=None):
-    """A flag on a finding in a volume's draft (Our drafts' findings window)."""
-    page = win.page
-    ws = _ws(page)
-    if ws is None or f is None:
-        return None
-    import os
-    where = f"{os.path.basename(win.path)} (para {f.get('para')})"
-    if kind is None:
-        got = ask(win, f["term"], f.get("where", ""), {"before": FL.KINDS[1]}.get(f.get("kind"), FL.KINDS[0]))
-        if got is None:
-            return None
-        kind, note = got
-    import acrfix as AFX                                      # 4.138.0: the heading it sits under, to find its writer
-    fl = FL.add(ws, f["term"], where, kind, note, words=f.get("where", ""), para=f.get("para"), file=os.path.basename(win.path),
-                volume=getattr(win, "volume", "") or FL.volume_of(ws, win.path) or os.path.splitext(os.path.basename(win.path))[0],
-                section=AFX.heading_at(win.path, f.get("para")))
-    if fl is not None:
-        diag.activity("acronym_flagged", n=FL.KINDS.index(fl["kind"]))
-        page.host.toast(f"{f['term']} flagged for the author: {fl['kind']}.")
-    return fl
 
 
 def export(page, path=None):

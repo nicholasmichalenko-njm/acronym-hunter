@@ -41,13 +41,6 @@ def run():
     # Replace changes the filed name
     CC.save_card(rec, {"name": "Samuel Ortiz"}, cid=cid, replace=("name",))
     assert rec.contact(cid)["name"] == "Samuel Ortiz"
-    # edit in place, relabel, take out
-    assert CC.edit_value(rec, cid, "phone", 1, label="Fax")
-    assert CC.values(rec.contact(cid), "phone")[1]["label"] == "Fax"
-    assert CC.edit_value(rec, cid, "phone", 0, value="")
-    c = rec.contact(cid)
-    assert c["phone"] == "(555) 010-3199" and len(CC.values(c, "phone")) == 1
-    assert CC.set_single(rec, cid, "title", "Contracting Officer (CO)") and rec.contact(cid)["title"] == "Contracting Officer (CO)"
     # the old contact becomes lists on its first change, keeping its phone first
     CC.save_card(rec, {"phone": [{"label": "Mobile", "value": "(555) 010-2001"}]}, cid=old)
     c = rec.contact(old)
@@ -58,7 +51,7 @@ def run():
     assert CC.save_card(rec, CC.blank()) is None
     # kept across a reload
     rec2 = ER.Record(d)
-    assert CC.values(rec2.contact(cid), "phone")[0]["value"] == "(555) 010-3199"
+    assert [v["value"] for v in CC.values(rec2.contact(cid), "phone")] == ["(555) 010-3100", "(555) 010-3199"]
     json.dumps(rec2.data)
     # set_card files the card exactly (the card shows every value); take_out_piece takes what a piece gave
     card = CC.card_of(rec2.contact(cid))
@@ -66,9 +59,9 @@ def run():
     card["title"] = "Contracting Officer"
     assert CC.set_card(rec2, cid, card) and not CC.set_card(rec2, cid, card)
     c = rec2.contact(cid)
-    assert [v["label"] for v in CC.values(c, "phone")] == ["Fax", "Fax"] and c["title"] == "Contracting Officer"
+    assert [v["label"] for v in CC.values(c, "phone")][-1:] == ["Fax"] and len(CC.values(c, "phone")) == 3 and c["title"] == "Contracting Officer"
     assert CC.take_out_piece(rec2, cid, "L.9.9") == "changed"
-    assert [v["value"] for v in CC.values(rec2.contact(cid), "phone")] == ["(555) 010-3199"]
+    assert [v["value"] for v in CC.values(rec2.contact(cid), "phone")] == ["(555) 010-3100", "(555) 010-3199"]
     assert CC.take_out_piece(rec2, cid, "nothing") == ""
     lone = CC.save_card(rec2, {"phone": [{"label": "Main", "value": "(555) 010-4000", "source": {"sid": "C.2"}}]})
     assert CC.take_out_piece(rec2, lone, "C.2") == "removed" and rec2.contact(lone) is None

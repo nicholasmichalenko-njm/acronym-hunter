@@ -18,7 +18,7 @@ section whose heading matches our section), else our sections that use a phrase 
 are Our response (scored up) and say which ask they answer. The list keeps a share of each side so one side never
 crowds out the other.
 """
-import datetime, hashlib, json, math, os, re
+import hashlib, json, math, os, re
 from collections import defaultdict
 from counted import s as _pl
 
@@ -187,29 +187,8 @@ def _write(name, data):
     os.replace(p + ".tmp", p)
 
 
-def build_baseline(docs):
-    """docs: [[text, ...] per past proposal]. Saves in how many past proposals each phrase appears (hashed)."""
-    df = defaultdict(int)
-    for texts in docs:
-        keys = set()
-        for t in texts:
-            keys |= {k for k, _s, _a in phrases(t)}
-        for k in keys:
-            df[phrase_hash(k)] += 1
-    data = {"docs": len(docs), "built": datetime.date.today().isoformat(), "df": dict(df)}
-    _write("keyword_baseline.json", data)
-    return data
-
-
 def baseline():
     return _read("keyword_baseline.json", {})
-
-
-def clear_baseline():
-    try:
-        os.remove(_cfg("keyword_baseline.json"))
-    except OSError:
-        pass
 
 
 def learning():

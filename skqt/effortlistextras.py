@@ -3,7 +3,6 @@
 export_picker      choose the columns, the format (Word, Excel, CSV), which statuses and which volumes
 export_all         every effort's list in one workbook, a sheet each
 import_volume      a volume's own acronym list (a table or ACR<tab>meaning lines) into the effort's list, as Proposed
-assign_volumes     name volumes and say which volumes use the selected terms
 activity           what was added, changed or approved, by whom and when (the list's History)
 new_terms          the terms the latest scan added
 show_in_scan       the selected term on the Scan tab
@@ -207,29 +206,6 @@ def import_volume(page, path=None):
     page.fill()
     page.host.toast(f"{n} term{_pl(n)} added from {vol}'s acronym list, as Proposed.")
     return n
-
-
-def assign_volumes(page, terms=None, volumes=None):
-    """Says which volumes use the selected terms (Used in volumes). With volumes given (tests), no dialog."""
-    L = page.L
-    terms = terms or page.selected()
-    if L is None or not terms:
-        return 0
-    if volumes is None:
-        from PySide6.QtWidgets import QInputDialog
-        have = _volumes(L)
-        text, ok = QInputDialog.getText(page, "Volumes", "The volumes that use the selected terms, separated by ; "
-                                        f"(known: {'; '.join(have) or 'none yet'}):", text="; ".join(have[:1]))
-        if not ok:
-            return 0
-        volumes = [x.strip() for x in text.split(";") if x.strip()]
-    for t in terms:
-        if t in L.rows:
-            L.rows[t]["Used in volumes"] = "; ".join(volumes)
-            L._hist(t, "volumes: " + ("; ".join(volumes) or "none"))
-    page.session._save_effort_list()
-    page.fill()
-    return len(terms)
 
 
 def activity(page, run=True):

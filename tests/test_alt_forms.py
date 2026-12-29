@@ -23,7 +23,7 @@ def run():
     import effort as E
     import master_db as M
     import volcheck as V
-    from openpyxl import load_workbook
+    from openpyxl import Workbook, load_workbook
     d = tempfile.mkdtemp()
     A.CONFIG_DIR = os.path.join(d, "config"); os.makedirs(A.CONFIG_DIR)
     A.DB_FILE = os.path.join(d, "acronym_database.csv")
@@ -50,23 +50,23 @@ def run():
     L2 = E.EffortList(L.path); L2.load()
     assert "SATCOM" in L2.rows and L2.alts("SATCOM") == ["SatCom"] and "SATCOM (SatCom)" not in L2.rows
 
-    # ---------------- master database: combine an effort, one row per term and meaning, no repeats
+    # ---------------- a master database: combine an effort, one row per term and meaning, no repeats
     master = [["TT&C", "Acronym", "Telemetry, Tracking, and Command", "Include", {}],
               ["CDR", "Acronym", "Critical Design Review", "Include", {}],
               ["CDR", "Acronym", "Call Detail Record", "Include", {}]]
-    rows, rep = M.combine(master, [L.rows[t] for t in L.order], M.effort_label(L), when="2026-10-25")
+    rows, rep = M.combine(master, [L.rows[t] for t in L.order], "Kestrel (FA8810-27-R-0042)", when="2026-10-25")
     by = {(r[0], r[2]): r for r in rows}
     tc = by[("TT&C", "Telemetry, Tracking, and Command")]
     assert tc[4][M.USED_COL] == "Kestrel (FA8810-27-R-0042)" and tc[4][M.TIMES_COL] == "1" and tc[4][AF.ALT_COL] == "TTC", tc
     assert ("SOW", "Statement of Work") in by and rep["added"] == ["SOW"] and rep["updated"] == ["TT&C (TTC)"], rep
     assert len([r for r in rows if r[0] == "CDR"]) == 2, "same term, different meanings: two rows"
-    rows2, rep2 = M.combine(rows, [L.rows[t] for t in L.order], M.effort_label(L), when="2026-10-26")
+    rows2, rep2 = M.combine(rows, [L.rows[t] for t in L.order], "Kestrel (FA8810-27-R-0042)", when="2026-10-26")
     assert rep2["added"] == [] and rep2["updated"] == [] and rep2["same"] == 2 and len(rows2) == len(rows), rep2
     O = E.EffortList(os.path.join(d, "Osprey.xlsx"), "Osprey")
     O.add_or_update("TTC", Type="Acronym", Definition="Telemetry Tracking and Command")   # written with the alt form
     O.add_or_update("SOW", Type="Acronym", Definition="Statement of Work")
     O.set_status(["TTC", "SOW"], "Approved")
-    rows3, rep3 = M.combine(rows2, [O.rows[t] for t in O.order], M.effort_label(O), when="2026-11-02")
+    rows3, rep3 = M.combine(rows2, [O.rows[t] for t in O.order], "Osprey", when="2026-11-02")
     tc3 = [r for r in rows3 if r[0] == "TT&C"][0]
     assert tc3[4][M.USED_COL] == "Kestrel (FA8810-27-R-0042) | Osprey" and tc3[4][M.TIMES_COL] == "2", tc3
     assert tc3[4][M.LAST_COL] == "2026-11-02" and len([r for r in rows3 if r[0] in ("TT&C", "TTC")]) == 1
@@ -75,18 +75,20 @@ def run():
 
     # write, read back, load into the Acronym Database: alt forms and history survive
     mp = os.path.join(d, "Master_Acronym_Database.xlsx")
-    M.write_master(mp, rows3)
+    extras = [AF.ALT_COL, M.USED_COL, M.TIMES_COL, M.LAST_COL]
+    wbm = Workbook(); wbm.active.append(["Term", "Category", "Definition", "Action"] + extras)
+    for r in rows3:
+        wbm.active.append(list(r[:4]) + [(r[4] or {}).get(c, "") for c in extras])
+    wbm.save(mp)
     back = M.read_master_file(mp)
     tcb = [r for r in back if r[0] == "TT&C"][0]
     assert tcb[4][AF.ALT_COL] == "TTC" and tcb[4][M.USED_COL].endswith("Osprey"), tcb
-    M.write_master(os.path.join(d, "empty.xlsx"), [])
+    wbm = Workbook(); wbm.active.append(["Term", "Category", "Definition", "Action"] + extras); wbm.save(os.path.join(d, "empty.xlsx"))
     assert M.read_master_file(os.path.join(d, "empty.xlsx")) == [], "an empty master is not read as a plain list"
     info = M.load_master(mp)
     assert info["path"] == os.path.abspath(mp) and info["rows"] == len(rows3)
     db = {r[0]: r for r in A.read_db_rows()}
     assert db["TT&C"][4].get(AF.ALT_COL) == "TTC" and db["TT&C"][4].get(M.TIMES_COL) == "2"
-    bk = M.backup_master(mp)
-    assert os.path.isfile(bk) and os.path.basename(os.path.dirname(bk)) == "Master database backups"
 
     # ---------------- the scanner looks for alt forms and labels them with the primary
     inc = A.load_database()[0]

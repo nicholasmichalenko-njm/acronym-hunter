@@ -23,7 +23,6 @@ from . import design as D
 from counted import s as _pl
 
 PREFIX = "Library: "
-CTX_COLOR = "#0F766E"                     # teal on the page: taken from a library document
 # 3.18.1: each kind of attachment has its own color on the page (notes and tasks: the capture color outline)
 KIND_DEC = {"section": "Context", "requirement": "Context", "promoted": "Keep", "question": "Customer"}
 

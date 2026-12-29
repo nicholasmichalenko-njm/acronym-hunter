@@ -425,18 +425,3 @@ class LibraryView(QWidget):
         ok = bool(iid) and self.lib.remove(iid)
         self.fill_shelves()
         return ok
-
-
-class LibraryDialog(QDialog):
-    """The library in a window, for places outside Production Standards."""
-
-    def __init__(self, page):
-        super().__init__(page)
-        self.setWindowTitle("Template library")
-        self.resize(1080, 620)
-        v = QVBoxLayout(self)
-        self.view = LibraryView(page); v.addWidget(self.view)
-        bb = QDialogButtonBox(QDialogButtonBox.Close); bb.rejected.connect(self.reject); v.addWidget(bb)
-
-    def __getattr__(self, name):
-        return getattr(self.__dict__.get("view") or super().__getattribute__("view"), name)

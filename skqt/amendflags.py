@@ -73,14 +73,6 @@ def line(f):
             f"<a href='amend:{f['pk']}|{f['key']}'>Open the change in What changed</a>")
 
 
-def from_link(href):
-    """The flag a link from line() names: {"pk", "key"} or None."""
-    if not href.startswith("amend:") or "|" not in href:
-        return None
-    pk, key = href[6:].split("|", 1)
-    return {"pk": pk, "key": key}
-
-
 def open_change(host, flag):
     """Compare, on the pair and the change this flag came from."""
     import changereview as CR

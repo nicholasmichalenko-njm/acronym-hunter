@@ -557,20 +557,6 @@ def otsu_inv(gray):
     return float(t), np.where(gray > t, 0, 255).astype(np.uint8)
 
 
-def _box_mean(gray, k):
-    """Mean over a k x k window, border replicated, rounded to uint8 (cv2.boxFilter on uint8)."""
-    r = k // 2
-    H, W = gray.shape
-    p = np.pad(gray, r, mode="edge")
-    c = np.zeros((p.shape[0], p.shape[1] + 1), np.int32)
-    np.cumsum(p, axis=1, dtype=np.int32, out=c[:, 1:])
-    rows = c[:, k:k + W] - c[:, 0:W]                      # k-wide sums along each row
-    c2 = np.zeros((rows.shape[0] + 1, W), np.int32)
-    np.cumsum(rows, axis=0, dtype=np.int32, out=c2[1:])
-    s = c2[k:k + H] - c2[0:H]
-    return np.rint(s * (1.0 / (k * k))).astype(np.int32)
-
-
 def adaptive_mean_inv(gray, block=15, c=10):
     """cv2.adaptiveThreshold(gray, 255, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY_INV, block, c).
     OpenCV marks a pixel when pixel - round(window sum / block^2) <= -c. With n = pixel + c that is

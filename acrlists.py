@@ -3,7 +3,7 @@ by side, each with its own files, results, choices and list, kept on this PC und
 
 The first list is the folder itself (what 3.50.0 kept); every other list is <config>\\acronym_tool\\lists\\<name>.
 names(root) / folder(root, name) / create(root, name) / rename(root, old, new) / last(root) / remember(root, name)
-add_files(paths, more) / joined(session, more) / gone_terms(session) / clear_gone(session). Nothing leaves the PC."""
+add_files(paths, more) / joined(session, more). Nothing leaves the PC."""
 import os
 import re
 
@@ -106,33 +106,3 @@ def remove(root, name):
     if last(root) == name:
         remember(root, FIRST)
     return True
-
-
-def gone_terms(session):
-    """Terms in the list that the last scan no longer found anywhere (Scan status 'No longer found in ...')."""
-    import effort as E
-    eff = getattr(session, "effort", None)
-    if eff is None:
-        return []
-    out = []
-    for t, row in eff.rows.items():
-        st = row.get("Scan status") or ""
-        d = session.results.get(t) or {}
-        if st.startswith(E.SCAN_GONE) and (not d or d.get("gone")) and not d.get("manual"):
-            out.append(t)
-    return out
-
-
-def clear_gone(session):
-    """Takes the terms no longer found off the list (the files are untouched). Returns the terms taken off."""
-    terms = gone_terms(session)
-    if not terms:
-        return []
-    for t in terms:
-        session.effort.remove(t)
-        d = session.results.get(t)
-        if d is not None and d.get("gone"):
-            del session.results[t]
-    session._save_effort_list(backup=True)
-    session.save()
-    return terms

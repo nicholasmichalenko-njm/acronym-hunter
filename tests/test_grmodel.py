@@ -53,10 +53,10 @@ class Marks(unittest.TestCase):
         v = g.version(st, pid, 1)
         self.assertEqual([m["no"] for m in v["marks"]], [1, 2])
         with self.assertRaises(g.NotYours):
-            g.move_mark(st, pid, 1, a, 5, 5, JO)
-        g.move_mark(st, pid, 1, a, 5, 5, AV)
+            g.set_geom(st, pid, 1, a, [15, 15, 50, 40], JO)
+        g.set_geom(st, pid, 1, a, [15, 15, 50, 40], AV)
         self.assertEqual(g.mark(st, pid, 1, a)["geom"], [15, 15, 50, 40])
-        g.move_mark(st, pid, 1, b, -10, 3, JO)
+        g.set_geom(st, pid, 1, b, [90, 103], JO)
         self.assertEqual(g.mark(st, pid, 1, b)["geom"], [90, 103])
 
     def test_all_kinds_known(self):
@@ -277,10 +277,10 @@ class Scribble(unittest.TestCase):
     def test_scribble_moves_every_point_and_only_by_its_drawer(self):
         st, pid = fresh()
         mid = g.add_mark(st, pid, 1, "scribble", [10, 10, 20, 15, 30, 12], AV)
-        g.move_mark(st, pid, 1, mid, 5, -2, AV)
+        g.set_geom(st, pid, 1, mid, [15, 8, 25, 13, 35, 10], AV)
         self.assertEqual(g.mark(st, pid, 1, mid)["geom"], [15, 8, 25, 13, 35, 10])
         with self.assertRaises(g.NotYours):
-            g.move_mark(st, pid, 1, mid, 1, 1, JO)
+            g.set_geom(st, pid, 1, mid, [16, 9, 26, 14, 36, 11], JO)
         with self.assertRaises(g.NotYours):
             g.delete_mark(st, pid, 1, mid, JO)
         g.delete_mark(st, pid, 1, mid, AV)

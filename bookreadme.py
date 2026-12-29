@@ -76,10 +76,6 @@ def kind_of(book):
     return _kind_word(_value(rows, KIND_LINE)), (_value(rows, OWNER_LINE) or "")
 
 
-def has_tab(book):
-    return bool(_lines(book))
-
-
 def refused(book, expect):
     """The plain-words reason a reading is not taken as expect (GLOBAL, or "effort" for an effort's or a program's),
     or None. Only a line that says the other kind refuses."""

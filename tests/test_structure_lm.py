@@ -57,7 +57,7 @@ def run():
     M.items = [a, b, c, s]
     M.outline = []
     assert SD.sync_docs(M, lib) == 2 and SD.initial_of(M, a) == "K" and SD.initial_of(M, c) == "S"
-    assert SD.lm_suggest(M, a) == "L" and SD.lm_suggest(M, b) == "M" and SD.lm_suggest(M, c) == ""
+    assert SD.lm_why(M, a)[0] == "L" and SD.lm_why(M, b)[0] == "M" and SD.lm_why(M, c)[0] == ""
     # no structure yet: requirements are kept with no section, and L or M is set on them
     C.assign_requirement(M.items, [a, b, c], "")
     assert all(it["decision"] == "Keep" and not it.get("map") for it in (a, b, c)), "assign before any structure"

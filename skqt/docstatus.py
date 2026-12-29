@@ -253,16 +253,6 @@ def row_menu(page, at=None, run=True):
     return m
 
 
-def prepare_redline(page, d):
-    """4.25.3 (answer 25): Prepare for Redline lists what is marked Redlined Deliverable. Asking for it here marks the
-    document (and makes its tile), then opens it there."""
-    from . import usedfor as UF
-    if "redline" not in page.lib.returns_of(d):
-        UF.toggle(page, "redline", ids=[d["id"]])
-    page.host.go("redline")
-    return page.host.redline_page.select(d["id"])
-
-
 def _edited(page, d):
     """4.17.0: the document's file was edited where it sits (its bytes are not the ones read)."""
     try:

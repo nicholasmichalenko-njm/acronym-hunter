@@ -74,7 +74,7 @@ check("a word found in other capitals is kept with where", findings["warning"]["
 acrdb.exclusion_add([("Herewith", "Acronym", "not a term")])
 check("Add to the Exclusion Lists goes on Terminology", acrdb.on_exclusion_list("HEREWITH")
       and not any(r[0] == "Herewith" for r in A.read_db_rows()))
-check("... and is taken off there", acrdb.exclusion_remove(["herewith"]) == 1 and not acrdb.on_exclusion_list("Herewith"))
+check("... and is taken off there", XL.remove(XL.TERMINOLOGY, ["herewith"]) == 1 and not acrdb.on_exclusion_list("Herewith"))
 SK.add("RE", "REVIEW")
 check("a Part of a word rule stays in this PC's file", json.load(open(SK.path(), encoding="utf-8"))["skips"][0]["word"] == "REVIEW"
       and not XL.on_tab(XL.ACRONYMS, "RE"))

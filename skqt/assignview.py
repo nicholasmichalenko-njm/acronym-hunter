@@ -210,18 +210,6 @@ class AssignView(Placing, QWidget):
             return True
         return False
 
-    def pick_piece(self, iid, all_rows=False):
-        """The piece picked in the list of Not assigned (or All), and its suggested section kept for Assign."""
-        self.find.setText(""); self.kind_box.setCurrentIndex(0); self.show_box.setCurrentIndex(1 if all_rows else 0)
-        self.fill()
-        for r, d in enumerate(self.data):
-            if d["id"] == iid:
-                self.table.selectRow(r); self.table.scrollToItem(self.table.item(r, 1))
-                if d["suggested"]:
-                    self.pick_section(d["suggested"])
-                return True
-        return False
-
     # ------------------------------------------------------------------ the four things
     def _step(self, label, fn):
         """4.187.5 (MX5): one Undo step for a change made here (none when nothing changed). Returns fn()."""

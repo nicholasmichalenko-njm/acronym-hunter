@@ -63,7 +63,7 @@ SD.place(M, M.items[0]["id"], "1.1 Technical Approach")
 SD.place(M, M.items[1]["id"], "2.1 Program Management")
 w.go("setup"); app.processEvents()
 sp = w.setup_page
-d = MakeDialog(sp, ST.ready(M, None))
+d = MakeDialog(w, ST.ready(M, None))
 check("the dialog lists Ready to make and one line for the reference text (4.55.0: set in Effort Formatting)", len(d.lines) == len(ST.ready(M, None))
       and d.ref_line.text().startswith("Reference text: 9 kinds in the file, 9 hidden."), d.ref_line.text())
 opts = ST.options(M); opts["pm"]["hidden"] = False

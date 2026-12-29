@@ -27,7 +27,6 @@ README = ("Stationkeeper Data\r\n==================\r\n\r\nThis PC's Stationkeep
           "config\\                Settings, the author list, OCR fixes and knowledge. Change them in the app, not here.\r\n"
           "feedback\\, training_data\\   What you send to improve the reader. Nothing leaves the PC by itself.\r\n\r\n"
           "Back up efforts with Settings > Backups.\r\n")
-README_V = 3
 
 
 def frozen():

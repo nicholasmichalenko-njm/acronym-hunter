@@ -75,7 +75,7 @@ check("Add to an effort lists the efforts on this PC", "Kestrel" in tag.fill())
 long = "Kestrel_" + "Very_Long_Name_" * 8 + "Volume.docx"
 check("a very long name is cut in the middle, with its ending kept", len(ET.short(long)) <= ET.MAX and ET.short(long).endswith(".docx")
       and "..." in ET.short(long) and ET.short("a.docx") == "a.docx", ET.short(long))
-tw.make_list("Second job"); wait(tw.page)
+tw.open_list(__import__("acrlists").create(tw.host.root, "Second job")); wait(tw.page)
 check("another job that read nothing names no document", ET.doc_line(tw) == "" and not tag.doc.isVisibleTo(tw) and seen(tag.add), tag.doc.text())
 tw.close()
 print(f"QT FINDER ROW 41691 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

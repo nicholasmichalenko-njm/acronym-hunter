@@ -108,15 +108,9 @@ mp.team_save()
 check("save as the team default", MD.load_team(cfg)["columns"][0]["heading"] == "Vol.")
 # response setup
 w.go("setup"); app.processEvents()
+check("the old Response Setup's name still opens Setups (4.372.0: its screen is gone)", w.stack.currentWidget() is w.setups_page)
 sp = w.setup_page
-sp.refresh()                                       # 3.30.0: Response Setup's tree is in the Structure Builder; the page still works
-check("Response Setup: each section with what is placed in it", sp.tree.topLevelItemCount() == len(M.outline)
-      and "blocks placed" in sp.p_blocks.text())
-sec = next(sp.tree.topLevelItem(i) for i in range(sp.tree.topLevelItemCount()) if sp.tree.topLevelItem(i).data(0, Qt.UserRole)[1] == "1.1 Technical Approach")
-check("the requirement and its context under 1.1", sec.childCount() >= 2, sec.childCount())
-first = sec.child(0).data(0, Qt.UserRole)
-sp.tree.setCurrentItem(sec.child(0)); sp.move(1)
-check("Down moves a block later in its section", SD.placed_in(M)["1.1 Technical Approach"][1] == first[2])
+check("the requirement and its context under 1.1", len(SD.placed_in(M)["1.1 Technical Approach"]) >= 2, SD.placed_in(M))
 paths = sp.export(os.path.join(tmp, "setup"))
 check("Export the setup: Word documents", paths and all(p.endswith(".docx") and os.path.isfile(p) for p in paths), paths)
 w.go("matrix")

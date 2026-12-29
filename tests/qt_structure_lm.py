@@ -86,7 +86,7 @@ def click(iid, ctrl=False):
 click(a["id"])
 QTest.keyClick(pg.view, Qt.Key_R); app.processEvents()
 check("R with no structure: a compliance requirement with no section yet", a["decision"] == "Keep" and not a.get("map"))
-check("2.96.0: R is SOW (Work); the section still suggests L (L.3.1)", a.get("lm") == "C" and SD.lm_suggest(M, a) == "L")
+check("2.96.0: R is SOW (Work); the section still suggests L (L.3.1)", a.get("lm") == "C" and SD.lm_why(M, a)[0] == "L")
 QTest.keyClick(pg.view, Qt.Key_L); app.processEvents()
 check("L sets it", a.get("lm") == "L")
 check("the card: the document, L, and the reference", "Document R (Section L)" in pg.ident_label.text()

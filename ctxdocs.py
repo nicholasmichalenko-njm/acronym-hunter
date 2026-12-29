@@ -169,16 +169,6 @@ class Store:
             self.save()
         return n
 
-    def old_version(self, lib):
-        """Attachments read from a version that is no longer the document's newest (to look at again)."""
-        out = []
-        for a in self.att:
-            d = lib.doc(a["doc"])
-            last = lib.latest(d) if d else None
-            if last is not None and last["id"] != a["ver"]:
-                out.append(a)
-        return out
-
     def rows(self, lib, kind="", doc="", target="", topic="", text=""):
         """Every attachment for the list and the export, filtered: [dict] with the document's name added."""
         out = []

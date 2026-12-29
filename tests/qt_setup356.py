@@ -54,7 +54,7 @@ SM.set_layer(M, "evaluation", True)
 lab = C.outline_label(M.outline[1])
 SM.set_people(M, lab, "Avery Pine", "Rowan Hale")
 SM.set_due(M, lab, "2026-12-01")
-SM.set_direction(M, lab, "Lead with the ground station handover.")
+SD.setup_of(M)["mgmt"][lab] = "Lead with the ground station handover."
 pv = dict(SM.preview(M, lab))
 check("a section's preview: author and due, PM direction", "Avery Pine" in pv["Author and due date"]
       and "2026-12-01" in pv["Author and due date"] and "handover" in pv["Management guidance"], pv)

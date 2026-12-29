@@ -3,7 +3,7 @@ check does not add it again, and copies added by 2.55.0 and 2.56.0 are taken out
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ["AH_TEST"] = "1"
-import app_gui as A, compliance as C, textcheck as T, setupdoc as SD, compliance_read as CR
+import app_gui as A, compliance as C, textcheck as T, setupdoc as SD
 
 PDF = os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", "Section_L_print.pdf")     # a header on each of its 3 pages
 items = C.extract([("Section_L_print.pdf", A.rfp_chunks(PDF))])
@@ -11,17 +11,4 @@ heads = [it for it in items if "FA8811-26-R-0099" in it["text"]]
 assert len(heads) == 1, "the reader keeps the repeated header once"
 r = T.check(PDF, items)
 assert not [l for l in r["lines"] if l[2] == "missing" and "FA8811" in l[1]], [l for l in r["lines"] if l[2] == "missing"]
-# copies added before 2.56.1 are taken out once (undecided ones only)
-M = C.Matrix(os.path.join(os.path.dirname(PDF), "_none.xlsx"), "K")
-M.items = [dict(x) for x in items]
-dup = dict(heads[0], id="X-01", new="Added by the text check", decision="")
-dup2 = dict(heads[0], id="X-02", new="Added by the text check", decision="Keep")
-M.items += [dup, dup2]
-n = CR.drop_repeats(M)
-assert n == 1 and dup not in M.items and dup2 in M.items, n
-assert CR.drop_repeats(M) == 0, "once"
-# a PDF's running header read on every page by an older version: the copies are taken out too
-M2 = C.Matrix(os.path.join(os.path.dirname(PDF), "_none2.xlsx"), "K")
-M2.items = [dict(x) for x in items] + [dict(heads[0], id="Y-01"), dict(heads[0], id="Y-02")]
-assert CR.drop_repeats(M2) == 2
 print("repeats ok")

@@ -11,7 +11,6 @@ one_customer(results, kind_of=None) -> [terms]: to decide, exactly one customer 
     one spelled out in the customer's documents with no customer list), nothing that disagrees; customer_meaning(d) is it
 meanings(d) -> [{"definition", "where"}] for a term the customer spells out more than one way
 not_a_term_hint(term) -> reason or "": "Looks like a table or figure number" (L-3, J-1, F-2.1)
-plural_base(term, results) -> the singular term this plural joins (FTEs -> FTE), or ""
 Rules only (No AI); nothing leaves the PC."""
 import re
 
@@ -103,16 +102,6 @@ def not_a_term_hint(term):
     t = (term or "").strip()
     if _NUMBERED.match(t):
         return "Looks like a table or figure number"
-    return ""
-
-
-def plural_base(term, results):
-    """FTEs joins FTE when FTE is a term too (the scan's own plural_of wins when it set one)."""
-    d = results.get(term) or {}
-    if d.get("plural_of"):
-        return d["plural_of"]
-    if len(term) > 2 and term.endswith("s") and term[:-1] in results and term[:-1].isupper():
-        return term[:-1]
     return ""
 
 

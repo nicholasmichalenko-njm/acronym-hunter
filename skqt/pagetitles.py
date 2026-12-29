@@ -1,6 +1,5 @@
 """Every page's title and one line on what it is for (3.53.0: kept apart from the main window so it stays small)."""
 ACR_TITLE = "Acronyms, Abbreviations, Measurements and Units"   # 4.212.0 (AM3; his comment C26, 2026-12-16)
-NO_SUB = frozenset({"acronyms", "acrlist", "draftacr"})   # C12: no line under the title on the Acronyms tabs
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
           "efforts": ("Efforts and Programs", "Every effort and every program on this PC, and a new one of either"),
           "audit": ("Check a Draft", "Check files against every standard that applies to them: read only, nothing changed"),

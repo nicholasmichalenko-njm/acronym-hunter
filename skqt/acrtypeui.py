@@ -30,15 +30,6 @@ def ask(page, run=True):
     return m
 
 
-def on_double(page, row, col, run=True):
-    """A double-click on a row's Type."""
-    if col != COL or not (0 <= row < len(page.terms)):
-        return None
-    if page.terms[row] not in page.selected():
-        page.select([page.terms[row]])
-    return ask(page, run)
-
-
 def change(page, name, terms=None):
     """The selected rows take the type. Returns how many rows changed."""
     global LAST

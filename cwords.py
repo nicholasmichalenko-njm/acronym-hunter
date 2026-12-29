@@ -21,8 +21,6 @@ DEFAULT_WORDS = ["shall not", "must not", "will not", "may not", "shall", "must"
 DEFAULT_STYLE = {"bold": True, "italic": False, "underline": False, "color": "", "highlight": ""}
 COLORS = {"None": "", "Red": "C00000", "Dark red": "8B0000", "Blue": "0070C0", "Dark blue": "1F3864",
           "Green": "00803C", "Purple": "7030A0", "Orange": "C55A11"}
-HIGHLIGHTS = {"None": "", "Yellow": "FFFF00", "Light green": "C6EFCE", "Light blue": "DDEBF7", "Pink": "FFC7CE",
-              "Gray": "D9D9D9"}
 _HEX = re.compile(r"^[0-9A-Fa-f]{6}$")
 _cache = {}
 
@@ -249,14 +247,6 @@ def mark(it, words, on=True):
 
 def clear(it):
     return bool(it.pop("cl", None))
-
-
-def tk_font_options(cfg, family, size):
-    """(font tuple, foreground, background) for a tk.Text tag."""
-    st = cfg["style"]
-    mods = (["bold"] if st["bold"] else []) + (["italic"] if st["italic"] else []) + (["underline"] if st["underline"] else [])
-    return (family, size, " ".join(mods) or "normal"), ("#" + st["color"]) if st["color"] else None, \
-        ("#" + st["highlight"]) if st["highlight"] else None
 
 
 def _team_dirty(path):

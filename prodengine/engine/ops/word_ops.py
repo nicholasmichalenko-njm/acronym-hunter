@@ -1125,35 +1125,7 @@ def op_fix_tables(pkg, grid_color="808080", grid_sz=4):
     return report
 
 
-def para_texts(root):
-    return [(p, visible_text(p)) for p in root.iter(WP)]
-
-
-def op_remove_empty_notes(pkg):
-    pkg.touch(pkg.main)
-    root = pkg.tree(pkg.main)
-    before = para_texts(root)
-    removed_paras, rows = set(), []
-    for tbl in root.iter(q("tbl")):
-        for tr in tbl.findall("w:tr", NS):
-            tcs = tr.findall("w:tc", NS)
-            if len(tcs) == 1 and re.fullmatch(r"\s*(Note|Notes|Source)\s*:?\s*", cell_text(tcs[0]) or ""):
-                if tr.find(".//w:ins", NS) is not None or tr.find(".//w:del", NS) is not None:
-                    continue
-                rows.append(tr)
-    for tr in rows:
-        removed_paras.update(id(p) for p in tr.iter(WP))
-        pkg.mark(tr)
-        tr.getparent().remove(tr)
-    expected = [t for (p, t) in before if id(p) not in removed_paras]
-    after = [t for (p, t) in para_texts(root)]
-    if after != expected:
-        raise RuntimeError("remove_empty_notes: paragraph sequence check failed")
-    return {"rows_removed": len(rows), "checks": [{"expr": "empty_note_rows(doc)", "expect": 0}]}
-
-
 OP_TABLES_ALLOWED = ("pstyles", "para_format", "table_format", "direct_run_format")
-OP_NOTES_ALLOWED = ("text", "text_len", "paragraphs", "tables", "pstyles", "para_format", "table_format", "direct_run_format")
 
 
 # ------------------------------------------------------------------ captions
@@ -1297,28 +1269,3 @@ OP_CAPTIONS_ALLOWED = ("fields", "direct_run_format")
 
 
 # ------------------------------------------------------------------ cross-reference audit (read-only)
-def op_xref_audit(pkg):
-    marks = set()
-    for story in pkg.stories():
-        for b in pkg.tree(story).iter(q("bookmarkStart")):
-            marks.add(b.get(q("name")))
-    rows = []
-    for story in pkg.stories():
-        root = pkg.tree(story)
-        for g in field_groups(root):
-            ins = instr_of(g)
-            parts = ins.split()
-            if not parts:
-                continue
-            kind = parts[0].upper()
-            tgt = None
-            if kind in ("REF", "PAGEREF", "NOTEREF") and len(parts) > 1:
-                tgt = parts[1]
-            elif kind == "HYPERLINK" and "\\l" in parts:
-                tgt = parts[parts.index("\\l") + 1].strip('"')
-            elif kind not in ("SEQ", "STYLEREF", "PAGE", "TOC", "NUMPAGES", "SECTIONPAGES") and len(parts) == 1 and parts[0] in marks:
-                kind, tgt = "REF(short)", parts[0]
-            if tgt:
-                rows.append({"story": story, "kind": kind, "target": tgt, "status": "OK" if tgt in marks else "No target"})
-    missing = sorted({r["target"] for r in rows if r["status"] != "OK"})
-    return {"refs": len(rows), "missing": missing, "checks": [{"expr": "error_ref_targets(doc)", "expect": missing}]}

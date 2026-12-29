@@ -161,11 +161,6 @@ def folder_of(page, d):
     return "/".join(x for x in (lib.category_name(d.get("category", "customer")), d.get("folder", "")) if x)
 
 
-def top_folder(page, d):
-    f = folder_of(page, d)
-    return f.split("/")[0] if f else "(the top folder)"
-
-
 def fill_types(page):
     """Show (4.172.0, DH3): Every Type, the types here, then From the Customer and Internal."""
     if not page.focus or page.lib is None:

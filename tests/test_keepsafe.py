@@ -1,10 +1,7 @@
-"""2.46.0 exports kept and backups (keepsafe.py). Exports: a file seen at a save window is copied, dated, into the
-effort's exports folder once it is written and has stopped changing; nothing there is overwritten; the windows that
-create the effort's own files, the effort's working files and the exports folder itself are left out; a folder export
-keeps what the export wrote (not the app's own folders). Backups: the latest effort package, a dated one per day (old
-ones pruned after 30 days), mirrors of the readable copy and the exports, the settings and team lists zip; the latest
-package restores the effort."""
-import datetime, os, sys, tempfile, time, zipfile
+"""2.46.0 backups (keepsafe.py): the latest effort package, a dated one per day (old ones pruned after 30 days),
+mirrors of the readable copy and the exports, the settings and Global lists zip; the latest package restores the
+effort; the settings zip is put back only inside the config folder."""
+import datetime, os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import keepsafe as K, effort as E, effortrec as ER, effortpkg as P
@@ -20,43 +17,9 @@ def run():
     when = datetime.datetime(2026, 10, 27, 8, 40)
     assert K.dated_name(os.path.join(d, "Kestrel_Response_Setup.docx"), when) == "Kestrel_Response_Setup 2026-10-27 0840.docx"
 
-    # a file export: kept once written and quiet; a second export of the same name never overwrites the first
-    W = K.Watch()
-    out = os.path.join(d, "out", "Kestrel_Status.docx")
-    os.makedirs(os.path.dirname(out))
-    assert W.saw_file(out, "Save the effort status", ex)
-    assert not W.saw_file(lst, "Where should the effort list live?", ex), "the effort's own files are not exports"
-    assert not W.saw_file(os.path.join(eff, "M.xlsx"), "Save the list", ex, skip=[os.path.join(eff, "M.xlsx")])
-    assert not W.saw_file(os.path.join(ex, "x.docx"), "Save the list", ex), "not the exports folder itself"
-    assert not W.saw_file(out, "Save the list", ""), "no effort open: not kept"
-    t0 = time.time()
-    assert W.process(now=t0) == [] and len(W.pending) == 1, "not written yet"
-    open(out, "w").write("v1")
-    assert W.process(now=time.time()) == [], "just written: wait until it stops changing"
-    made = W.process(now=time.time() + 10)
-    assert len(made) == 1 and os.path.dirname(made[0]) == ex and open(made[0]).read() == "v1" and not W.pending
-    assert os.path.basename(made[0]).startswith("Kestrel_Status ") and made[0].endswith(".docx")
-    W.saw_file(out, "Save the effort status", ex)
-    time.sleep(0.01); open(out, "w").write("v2")
-    W.process(now=time.time() + 10); m2 = W.process(now=time.time() + 20)
-    kept = sorted(os.listdir(ex))
-    assert len(kept) == 2 and {open(os.path.join(ex, k)).read() for k in kept} == {"v1", "v2"}, kept
-    # a folder export: what the export wrote, not the app's own folders or the effort's working files
-    fold = os.path.join(d, "share")
-    os.makedirs(os.path.join(fold, "old")); open(os.path.join(fold, "old", "before.txt"), "w").write("x")
-    old = time.time() - 600
-    os.utime(os.path.join(fold, "old", "before.txt"), (old, old))
-    assert not W.saw_dir(fold, "Choose a folder", ex), "a folder window that is not an export"
-    assert W.saw_dir(fold, "Folder for the export", ex, skip=[os.path.join(fold, "list.xlsx")])
-    sub = os.path.join(fold, "Kestrel export 2026-10-27")
-    os.makedirs(sub); open(os.path.join(sub, "Matrix.xlsx"), "w").write("m"); open(os.path.join(sub, "Setup.docx"), "w").write("s")
-    open(os.path.join(fold, "list.xlsx"), "w").write("working file")
-    os.makedirs(os.path.join(fold, "Kestrel - readable copy (Stationkeeper)")); open(os.path.join(fold, "Kestrel - readable copy (Stationkeeper)", "Tasks.csv"), "w").write("t")
-    W.process(now=time.time() + 10)
-    made = W.process(now=time.time() + 20)
-    rel = sorted(os.path.relpath(m, ex) for m in made)
-    assert len(rel) == 2 and all(r.startswith("share export ") for r in rel) and \
-        sorted(os.path.basename(r) for r in rel) == ["Matrix.xlsx", "Setup.docx"], rel
+    os.makedirs(ex)
+    for n in ("Kestrel_Status 2026-10-26 0900.docx", "Kestrel_Status 2026-10-27 0800.docx", "Matrix 2026-10-27 0810.xlsx"):
+        open(os.path.join(ex, n), "w").write("x")
 
     # backups
     L = E.EffortList(lst, "Kestrel", client="USSF SSC")
@@ -97,7 +60,6 @@ def run():
     # a second backup the same day replaces today's copy and adds nothing old
     K.backup_effort(bdir, "Kestrel", lst, data, readable_dir=rd, exports_dir=ex, when=when + datetime.timedelta(hours=2))
     assert sorted(f for f in os.listdir(root) if f.endswith(".skpkg")) == ["Kestrel - latest.skpkg", "Kestrel 2026-10-01.skpkg", "Kestrel 2026-10-27.skpkg"]
-    assert K.synced(r"C:\Users\jsmith\OneDrive - Kestrel Aerospace\Documents\Stationkeeper backups") and not K.synced(r"C:\Users\jsmith\Documents\x")
     assert K.default_backup_dir().endswith("Stationkeeper backups")
     # restoring: what the backup folder holds, and the settings put back only inside the config folder
     found = K.find_backups(bdir)

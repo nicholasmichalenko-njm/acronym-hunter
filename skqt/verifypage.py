@@ -15,7 +15,7 @@ when a person decided it and a mark when there is something to look at.
 Rules: verifyblocks, verifystate, verifyroles. Nothing leaves the PC."""
 import os
 
-from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QThread, Signal
+from PySide6.QtCore import QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QBrush, QColor, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PySide6.QtWidgets import (QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QHBoxLayout, QLineEdit,
                                QListWidget, QListWidgetItem, QMenu, QSpinBox, QSplitter, QVBoxLayout, QWidget)
@@ -687,6 +687,3 @@ class VerifyPage(QWidget):
 
     def sel_text(self):
         return [b["text"] for b in self.v if b["key"] in self.sel]
-
-    def bar_rect(self):
-        return self.rolebar.geometry() if self.rolebar.isVisible() else QRect()

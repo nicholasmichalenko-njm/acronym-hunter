@@ -361,7 +361,7 @@ def apply(tbl, decisions, std, table_type, style_ids, skip_asked=True, mark=lamb
             if merge and _merge_if_empty(tr, ncols, mark):
                 rep["merged"] += 1
             else:
-                rep["should_merge"].append(d.index)   # its own step (op_merge_rows): it removes empty cells
+                rep["should_merge"].append(d.index)   # reported, not merged: merging removes empty cells
         trpr = tr.find("w:trPr", NS)
         want_repeat = bool(look.get("repeat")) and lead
         if want_repeat:
@@ -527,33 +527,3 @@ def op_fix_tables(pkg, std, table_types=None, answers=None, skip_asked=True, onl
         pkg.mark(s)
     out["checks"] = []
     return out
-
-
-def op_merge_rows(pkg, targets):
-    """Merge rows into one cell where every cell but the first is empty. targets: {table index (1-based): [row
-    indexes]}. Its own step because it removes (empty) cells and their empty paragraphs; the words of the document
-    are proven identical before and after."""
-    pkg.touch(pkg.main)
-    root = pkg.tree(pkg.main)
-    words_before = " ".join(visible_text(root).replace("\u00b6", " ").split())
-    idx, merged = 0, 0
-    for tbl in list(root.iter(q("tbl"))):
-        if any(True for _ in tbl.iterancestors(q("tbl"))):
-            continue
-        idx += 1
-        if idx not in targets or is_layout_table(tbl):
-            continue
-        trs = rows(tbl)
-        for r in targets[idx]:
-            tr = trs[r]
-            for el in tr.iter():
-                pkg.mark(el)
-            if _merge_if_empty(tr, grid_cols(tbl), pkg.mark):
-                merged += 1
-    words_after = " ".join(visible_text(root).replace("\u00b6", " ").split())
-    if words_before != words_after:
-        raise ValueError("merging would change the words of the document")
-    return {"merged": merged, "checks": []}
-
-
-MERGE_ALLOWED = ("paragraphs", "text", "text_len", "tables", "para_format", "table_format")

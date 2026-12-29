@@ -355,17 +355,6 @@ class Record:
         k = self.data.get("zone_key")
         return k if k and TZ.valid(k) else TZ.guess(self.data.get("zone", ""))
 
-    def due_utc(self):
-        """The due time in UTC (naive), or None without a due time or a known zone."""
-        import tzones as TZ
-        due, k = self.data.get("due", ""), self.zone_key()
-        if not due or not k or len(due) <= 10:
-            return None
-        try:
-            return TZ.to_utc(datetime.datetime.fromisoformat(due), k)
-        except ValueError:
-            return None
-
     # ------------------------------------------------------------ stages
     @staticmethod
     def _new_stage(name, planned=""):

@@ -35,7 +35,6 @@ CHANGE = "Change the term"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
 NEW = "Type a new meaning"
-CARD_ROW = ("later",)           # his card (2026-12-15): Remove Skip. 4.233.0 (NC1): Not a term... is two rows of choices
 INLINE = 3                      # meanings shown on the card itself; the rest are one press away (M)
 
 

@@ -137,13 +137,6 @@ def running(doc):
     return out
 
 
-def view_lines(doc, skip=None):
-    """The document's text for the text view: [("p.N", line)] without headers and footers."""
-    skip = skip if skip is not None else running(doc)
-    return [(f"p.{pi + 1}", ln["text"]) for pi, p in enumerate(doc["pages"]) for li, ln in enumerate(p["lines"])
-            if (pi, li) not in skip]
-
-
 def furniture(doc, page_no, skip=None):
     """Boxes (PDF points from the top) of the headers and footers on one page, drawn grey in Page view."""
     skip = skip if skip is not None else running(doc)

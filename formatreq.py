@@ -71,13 +71,6 @@ def limits_text(c, most=4):
     return out + ("..." if len(lim) > most else "")
 
 
-def spot_text(c):
-    """The banner spot: 'Yes: 50 pages', 'No', or 'Not found yet'."""
-    if c["page_limited"] is True:
-        return "Yes" + (f": {limits_text(c)}" if c["limits"] else "")
-    return "No" if c["page_limited"] is False else f"Read, not confirmed: {limits_text(c)}" if c["limits"] else "Not found yet"
-
-
 SUBMIT_KINDS = ("Due", "Questions due", "Delivery", "Copies", "Contact")
 
 

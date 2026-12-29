@@ -45,11 +45,9 @@ got = GX.install(B, f1)
 check("Install a file puts the version on a PC with no link", got["version"] == 1 and json.loads(get(B, "rules.json"))["rules"]["RU1"]["on"] is True
       and GS.state(B)["version"] == 1 and GS.state(B)["source"] == GS.INSTALLED, GS.state(B))
 nt = GX.notice(B)
-check("the first version taken says so, with who and when, and lists no change", nt and nt["version"] == 1 and nt["by"] == "Ada" and nt["rows"] == []
-      and "took version 1, updated by Ada" in GX.notice_words(nt), nt)
+check("the first version taken says so, with who and when, and lists no change", nt and nt["version"] == 1 and nt["by"] == "Ada" and nt["rows"] == [], nt)
 check("the notice is in its saved format", nt["format"] == F.number("global standards notice") == GX.FORMAT)
-GX.mark_seen(B)
-check("Mark as seen: the notice is gone", GX.notice(B) is None)
+os.remove(os.path.join(B, GX.NOTICE))
 
 put(A, "rules.json", json.dumps({"rules": {"RU1": {"on": False}}}))
 GF.update(A, FOLDER, by="Ada", note="Rule 1 off")
@@ -63,7 +61,6 @@ got = GX.install(B, f2)
 nt = GX.notice(B)
 check("a later version: the notice lists each change, what it was and what it is now",
       [(r["what"], r["was"], r["now"]) for r in nt["rows"]] == [("rules.RU1.on", "True", "False")] and nt["note"] == "Rule 1 off", nt)
-check("... in words", "Version 2, updated by Ada" in GX.notice_words(nt) and "changed 1 thing on this PC" in GX.notice_words(nt), GX.notice_words(nt))
 
 got = GX.take(C, FOLDER)
 check("a linked PC taking from the folder keeps a notice too", got["version"] == 2 and GX.notice(C)["version"] == 2 and GS.state(C)["source"] == GS.LINKED)

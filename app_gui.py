@@ -84,9 +84,6 @@ def log_error(context, with_traceback=True, area=None, **counts):
             area = "app"
     diag.error(area, context, exc=exc, **counts)
 
-def _excepthook(exc_type, exc, tb):
-    diag.error("app", "Uncaught error", exc=(exc_type, exc, tb))
-
 import secure                       # 2.97.0: SCIF-ready writes no logs at all, decided before anything is written
 if secure.start(BASE_DIR, DATA_DIR):
     diag.off()
@@ -98,8 +95,6 @@ import netguard                     # GR1: the network guard, shared with Statio
 import socket
 _LOOPBACK = netguard.LOOPBACK
 _guarded_connect = netguard.guarded_connect
-_guarded_getaddrinfo = netguard.guarded_getaddrinfo
-_blocked_network = netguard.blocked_network
 netguard.install()
 
 # ==============================================================================
@@ -282,7 +277,6 @@ def _find_doctr():
     return None
 
 DOCTR_DIR = _find_doctr()
-EDITION_NAME = "US Classic (Tesseract only)" if not DOCTR_DIR else "US (Tesseract + docTR second reader)"
 
 OCR_BACKEND = os.environ.get("AH_OCR_ENGINE") or ("tesseract" if TESS_DIR else "rapidocr")
 
@@ -559,10 +553,6 @@ def _build_ocr_configured():
         OCR_MODEL_INFO = "bundled PP-OCRv4 (custom model failed to load; see the logs folder)"
     return engine
 
-# 2.55.0: no AI and ML switch. Picture reading (ML) always runs; there is no generative AI in the app.
-def ai_ml_on():
-    return True
-
 def get_ocr():
     global _ocr_engine
     with _ocr_lock:
@@ -585,11 +575,9 @@ def db_layout():
     layout += [(f, f) for f in DB_FIELDS if f not in have]   # add any missing core column at the end
     return layout
 
-KNOWN_ACTION = "Omit"                 # database Action: the omit list (company names, locations...) (2.13.0)
 KNOWN_BLANK = "(on the omit list)"
 KNOWN_STATUS = "Found in omit list"
 OMIT_REASON_COL = "Omit reason"
-OMIT_REASONS = ["Company or organization", "Location", "Program or product", "Person or role", "Other"]
 
 def load_database():
     include_db = {}
@@ -1625,7 +1613,6 @@ def record_skip(findings, label, reason):
 # 5c. CLIENT ACRONYM LISTS (from RFPs): optional; when loaded, their definitions take precedence
 # ==============================================================================
 CLIENT_DB = {}   # fold(term) -> {"term": as written, "definitions": [...], "sources": [list names]}
-CLIENT_LIST_EXTS = {".csv", ".tsv", ".txt", ".xlsx", ".docx", ".pdf"}
 CLIENT_TAG, DB_TAG = "[Client] ", "[Database] "
 _TERM_HDR = re.compile(r"^(acronyms?|abbreviations?|abbrev\.?|terms?|items?|symbols?|acronym\s*/\s*abbreviation)$", re.I)
 _DEF_HDR = re.compile(r"^(definitions?|meanings?|descriptions?|expansions?|full\s+(form|name|term)|spelled\s+out|stands\s+for)$", re.I)
@@ -2084,32 +2071,6 @@ def _long_form_before(term, text, paren_at):
         diag.swallowed()
         return ""
 
-def first_use_lines(d, with_file=True):
-    """Readable first-use lines for acronyms only (units and abbreviations are never defined this way)."""
-    if not d.get("category", "").startswith("Acronym") or d.get("excluded") or d.get("known"):
-        return []
-    out = []
-    for f, u in d.get("first_use", {}).items():
-        loc = u["loc"] if with_file else (u["loc"][len(f):].strip() or u["loc"])
-        if u["defined"] is True:
-            state = "defined here"
-        elif u["defined"] is None:
-            state = "check (OCR-corrected)"
-        elif u.get("later") == u["loc"]:
-            state = "NOT defined at first use; spelled out later in the same passage"
-        elif u.get("later"):
-            state = f"NOT defined at first use; spelled out later at {u['later']}"
-        else:
-            state = "NOT defined in this file"
-        out.append(f"{loc}: {state}")
-    names = {"table": "a table", "figure": "a figure", "caption": "a caption", "header": "a header or footer",
-             "notes": "a comment or notes"}
-    for f, g in d.get("first_fig", {}).items():           # figures and tables are not first uses (2.23.0)
-        loc = g["loc"] if with_file else (g["loc"][len(f):].strip() or g["loc"])
-        where = names.get(g["kind"], g["kind"])
-        out.append(f"{loc}: in {where}" + ("" if f in d.get("first_use", {}) else " only (no first use in text)"))
-    return out
-
 def ctx_text(d):
     """'Statement of Work (spelled out in the document; nearby: tasks)', 'differs by place: ...' or ''."""
     c = d.get("context") or {}
@@ -2119,10 +2080,6 @@ def ctx_text(d):
     if not c.get("definition"):
         return ""
     return c["definition"] + (f" ({'; '.join(c.get('cues', [])[:2])})" if c.get("cues") else "")
-
-def first_use_flag(d):
-    """True if any file's first use of an acronym is not written as "Words (ACR)"."""
-    return any(u["defined"] is False for u in d.get("first_use", {}).values()) and bool(first_use_lines(d))
 
 def record_symbol(findings, sym, loc, m):
     if sym in m['include_db']:
@@ -2507,56 +2464,14 @@ def mark_alt_forms(findings, m):
             if len(defs) == 1:
                 d["selected_definition"] = defs[0]
 
-def refresh_batch(filepaths, status_callback, cache):
-    """Match files again against the current database (2.14.0), reusing the text already read in this session when the
-    file and everything its saved text depends on are unchanged; other files are read again. Updates cache."""
-    m = build_matcher()
-    findings = {}
-    _OCR_CACHE.clear(); __import__("picpool").reset()
-    weak = weak_terms(m); sigs = (engine_signature(weak), text_signature(weak), ocr_signature())
-    total = len(filepaths)
-    for idx, filepath in enumerate(filepaths, start=1):
-        check_cancel()
-        key = os.path.abspath(filepath)
-        entry = cache.get(key)
-        try:
-            st = os.stat(filepath)
-        except OSError:
-            st = None
-        fresh = entry and st and entry_current(entry, sigs) and entry["size"] == st.st_size and abs(entry["mtime"] - st.st_mtime) < 1.0
-        if fresh:
-            status_callback(f"[{idx}/{total}] {os.path.basename(filepath)} - unchanged, matching again")
-        else:
-            _OCR_CALLS[0] = 0
-            chunks, skips, err = scan_file(filepath, status_callback, idx, total)
-            if st is None:
-                record_file_error(findings, filepath, err or "File not found")
-                continue
-            entry = cache_entry(st, weak, chunks, skips, err, _OCR_CALLS[0], sigs)
-            cache[key] = entry
-        if entry.get("error"):
-            record_file_error(findings, filepath, entry["error"])
-        for label, reason in entry.get("skips", []):
-            record_skip(findings, label, reason)
-        match_chunks(findings, entry["chunks"], m)
-    finalize_symbols(findings, m)
-    apply_client_overlay(findings, m)
-    summarize_equations(findings)
-    mark_alt_forms(findings, m)
-    return dict(sorted(findings.items(), key=lambda x: x[1]["count"], reverse=True))
-
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
 APP_VERSION = "4.371.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
-PROJECT_EXT = ".ahproj"
-PROJECT_FORMAT = "AcronymHunterProject"
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}
-CHANGE_LABELS = {"new": "New", "changed": "Changed", "unchanged": "Unchanged", "gone": "No longer found"}
 
-_NUM_TOKEN = re.compile(r"[\d.,]+")
 _EDGE_PUNCT = "()[]{}\"'\u201c\u201d\u2018\u2019,;:!?"
 
 def _termlike(token):
@@ -2613,14 +2528,6 @@ def cache_entry(st, weak, chunks, skips, err, ocr_used, sigs):
                        for label, text in chunks if text.strip()],
             "skips": skips, "error": err}
 
-def entry_current(entry, sigs):
-    """Saved results for a file stay valid when nothing they depend on changed. A file with no pictures is not
-    re-read after Improve Reading, a new Knowledge Pack reader, or an OCR setting change."""
-    sig, tsig, osig = sigs
-    if "text_sig" in entry:
-        return entry["text_sig"] == tsig and (not entry.get("ocr_used", True) or entry.get("ocr_sig") == osig)
-    return entry.get("engine") == sig
-
 def _numberish(token):
     t = token.strip(_EDGE_PUNCT)
     return bool(t) and t[-1].isdigit() and any(c.isdigit() for c in t)
@@ -2644,190 +2551,6 @@ def reduce_text(text, weak=()):
             kept.append("~")
         out.append(" ".join(kept) if kept else "~")
     return "\n".join(out)
-
-class Project:
-    def __init__(self, path):
-        self.path = os.path.abspath(path)
-        self.root = os.path.dirname(self.path)
-        self.name = os.path.splitext(os.path.basename(self.path))[0]
-        self.lock_path = self.path + ".lock"
-        self.read_only = False
-        self.locked_by = None
-        self.data = None
-
-    @staticmethod
-    def new_data():
-        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-        return {"format": PROJECT_FORMAT, "version": 1, "app_version": APP_VERSION, "created": now,
-                "last_scan": None, "last_stats": {}, "files": {}, "history": {}, "decisions": {}, "manual": {},
-                "client_lists": [], "mode": "folder", "members": []}
-
-    def load(self):
-        with open(self.path, "r", encoding="utf-8-sig") as f:
-            data = json.load(f)
-        if data.get("format") != PROJECT_FORMAT:
-            raise ValueError("This is not a Stationkeeper project file.")
-        base = self.new_data(); base.update(data); self.data = base
-
-    def save(self):
-        if self.read_only or self.data is None:
-            return
-        self.data["app_version"] = APP_VERSION
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, ensure_ascii=False, indent=1)
-        for attempt in range(6):   # OneDrive/SharePoint sync can hold the file for a moment while uploading
-            try:
-                os.replace(tmp, self.path); return
-            except PermissionError:
-                if attempt == 5:
-                    raise
-                time.sleep(0.5)
-
-    # ---- single-editor lock ----
-    @staticmethod
-    def _me():
-        return {"user": getpass.getuser(), "computer": platform.node()}
-
-    def acquire_lock(self, force=False):
-        """True if we hold the lock; False if someone else holds a fresh lock (self.locked_by says who)."""
-        if os.path.exists(self.lock_path) and not force:
-            try:
-                info = json.load(open(self.lock_path, encoding="utf-8"))
-                age_h = (datetime.datetime.now() - datetime.datetime.fromisoformat(info["time"])).total_seconds() / 3600
-                me = self._me()
-                if (info.get("user"), info.get("computer")) != (me["user"], me["computer"]) and age_h < LOCK_STALE_HOURS:
-                    self.locked_by = info
-                    return False
-            except Exception:
-                diag.swallowed()
-                pass
-        with open(self.lock_path, "w", encoding="utf-8") as f:
-            json.dump(dict(self._me(), time=datetime.datetime.now().isoformat(timespec="seconds")), f)
-        return True
-
-    def release_lock(self):
-        try:
-            if not self.read_only and os.path.exists(self.lock_path):
-                info = json.load(open(self.lock_path, encoding="utf-8"))
-                if (info.get("user"), info.get("computer")) == (self._me()["user"], self._me()["computer"]):
-                    os.remove(self.lock_path)
-        except Exception:
-            diag.swallowed()
-            pass
-
-    # ---- files ----
-    def member_path(self, rel):
-        """Absolute path of a project file entry (relative to the project folder, or absolute)."""
-        return rel if os.path.isabs(rel) else os.path.join(self.root, rel.replace("/", os.sep))
-
-    def to_member(self, path):
-        path = os.path.abspath(path)
-        try:
-            rel = os.path.relpath(path, self.root)
-        except ValueError:          # another drive
-            return path
-        return path if rel.startswith("..") else rel.replace(os.sep, "/")
-
-    def list_files(self):
-        if self.data.get("mode") == "files":   # a saved set of files, not a whole folder
-            return sorted(m for m in self.data.get("members", []) if os.path.isfile(self.member_path(m)))
-        out = []
-        for dirpath, dirnames, files in os.walk(self.root):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-            for f in files:
-                if f.startswith("~$") or os.path.splitext(f)[1].lower() not in SUPPORTED_EXTS:
-                    continue
-                out.append(os.path.relpath(os.path.join(dirpath, f), self.root).replace(os.sep, "/"))
-        return sorted(out)
-
-def project_findings(project, status_callback, full=False, rescan=True):
-    """Scan the project folder, reusing saved results for unchanged files. rescan=False rebuilds from saved results only."""
-    m = build_matcher()
-    findings, stats = {}, {"files": 0, "scanned": 0, "reused": 0, "removed": 0}
-    _OCR_CACHE.clear(); __import__("picpool").reset()
-    weak = weak_terms(m)
-    cache, sig = project.data["files"], (engine_signature(weak), text_signature(weak), ocr_signature())
-    files = project.list_files() if rescan else sorted(cache)
-    stats["files"] = len(files)
-    stats["removed"] = len(set(cache) - set(files)) if rescan else 0
-    new_cache = {}
-    try:
-        _project_loop(project, files, cache, sig, weak, m, findings, stats, new_cache, status_callback, full, rescan)
-    except ScanCancelled:
-        if rescan:   # keep what was read so far; the next rescan continues from there
-            project.data["files"].update(new_cache)
-        raise
-    if rescan:
-        project.data["files"] = new_cache
-    finalize_symbols(findings, m)
-    apply_client_overlay(findings, m)
-    summarize_equations(findings)
-    mark_alt_forms(findings, m)
-    return dict(sorted(findings.items(), key=lambda x: x[1]["count"], reverse=True)), stats
-
-def _project_loop(project, files, cache, sig, weak, m, findings, stats, new_cache, status_callback, full, rescan):
-    for idx, rel in enumerate(files, start=1):
-        check_cancel()
-        absf = project.member_path(rel)
-        entry = cache.get(rel)
-        st = os.stat(absf) if rescan and os.path.exists(absf) else None
-        fresh = (entry and entry_current(entry, sig) and
-                 (not rescan or (st and entry["size"] == st.st_size and abs(entry["mtime"] - st.st_mtime) < 1.0)))
-        if (not full and fresh) or not rescan:
-            if entry is None:
-                continue
-            stats["reused"] += 1
-            if rescan:
-                status_callback(f"[{idx}/{len(files)}] {rel} - unchanged, using saved results")
-        else:
-            _OCR_CALLS[0] = 0
-            chunks, skips, err = scan_file(absf, status_callback, idx, len(files))
-            entry = cache_entry(st, weak, chunks, skips, err, _OCR_CALLS[0], sig)
-            stats["scanned"] += 1
-        new_cache[rel] = entry
-        if entry.get("error"):
-            record_file_error(findings, rel, entry["error"])
-        for label, reason in entry.get("skips", []):
-            record_skip(findings, label, reason)
-        match_chunks(findings, entry["chunks"], m)
-
-def apply_project_history(project, findings, update=True):
-    """Mark each finding New / Changed / Unchanged against the last scan; add 'No longer found' rows."""
-    hist = project.data["history"]
-    today = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    for term, d in findings.items():
-        if d.get("file_error"):
-            continue
-        locs = sorted(d["locations"])[:200]
-        h = hist.get(term)
-        if update:
-            if h is None or h.get("state") == "gone":
-                state = "new"
-            elif h.get("count") != d["count"] or h.get("locations") != locs:
-                state = "changed"
-            else:
-                state = "unchanged"
-            first = h["first_seen"] if h else today
-            hist[term] = {"first_seen": first, "last_seen": today, "count": d["count"], "locations": locs,
-                          "category": d["category"], "definition": d["selected_definition"], "state": state}
-            h = hist[term]
-        if h:
-            d["change"] = CHANGE_LABELS.get(h.get("state"), "")
-            d["first_seen"], d["last_seen"] = h.get("first_seen", ""), h.get("last_seen", "")
-    for term, h in hist.items():
-        if term in findings:
-            continue
-        if update:
-            h["state"] = "gone"
-        if h.get("state") == "gone":
-            findings[term] = {"category": h.get("category", ""), "count": 0, "locations": h.get("locations", []),
-                              "definitions": [], "in_db": True, "excluded": False, "gone": True,
-                              "selected_definition": h.get("definition", ""), "status": "No longer found",
-                              "change": CHANGE_LABELS["gone"], "first_seen": h.get("first_seen", ""),
-                              "last_seen": h.get("last_seen", "")}
-    if update:
-        project.data["last_scan"] = today
 
 def apply_ocr_fix(findings, wrong, right, cat, loc, include_db, exclude_db):
     tagged = f"{loc} [OCR fix: {wrong}]"
@@ -2979,9 +2702,6 @@ def write_ocr_fix_rows(rows):
         w.writerows(rows)
     os.replace(tmp, OCR_FIXES_FILE)
 
-def update_csv_exclusion(term, cat, reason):
-    update_csv_exclusions([(term, cat, reason)])
-
 def norm_def(s):
     """Definitions compare without case, spacing or punctuation: 'Statement of Work' = 'statement-of-work'."""
     return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
@@ -3009,17 +2729,6 @@ def db_add(term, cat, defn, action="Include", extra=None):
     rows.append([term, cat, defn, action, dict(extra or {})])
     write_db_rows(rows)
     return "added", None
-
-def db_definitions(term):
-    """[(definition, action)] the database holds for a term."""
-    ft = fold(term)
-    return [(r[2], r[3]) for r in read_db_rows() if fold(r[0]) == ft]
-
-def update_csv_exclusions(items):
-    """Several terms onto the Exclusion Lists' Terminology tab (4.188.0, EL1; database Exclude rows before).
-    items: [(term, category, reason)]."""
-    import acrdb
-    acrdb.exclusion_add(items)
 
 # ==============================================================================
 # 6b. KNOWLEDGE PACKS: trained models + database + OCR fixes + ignore list, shared via approved SharePoint
@@ -3374,7 +3083,6 @@ def knowledge_status():
         return "No Knowledge Pack installed" + (f"; local models: {', '.join(models)}" if models else "; built-in models")
 
 # ---- App icons (assets\scanner.ico, assets\trainer.ico; bundled into _internal\assets by the build) ----
-ACTIVE_ICON = "scanner.ico"   # the Trainer sets "trainer.ico"
 
 def asset_path(name):
     for base in (getattr(sys, "_MEIPASS", ""), BASE_DIR):
@@ -3396,7 +3104,6 @@ STATUS_FILTERS = ["All statuses", "Needs choice", "New candidates", "Resolved", 
                   "Context suggests a meaning", "New in this scan (not in the effort list)", "Found in omit list",
                   "Known in: customer docs", "Known in: customer list", "Known in: master database only", "Known in: no source",
                   "Database update", "Excluded"]
-MANUAL_MARK = ""   # statuses are plain words (2.7.0: no emoji in the interface or in exports)
 # Status kinds by leading words. Older projects saved statuses with an emoji in front; status_text() drops it.
 _KIND_WORDS = (("error", ("COULD NOT READ FILE", "NOT SCANNED")),
                ("choice", ("CHOOSE", "MULTIPLE", "CUSTOMER DOCS DIFFER")),
@@ -3408,7 +3115,6 @@ _KIND_WORDS = (("error", ("COULD NOT READ FILE", "NOT SCANNED")),
                              "CUSTOMER DOCUMENT", "EFFORT LIST:", "ALT FORM OF", "FORM OF")),   # 3.34.1: FORM OF (FY27)
                ("gone", ("NO LONGER FOUND",)),
                ("excluded", ("EXCLUDED", "NOT A TERM IN THIS EFFORT")))
-RESOLVED_WORDS = ("Resolved", "Defined in document", "User Selected", "Added to DB", "Client list")   # the Resolved filter
 STATUS_RANK = {"error": 0, "choice": 1, "client_differs": 2, "candidate": 3, "manual": 4, "resolved": 5, "known": 6, "gone": 7,
                "excluded": 8}
 
@@ -3427,7 +3133,6 @@ def status_kind(st):
             return kind
     return "other"
 LOC_MAX_LINES = 3   # Locations wrap to at most this many lines in the table; double-click a row for all of them
-MANUAL_CATEGORIES = ["Acronym", "Abbreviation", "Unit", "Other"]
 FOUND_FILTERS = ("All documents", "Customer documents", "Internal", "Both")     # 2.38.0: where a term was found
 COLUMNS = (  # id, heading, base width, anchor
     ("term", "Term / Unit", 120, "w"),

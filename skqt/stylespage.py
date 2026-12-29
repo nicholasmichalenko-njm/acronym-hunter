@@ -547,26 +547,6 @@ class StylesPage(QWidget):
         self.fill_sets(); self.fill_rows(); self.select(it["id"])
         return it
 
-    def change_look(self, iid, look=None):
-        it = self.lib.get(iid)
-        if it is None:
-            return None
-        v = self.lib.values(it) or {}
-        if look is None:
-            dlg = StyleForm(self, self.lib.base_of(it), v, change=True)
-            if dlg.exec() != QDialog.Accepted:
-                return None
-            _n, _t, look, _m = dlg.result_values()
-        new, st = SL.change_style(self.lib, iid, look)
-        k = SL.get_set(self.lib, self.sid) if self.sid else None
-        if k is not None and iid in k["items"] and new["id"] != iid:      # 4.30.2: changed inside a set, it is that set's
-            SL.move(self.lib, k["id"], iid, new["id"])
-        self.shown_ver[new.get("family")] = new["id"]
-        self.host.toast(f"{self.lib.base_of(it)}: " + (("changed for " + k["name"] if k is not None and new["id"] in k["items"] else "changed; no set uses "
-                        "the change yet") if st == "version" else "the same look as one you have"))
-        self.fill_sets(); self.fill_rows(); self.select(new["id"])
-        return new
-
     def review(self, iid, values=None):
         """4.30.1: the style's own form: its font, size, characters and paragraph, to read or change. A new version."""
         from . import styleedit as SE

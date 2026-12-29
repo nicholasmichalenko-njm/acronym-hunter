@@ -79,8 +79,6 @@ lp.select(["Kgvt"]); app.processEvents()
 m = TU.menu(lp)
 check("... which offers the four types, the row's own ticked", [(a.text(), a.isChecked()) for a in m.actions()]
       == [("Acronym", False), ("Abbreviation", False), ("Unit", True), ("Symbol", False)], [(a.text(), a.isChecked()) for a in m.actions()])
-check("a double-click on the Type opens the same choice", TU.on_double(lp, lp.terms.index("Kgvt"), 2, run=False) is not None
-      and TU.on_double(lp, lp.terms.index("Kgvt"), 3, run=False) is None)
 n = TU.change(lp, "Abbreviation"); app.processEvents()
 check("Abbreviation: the row is an abbreviation", n == 1 and rows()["Kgvt"]["Type"] == "Abbreviation" and cell("Kgvt", 2).text() == "Abbreviation", rows()["Kgvt"])
 check("... its tag is Abb", cell("Kgvt", 0).data(TG.TAG) == "Abb", cell("Kgvt", 0).data(TG.TAG))

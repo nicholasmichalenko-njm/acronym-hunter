@@ -22,10 +22,8 @@ from .splitlines import SplitView
 from counted import s as _pl
 
 KEEP_COLS = (0, 5, 6)                       # Term, Status, Definition; the rest stay in Export and Details
-SHOWN_COUNTS = ("To decide", "In the list", "Not a term")   # 4.23.0: what is left and what is done; 4.26.1: and Not a term
 SAYS = {"To decide": "To decide", "In the list": "Added to effort list", "Not a term": "Not a term"}     # 4.26.1: what the chips read (the filters keep their saved words)
 LIST_COLS = (0, 2, 6)   # 4.168.4 (14:49 MT: "the term and it's decided definition should be in that list"): Term, Count, Definition
-_WAS_LIST_COLS = (0,)                   # SF18 (4.168.1; his words 2026-12-09: "Those listed items should be just the candidate
                                    # since clicking on it takes the user to the place where it is used"); right-click a heading
                                    # for Status and Definition
 DBDIFF = "Meanings not in the Acronym Database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
@@ -615,8 +613,3 @@ def set_hyphen(page, on=None):
                      "Letters joined by a hyphen are read apart again"))
     page.fill()
     return n
-
-
-def open_drafts(page):
-    """4.4.0: In our drafts opens Drafts > Acronyms, every volume's draft against the list."""
-    return page.host.go("draftacr")

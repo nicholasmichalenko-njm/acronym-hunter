@@ -583,19 +583,6 @@ def _xml_for(name, old, v):
     return patch_xml(style_xml(name, v), name, v, tuple(k for k in MORE if v.get(k) not in (None, "", [])))
 
 
-def save_edit(lib, iid, values, who=None):
-    """The style's form saved: a new version with the values it sets (font, size, color, bold, italic, underline, all
-    caps, hidden; for a paragraph style its alignment, space before and after, keep with next). The version it came from
-    stays. A style brought in from Word keeps everything else Word wrote. Returns (item, state)."""
-    it = lib.get(iid)
-    if it is None:
-        return None, "missing"
-    old = lib.values(it) or {}
-    v = _edited(old, values)
-    v["_xml"] = _xml_for(lib.base_of(it), old, v)
-    return lib.save_version(iid, v, who=who)
-
-
 def duplicate(lib, iid, name, values=None, who=None):
     """A new style under its own name with every value of this one (4.30.1). values: changes to make on the way.
     Returns (item, state): state "taken" when the library has a style of that name."""

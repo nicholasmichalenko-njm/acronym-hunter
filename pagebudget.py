@@ -126,21 +126,6 @@ def total(M, labels, counted_only=True):
     return out
 
 
-def children_total(M, label):
-    """Pages budgeted in a section's subsections (each at its highest budgeted level below the section)."""
-    import compliance as C
-    labs = [(C.outline_label(o), o.get("level", 1)) for o in M.outline]
-    i = next((k for k, (l, _v) in enumerate(labs) if l == label), None)
-    if i is None:
-        return 0.0
-    lvl, under = labs[i][1], []
-    for l, v in labs[i + 1:]:
-        if v <= lvl:
-            break
-        under.append(l)
-    return total(M, under)
-
-
 def parts(M, volume_labels):
     """The sections a volume's limit is split across: the level just under the volume's heading (or the top level)."""
     import compliance as C

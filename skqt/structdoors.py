@@ -126,7 +126,7 @@ def on_outline(page):
         n = type(p).__name__
         if n == "OutlinePage":
             return True
-        if n in ("SetupsPage", "SetupPage"):
+        if n == "SetupsPage":
             return False
         p = p.parentWidget()
     return True

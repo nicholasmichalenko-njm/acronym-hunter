@@ -9,7 +9,6 @@ TRAIN_DIR, IMG_DIR, LABELS_FILE, META_FILE = C.TRAIN_DIR, C.IMG_DIR, C.LABELS_FI
 DET_DIR, DET_LABELS_FILE, SAVE_LOG, PACKAGE_DIR = C.DET_DIR, C.DET_LABELS_FILE, C.SAVE_LOG, C.PACKAGE_DIR
 
 CHOICES = ("Skip", "Save as text", "Not text")
-OPEN_TYPES = [("Documents and images", "*.pdf *.pptx *.docx *.xlsx *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif *.svg *.svgz *.emf *.wmf *.emz *.wmz")]
 PAD = 16                                                # white border added around a region before reading
 
 

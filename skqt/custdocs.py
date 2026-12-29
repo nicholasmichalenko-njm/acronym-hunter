@@ -1100,11 +1100,6 @@ class DeliverablesPage(QWidget):
         from . import delivact as DA
         return DA.run(self, did, action, choose)
 
-    def prepare_redline(self, doc_id):
-        """4.25.3: Prepare for Redline, from the tile of a document that goes back redlined."""
-        self.host.go("redline")
-        return self.host.redline_page.select(doc_id)
-
     def open_document(self, doc_id):
         self.host.go("library")
         try:

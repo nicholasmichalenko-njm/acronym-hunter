@@ -21,17 +21,11 @@ class _Tree:
     def selection(self):
         return list(self.sel)
 
-    def selection_set(self, *items):
-        self.sel = [x for it in items for x in (it if isinstance(it, (list, tuple)) else [it])]
-
     def exists(self, _iid):
         return False
 
     def see(self, _iid):
         pass
-
-    def get_children(self):
-        return []
 
 
 class _Entry:
@@ -77,7 +71,6 @@ class AcronymSession(AcronymRules):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         self.settings = settings if settings is not None else {}
-        self.project = None
         self.results, self.manual_items, self.session_decisions = {}, {}, {}
         self.scanned_paths, self.queued_files = {}, []
         self.forms = {}
@@ -119,9 +112,6 @@ class AcronymSession(AcronymRules):
         A.set_client_lists([x for x in lists or [] if x.get("name") not in off])
 
     def session_changed(self):
-        pass
-
-    def resume_changed(self):
         pass
 
     def populate_table(self):
@@ -385,7 +375,6 @@ class AcronymSession(AcronymRules):
 
     def after_scan(self, results):
         """The classic window's scan_done without the window."""
-        diag.scan_finished(terms=len(results))
         self.results = results
         self._doc_kinds = None                    # 4.30.3: the files just read count at once in Found in (it was kept 5 seconds)
         for term, item in self.manual_items.items():
@@ -710,32 +699,6 @@ class AcronymSession(AcronymRules):
         self.apply_effort()
         self.save()
         return True
-
-    def forget_files(self, names):
-        """4.23.3: documents deleted from the effort leave the acronym results too. Their places come off every term; a
-        term found nowhere else, not in the effort's list and not added by hand, goes; the files leave the last scan.
-        Returns how many terms went. (Acros & Abs kept showing a deleted document's page until the next scan.)"""
-        names = {n for n in names if n}
-        if not names:
-            return 0
-        mine = lambda loc: any(str(loc).startswith(n) for n in names)                  # noqa: E731
-        gone = 0
-        for t in list(self.results):
-            d = self.results[t]
-            locs = list(d.get("locations", []))
-            kept = [x for x in locs if not mine(x)]
-            if len(kept) == len(locs):
-                continue
-            d["locations"] = kept
-            if not kept and not d.get("effort") and not d.get("manual"):
-                del self.results[t]
-                gone += 1
-        if self.last_scan:
-            self.last_scan["paths"] = [p for p in self.last_scan.get("paths", []) if os.path.basename(p) not in names]
-        for n in names:
-            self.scanned_paths.pop(n, None)
-        self.save()
-        return gone
 
     def set_status(self, terms, status, approver=""):
         """In the list or Not a term (3.76.0); terms not in the list are added first."""

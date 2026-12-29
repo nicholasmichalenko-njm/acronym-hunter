@@ -530,20 +530,6 @@ def _differs(cur, want):
     return " ".join(out)
 
 
-def _describe(n, hd=None):
-    if not n or not any(k in n for k in ("fmt", "chapStyle")):
-        base = "1, 2, 3"
-    else:
-        f = n.get("fmt", "decimal")
-        base = {"decimal": "1, 2, 3", "lowerRoman": "i, ii, iii", "upperRoman": "I, II, III",
-                "lowerLetter": "a, b, c", "upperLetter": "A, B, C"}[f]
-    if n.get("chapStyle"):
-        ch = "chapter from Heading " + n["chapStyle"]
-        num = {"fmt": n.get("fmt", "decimal"), "chapter_level": n["chapStyle"], "separator": n.get("chapSep")}
-        base = f"{PN.read(num, 1, 1, hd)}, {PN.read(num, 2, 1, hd)} ({ch})"
-    return base
-
-
 # ---------------------------------------------------------------- fixes
 CHAPTER_ALLOWED = ("section_count",)
 NUMBERS_ALLOWED = ()
@@ -719,20 +705,3 @@ def op_hf_text(pkg, std, old, new):
 def op_page_field_clean(pkg):
     from prodengine.engine.ops.word_ops import op_hf_clean
     return op_hf_clean(pkg)
-
-
-def scheme_summary(scheme, std):
-    """Plain words for each part, for the screens."""
-    out = []
-    for p in scheme["parts"]:
-        n = p.get("numbers")
-        if not n:
-            nums = "no page number"
-        else:
-            d = _describe({"fmt": n["fmt"], **({"chapStyle": str(n["chapter_level"]), "chapSep": n.get("separator")} if n.get("chapter_level") else {})}, PN.heads(std))
-            r = {"part": "restart at the part", "each": f"restart at each {p.get('chapter_style', 'chapter')}",
-                 "never": "continue"}[n["restart"]]
-            nums = f"{d}, {r}"
-        out.append({"key": p["key"], "name": p["name"], "numbers": nums, "header": _fill(p.get("header", ""), std),
-                    "marking": bool(p.get("footer_marking"))})
-    return out

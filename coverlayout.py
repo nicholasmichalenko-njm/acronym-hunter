@@ -255,19 +255,6 @@ def apply(data, changes, std=None):
     return out.getvalue()
 
 
-def missing_styles(data, std=None):
-    """The field cover styles the cover's paragraphs use that its own styles part does not define (the template
-    carries them, so they are listed, not refused)."""
-    z = zipfile.ZipFile(io.BytesIO(data))
-    try:
-        st = z.read("word/styles.xml").decode("utf-8")
-    except KeyError:
-        st = ""
-    have = set(re.findall(r'w:styleId="([^"]+)"', st))
-    used = {style_id(s) for k, _l, s in fields(std)} & set(re.findall(r'w:pStyle w:val="([^"]+)"', z.read("word/document.xml").decode("utf-8")))
-    return sorted(used - have)
-
-
 def picture_bytes(data, rid):
     """The bytes of a picture the cover's document part names by relationship id, or None."""
     import posixpath

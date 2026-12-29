@@ -28,7 +28,6 @@ import re
 RULE = "fig_spelling"
 BY_EYE = "Check by eye"
 SURE = 0.80                                  # the starting sure level (Rules: fig_sure); a reading below it is Check by eye
-SURE_CHOICES = ("60%", "70%", "80%", "90%")
 MIN_LEN = 4
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
 _ABC = "abcdefghijklmnopqrstuvwxyz"

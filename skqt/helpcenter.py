@@ -4,7 +4,7 @@ from anywhere."""
 import os
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QTableWidget, QTableWidgetItem, QVBoxLayout, QAbstractItemView)
+                               QListWidgetItem, QVBoxLayout)
 import diag
 import supportfile as SF
 from . import design as D
@@ -93,23 +93,6 @@ def make_support_file(host, path=None, extra=None):
     diag.activity("support_file_made", files=len(res["files"]))
     host.toast(f"Support file saved: {os.path.basename(path)}")
     return res
-
-
-def show_shortcuts(host, run=True):
-    d = QDialog(host); d.setWindowTitle("Keyboard shortcuts"); d.setMinimumSize(640, 460)
-    v = QVBoxLayout(d)
-    t = QTableWidget(len(SHORTCUTS), 3); t.setHorizontalHeaderLabels(["Where", "Keys", "What it does"])
-    t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
-    for r, row in enumerate(SHORTCUTS):
-        for c, val in enumerate(row):
-            t.setItem(r, c, QTableWidgetItem(val))
-    t.setColumnWidth(0, 160); t.setColumnWidth(1, 110); t.horizontalHeader().setStretchLastSection(True)
-    v.addWidget(t)
-    bb = QDialogButtonBox(QDialogButtonBox.Close); bb.rejected.connect(d.reject); v.addWidget(bb)
-    d.table = t
-    if run:
-        d.exec()
-    return d
 
 
 def notes_area(notes):

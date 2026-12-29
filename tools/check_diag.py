@@ -74,7 +74,7 @@ def check_file(path):
     tree = ast.parse(src)
     exempt = set()      # the logging wrappers themselves forward their arguments
     for fn in ast.walk(tree):
-        if isinstance(fn, ast.FunctionDef) and fn.name in ("log_error", "_excepthook"):
+        if isinstance(fn, ast.FunctionDef) and fn.name == "log_error":
             exempt.update(id(n) for n in ast.walk(fn))
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or id(node) in exempt:

@@ -7,11 +7,8 @@ add_terms(items)            [(term, category, meaning)] added as known meanings 
 exclusion_list()            the Terminology tab of Exclusion Lists.xlsx (4.188.0, EL1; the database's Exclude rows before,
                             carried there once: app_gui._exclusion_lists)
 exclusion_add(items)        [(term, category, reason)] onto Terminology
-exclusion_remove(terms)     off Terminology
 Writes go through app_gui's atomic database write; a database open in Excel raises PermissionError. Rules only."""
 import app_gui as A
-
-WAS = "Excluded from"            # extra column: the action a row had before it went onto the Exclusion List
 
 
 def add_terms(items):
@@ -106,15 +103,6 @@ def correct_term(old, new):
     return "merged" if merged else "changed"
 
 
-def exclusion_list():
-    """[(term, category, reason)] on the Exclusion Lists' Terminology tab (4.188.0, EL1; database Exclude rows before,
-    carried there once), sorted."""
-    import exclusionlists as XL
-    A.load_database()                                   # an Exclude row not carried yet reaches the workbook first
-    rows = sorted(XL.read()[XL.TERMINOLOGY], key=lambda r: r["term"].casefold())
-    return [(r["term"], "Ordinary word", r["note"]) for r in rows]
-
-
 def on_exclusion_list(term):
     import exclusionlists as XL
     return XL.on_tab(XL.TERMINOLOGY, term)
@@ -126,12 +114,6 @@ def exclusion_add(items, added_from=""):
     import exclusionlists as XL
     items = [(t, c, r) for t, c, r in items if t]
     return XL.add(XL.TERMINOLOGY, [{"term": t, "note": r or "", "added_from": added_from} for t, _c, r in items])
-
-
-def exclusion_remove(terms):
-    """Takes terms off the Terminology tab: they come back to decide at the next scan. Returns how many."""
-    import exclusionlists as XL
-    return XL.remove(XL.TERMINOLOGY, terms)
 
 
 def save_as(path):

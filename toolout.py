@@ -112,9 +112,3 @@ def leaving(lib, d, before):
     now = set(T.of(lib, d))
     gone = set(before or []) - now
     return [t for t in TL.TOOLS if any(k in TL.SUGGESTS[t] for k in gone) and not any(k in TL.SUGGESTS[t] for k in now)]
-
-
-def in_shred(M, d):
-    names = set(_files(d))
-    return any(r and r[0] in names for r in (M.sources if M is not None else []))
-

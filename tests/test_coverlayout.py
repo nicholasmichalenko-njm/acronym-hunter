@@ -45,7 +45,6 @@ check("moved and resized in the copy", (p2[pic["id"]]["x"], p2[pic["id"]]["y"], 
       and (p2[tbl["id"]]["x"], p2[tbl["id"]]["y"]) == (1.5, 3.75) and (p2[tb["id"]]["x"], p2[tb["id"]]["y"]) == (2.0, 9.5))
 check("lines show their fields", p2[vn]["field"] == "volume_name" and p2[so]["field"] == "solicitation")
 check("the kept cover is unchanged", hashlib.sha256(open(cov, "rb").read()).hexdigest() == h0)
-check("the field styles the cover uses but does not define are listed (the template has them)", "PEVolumeName" in CL.missing_styles(out))
 # a template made with the edited cover: the headers read the volume name from it
 pdir = os.path.join(tmp, "parts")
 name = PP.save_part(pdir, out, "cover layout")

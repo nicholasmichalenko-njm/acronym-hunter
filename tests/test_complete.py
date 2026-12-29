@@ -28,8 +28,5 @@ for name in ("Stress_RFP.docx", "Stress_RFP.pdf"):
     check(f"{name}: a sentence said twice is two rows", texts.count("The Offeror shall describe the thermal design.") == 2)
     check(f"{name}: two lists with the same lead-in keep their items", sum(1 for it in items if it["lead"].startswith("The Offeror shall provide the following")) == 5)
     check(f"{name}: a short formatting line is its own row", "Font: 12 point Times New Roman" in texts and "Margins: 1 inch" in texts, [t for t in texts if t.startswith("Font")])
-    merged = C.merge_reread(items, C.extract([(name, A.rfp_chunks(p))]))
-    check(f"{name}: a re-read keeps both copies, nothing new", sum(1 for it in merged if it["text"] == "The Offeror shall describe the thermal design.") == 2
-          and not any(it.get("new") for it in merged), [it["new"] for it in merged if it.get("new")])
 n = sum(checks)
 print(f"COMPLETE PASS ({n}/{len(checks)})" if n == len(checks) else f"COMPLETE FAIL ({n}/{len(checks)})")

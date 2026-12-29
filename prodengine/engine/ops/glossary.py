@@ -5,7 +5,6 @@ so order is controlled with number prefixes ("03 Section Header"), not XML order
 """
 import copy
 import posixpath
-import uuid
 
 from lxml import etree
 from ..pkg import Package, W, R, PR, NS, Refused
@@ -75,58 +74,6 @@ def op_rename(pkg, mapping):
         done.append((old, new))
     check_unique(pkg)
     return {"renamed": done}
-
-
-def op_recategorize(pkg, mapping):
-    g = gloss_part(pkg); pkg.touch(g)
-    for name, cat in mapping.items():
-        e = find(pkg, name)
-        pkg.mark(e["el"])
-        _set(e["el"].find("w:docPartPr", NS), ["category", "name"], cat)
-    check_unique(pkg)
-    return {"recategorized": list(mapping.items())}
-
-
-def op_describe(pkg, mapping):
-    g = gloss_part(pkg); pkg.touch(g)
-    for name, desc in mapping.items():
-        if len(desc) > 255:
-            raise Refused("A Quick Part description has 255 characters at most.")
-        e = find(pkg, name)
-        pkg.mark(e["el"])
-        pr = e["el"].find("w:docPartPr", NS)
-        d = pr.find("w:description", NS)
-        if d is None:
-            d = etree.Element(q("description"))
-            # description comes after behaviors and before guid
-            gd = pr.find("w:guid", NS)
-            (gd.addprevious(d) if gd is not None else pr.append(d))
-        d.set(q("val"), desc)
-    return {"described": list(mapping)}
-
-
-def op_delete(pkg, names):
-    g = gloss_part(pkg); pkg.touch(g)
-    for n in names:
-        e = find(pkg, n)
-        pkg.mark(e["el"])
-        e["el"].getparent().remove(e["el"])
-    return {"deleted": names}
-
-
-def op_duplicate(pkg, name, new_name, new_category=None):
-    g = gloss_part(pkg); pkg.touch(g)
-    e = find(pkg, name)
-    dup = copy.deepcopy(e["el"])
-    pr = dup.find("w:docPartPr", NS)
-    _set(pr, ["name"], new_name)
-    if new_category:
-        _set(pr, ["category", "name"], new_category)
-    _set(pr, ["guid"], "{" + str(uuid.uuid4()).upper() + "}")
-    e["el"].addnext(dup)
-    pkg.mark(dup)
-    check_unique(pkg)
-    return {"duplicated": (name, new_name)}
 
 
 # ---------------------------------------------------------------- provision across templates

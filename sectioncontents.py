@@ -7,7 +7,6 @@ Make templates writes them at the start of the section's first Word section (op_
 bookmark so a second run leaves them alone; the setup written on the template keeps them (front matter and appendices
 are written again after the setup replaces those pages). Cover, title page and back cover are kept pages: they hold
 no components. Rules only."""
-import copy
 import re
 
 from lxml import etree
@@ -150,7 +149,3 @@ def for_setup(std, ctx=None):
         if xml:
             out[key] = "".join(etree.tostring(e, encoding="unicode") for e in mark(_frag(xml), key, 9200 + len(out)))
     return out
-
-
-def copy_items(work, frm, to):
-    set_items(work, to, copy.deepcopy(items(work, frm)))

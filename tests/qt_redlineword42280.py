@@ -15,7 +15,7 @@ import app_gui as A
 import docintake as DI, docversions as DV, effort as E, workspace as W, redlineprep as RP, redlinecopy as RCP
 from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
-from skqt import design as theme, redlinechoose as RC, docstatus as DS
+from skqt import design as theme, redlinechoose as RC, usedfor as UF
 from skqt.mainwin import MainWindow
 
 checks = []
@@ -92,8 +92,8 @@ check("Select a Document... offers an unmarked Word file", dW2 in [r[0] for r in
 
 w.go("library"); app.processEvents()
 lp = w.library_page; lp.refresh(); app.processEvents()
-ok = DS.prepare_redline(lp, lp.lib.doc(dW2)); app.processEvents()
-check("Documents' Prepare for redline on a Word file marks it and lands on its row", ok and w.stack.currentWidget() is pg
+UF.toggle(lp, "redline", ids=[dW2]); w.go("redline"); ok = pg.select(dW2); app.processEvents()
+check("a Word file marked Redline to return on Documents is a row on Redlining", ok and w.stack.currentWidget() is pg
       and pg.rows[pg.table.currentRow()][0] == dW2, (ok, pg.table.currentRow()))
 w.close()
 print(f"REDLINE WORD 42280 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

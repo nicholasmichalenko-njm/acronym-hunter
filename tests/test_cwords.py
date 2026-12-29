@@ -54,9 +54,6 @@ def run():
         cp = os.path.join(d, "cov.docx"); C.write_coverage_docx(N, cp)
         x = zipfile.ZipFile(cp).read("word/document.xml").decode()
         assert '<w:b/><w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/></w:rPr><w:t xml:space="preserve">shall' in x, x[:400]
-        op = os.path.join(d, "out.docx"); C.write_outline_docx(N, op)
-        x = zipfile.ZipFile(op).read("word/document.xml").decode()
-        assert '<w:b/><w:shd w:val="clear" w:color="auto" w:fill="FFFF00"/></w:rPr><w:t xml:space="preserve">shall' in x
         paths = SD.export(N, d)
         x = zipfile.ZipFile(paths[0]).read("word/document.xml").decode()
         assert '<w:t xml:space="preserve">shall</w:t>' in x and "<w:b/>" in x

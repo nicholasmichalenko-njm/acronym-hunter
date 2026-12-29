@@ -69,11 +69,6 @@ def mine_groups(rows, today=None):
     return [(b, by[b]) for b in BUCKETS if by.get(b)]
 
 
-def day_items(cal, day):
-    """What falls on one day: [(kind, text)]."""
-    return list(cal.get(day, []))
-
-
 def activity(events, who="", kind="", days="", today=None):
     """The timeline as rows grouped by day, newest first: [(day in words, [(time, who, kind, text, ref)])]. who, kind
     and days (a number of days back, or "") narrow it."""

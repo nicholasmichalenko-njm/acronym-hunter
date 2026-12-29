@@ -68,14 +68,6 @@ def save_state(config_dir, st):
 
 
 # ------------------------------------------------------------------ Fix the text (Assign right-click)
-def word_pairs(wrong, right):
-    """Word pairs that differ between a misread sentence and its fix (same word count only)."""
-    import re
-    strip = lambda w: re.sub(r"^[^\w&/]+|[^\w&/.]+$", "", w)
-    a, b = (wrong or "").split(), (right or "").split()
-    if len(a) != len(b):
-        return []
-    return [(strip(x), strip(y)) for x, y in zip(a, b) if strip(x) and strip(y) and strip(x) != strip(y)]
 
 
 def _fixes_path(config_dir):
@@ -89,19 +81,6 @@ def text_fixes(config_dir):
         return d if isinstance(d, list) else []
     except (OSError, ValueError):
         return []
-
-
-def record_text_fix(config_dir, wrong, right):
-    """Keep a sentence fix for the training team: the word pairs, and the sentences (sent only with sentence text)."""
-    d = text_fixes(config_dir)
-    d.append({"wrong": wrong, "right": right, "pairs": word_pairs(wrong, right),
-              "date": datetime.date.today().isoformat()})
-    os.makedirs(config_dir, exist_ok=True)
-    tmp = _fixes_path(config_dir) + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(d[-5000:], f, ensure_ascii=False)
-    os.replace(tmp, _fixes_path(config_dir))
-    return d[-1]["pairs"]
 
 
 # ------------------------------------------------------------------ gathering
@@ -552,11 +531,3 @@ class TrainingGather:
         return dict(matrices=m, areas=areas, everything=everything, text=text, effort_roots=roots,
                     ocr_fixes=eng.read_ocr_fix_rows(), ocr_ignore=eng.read_ocr_ignore_rows(), words=w,
                     sensitivity=S.name(top) if top >= 0 else "General business")
-
-    def tp_waiting(self):
-        """How many items are waiting to be sent (new since the last send), for the banner and the menu."""
-        try:
-            return sum(gather(config_dir=_tp_eng().CONFIG_DIR, **self.tp_args())["counts"].values())
-        except Exception:
-            diag.swallowed()
-            return 0

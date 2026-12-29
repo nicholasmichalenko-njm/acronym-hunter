@@ -56,9 +56,9 @@ def run():
     # L and M from titles and wording; the matrix takes them only once set
     assert SD.lm_why(M, by["5.2.2-04"]) == ("L", "the wording tells the offeror what to submit"), SD.lm_why(M, by["5.2.2-04"])
     assert SD.lm_why(M, by["6.1-06"])[1] == "the RFP section is titled Technical Factor", SD.lm_why(M, by["6.1-06"])
-    assert SD.lm_suggest(M, by["6.1-06"]) == "M" and SD.lm_suggest(M, by["5.2.2-04"]) == "L"
-    assert SD.lm_suggest(M, by["-07"]) == "L", SD.lm_why(M, by["-07"])
-    assert SD.lm_suggest(M, by["3.1-08"]) == "", "SOW work: no suggestion"
+    assert SD.lm_why(M, by["6.1-06"])[0] == "M" and SD.lm_why(M, by["5.2.2-04"])[0] == "L"
+    assert SD.lm_why(M, by["-07"])[0] == "L", SD.lm_why(M, by["-07"])
+    assert SD.lm_why(M, by["3.1-08"])[0] == "", "SOW work: no suggestion"
     assert SD.lm_of(M, by["6.1-06"]) == "", "a suggestion from titles or wording is not in the matrix until set"
     SD.set_lm(M, [by["6.1-06"]], "M")
     assert SD.lm_of(M, by["6.1-06"]) == "M" and SD.full_ref(M, by["6.1-06"]) == "R-M-6.1"

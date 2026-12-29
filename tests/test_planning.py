@@ -81,7 +81,7 @@ check("split by requirements: 3 and 1 of 4 requirements, in half pages, every pa
 got = PB.split(M2, [labs[1], labs[3]], 25)
 check("split evenly", got == {labs[1]: 12.5, labs[3]: 12.5}, got)
 PB.set_pages(M2, labs[2], 4)
-check("a section counts once: its subsection's pages are inside it", PB.total(M2, vols[0][1]) == 25 and PB.children_total(M2, labs[1]) == 4)
+check("a section counts once: its subsection's pages are inside it", PB.total(M2, vols[0][1]) == 25)
 PB.set_pages(M2, labs[3], 0)
 check("0 takes a budget off", PB.pages(M2, labs[3]) is None and PB.total(M2, vols[0][1]) == 12.5)
 p = os.path.join(tmp, "m2s.xlsx"); M2.path = p

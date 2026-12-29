@@ -74,7 +74,7 @@ reg.add("Format", "Font", "12-point Times New Roman"); reg.add("Format", "Margin
 pg.refresh()
 check("the RFP's rule shows beside the value, in red where it breaks it", "The customer requires Times New Roman" in pg.rows["body_font"].came.text()
       and pg.rows["body_font"].bad)
-pg.use_rfp("body_font")
+pg.edited("body_font", pg.rfp_map["body_font"][0])
 check("Use it takes the RFP's value", EFM.get(cfg, w.ws, "body_font")["shown"] == "Times New Roman" and not pg.rows["body_font"].bad)
 import setvalues as SV
 held = lambda: SV.held(cfg, "", SV.FMT)["fmt:body_size"]["at"]

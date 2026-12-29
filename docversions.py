@@ -157,7 +157,6 @@ BASE_TYPES = ("Contract", "RFP")
 NUMBERED = {"Amendment", "Task order", "Delivery order"}            # 2.94.0: types numbered (A1, A2...; TO1, TO2...)
 TYPE_ALIAS = {}                     # 2.94.0: an old type name -> its new name (Settings > Document types renamed it)
 TYPE_WORDS = {}                     # 2.94.0: a team type -> words in a file name that suggest it
-_BUILT_IN_GUESS = set(DOC_TYPES)
 
 
 def set_types(types):

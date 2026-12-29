@@ -37,7 +37,6 @@ check("the properties are written: a custom one, and Company in Word's own place
 check("no field carries MERGEFORMAT: each result takes the formatting where it sits", "MERGEFORMAT" not in hdrs + doc)
 check("the template passes its own check", tj.check.count() == 0 and not [s for s in tj.steps if s.get("refused")],
       ([f["what"][:80] for f in tj.check.findings], [s.get("refused") for s in tj.steps if s.get("refused")]))
-check("a field's formatting switch can be taken off", FI.strip_mergeformat('STYLEREF "Cover Title" \\* MERGEFORMAT') == 'STYLEREF "Cover Title"')
 std2 = PRL.for_effort(tempfile.mkdtemp())
 std2["fill_ins"] = [{"name": "Program", "kind": "docprop"}]
 std2["hf_layouts"]["body"]["header"] = {"left": "{program}"}

@@ -67,17 +67,3 @@ def note_on_effort(ws, name, entry):
     used = [x for x in (ws.get("templates_used") or []) if isinstance(x, dict)]
     used.append({"name": clean_name(name), "v": entry["v"], "file": entry["file"], "at": entry["at"]})
     ws.set("templates_used", used[-20:])
-
-
-def newer_than_effort(config_dir, ws):
-    """[(name, the effort's version, the newest version)] for templates the effort used that have been made again since."""
-    out = []
-    for u in (ws.get("templates_used") or []) if ws is not None else []:
-        lt = latest(config_dir, u.get("name"))
-        if lt and int(lt["v"]) > int(u.get("v", 0)):
-            out.append((u["name"], u["v"], lt["v"]))
-    seen, uniq = set(), []
-    for x in reversed(out):
-        if x[0] not in seen:
-            seen.add(x[0]); uniq.append(x)
-    return uniq

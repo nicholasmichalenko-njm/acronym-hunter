@@ -98,11 +98,6 @@ class Store:
         d["reopened"].pop(str(page), None)
         self.save()
 
-    def unverify(self, name, page):
-        d = self.doc(name)
-        d["verified"].pop(str(page), None)
-        self.save()
-
     def reopen(self, name, page, who=None, why=""):
         """A spot check reopens a verified page: amber on the strip, with who and why."""
         d = self.doc(name)

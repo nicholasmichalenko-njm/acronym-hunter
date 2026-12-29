@@ -13,7 +13,7 @@ import app_gui as A
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
-import effort as E, workspace as W, docversions as DV, effortrec as RR, reviewitems as RI
+import effort as E, workspace as W, effortrec as RR, reviewitems as RI
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as D
@@ -93,26 +93,6 @@ dlg.et.setCurrentIndex(dlg.et.findData("rfi")); app.processEvents()
 names = [dlg.et_hide.item(i).text() for i in range(dlg.et_hide.count())]
 check("Settings: an effort type's hides list names the captures too", "Capture: Evaluation factor" in names, names[-5:])
 dlg.close()
-
-# ---- Scan files...: the Library folder for each new file
-from skqt import acrbridge as AB
-w.go("acronyms"); app.processEvents()
-acr = w.acronym_page
-pic = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Large_Diagram.png")
-doc = os.path.join(tmp, "Heron Briefing.docx"); shutil.copy2(os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx"), doc)
-lib = DV.Library(w.ws.p("documents")).load()
-fd = AB.FolderDialog(acr, lib, [pic, doc])
-check("the folder offered at first: Graphics for a picture, Our Documents for the rest", fd.choice() == {pic: "graphics", doc: "ours"},
-      fd.choice())
-fd.boxes[doc].setCurrentIndex(fd.boxes[doc].findData("bidders"))
-check("... and each can be changed", fd.choice()[doc] == "bidders")
-n = AB.add_first(acr, [pic, doc], answer=fd.choice())
-lib = DV.Library(w.ws.p("documents")).load()
-cats = {d["name"]: d["category"] for d in lib.all}
-check("the files go where they were sent", n == 2 and any(v == "graphics" and k.startswith("Kestrel Large") for k, v in cats.items())
-      and any(v == "bidders" and k.startswith("Heron Briefing") for k, v in cats.items()), cats)
-check("... and Scan without adding adds none", AB.add_first(acr, [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Interface_Diagram.svg")],
-                                                         answer=False) == 0)
 
 # ---- Draft Status: the drift report over every draft
 d1 = os.path.join(TOP, "Heron Volume I.docx"); d2_ = os.path.join(TOP, "Heron Volume II.docx")

@@ -2252,26 +2252,6 @@ class AssignPage(QWidget):
             if c.get("keyseq") and RI.capture_on(cfg, key, et):
                 self._dyn_keys.append(QShortcut(QKeySequence(c["keyseq"]), self.view, activated=self._cap_fn(key)))
 
-    def fill_bins_menu(self):
-        import excerpts as EX
-        m = self.bins_menu
-        m.clear()
-        m.addAction("Other submission detail", lambda: self.do_bin("other"))
-        m.addAction("Written formatting rule", lambda: self.do_bin("format", written=True))
-        rec = R_.Record(self.host.ws.root) if self.host.ws is not None else None
-        custom = [b for b in EX.bins(rec, self.host.config_dir) if not b["builtin"]] if rec is not None else []
-        if custom:
-            m.addSeparator()
-            for b in custom:
-                a = m.addAction(D.dot_icon(b["color"]), b["name"],
-                                lambda bid=b["id"]: self.do_bin(bid))
-                a.setToolTip(b.get("about", ""))
-        m.addSeparator()
-        m.addAction("New bin...", lambda: self.new_bin())
-        m.addAction("Bins of this effort...", lambda: self.manage_bins())
-        m.addAction("Every excerpt...", lambda: self.all_excerpts())
-        return m
-
     def do_custom_bin(self, n):
         import excerpts as EX
         if self.cx is not None or self.host.ws is None:

@@ -101,7 +101,3 @@ def feedback_ok():
     """Bug reports and support files: never in SCIF-ready, nor while an effort above CUI is open."""
     import sensitivity as S
     return not ACTIVE and EFFORT_LEVEL <= S.CUI
-
-
-def logging_ok():
-    return not ACTIVE

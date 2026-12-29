@@ -13,7 +13,7 @@
    - beside the effort folders, "Stationkeeper settings and Global lists <date>.zip": the app's config folder (master
      database, banned words, keyword knowledge, settings), one per day, kept 30 days.
 """
-import datetime, os, re, shutil, time, zipfile
+import datetime, os, re, shutil, zipfile
 
 EXPORTS_SUFFIX = " - exports (Stationkeeper)"
 KEEP_DAYS = 30
@@ -56,136 +56,9 @@ def keep_file(src, folder, when=None):
     return dst
 
 
-def _snapshot(src_dir, cap=20000):
-    """The folder's files and their times before an export writes into it (None when the folder is very large)."""
-    snap = {}
-    for dp, dns, fns in os.walk(src_dir):
-        for f in fns:
-            p = os.path.join(dp, f)
-            try:
-                snap[os.path.normcase(p)] = os.path.getmtime(p)
-            except OSError:
-                continue
-            if len(snap) > cap:
-                return None
-    return snap
-
-
-def _new_files(src_dir, since, skip=(), before=None):
-    """Files an export wrote into a folder: new or changed since the folder was picked (or since `since`), leaving out
-    the app's own folders and files."""
-    out = []
-    for dp, dns, fns in os.walk(src_dir):
-        dns[:] = [x for x in dns if not x.endswith((EXPORTS_SUFFIX, " - readable copy (Stationkeeper)", " - app data"))]
-        for f in fns:
-            p = os.path.join(dp, f)
-            if f.startswith("~$") or f.endswith(".tmp") or os.path.normcase(p) in skip:
-                continue
-            try:
-                m = os.path.getmtime(p)
-            except OSError:
-                continue
-            if before is not None:
-                if before.get(os.path.normcase(p)) != m:
-                    out.append((p, m))
-            elif m >= since - 2:
-                out.append((p, m))
-    return out
-
-
-def keep_tree(src_dir, folder, since, when=None, skip=(), before=None):
-    """A dated copy of what an export wrote into a folder (files changed since `since`). Returns the copies."""
-    out = []
-    if not os.path.isdir(src_dir):
-        return out
-    new = _new_files(src_dir, since, skip, before)
-    if not new:
-        return out
-    base = _free(os.path.join(folder, f"{_safe(os.path.basename(os.path.normpath(src_dir)))} export {(when or datetime.datetime.now()):%Y-%m-%d %H%M}"))
-    for p, _m in new:
-        dst = os.path.join(base, os.path.relpath(p, src_dir))
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy2(p, dst)
-        out.append(dst)
-    return out
-
-
 def _inside(p, folder):
     a, b = os.path.normcase(os.path.abspath(p)), os.path.normcase(os.path.abspath(folder))
     return a == b or a.startswith(b + os.sep)
-
-
-SKIP_TITLES = ("where should",)                   # save windows that create the effort's own working files
-DIR_TITLES = ("folder for the setup", "folder for the export", "folder for the lists", "folder for the acronym lists",
-              "folder for one .txt")
-
-
-class Watch:
-    """Exports seen at save windows, copied into the exports folder once they are written and have stopped changing."""
-
-    def __init__(self):
-        self.pending = []                         # [{"kind", "path", "t", "size"}]
-
-    def saw_file(self, path, title="", folder="", skip=()):
-        """A save window returned a path. folder: the open effort's exports folder (none: not kept). skip: the effort's
-        own working files."""
-        if not (path and folder) or any((title or "").lower().startswith(t) for t in SKIP_TITLES):
-            return False
-        p = os.path.abspath(path)
-        if _inside(p, folder) or os.path.normcase(p) in {os.path.normcase(os.path.abspath(x)) for x in skip if x}:
-            return False
-        self.pending.append({"kind": "file", "path": p, "folder": folder, "t": time.time(), "size": None})
-        return True
-
-    def saw_dir(self, path, title="", folder="", skip=()):
-        if not (path and folder) or not any((title or "").lower().startswith(t) for t in DIR_TITLES):
-            return False
-        p = os.path.abspath(path)
-        if _inside(p, folder):
-            return False
-        self.pending.append({"kind": "dir", "path": p, "folder": folder, "t": time.time(), "size": None,
-                             "skip": [os.path.normcase(os.path.abspath(x)) for x in skip if x], "before": _snapshot(p)})
-        return True
-
-    def process(self, now=None, settle=3.0, give_up=900.0):
-        """Copy what is ready into each export's effort folder. Returns the copies made."""
-        now = now or time.time()
-        made, keep = [], []
-        for e in self.pending:
-            p, folder = e["path"], e["folder"]
-            if now - e["t"] > give_up:
-                continue
-            if e["kind"] == "file":
-                try:
-                    st = os.stat(p)
-                except OSError:
-                    keep.append(e)                # not written yet
-                    continue
-                sig = (st.st_size, st.st_mtime)
-                if st.st_mtime < e["t"] - 2:      # an old file: the export has not written it yet
-                    keep.append(e)
-                    continue
-                if sig != e["size"] or now - st.st_mtime < settle:
-                    e["size"] = sig
-                    keep.append(e)
-                    continue
-                try:
-                    made.append(keep_file(p, folder))
-                except OSError:
-                    keep.append(e)
-            else:
-                new = _new_files(p, e["t"], e.get("skip", ()), e.get("before"))
-                count, newest = len(new), max((m for _p, m in new), default=0)
-                if not count or now - newest < settle or (count, newest) != e["size"]:
-                    e["size"] = (count, newest) if count else None
-                    keep.append(e)
-                    continue
-                try:
-                    made += keep_tree(p, folder, e["t"], skip=e.get("skip", ()), before=e.get("before"))
-                except OSError:
-                    keep.append(e)
-        self.pending = keep
-        return [m for m in made if m]
 
 
 # ------------------------------------------------------------------ the backup location
@@ -196,12 +69,6 @@ def default_backup_dir():
         if os.path.isdir(docs):
             return os.path.join(docs, "Stationkeeper backups")
     return os.path.join(home, "Stationkeeper backups")
-
-
-def synced(path):
-    """Whether a folder looks cloud-synced (OneDrive, SharePoint, Dropbox, Box, Google Drive)."""
-    p = (path or "").lower()
-    return any(k in p for k in ("onedrive", "sharepoint", "dropbox", "\\box\\", "/box/", "google drive", "googledrive"))
 
 
 def _prune(folder, prefix, ext, today=None):

@@ -204,7 +204,7 @@ check("... and no term, find or place is added twice", len(es2.effort.rows) == r
 tw3 = w.open_tool("acronyms"); pump()
 said3 = []
 tw3.host.status = lambda m: said3.append(m)
-tw3.make_list("Heron scan"); pump()
+tw3.open_list(AL.create(tw3.host.root, "Heron scan")); pump()
 check("a job that read nothing yet says its own folder name", tw3.pick.currentText() == "Heron scan", tw3.pick.currentText())
 scan(tw3, [DOC])
 s3 = tw3.page.session

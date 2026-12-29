@@ -21,7 +21,6 @@ import redlinetables as RT
 FORMAT = 1                                   # formats.py "redline copy"
 SIDE = ".skredline.json"
 _DEPTH = re.compile(r"^\s*(?:(?:SECTION|Section|PART|Part|ARTICLE|Article)\s+)?([A-Z](?=\.\d))?\.?((?:\d+)(?:\.\d+)*)\.?(?=\s)")
-_LETTER = re.compile(r"^\s*([A-Z])\.\s")
 
 
 def depth(text):

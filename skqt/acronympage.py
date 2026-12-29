@@ -346,11 +346,6 @@ class AcronymPage(QWidget):
         else:
             self.show_detail()
 
-    def _forms_of(self, term):
-        """3.34.1: the plurals and forms tied to a term."""
-        s = self.session
-        return sorted(t for t, d in (s.results.items() if s else []) if (d.get("plural_of") or d.get("form_of")) == term)
-
     def current(self):
         i = self.table.currentRow()                            # 4.30.4: a term picked on the page is the one the keys act on
         return getattr(self, "pinned", None) or (self.terms[i] if 0 <= i < len(self.terms) else None)

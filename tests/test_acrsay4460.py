@@ -79,11 +79,6 @@ docx = [m for m in made or [] if m.endswith(".docx")]
 import zipfile
 xml = zipfile.ZipFile(docx[0]).read("word/document.xml").decode("utf-8") if docx else ""
 check("... the Word list keeps its Term and Definition headings", ">Term<" in xml and ">Definition<" in xml)
-import acrimport as AI
-book = AI.read(xp[0]) if xp else {}
-back = AI.to_rows(book) if book else []
-check("Import a list reads the export back as In the list (the reader knows the page's words)",
-      back and all(E._norm_status(r.get("Status")) == "In the list" for r in back) and E._norm_status("Ignored") == "Not a term", back)
 k = sum(checks)
 print(f"ACRSAY 4460 {'PASS' if k == len(checks) and checks else 'FAIL'} ({k}/{len(checks)})")
 sys.exit(0 if checks and k == len(checks) else 1)

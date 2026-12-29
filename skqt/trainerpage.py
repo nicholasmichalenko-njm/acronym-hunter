@@ -101,7 +101,7 @@ class TrainerPage(QWidget):
         self.read_lines, self.read_one = None, None        # tests may give their own readers
         self.sources, self.img, self.source_label = [], None, ""
         self.region, self.region_img, self.rows, self.one = None, None, [], ("", 0.0)
-        self.focus_target, self.focus_term, self.worker = None, None, None
+        self.worker = None
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["m"]); v.setSpacing(D.SPACE["s"])
         bar = QHBoxLayout(); bar.setSpacing(D.SPACE["s"])
         bar.addWidget(D.button("Open a file...", "primary", lambda: self.open_file()))
@@ -158,7 +158,6 @@ class TrainerPage(QWidget):
             path, _ = QFileDialog.getOpenFileName(self, "Open a document or picture", "", OPEN_FILTER)
             if not path:
                 return False
-            self.focus_target = self.focus_term = None
         return self.load_file(path)
 
     def load_file(self, path):
@@ -182,8 +181,6 @@ class TrainerPage(QWidget):
         if not self.sources:
             self.status.setText("No pages or pictures in that file.")
             return False
-        if self.focus_target:
-            return self._apply_focus()
         self.list.setCurrentRow(0)
         return True
 
@@ -212,23 +209,6 @@ class TrainerPage(QWidget):
         if self.img is not None:
             return self.run_region((0, 0, self.img.width, self.img.height))
         return None
-
-    def focus_on(self, path, location, term):
-        """Check in picture: open the picture a scan result came from, read it, outline the line holding the term."""
-        self.focus_target, self.focus_term = (location, term), term
-        return self.load_file(path)
-
-    def _apply_focus(self):
-        from pictures import match_source
-        location, term = self.focus_target
-        self.focus_target = None
-        i = match_source([lbl for lbl, _ in self.sources], location)
-        if i is None:
-            self.status.setText(f"'{term}' was read from typed text there, not a picture: nothing to check.")
-            return False
-        self.list.setCurrentRow(i)
-        self.select_all()
-        return True
 
     # ------------------------------------------------------------ reading a box
     def run_region(self, box, wait=False):
@@ -296,10 +276,6 @@ class TrainerPage(QWidget):
         self.entry_one.setText(text1)
         self.draw_boxes()
         msg = f"{len(lines)} line{_pl(len(lines))} found. Pick Skip, Save as text or Not text for each, then Save choices."
-        if self.focus_term:
-            hits = [str(r["n"]) for r in self.rows if eng.fold(self.focus_term) in eng.fold(r["text"])]
-            msg = (f"'{self.focus_term}' is line {', '.join(hits)} (yellow outline). " if hits else
-                   f"'{self.focus_term}' was not read in this picture now: drag a box around it. ") + msg
         self.status.setText(msg)
         diag.activity("trainer_region_read", n=len(lines))
 
@@ -335,9 +311,6 @@ class TrainerPage(QWidget):
             box = sc.addRect(QRectF(rx + x0, ry + y0, x1 - x0, y1 - y0), pen); box.setData(0, "line")
             t = sc.addSimpleText(str(r["n"])); t.setBrush(QBrush(color)); t.setFont(QFont("Segoe UI", 9, QFont.Bold))
             t.setPos(rx + x0, ry + y0 - 14); t.setData(0, "line")
-            if self.focus_term and eng.fold(self.focus_term) in eng.fold(r["text"]):
-                pen2 = QPen(QColor("#FACC15")); pen2.setWidthF(3); pen2.setCosmetic(True)
-                hi = sc.addRect(QRectF(rx + x0 - 5, ry + y0 - 5, x1 - x0 + 10, y1 - y0 + 10), pen2); hi.setData(0, "line")
 
     # ------------------------------------------------------------ saving
     def save_choices(self):

@@ -60,17 +60,6 @@ again = safewrite.apply(fixed, T.op_terms, allowed=T.TERMS_ALLOWED, op_args={"st
 check("second Fix all changes nothing", not again.changed)
 pk = Package(fixed)
 check("schema order valid", all(check_order(pk.tree(s)) == [] for s in pk.stories()))
-# dictionaries
-out = tempfile.mkdtemp(prefix="pe_dic_")
-rep = T.export_dictionaries(std, out)
-print("  ", rep)
-raw = open(os.path.join(out, "PE_Names.dic"), "rb").read()
-check(".dic is UTF-16 LE with a byte order mark", raw[:2] == b"\xff\xfe")
-words = raw[2:].decode("utf-16-le").split("\r\n")
-check("names are split into words", "Reyes" in words and "Jordan" in words and "Jordan Reyes" not in words)
-lex = open(os.path.join(out, "ExcludeDictionaryEN0409.lex"), "rb").read()[2:].decode("utf-16-le").split("\r\n")
-check("the exclusion file holds single banned words only", "utilize" in lex and "seamless" in lex and "in order to" not in lex and "world-class" not in lex)
-check("phrases are listed as kept in the app check", "in order to" in rep["phrases_kept_in_app"])
 # superscript marks: the TM goes in its own superscript run; the words around it keep their run
 import copy as _c
 std_sup = _c.deepcopy(std)

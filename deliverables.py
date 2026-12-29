@@ -394,32 +394,6 @@ def spec_set(rec, did, field, value, who=None, from_customer=False, source=""):
     return True
 
 
-def spec_confirm(rec, did, field, rows=(), volumes=(), who=None):
-    """Confirm the value the customer documents give (also after it changed)."""
-    d = get(rec, did)
-    s = spec_suggest(d, rows, volumes).get(field) if d else None
-    if s is None:
-        return False
-    return spec_set(rec, did, field, s["value"], who, from_customer=True,
-                    source=f"{s['doc']}, {s['version']}" if s.get("doc") else "typed in")
-
-
-def spec_confirm_all(rec, did, rows=(), volumes=(), who=None):
-    d = get(rec, did)
-    n = 0
-    for x in spec(d, rows, volumes) if d else []:
-        if x["state"] in ("Suggested", "Changed: review"):
-            n += bool(spec_confirm(rec, did, x["field"], rows, volumes, who))
-    return n
-
-
-def spec_counts(d, rows=(), volumes=()):
-    sp = spec(d, rows, volumes)
-    return {"confirmed": sum(1 for x in sp if x["state"] in ("Confirmed", "Set by the team")),
-            "to_confirm": sum(1 for x in sp if x["state"] in ("Suggested", "Changed: review")),
-            "changed": sum(1 for x in sp if x["state"] == "Changed: review")}
-
-
 def status_text(d, st):
     if st["over"]:
         return f"Over: {st['pages']} of {SR._limit_n(st['limit'])} pages"

@@ -9,7 +9,6 @@ from saydate import day as say_day
 from . import design as D
 
 COLORS = {"changed": "warn", "added": "ok", "removed": "crit"}
-TAG_NAMES = {"req": "REQ", "rule": "RULE", "deliv": "DELIV", "term": "TERM", "new": "NEW"}
 
 
 def _words(s):

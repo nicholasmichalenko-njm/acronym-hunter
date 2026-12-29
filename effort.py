@@ -531,32 +531,6 @@ class EffortList:
         self.pending = False
 
     # ------------------------------------------------------------ exports for approvals
-    def export_views(self, out_path):
-        """A separate workbook with sheets people act on: No definition yet, Conflicts, Ready, All (3.76.0)."""
-        from openpyxl import Workbook
-        from openpyxl.styles import Font
-        wb = Workbook()
-        views = [("No definition yet", lambda r: r["Status"] == IN and not (r.get("Definition") or "").strip()),
-                 ("Conflicts", lambda r: bool(r["Other definitions"])),
-                 ("Ready", lambda r: ready(r)),
-                 ("All", lambda r: True)]
-        first = True
-        for title, keep in views:
-            ws = wb.active if first else wb.create_sheet()
-            first = False
-            ws.title = title
-            ws.append(COLUMNS)
-            for c in ws[1]:
-                c.font = Font(bold=True)
-            for t in self.order:
-                r = self.rows[t]
-                if keep(r):
-                    ws.append([r.get(c, "") for c in COLUMNS])
-            for i, w in enumerate(WIDTHS, 1):
-                ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = w
-            ws.freeze_panes = "B2"
-        wb.save(out_path)
-        return {title: sum(1 for t in self.order if keep(self.rows[t])) for title, keep in views}
 
 
 def _norm_status(s):

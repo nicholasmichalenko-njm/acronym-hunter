@@ -109,10 +109,6 @@ class EffortFormatPage(QWidget):
             self.table.put(key, value)
         return EFM.get(self.host.config_dir, self.host.ws, key, self.tid())["shown"]
 
-    def use_rfp(self, key):
-        rv = self.rfp_map.get(key)
-        return self.edited(key, rv[0]) if rv else None
-
     def reset(self, key):
         return self.edited(key, None)
 

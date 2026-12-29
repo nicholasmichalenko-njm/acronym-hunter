@@ -54,7 +54,6 @@ inside = lib.path_of(v)
 check("a new document is added as before", plan[0]["choice"] == "new" and os.path.isfile(inside))
 open(inside, "wb").write(b"%PDF-1.4 version two, edited where it sits")
 reads[inside] = v2
-check("an edit where it sits is noticed", [x[0]["id"] for x in RP.changed_on_disk(lib)] == [d["id"]])
 plan = DI.plan(lib, [inside], reader=reader, edited="replace")
 watch = DI.plan(lib, [inside], reader=reader)
 check("... from the watch (the customer's newer file saved over it) it is the next version", watch[0]["choice"] == "version" and watch[0].get("replace_of") == d["id"])
@@ -71,7 +70,6 @@ d = lib.doc(d["id"])
 check("... the same version: no Amendment 1, its fingerprint the new file's, marked to read again",
       len(d["versions"]) == 1 and d["versions"][0]["sha256"] == DV.sha256(inside) and d["versions"][0].get("reread")
       and d["versions"][0]["sentences"] == 4, [(x["label"], x.get("reread")) for x in d["versions"]])
-check("... and it is no longer reported edited", not RP.changed_on_disk(lib))
 news = [full({"file": "Section L.pdf", "text": x["x"], "page": 1, "key": f"k{k}", "section": "L.1", "section_title": ""}) for k, x in enumerate(v2[1:])]
 got = RP.merge(mx, "Section L.pdf", news, [], [["Section L.pdf", "", "", inside]], ws=data)
 ids = {it["id"]: it for it in mx.items}

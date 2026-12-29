@@ -1,5 +1,0 @@
-Stationkeeper keeps this effort's working files here: the record, the document library and its versions,
-what was taken from documents, change decisions, backups of the matrix and the calendar.
-
-Do not edit, move or rename anything in this folder. Keep it beside the effort list: effort packages and
-backups carry it, and the effort opens from it. Your own files go in the folders beside it.

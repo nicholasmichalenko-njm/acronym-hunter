@@ -147,42 +147,6 @@ def match(rec, name="", emails=()):
     return None
 
 
-def edit_value(rec, cid, field, i, value=None, label=None, who=None):
-    """Change one value of a list field (its words or its label). An empty value takes it out."""
-    c = rec.contact(cid)
-    if c is None or field not in MULTI:
-        return False
-    _lists(c)
-    lst = c["multi"][field]
-    if not 0 <= i < len(lst):
-        return False
-    if value is not None and not _clean(value):
-        lst.pop(i)
-    else:
-        if value is not None:
-            lst[i]["value"] = _clean(value)
-        if label is not None:
-            lst[i]["label"] = label_of(label)
-    _mirror(c)
-    rec.log("customer", f"Contact updated: {c['name'] or c['email'] or 'a contact'} ({NAMES[field].lower()})", who=who)
-    rec.save()
-    return True
-
-
-def set_single(rec, cid, field, value, who=None):
-    """Change a single field in place (the person typed it); empty clears it."""
-    c = rec.contact(cid)
-    if c is None or field not in SINGLE:
-        return False
-    v = _clean(value)
-    if c.get(field) == v:
-        return False
-    c[field] = v
-    rec.log("customer", f"Contact updated: {c['name'] or c['email'] or 'a contact'} ({NAMES[field].lower()})", who=who)
-    rec.save()
-    return True
-
-
 def lines(c):
     """[(field name, text)] for showing a contact: each list value with its label."""
     out = [(NAMES[f], c[f]) for f in SINGLE if c.get(f)]

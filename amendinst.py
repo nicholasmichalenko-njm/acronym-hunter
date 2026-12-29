@@ -164,9 +164,6 @@ def summary(results):
     return f"{ok} of {len(results)} instruction{_pl(len(results))} applied" + (f"; {len(results) - ok} not found" if ok < len(results) else "")
 
 
-OP_WORDS = {"words": "Change words", "section": "Replace the paragraph", "add": "Add a paragraph", "delete": "Delete the paragraph"}
-
-
 def describe(ins):
     sec = ins.get("sec") or "everywhere"
     if ins["op"] == "words":

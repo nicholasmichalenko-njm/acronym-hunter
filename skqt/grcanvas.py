@@ -8,7 +8,7 @@ import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QBrush, QColor, QFont, QIcon, QPainter, QPainterPath, QPainterPathStroker, QPen, QPixmap,
-                           QPolygonF, QTransform)
+                           QPolygonF)
 from PySide6.QtWidgets import QGraphicsItem, QGraphicsPixmapItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QMenu
 
 from . import grstyle as S
@@ -435,11 +435,6 @@ class ReviewCanvas(QGraphicsView):
         """Fit: the whole picture, kept so as the window changes size."""
         self._auto_fit = True
         self.fit()
-
-    def zoom_to(self, factor):
-        self._auto_fit = False
-        self.setTransform(QTransform.fromScale(factor, factor))
-        self.zoomed.emit(self.percent())
 
     def zoom_by(self, f):
         s = self.transform().m11() * f

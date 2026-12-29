@@ -513,16 +513,6 @@ def add_form(term, form, folder=None):
     return _edit(ACRONYMS, term, change, folder)
 
 
-def remove_form(term, form, folder=None):
-    def change(cells, row):
-        keep = [x for x in row["forms"] if form not in (x, twin(x))]
-        if len(keep) == len(row["forms"]):
-            return False
-        cells[1].value = ", ".join(keep)
-        return True
-    return _edit(ACRONYMS, term, change, folder)
-
-
 def openpyxl_load(p):
     import openpyxl
     return openpyxl.load_workbook(p)
@@ -662,16 +652,6 @@ def merge(include_db, exclude_db, exclude_upper, db_excl, held, alts_of, fold, _
 
 
 # ---------------------------------------------------------------- EL2: which list, and what is left out where
-def tab_for(term):
-    """Design 6: an ordinary English word, in any capitals (SF9's rule: a common word, a document label, a long word
-    with an English ending), goes to Terminology; anything else to Acronyms, Abbreviations, Units."""
-    import app_gui as A
-    t = str(term or "")
-    low = t.lower()
-    if t.isalpha() and len(t) >= 2 and (low in A.common_words() or low in A._STRUCTURE_WORDS
-                                        or (len(low) >= 7 and low.endswith(A._ENGLISH_ENDINGS))):
-        return TERMINOLOGY
-    return ACRONYMS
 
 
 _sets = {}

@@ -148,7 +148,6 @@ def remove(config_dir, did):
 
 
 LIB_SHELF = {"cover": "cover", "title": "title", "backer": "back"}       # the template library's kinds -> shelves
-SHELF_KIND = {v: k for k, v in LIB_SHELF.items()}
 
 
 def adopt(config_dir, lib):

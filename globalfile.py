@@ -6,7 +6,7 @@ of the version's files and its manifest. A PC with no linked folder takes a vers
 checked whole (every member against the manifest) before anything on the PC changes.
 
 Whenever a version is put on this PC (from the folder or from a file), what it changed here is kept as a notice: each
-change, who updated and when, the note. It stays on Settings > Global Standards until Mark as seen. No undo: the PC's
+change, who updated and when, the note. No undo: the PC's
 own changes are in the dated backup the take makes.
 
     file_name(n)                      "Global Standards version 13.skgs"
@@ -14,7 +14,6 @@ own changes are in the dated backup the take makes.
     take(config_dir, folder, ...)     globalfolder.take, with the notice kept
     install(config_dir, path)         take the version in a file; ValueError says why not
     notice(config_dir)                the notice not yet seen, or None
-    mark_seen(config_dir)
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
 import json, os, shutil, tempfile, zipfile
@@ -125,20 +124,3 @@ def notice(config_dir):
     """The notice of the last version taken, while it is not marked as seen; None otherwise."""
     d = GF._json(os.path.join(config_dir, NOTICE))
     return d if d and not d.get("seen") and isinstance(d.get("rows"), list) else None
-
-
-def mark_seen(config_dir):
-    p = os.path.join(config_dir, NOTICE)
-    d = GF._json(p)
-    if d:
-        d["seen"] = True
-        with open(p + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(d, f, indent=1, ensure_ascii=False)
-        os.replace(p + ".tmp", p)
-
-
-def notice_words(d):
-    n = len(d["rows"])
-    by = f" by {d['by']}" if d.get("by") else ""
-    return (f"Version {d['version']}, updated{by} on {d.get('when', '')}, changed {n} thing{'s' if n != 1 else ''} on this PC."
-            if n else f"This PC took version {d['version']}, updated{by} on {d.get('when', '')}.")

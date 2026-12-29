@@ -160,12 +160,6 @@ def add_form(term, form, folder=None):
     return XL.add_form(term, form, folder)
 
 
-def remove_form(term, form, folder=None):
-    """One form off its entry; the term stays left out."""
-    load(folder)
-    return XL.remove_form(term, form, folder)
-
-
 def remove(term, word="", folder=None):
     """A term (by any of its writings: the whole entry, its workbook row deleted) or one of its Part of a word marks off
     the list; word None: every row of the term."""
@@ -230,8 +224,7 @@ def exclude(session, terms, where, meanings=None):
     """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT: "Remove
     Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion list"):
     Add to exclusion list. where "effort": the Exclusion List tab of the effort's own workbook; "every": the shared
-    Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Each term goes to the tab
-    tab_for picks. Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
+    Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
     every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet.
     4.233.0 (OW1; his card 2026-12-18 19:49 MT: "Own Ordinary Words list"): the exclusion lists take only what is put
     there on purpose, on Acronyms, Abbreviations, Units (as written; the app no longer picks Terminology for a word);

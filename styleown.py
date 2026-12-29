@@ -74,11 +74,6 @@ def words(lib, r, sid=None):
             + (f", for {', '.join(others)}" if others else ""))
 
 
-def unanswered(rows):
-    """The ticked rows that carry the flag and have no answer yet."""
-    return [r for r in rows if r.get("keep") and r.get("clash") and r.get("choice") not in ("both", "replace", "skip")]
-
-
 def free_name(lib, sid, name):
     """The name a style kept beside the set's own comes in under: Body Text 2, or the next number no style of the set
     and no style of the library uses."""

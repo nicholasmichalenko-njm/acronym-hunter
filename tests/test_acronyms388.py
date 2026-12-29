@@ -41,7 +41,6 @@ check("two customer meanings need a choice, each with its page", AS.meanings(res
 check("one meaning is no choice", AS.meanings(results["GSE"]) == [])
 check("a table number is suggested as Not a term", AS.not_a_term_hint("L-3") == "Looks like a table or figure number"
       and AS.not_a_term_hint("J-1") and AS.not_a_term_hint("F-2.1") and not AS.not_a_term_hint("GSE"))
-check("a plural joins its term", AS.plural_base("FTEs", results) == "FTE" and AS.plural_base("GSE", results) == "")
 
 # in our drafts
 tmp = tempfile.mkdtemp()

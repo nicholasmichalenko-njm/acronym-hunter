@@ -127,10 +127,7 @@ with zipfile.ZipFile(dw.copy_path()) as z:
 check("Fix in the copy writes tracked changes into a copy; the draft is not changed", "<w:ins " in xml and "<w:del " in xml
       and open(draft, "rb").read() == raw)
 check("the volume's uses are kept for Where it goes", (s.ws.get("acronym_volume_use") or {}).get(cand, {}).get("Kestrel_VolII_draft_v4") == 2)
-fl = __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(dw, f0, kind="Not spelled out at first use", note="spell it out in 2.1")
-check("4.137.0: Flag for the author... keeps the draft's finding with its paragraph and words", fl is not None
-      and fl["place"].startswith("Kestrel_VolII_draft_v4.docx (para ") and fl["term"] == cand and fl["words"]
-      and "Flag for the author..." not in [t for t, _f in dw.row_actions()], fl)   # 4.250.0 (AM5, his C42): off a finding's right-click; the flag itself still works
+check("Flag for the author... is off a finding's right-click (4.250.0, AM5, his C42)", "Flag for the author..." not in [t for t, _f in dw.row_actions()])
 dw.undo(); app.processEvents()
 check("Undo takes the fix back (the next Export copy leaves it out)", not dw.taken)
 dw.close()

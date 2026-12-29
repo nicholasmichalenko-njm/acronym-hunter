@@ -16,13 +16,11 @@ def run():
     assert A.load_choices() == {"SOW": "Statement of Work"} and B.load_choices() == {"SOW": "Scope of Work"}
     A.set("compliance_path", "a.xlsx")
     assert A.get("compliance_path") == "a.xlsx" and B.get("compliance_path") is None
-    # session and resume, including sets and tuples from the results
+    # session, including sets and tuples from the results
     A.save_session({"results": {"SOW": {"status": "x", "files": {"v1.docx"}, "_pre_effort": ("a", "b", False)}}})
     s = A.load_session()
     assert s["results"]["SOW"]["files"] == ["v1.docx"] and s["results"]["SOW"]["_pre_effort"] == ["a", "b", False] and s["saved_at"]
     assert B.load_session() is None
-    A.save_resume({"selected_term": "SOW"})
-    assert A.load_resume()["selected_term"] == "SOW" and A.last_worked() is not None and B.last_worked() is None
     # recovery: offered when newer than the file, cleared otherwise
     wb = os.path.join(d, "A", "matrix.xlsx")
     open(wb, "wb").write(b"old")

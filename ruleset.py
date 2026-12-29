@@ -623,11 +623,6 @@ LOOK_CHOICES = {"spacing": ("single", "1.15", "1.5", "double"), "position": ("ab
                 "font": ("Arial", "Calibri", "Cambria", "Garamond", "Georgia", "Times New Roman", "Verdana")}
 
 
-def look_choices(key):
-    import effortformat as EFM
-    return LOOK_CHOICES.get(EFM.FIELD[key][4], ())
-
-
 def typed_look(key, v):
     """A look value as typed (a size, inches, On or Off) in the form the standard keeps; None when it cannot be read."""
     import effortformat as EFM

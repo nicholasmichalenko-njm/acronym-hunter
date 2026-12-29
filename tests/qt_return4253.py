@@ -14,7 +14,7 @@ import app_gui as A
 import deliverables as DL, docintake as DI, docreturn as DR, docversions as DV, effort as E, effortrec as RR, redlineprep as RP, workspace as W
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
-from skqt import design as theme, docstatus as DS, usedfor as UF
+from skqt import design as theme, usedfor as UF
 import skqt.mainwin as MW
 from skqt.mainwin import MainWindow
 
@@ -88,7 +88,8 @@ from PySide6.QtWidgets import QPushButton
 btns = [b.text() for b in dp.detail.findChildren(QPushButton)]
 check("the tile offers Redline it, on the document itself (4.354.0; was Make a Word file, 4.81.0) and Open its document; it has no owner, and says so", btns[:1] == ["Redline it"]
       and "Open its document" in btns and ("crit", "No owner") in c["missing"] and c["returns"] == "redline", (btns, c["missing"]))
-check("Prepare for Redline, from the tile: the document is the row", dp.prepare_redline(dC["id"]) and w.stack.currentWidget() is pp
+w.go("redline")
+check("Redlining: the document is the row", pp.select(dC["id"]) and w.stack.currentWidget() is pp
       and pp.table.rowCount() == 1 and pp.table.item(0, 0).text() == "Model contract")
 check("only what is marked is listed (the form is not)", [r[1] for r in RP.sources(DV.Library(ws.p("documents")).load())] == ["Model contract"]
       and len(RP.sources(DV.Library(ws.p("documents")).load(), marked=False)) == 2)
@@ -98,8 +99,8 @@ check("pages still to look at stop a redline, and say what to do", pp.prepare(0)
 out = pp.row_menu(0, pick="Prepare it anyway (pages still to look at)")
 check("Prepare it anyway, on the row, prepares it as read", out and os.path.isfile(out) and os.path.basename(os.path.dirname(out)) == "Redlines", out)
 w.go("library"); lp.refresh(); lp.select(dF["id"]); app.processEvents()
-DS.prepare_redline(lp, lp.lib.doc(dF["id"])); app.processEvents()
-check("asking for Prepare for redline on a document marks it and opens it there", "redline" in DV.Library(ws.p("documents")).load().returns_of(
+UF.toggle(lp, "redline", ids=[dF["id"]]); w.go("redline"); app.processEvents()
+check("marking a document Redline to return on Documents lists it there", "redline" in DV.Library(ws.p("documents")).load().returns_of(
       DV.Library(ws.p("documents")).load().doc(dF["id"])) and w.stack.currentWidget() is pp and pp.table.rowCount() == 2)
 # a deliverable filled on a customer document marks the document
 lib = DV.Library(ws.p("documents")).load()

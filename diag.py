@@ -21,7 +21,6 @@ _lock = threading.Lock()
 _seen = {}                 # (level, area, msg, type, top frame) -> count, so a loop cannot flood the log
 _flushed = {}              # same key -> count already written as a repeat line
 _where = {}                # same key -> full code locations of the first occurrence
-_scan = None               # per-scan counters while a scan runs
 _recent = []               # last activity actions (for feedback context)
 _crash_fh = None
 _last_action = [None]      # time of the previous activity line
@@ -134,7 +133,7 @@ def swallowed(area=None):
 
 
 def activity(action, w=None, state=None, **counts):
-    """A feature action: 'scan_started', 'apply_choice', 'fix_ocr_saved'... with counts only.
+    """A feature action: 'acronym_flagged', 'apply_choice', 'fix_ocr_saved'... with counts only.
     w = internal widget name for clicks (code identifiers only), state = 'disabled' for a click on a greyed-out control."""
     if OFF:
         return
@@ -152,38 +151,12 @@ def activity(action, w=None, state=None, **counts):
     entry.update(_counts(counts))
     with _lock:
         _recent.append(entry); del _recent[:-200]
-        if _scan is not None and action != "scan_finished":
-            _scan["actions"] += 1
     _write("activity.jsonl", entry)
 
 
 def recent_activity(n=20):
     with _lock:
         return list(_recent[-n:])
-
-
-def scan_started(files, exts):
-    global _scan
-    with _lock:
-        _scan = {"t0": datetime.datetime.now(), "errors": 0, "warnings": 0, "actions": 0}
-    activity("scan_started", files=files, **{f"ext_{e.strip('.')}": c for e, c in exts.items() if _EXT.match(e)})
-
-
-def scan_finished(cancelled=False, **counts):
-    global _scan
-    with _lock:
-        s, _scan = _scan, None
-    if s is None:
-        return
-    secs = int((datetime.datetime.now() - s["t0"]).total_seconds())
-    activity("scan_cancelled" if cancelled else "scan_finished", seconds=secs, errors=s["errors"],
-             warnings=s["warnings"], **counts)
-    _flush_repeats()
-
-
-def issues_this_session():
-    with _lock:
-        return sum(c for k, c in _seen.items() if k[0] in ("error", "warning"))
 
 
 # ---------------------------------------------------------------- internals
@@ -236,8 +209,6 @@ def _record(level, area, msg, exc, counts):
         _seen[key] = n
         if n == 1:
             _where[key] = entry.get("where", [])
-        if _scan is not None:
-            _scan["errors" if level == "error" else "warnings"] += 1
     if n == 1:
         _write("events.jsonl", entry)
 

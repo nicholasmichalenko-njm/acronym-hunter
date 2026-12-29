@@ -508,41 +508,6 @@ def parse_header(text):
     return "", t.strip(" .:")
 
 
-def mark_header(items, iid, num, title):
-    """2.51.0 Section header: the sentence is a heading of the RFP; the sentences after it in the same file take its
-    section number and title, up to the next heading. Returns the ids renumbered."""
-    i = next((k for k, it in enumerate(items) if it.get("id") == iid), None)
-    if i is None:
-        return []
-    h = items[i]
-    num, title = " ".join((num or "").split()), " ".join((title or "").split())
-    h.update(type="Heading", section=num, section_title=title, decision=h.get("decision") or "Drop", header="Yes")
-    if h.get("draft"):
-        h["draft"] = ""
-    done = []
-    f = h.get("file", "")
-    for it in items[i + 1:]:
-        if it.get("file", "") != f:
-            continue
-        if it.get("type") == "Heading" or it.get("header") == "Yes":
-            break
-        it["section"], it["section_title"] = num, title
-        done.append(it.get("id", ""))
-    return done
-
-
-def mark_format(items):
-    """2.51.0 Format requirement: the sentences are formatting rules (font, margins, page limits, file format)."""
-    for it in items:
-        it["type"] = "Format"
-        if it.get("strength") in ("", "Information", "Check"):
-            it["strength"] = "Mandatory"
-        if not it.get("decision"):
-            it["decision"] = "Keep"
-            it["draft"] = ""
-    return len(items)
-
-
 def progress(items):
     """2.52.0 how far the review is: every sentence decided (compliance requirement, support, the customer's or not
     used), per file and overall. {"total", "decided", "pct", "Keep", "Context", "Customer", "Drop", "needs_home",
@@ -569,82 +534,6 @@ def progress(items):
 
 
 FOUND = "Found by a compliance word"
-_REQ_FIELDS = ("actor", "type", "strength", "suggest", "modal", "xrefs", "compound")
-
-
-def rescan_words(items, cfg=None):
-    """2.50.0 Rescan with the compliance words: every sentence is checked again with the current list. A sentence not
-    decided yet that now holds a compliance word becomes a requirement candidate (marked FOUND); one that was found
-    only by a word since taken off the list goes back to Context. Decided sentences keep their decision; the ones
-    that now hold a compliance word are counted so the person can look. Returns {"found", "back", "decided"} (ids)."""
-    sync_extra_words(cfg)
-    out = {"found": [], "back": [], "decided": []}
-    for it in items:
-        if it.get("type") == "Heading":
-            continue
-        new = classify(it.get("text", ""), it.get("lead", ""), (it.get("section", ""), it.get("section_title", "")),
-                       file_kind(it.get("file", "")))
-        was_req = it.get("type") != "Context"
-        if it.get("decision") or it.get("draft"):
-            if new is not None and not was_req:
-                out["decided"].append(it.get("id", ""))
-            continue
-        if new is not None and not was_req:
-            it.update({k: new[k] for k in _REQ_FIELDS})
-            if not it.get("new"):
-                it["new"] = FOUND
-            out["found"].append(it.get("id", ""))
-        elif new is None and was_req and it.get("new") == FOUND:
-            ctx = context_item(it.get("text", ""), it.get("lead", ""), (it.get("section", ""), it.get("section_title", "")),
-                               it.get("loc", ""))
-            if ctx:
-                it.update({k: ctx[k] for k in _REQ_FIELDS})
-            it["new"] = ""
-            out["back"].append(it.get("id", ""))
-    return out
-
-
-def merge_reread(old, new):
-    """Re-reading the RFP (an amendment): decisions, mapping and notes carry over to identical sentences.
-    New sentences are marked; sentences no longer present are kept and marked 'Not in the latest read'."""
-    by_fk = {}
-    for it in old:                                 # 2.51.0: a sentence said twice in a file is two rows
-        by_fk.setdefault((it.get("file", ""), it["key"]), []).append(it)
-    by_key = {}
-    for it in old:
-        by_key.setdefault(it["key"], []).append(it)
-    used_ids = {it["id"] for it in old}
-    out, taken = [], set()
-    new_fk = {(n.get("file", ""), n["key"]) for n in new}
-
-    def match(it):
-        """The same sentence in the same file first (a sentence repeated in two files stays two rows, 2.29.0), then the
-        same sentence anywhere (an amendment that renamed the file)."""
-        o = next((x for x in by_fk.get((it.get("file", ""), it["key"]), []) if id(x) not in taken), None)
-        if o is not None:
-            return o
-        return next((x for x in by_key.get(it["key"], []) if id(x) not in taken and
-                     (x.get("file", ""), x["key"]) not in new_fk), None)
-    for it in new:
-        o = match(it)
-        if o is not None:
-            taken.add(id(o))
-        if o:
-            for f in ("id", "decision", "map", "owner", "status", "notes", "response_page", "text", "context_for", "draft", "draft_cf",
-                      "goes_with"):
-                it[f] = o.get(f, "")
-            it["new"] = ""
-        else:
-            it["new"] = "New in latest read"
-            it["id"] = "" if it["id"] in used_ids else it["id"]
-        out.append(it)
-    for o in old:
-        if id(o) not in taken:
-            o["new"] = "Not in the latest read"
-            out.append(o)
-    assign_ids(out)
-    link_items(out)
-    return out
 
 
 def _words(s):
@@ -741,21 +630,6 @@ def commit(rows):
         out[d or "Undecided"] = out.get(d or "Undecided", 0) + 1
         out["links"] += len(cf_ids(it["context_for"]))
     return out
-
-
-def commit_text(r, left):
-    """'Committed 23 decisions: 15 Keep, 6 Context with 9 links, 2 Drop. 41 drafts left.'"""
-    if not r["n"]:
-        return "Nothing to commit here: no drafts."
-    bits = [f"{r['Keep']} Keep"] if r["Keep"] else []
-    if r["Context"]:
-        bits.append(f"{r['Context']} Context with {r['links']} link" + ("s" if r["links"] != 1 else ""))
-    if r["Drop"]:
-        bits.append(f"{r['Drop']} Drop")
-    if r["Undecided"]:
-        bits.append(f"{r['Undecided']} taken back to undecided")
-    return (f"Committed {r['n']} decision" + ("s" if r["n"] != 1 else "") + ": " + ", ".join(bits) + ". "
-            + (f"{left} draft" + ("s" if left != 1 else "") + " left." if left else "No drafts left."))
 
 
 def default_context_for(items, it, dec=None):
@@ -903,70 +777,6 @@ def context_problems(items):
     return out
 
 
-def _word_diff(old, new):
-    """Plain-text word diff: [-removed-] {+added+}."""
-    import difflib
-    a, b = old.split(), new.split()
-    out = []
-    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if op == "equal":
-            out.append(" ".join(a[i1:i2]))
-        if op in ("delete", "replace"):
-            out.append("[-" + " ".join(a[i1:i2]) + "-]")
-        if op in ("insert", "replace"):
-            out.append("{+" + " ".join(b[j1:j2]) + "+}")
-    return " ".join(out)
-
-
-def amendment_changes(items, min_ratio=0.6):
-    """After a re-read: pair each new sentence with the most similar removed one (same file kind of change, ratio
-    >= 0.6) as Changed; the rest are Added or Removed. Returns [{kind, id, old_id, old, new, diff, section}]."""
-    import difflib
-    new = [it for it in items if it.get("new") == "New in latest read"]
-    gone = [it for it in items if it.get("new") == "Not in the latest read"]
-    used, out = set(), []
-    for n in new:
-        best, score = None, 0.0
-        for g in gone:
-            if g["id"] in used:
-                continue
-            r = difflib.SequenceMatcher(None, g["text"], n["text"], autojunk=False).ratio()
-            if r > score:
-                best, score = g, r
-        if best is not None and score >= min_ratio:
-            used.add(best["id"])
-            out.append({"kind": "Changed", "id": n["id"], "old_id": best["id"], "old": best["text"], "new": n["text"],
-                        "diff": _word_diff(best["text"], n["text"]), "section": n["section"] or best["section"],
-                        "decision": best.get("decision", "")})
-        else:
-            out.append({"kind": "Added", "id": n["id"], "old_id": "", "old": "", "new": n["text"], "diff": "", "section": n["section"], "decision": ""})
-    for g in gone:
-        if g["id"] not in used:
-            out.append({"kind": "Removed", "id": "", "old_id": g["id"], "old": g["text"], "new": "", "diff": "", "section": g["section"],
-                        "decision": g.get("decision", "")})
-    order = {"Changed": 0, "Added": 1, "Removed": 2}
-    out.sort(key=lambda c: (order[c["kind"]], sec_key(c["section"] or "~")))
-    return out
-
-
-def write_changes_excel(changes, path, name=""):
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, Alignment
-    wb = Workbook(); ws = wb.active; ws.title = "Amendment changes"
-    ws.append(["Change", "New ID", "Old ID", "Section", "Old text", "New text", "Word differences", "Earlier decision"])
-    for c in ws[1]:
-        c.font = Font(bold=True)
-    for ch in changes:
-        ws.append([ch["kind"], ch["id"], ch["old_id"], ch["section"], ch["old"], ch["new"], ch["diff"], ch["decision"]])
-    for col, w in zip("ABCDEFGH", (10, 12, 12, 10, 60, 60, 70, 14)):
-        ws.column_dimensions[col].width = w
-    for row in ws.iter_rows(min_row=2):
-        for c in row:
-            c.alignment = Alignment(wrap_text=True, vertical="top")
-    ws.freeze_panes = "B2"
-    wb.save(path)
-
-
 # ------------------------------------------------------------------ outline (C2)
 _OUTLINE_LINE = re.compile(r"^(\s*)((?:(?:Volume|Vol\.?)\s+[IVX\d]+|[A-M](?:\.\d+)+|\d+(?:\.\d+)*|[A-M]|[IVX]+)(?![A-Za-z]))?[.)]?\s*[-–—:]?\s*(.*)$", re.I)   # 3.19.0: a word is not a number ("Executive")
 
@@ -1090,15 +900,6 @@ def outline_from_docx_xml(document_xml):
             o = parse_outline(txt)[0] if parse_outline(txt) else {"num": "", "title": txt}
             out.append({"num": o["num"], "title": o["title"], "level": int(m.group(1))})
     return out
-
-
-def word_df(items):
-    """How many requirements use each word (rare words carry more meaning)."""
-    df = {}
-    for it in items:
-        for w in _words(it["text"] + " " + it.get("lead", "")):
-            df[w] = df.get(w, 0) + 1
-    return df, max(1, len(items))
 
 
 def _leaves(outline):
@@ -1431,33 +1232,6 @@ class Matrix:
 
 
 # ------------------------------------------------------------------ Word outline export
-def write_outline_docx(matrix, path, title=""):
-    """Annotated outline: each outline section as a Word heading, with its kept requirements in a table
-    (ID, RFP reference, requirement); then kept requirements not mapped yet."""
-    import docxw, cwords
-    cw = cwords.load()
-    doc = docxw.Doc()
-    doc.heading(title or f"{matrix.name}: proposal outline with compliance requirements", 1)
-    doc.para(f"Built {datetime.date.today().isoformat()} from the compliance matrix. Kept requirements only.")
-    kept = [it for it in matrix.items if it["decision"] == "Keep"]
-    for o in matrix.outline:
-        lab = outline_label(o)
-        doc.heading(lab, min(o["level"] + 1, 6))
-        rows = [it for it in kept if it["map"] == lab]
-        if rows:
-            doc.table(["ID", "RFP reference", "Requirement"],
-                      [[it["id"], " ".join(x for x in (it["section"], it["section_title"]) if x) or it["file"],
-                        cwords.docx_parts((it["lead"] + " " if it["lead"] else "") + it["text"], None, cw, it=it)] for it in rows],
-                      [1300, 2000, 6060])
-    rest = [it for it in kept if not it["map"]]
-    if rest:
-        doc.heading("Kept requirements not mapped to the outline", 2)
-        doc.table(["ID", "RFP reference", "Requirement"],
-                  [[it["id"], " ".join(x for x in (it["section"], it["section_title"]) if x) or it["file"],
-                    cwords.docx_parts(it["text"], None, cw, it=it)] for it in rest],
-                  [1300, 2000, 6060])
-    doc.save(path)
-    return {"sections": len(matrix.outline), "mapped": sum(1 for it in kept if it["map"]), "unmapped": len(rest)}
 
 
 # ------------------------------------------------------------------ coverage report (2.29.0)
@@ -1526,34 +1300,3 @@ def write_coverage_docx(matrix, path, title=""):
 
 
 # ------------------------------------------------------------------ source page (PDF)
-def render_page(path, page_no, text, scale=2.0):
-    """A PDF page as a picture with the requirement highlighted (PDFium text search on its first words).
-    Returns a PIL image."""
-    import pypdfium2 as pdfium
-    from PIL import Image, ImageDraw
-    pdf = pdfium.PdfDocument(path)
-    try:
-        page = pdf[page_no - 1]
-        w, h = page.get_size()
-        img = page.render(scale=scale).to_pil().convert("RGBA")
-        tp = page.get_textpage()
-        words = text.replace("(a) ", "").split()
-        for n in (8, 5, 3):
-            probe = " ".join(words[:n])
-            if not probe:
-                break
-            found = tp.search(probe, match_case=False, match_whole_word=False).get_next()
-            if found:
-                idx, _cnt = found
-                full = min(len(text) + 5, tp.count_chars() - idx)
-                over = Image.new("RGBA", img.size, (0, 0, 0, 0))
-                d = ImageDraw.Draw(over)
-                for i in range(tp.count_rects(idx, full)):
-                    l, b, r, t = tp.get_rect(i)
-                    d.rectangle([l * scale - 2, (h - t) * scale - 2, r * scale + 2, (h - b) * scale + 2], fill=(253, 224, 71, 110),
-                                outline=(202, 138, 4, 255), width=2)
-                img = Image.alpha_composite(img, over)
-                break
-        return img.convert("RGB")
-    finally:
-        pdf.close()

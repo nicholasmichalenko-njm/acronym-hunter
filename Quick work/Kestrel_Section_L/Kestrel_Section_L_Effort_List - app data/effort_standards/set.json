@@ -1,9 +1,0 @@
-{
- "format": 2,
- "from_version": 0,
- "taken": "2026-12-27 06:36",
- "files": {
-  "template_library/index.json": "e53ae561de54e0271884b4883845cd170006810f33eee83614f4bdae051a13f6",
-  "template_library/styles_tab.json": "ae1e38ea7c4beab7c6fcb3f743bb0984726877b22f01838be42e1ca305d548fb"
- }
-}

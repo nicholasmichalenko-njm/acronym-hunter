@@ -57,7 +57,7 @@ AX.exclusion_add(page, [ex], reason="a place name")
 check("the Exclusion List: left out here at once, and on the list", s.results[ex]["excluded"] and acrdb.on_exclusion_list(ex))
 scan(lambda: page.scan_again()); s = page.session
 check("... and left out of every later scan", s.results.get(ex, {}).get("excluded"), s.results.get(ex))
-acrdb.exclusion_remove([ex])                      # 4.336.0: taken off on Words and Terms > Ordinary Words (qt_wordsterms43360)
+__import__("exclusionlists").remove("Terminology", [ex])                      # 4.336.0: taken off on Words and Terms > Ordinary Words (qt_wordsterms43360)
 check("Take off the list: it comes back on the next scan", not acrdb.on_exclusion_list(ex))
 scan(lambda: page.scan_again()); s = page.session
 check("... and it does", not s.results.get(ex, {}).get("excluded"))

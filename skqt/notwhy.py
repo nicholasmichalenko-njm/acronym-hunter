@@ -121,11 +121,6 @@ def build(op, f, m, pictures, reads=()):
     return f.why
 
 
-def open_why(op, f):
-    """Before 4.233.0 the reasons opened in place of the card; now they are on it. Kept for callers: nothing opens."""
-    return None
-
-
 def guess(op, term):
     """The word the picked find of the term sits in, from this page's reading (a split reading joined), else from its
     other places; "" when none is seen."""

@@ -18,7 +18,6 @@ from counted import s as _pl
 PURPLE, GREEN = "7030A0", "00B050"
 CONTEXT_BLUE = "2E74B5"                  # 2.29.0: RFP sentences decided Context (not requirements) print in blue
 REF_FORMATS = {"colon": "{ref}: ", "brackets": "[{ref}] ", "rfp": "RFP {ref} - "}
-REF_FORMAT_LABELS = {"colon": "L.4.2(a): text", "brackets": "[L.4.2(a)] text", "rfp": "RFP L.4.2(a) - text"}
 MISSING = "[REFERENCE MISSING]"
 _MARK = re.compile(r"^\s*(\((?:[a-z]|[ivx]{1,4}|\d{1,2})\))\s")
 _NORM = re.compile(r"\W+")
@@ -69,13 +68,6 @@ def initial_of(M, it):
     return (docs_of(M).get(it.get("file", "")) or {}).get("initial", "")
 
 
-def files_without_identity(M):
-    """Files in the matrix whose document has no initial or type yet."""
-    d = docs_of(M)
-    files = dict.fromkeys(it.get("file", "") for it in M.items if it.get("file"))
-    return [f for f in files if not (d.get(f) or {}).get("initial") or not (d.get(f) or {}).get("type")]
-
-
 _L_TITLE = re.compile(r"instruction|preparation|proposal (?:format|content|submission|organization)|submission|"
                       r"conditions|notices to offerors|volume|format|page limit", re.I)
 _M_TITLE = re.compile(r"evaluat|basis (?:for|of) award|award (?:factor|criteria)|selection|factor|criteri|rating|"
@@ -108,11 +100,6 @@ def lm_why(M, it, inherited=None):
         return "L", "the wording tells the offeror what to submit"
     t = {"Section L": "L", "Section M": "M"}.get(dtype, "")
     return (t, f"the document is {dtype}") if t else ("", "")
-
-
-def lm_suggest(M, it, inherited=None):
-    """L or M suggested for a sentence ('' when there is no good reason): see lm_why."""
-    return lm_why(M, it, inherited)[0]
 
 
 def lm_of(M, it, inherited=None):
@@ -189,16 +176,6 @@ def kind_of(it):
 
 
 # ------------------------------------------------------------------ references
-def suggest_prefix(file_name):
-    """A starting rule for a file whose paragraphs are numbered 1.2, 3.4 without a section letter."""
-    n = file_name.lower()
-    if re.search(r"instruction|section[ _-]?l\b|_l\.|proposal[ _-]prep", n):
-        return "L"
-    if re.search(r"evaluation|section[ _-]?m\b|_m\.|basis[ _-]of[ _-]award", n):
-        return "M"
-    if re.search(r"statement[ _-]of[ _-]work|\bsow\b|_sow|\bpws\b|_pws|performance[ _-]work", n):
-        return "SOW"
-    return ""
 
 
 def inherited_sections(M):
@@ -218,33 +195,9 @@ _PARA = re.compile(r"\bpara (\d+)")
 _PAGE = re.compile(r"\(p\.(\d+)")
 
 
-def file_has_numbering(M, f):
-    """Does this RFP file carry section numbers the reference can use?"""
-    return any(it.get("section") for it in M.items if it.get("file", "") == f)
-
-
-def files_needing_reference(M):
-    """RFP files with no section numbering and no reference rule chosen yet."""
-    S = setup_of(M)
-    seen, out = set(), []
-    for it in M.items:
-        f = it.get("file", "")
-        if f and f not in seen:
-            seen.add(f)
-            if not file_has_numbering(M, f) and f not in S["refmode"]:
-                out.append(f)
-    return out
-
-
 def short_name(f):
     import docversions as DV
     return DV.display_name(f)
-
-
-def set_refmode(M, f, mode, name="", prefix=""):
-    S = setup_of(M)
-    S["refmode"][f] = {"mode": mode, "name": (name or short_name(f)).strip(), "prefix": (prefix or "").strip()}
-    _log(M, "(setup)", f"reference for {f}: {mode}")
 
 
 def _doc_ref(M, it, rule):
@@ -650,34 +603,6 @@ def sort_doc_order(M, labels_=None):
 
 
 # ------------------------------------------------------------------ context paragraphs
-def context_from_chunks(M, file_name, chunks, min_len=40):
-    """Paragraphs of an RFP file that are not compliance rows (SOW text, evaluation criteria, background): placeable
-    as Context. Returns the number added."""
-    import compliance as C
-    S = setup_of(M)
-    have = {_norm(it["text"]) for it in M.items} | {_norm(c["text"]) for c in S["context"]}
-    cur = ("", "")
-    n = 0
-    for label, text in chunks:
-        for para in re.split(r"\n\s*\n|\n", text or ""):
-            line = " ".join(para.split())
-            if not line:
-                continue
-            got = C._section_from_line(line, cur)
-            if got:
-                sec, title, rest = got
-                cur = (sec, title or cur[1])
-                line = rest
-                if not line:
-                    continue
-            if len(line) < min_len or _norm(line) in have or any(_norm(line) in h or h in _norm(line) for h in have if len(h) > 30):
-                continue
-            n += 1
-            cid = f"X-{len(S['context']) + 1:03d}"
-            S["context"].append({"id": cid, "kind": "context", "text": line, "lead": "", "file": file_name, "loc": label,
-                                 "section": cur[0], "section_title": cur[1], "map": "", "decision": "Keep", "type": "Context"})
-            have.add(_norm(line))
-    return n
 
 
 # ------------------------------------------------------------------ export

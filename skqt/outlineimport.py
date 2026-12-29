@@ -15,7 +15,6 @@ import setuptemplate as ST
 from . import design as D
 from counted import s as _pl
 
-MIXED_ROLES = OX.TEXT_ROLES
 # 3.73.0 (decision 10): one pick for each row of What's in your workbook, the kinds of text first, then the structure
 PICKS = (("rfp", "Compliance requirement"), ("rfp_l", "Section L requirement (instruction)"),     # 3.90.0: L and M
          ("rfp_m", "Section M requirement (evaluation)"), ("customer", "Customer requirement text"), ("support", "Supporting RFP text"),
@@ -188,9 +187,6 @@ class OutlineImport(QDialog):
     def set_role(self, header, role):
         """A column's role, as 3.71.0 set it (tests and callers): the whole column's row."""
         self.set_pick(header, None, "skip" if role == "ignore" else role if role in OX.STRUCT_ROLES else OX.DEFAULT_KIND[role])
-
-    def set_rule(self, header, look, kind):
-        self.set_pick(header, look, kind)
 
     def show_cells(self, header):
         """The column's cells with the most kinds of text first, each piece marked by what it is; a click changes it."""

@@ -4,7 +4,7 @@ Where a sentence came from (its RFP section) and where it goes (our proposal sec
 - headers: the RFP section headers in document order: numbered headings the reader found, lines marked as headers
   (Section header..., key H) and capitalized title lines; each with its number, title, level and file. A header the
   RFP did not number is numbered by its order (3, 3.1, 3.2) and can be renamed.
-- every sentence takes the number and title of the header above it, up to the next header (compliance.mark_header);
+- every sentence takes the number and title of the header above it, up to the next header;
 - suggested headers: short title lines the reader did not treat as headers, to confirm or dismiss with one click;
 - mapping: an RFP section mapped to a proposal section makes it the first suggestion for its sentences.
 Kept in the matrix's setup data: header levels, dismissed suggestions, the mapping. Rules only (No AI).
@@ -69,20 +69,6 @@ def counts(M):
             k = c.setdefault((it.get("file", ""), it["section"]), [0, 0])
             k[0 if d == "Keep" else 1] += 1
     return c
-
-
-def auto_number(M, idx, level, file):
-    """The number for a header the RFP did not number, from the headers before it in the same file: the next one at
-    its level under its parent (3, 3.1, 3.2)."""
-    before = [h for h in headers(M) if h["file"] == file and h["pos"] < idx and re.fullmatch(r"\d+(?:\.\d+)*", h["num"] or "")]
-    parent = next((h for h in reversed(before) if h["level"] < level), None)
-    if level <= 1 or parent is None:
-        tops = [h for h in before if h["level"] <= 1]
-        n = max([int(h["num"].split(".")[0]) for h in tops] + [0]) + 1
-        return str(n)
-    sibs = [h for h in before if h["pos"] > parent["pos"] and h["level"] == level and h["num"].startswith(parent["num"] + ".")]
-    last = max([int(h["num"].split(".")[-1]) for h in sibs] + [0])
-    return f"{parent['num']}.{last + 1}"
 
 
 def set_level(M, iid, level):

@@ -84,7 +84,8 @@ check("Move this set to v2", h1v2["id"] in SL.get_set(sp.lib, rfp["id"])["items"
 it = sp.new_style(name="SK Compliance Char", typ="character", look={"font": "Calibri", "size": 11, "color": "C00000", "bold": True,
                                                                    "hidden": True}, marks="Compliance language")
 check("a style made here joins the set shown", it and it["id"] in SL.get_set(sp.lib, rfp["id"])["items"] and it["id"] in sp.row_ids)
-new = sp.change_look(it["id"], look={"font": "Calibri", "size": 11, "color": "8B0000", "bold": True, "hidden": True})
+new, _st = SL.change_style(sp.lib, it["id"], {"font": "Calibri", "size": 11, "color": "8B0000", "bold": True, "hidden": True})
+SL.move(sp.lib, rfp["id"], it["id"], new["id"]); sp.fill_sets(); sp.fill_rows()
 check("Make a copy to change: a new version, shown on the row; the first stays", new and new["version"] == 2
       and sp.lib.get(it["id"]) is not None and new["id"] in sp.row_ids or new["id"] in [r["shown"] for r in SL.rows(sp.lib, None)])
 sp.select(h1v2["id"]); app.processEvents()

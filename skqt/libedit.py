@@ -2,7 +2,7 @@
 the style it is based on) and Reset; any other item as a tree of its values, the plain ones edited in place. Each holds
 the values being edited; edited() is called with the new values after every change. Rules live in libstyle.py."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QHeaderView, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem,
+from PySide6.QtWidgets import (QComboBox, QHeaderView, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 import libstyle as LS
@@ -194,11 +194,3 @@ class Editor(QWidget):
 
     def values(self):
         return self.style_ed.values if self.style_ed.isVisibleTo(self) else self.tree_ed.values
-
-
-def row_buttons(*buttons):
-    w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 0, 0, 0)
-    for b in buttons:
-        h.addWidget(b)
-    h.addStretch(1)
-    return w

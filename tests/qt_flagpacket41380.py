@@ -12,7 +12,6 @@ os.environ["AH_TEST"] = "1"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
-import acrfix as AFX
 import acrflags as FL
 import authorpacket as AP
 import docxw
@@ -41,7 +40,6 @@ rec = RR.Record(folder)
 ws = type("WS", (), {"root": folder})()
 v4 = os.path.join(tmp, "Kestrel_VolI_draft_v4.docx")
 draft(v4, "The KGS links both sites to the KGS operations centre.")
-check("the heading a draft's paragraph sits under", AFX.heading_at(v4, 4) == "1.2 Ground Segment", AFX.heading_at(v4, 4))
 
 KO.authors = lambda M: {"Dana Ruiz": {"lead": ["1.2 Ground Segment"], "with": []}, "Lee Park": {"lead": ["1.1 Technical Approach"], "with": ["1.2 Ground Segment"]}}
 M = type("M", (), {"outline": []})()
@@ -49,7 +47,7 @@ check("the section's writer is its Lead", FL.writer_of(M, "1.2 Ground Segment") 
 check("... a heading with the same number finds it too", FL.writer_of(M, "1.2 Ground segment and sites") == "Dana Ruiz")
 
 f1 = FL.add(ws, "KGS", "Kestrel_VolI_draft_v4.docx (para 4)", "Not spelled out at first use", "Spell it out here",
-            words="The KGS links both sites to the KGS operations centre.", para=4, volume="Volume I", section=AFX.heading_at(v4, 4))
+            words="The KGS links both sites to the KGS operations centre.", para=4, volume="Volume I", section="1.2 Ground Segment")
 f2 = FL.add(ws, "SOW", "Kestrel_SOW.pdf (p.3)", "Written another way", "The customer writes S.O.W. here")
 check("flags for Dana: the one in their section, not the customer's", [f["id"] for f in FL.for_author(rec, M, "Dana Ruiz")] == [f1["id"]]
       and not FL.for_author(rec, M, "Lee Park"))

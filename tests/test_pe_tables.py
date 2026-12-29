@@ -71,8 +71,6 @@ check("write path accepted the fix (unit guard held)", r.changed)
 check("every table keeps every word and row", all(x["report"]["text_same"] and x["report"]["rows_same"] for x in reps),
       [(x["index"], x["report"]["text_same"], x["report"]["rows_same"]) for x in reps])
 check("key personnel caption reported as should-be-merged (not merged by the fix)", reps[2]["report"]["should_merge"] == [0], reps[2]["report"])
-m = safewrite.apply(out, T.op_merge_rows, allowed=T.MERGE_ALLOWED, op_args={"targets": {3: [0]}})
-check("merge step merges it and proves the words unchanged", m.report["merged"] == 1)
 p2 = Package(out); r2 = p2.tree(p2.main)
 check("schema order is valid after the fix", check_order(r2) == [], check_order(r2)[:3])
 t2 = [t for t in r2.iter(q("tbl")) if not any(True for _ in t.iterancestors(q("tbl")))]

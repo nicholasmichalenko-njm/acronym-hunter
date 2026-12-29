@@ -15,7 +15,6 @@ Text inside quotation marks is never judged. Rules and word lists only; nothing 
 import re
 
 WEAK = ("may", "might", "could", "should", "try to", "strive to", "aim to", "hope to", "intend to", "endeavor to", "seek to")
-PERSON_CHOICES = ("Not set", "We", "The company name")
 # A section whose heading holds one of these expects the past (Claude's call on the direction page: a word list in code)
 PAST_HEADS = ("past performance", "experience", "relevant contract", "references", "prior contract", "contract history")
 WE = re.compile(r"(?<![\w'’-])(?:we|We|WE|our|Our|OUR|ours|Ours|us|ourselves|Ourselves)(?![\w'’-])")

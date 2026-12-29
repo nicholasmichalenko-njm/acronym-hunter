@@ -51,7 +51,7 @@ check("the Stationkeeper mark and name at the foot of the menu", w.rail_footer.w
 # ---- logos (3.0.3: built into the program; nobody adds one by hand)
 check("no logo built in: nothing at the top of the menu, and no prompt to add one",
       not w.rail_brand.add.isVisibleTo(w) and not w.rail_brand.plate.isVisibleTo(w))
-w.go_branding(); app.processEvents()
+w.go("settings"); w.settings_page.jump(w.settings_page.branding_card); app.processEvents()
 bc = w.settings_page.branding_card
 from PySide6.QtWidgets import QPushButton
 check("Settings > Branding has no Add logo button", not any(b.text() == "Add logo..." for b in bc.findChildren(QPushButton)))

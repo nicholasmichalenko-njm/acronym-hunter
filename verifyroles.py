@@ -97,14 +97,6 @@ def key_map(m):
     return {r["key"]: r["id"] for r in m if r["on"] and r["key"]}
 
 
-def heading_role(m, n):
-    """The shown role that is a heading at level n (the nearest level when that one is hidden)."""
-    hs = [r for r in m if r["acts"] == "heading" and r["on"]]
-    if not hs:
-        return "text"
-    return min(hs, key=lambda r: (abs(r["level"] - n), r["level"]))["id"]
-
-
 def add_role(m, name_, acts_, key="", level_=1, obj="figure"):
     """A role of your own. Returns (menu, id); a name already in the menu returns that role."""
     name_ = " ".join((name_ or "").split())[:40]

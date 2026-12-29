@@ -256,9 +256,6 @@ class SettingsPage(QWidget):
         sb.setValue(min(sb.maximum(), card.mapTo(sc.widget(), card.rect().topLeft()).y() - D.SPACE["m"]))
         return card
 
-    def focus_process(self):
-        return None                                  # 4.24.0: Stages, gates and roles is set aside; nothing to show
-
     def focus_authors(self):
         self.authors.fill()
         self.scroll.ensureWidgetVisible(self.authors, 0, 0)

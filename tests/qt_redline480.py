@@ -12,7 +12,7 @@ import app_gui as A
 import docintake as DI, docversions as DV, effort as E, workspace as W, roleaccess as RA
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
-from skqt import design as theme, docstatus as DS
+from skqt import design as theme
 import skqt.mainwin as MW
 from skqt.mainwin import MainWindow
 
@@ -81,8 +81,8 @@ check("... exported to Excel in the Redlines folder", xl and os.path.isfile(xl) 
 w.go("library"); lp = w.library_page; lp.refresh(); lp.select(dL["id"]); app.processEvents()
 rows_now = {r[0]: r for r in lp.status_now} if hasattr(lp, "status_now") else {}
 check("Documents: the panel says when it was prepared", rows_now.get("For redline", ("", ""))[1].startswith("Prepared 20"), rows_now.get("For redline"))
-ok = DS.prepare_redline(lp, lp.lib.doc(dL["id"])); app.processEvents()
-check("... and Prepare for Redline opens Redline > Prepare on the document (from its tile; off the menu in 4.338.0)", ok
+w.go("redline"); ok = pp.select(dL["id"]); app.processEvents()
+check("... and Redlining opens on the document", ok
       and w.stack.currentWidget() is pp and pp.table.currentRow() == 0)
 w.close()
 print(f"QT REDLINE 480 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

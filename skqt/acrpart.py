@@ -160,20 +160,6 @@ def joined(page, term, how, whole=None):
     return got
 
 
-def picture_menu(page, term, run=True):
-    m = QMenu(page)
-    m.addAction("Part of a longer term...").triggered.connect(lambda: part_of(page, term))
-    m.addAction("Misread letters...").triggered.connect(lambda: misread(page, term))
-    m.addAction("Not text").triggered.connect(lambda: not_text(page, term))
-    _r, now, _c = _box(page)
-    if now and now != term:                               # 3.80.0: the box says the term is written otherwise
-        m.addSeparator()
-        wv = page.where_view
-        loc = wv.locs[wv.k] if wv.locs else ""
-        m.addAction(f"This is the term: {now}").triggered.connect(lambda: missed(page, now, loc, term, _box(page)[2]))
-    return _show(page, m, run)
-
-
 def later(page, terms, reason=None):
     """4.56.0 (UX decisions 107, 108): mark the terms Later with a reason (None: take the mark off), from the list's card."""
     import acrlater as LT

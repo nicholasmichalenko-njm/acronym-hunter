@@ -1,128 +1,29 @@
 """Response Setup in Qt (2.61.0): the Word documents your writers start from, one per volume: under each section of
-your structure, the RFP text assigned to it (its reference first) and its context. Here: what goes where and in what
-order (move a block up or down, take one out of a section), what is not placed yet, and Export. Export changes only
-writes just what changed since the last export."""
+your structure, the RFP text assigned to it (its reference first) and its context. Here: Export, Export changes only
+(just what changed since the last export), and Make on the templates. What goes where is on the Setups page."""
 import datetime, os
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QTreeWidget,
-                               QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QVBoxLayout
 import diag
 import effortfolders as EF
-import compliance as C
 import setupdoc as SD
 from . import design as D
 from counted import s as _pl
 
 
-class SetupPage(QWidget):
+class SetupMaker:
+    """The window's `setup_page`: what the Setups page, the Structure Builder and Make Templates call to write the setup.
+    The old Response Setup screen (2.61.0) had no way in after 3.30.0 and was taken out in 4.372.0."""
+
     def __init__(self, host):
-        super().__init__()
-        self.setObjectName("page")
         self.host = host
-        v = QVBoxLayout(self)
-        v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
-        v.setSpacing(D.SPACE["m"])
-        top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
-        self.p_blocks = D.Pill("0 blocks placed", "accent")
-        self.p_unplaced = D.Pill("0 not placed", "ok")
-        self.p_noref = D.Pill("0 without a reference", "ok")
-        for p in (self.p_blocks, self.p_unplaced, self.p_noref):
-            top.addWidget(p)
-        top.addStretch(1)
-        card = D.Card("What goes where", "Each section of your structure with the RFP text placed under it, in the order "
-                                         "the setup document prints it.")
-        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Section / reference", "RFP text", "Kind"])
-        self.tree.setColumnWidth(0, 260); self.tree.setColumnWidth(1, 700); self.tree.setAlternatingRowColors(True)
-        self.tree.setWordWrap(True)
-        card.add(self.tree)
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        row.addWidget(D.button("Up", None, lambda: self.move(-1), "Earlier in its section"))
-        row.addWidget(D.button("Down", None, lambda: self.move(1), "Later in its section"))
-        row.addWidget(D.button("Take out of this section", "danger", self.remove))
-        row.addStretch(1)
-        card.body.addLayout(row)
-        v.addWidget(card, 1)
-        self.unplaced = D.label("", "muted")
-        v.addWidget(self.unplaced)
-        bar = QHBoxLayout(); bar.setSpacing(D.SPACE["s"]); v.addLayout(bar)
-        bar.addStretch(1)
-        bar.addWidget(D.button("Export changes only...", None, self.export_changes, "Just what changed since the last export"))
-        bar.addWidget(D.button("Export the setup...", None, self.export, "One plain Word document per volume"))
-        bar.addWidget(D.button("Make templates and setup...", "primary", lambda: self.host.prodstd_page.make_templates("effort"),  # 3.25.0
-                               "For each planned volume: its template from Formatting, and the setup written on it, "
-                               "with the RFP's words and your notes in hidden reference styles"))
-
-    def refresh(self):
-        R = self.host.review
-        self.setEnabled(R is not None and bool(R and R.M.outline))
-        self.tree.clear()
-        if R is None:
-            return
-        M = R.M
-        P = SD.placed_in(M)
-        B = SD.by_id(M)
-        inh = SD.inherited_sections(M)
-        for o in M.outline:
-            lab = C.outline_label(o)
-            sec = QTreeWidgetItem([("    " * max(0, o.get("level", 1) - 1)) + lab, "", ""])
-            f = sec.font(0); f.setBold(True); sec.setFont(0, f)
-            sec.setData(0, Qt.UserRole, ("section", lab, ""))
-            self.tree.addTopLevelItem(sec)
-            for i in P.get(lab, []):
-                it = B.get(i)
-                if it is None:
-                    continue
-                ref = SD.ref_of(M, it, inh)[0] or SD.MISSING
-                ch = QTreeWidgetItem([ref, ((it.get("lead") + " ") if it.get("lead") else "") + it.get("text", ""), SD.kind_of(it)])
-                ch.setData(0, Qt.UserRole, ("item", lab, i))
-                if SD.kind_of(it) == "Context":
-                    ch.setForeground(1, D.color("muted"))
-                sec.addChild(ch)
-        self.tree.expandAll()
-        chk = SD.export_check(M)
-        self.p_blocks.setText(f"{chk['blocks']} blocks placed")
-        self.p_unplaced.setText(f"{len(chk['unplaced'])} not placed"); self.p_unplaced.set_tone("warn" if chk["unplaced"] else "ok")
-        self.p_noref.setText(f"{len(chk['no_ref'])} without a reference"); self.p_noref.set_tone("warn" if chk["no_ref"] else "ok")
-        self.unplaced.setText(("Not placed (assign them to a section in Shred): " + ", ".join(chk["unplaced"][:12])
-                               + (" ..." if len(chk["unplaced"]) > 12 else "")) if chk["unplaced"] else "Every requirement and context is placed.")
-
-    def _sel(self):
-        it = self.tree.currentItem()
-        return it.data(0, Qt.UserRole) if it else None
-
-    def move(self, delta):
-        s = self._sel()
-        if not s or s[0] != "item":
-            return False
-        self.host.review.snap()
-        SD.move(self.host.review.M, s[2], s[1], delta)
-        self.host.changed()
-        self.refresh()
-        for i in range(self.tree.topLevelItemCount()):
-            sec = self.tree.topLevelItem(i)
-            for j in range(sec.childCount()):
-                if sec.child(j).data(0, Qt.UserRole) == s:
-                    self.tree.setCurrentItem(sec.child(j))
-        return True
-
-    def remove(self):
-        s = self._sel()
-        if not s or s[0] != "item":
-            return False
-        self.host.review.snap()
-        SD.unplace(self.host.review.M, s[2], s[1])
-        diag.activity("setup_removed", n=1)
-        self.host.changed()
-        self.host.assign_page.fill_tree()
-        self.refresh()
-        return True
+        self.last_made = None
 
     def export(self, folder=None):
         R = self.host.review
         if R is None or not R.M.outline:
             return None
         if folder is None:
-            folder = QFileDialog.getExistingDirectory(self, "Folder for the setup documents", (self.host.out_path("setup_documents") if self.host.effort_path else "") or os.path.dirname(R.M.path))
+            folder = QFileDialog.getExistingDirectory(self.host, "Folder for the setup documents", (self.host.out_path("setup_documents") if self.host.effort_path else "") or os.path.dirname(R.M.path))
             if not folder:
                 return None
         try:
@@ -156,7 +57,7 @@ class SetupPage(QWidget):
         rec = RR.Record(self.host.ws.root)
         rd = ST.ready(R.M, rec)
         if go is None:                                  # 4.55.0: readiness and Make; the reference text is set in Effort Formatting
-            d = MakeDialog(self, rd + [__import__("skqt.datummark", fromlist=["x"]).ready_row(self.host)])   # 4.47.1
+            d = MakeDialog(self.host, rd + [__import__("skqt.datummark", fromlist=["x"]).ready_row(self.host)])   # 4.47.1
             self._make_dlg = d
             if d.exec() != QDialog.Accepted:
                 return None
@@ -202,7 +103,7 @@ class SetupPage(QWidget):
             return []
         if path is None:
             stem = os.path.splitext(os.path.basename(R.M.path))[0]
-            path, _ = QFileDialog.getSaveFileName(self, "Setup changes", self.host.out_path("setup_changes", Matrix=stem) if self.host.effort_path else os.path.join(
+            path, _ = QFileDialog.getSaveFileName(self.host, "Setup changes", self.host.out_path("setup_changes", Matrix=stem) if self.host.effort_path else os.path.join(
                 os.path.dirname(R.M.path), f"{stem}_Setup_changes_{datetime.datetime.now():%Y-%m-%d_%H%M}.docx"), "Word (*.docx)")
             if not path:
                 return None
@@ -226,7 +127,7 @@ class MakeDialog(QDialog):
     def __init__(self, parent, ready, host=None):
         super().__init__(parent)
         from . import reftext as RT
-        self.host = host or parent.host
+        self.host = host or parent
         self.goto = None
         self.setWindowTitle("Make templates and setup"); self.setMinimumWidth(560)
         v = QVBoxLayout(self)

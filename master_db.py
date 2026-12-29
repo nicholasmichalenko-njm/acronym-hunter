@@ -12,7 +12,7 @@
   when the session still has it, else the files are read again). Nothing is dropped: rows the update does not
   find again stay, changed rows say "Database update", and decisions, picked definitions and the effort list stay.
 """
-import csv, datetime, hashlib, json, os, re, shutil
+import datetime, hashlib, json, os, re, shutil
 import alt_forms as AF
 import diag
 
@@ -20,13 +20,9 @@ MASTER_NAME = "Acronym database"     # what the user sees (4.184.0, ER4: the wor
 ORIGIN_COL = "Origin"
 ORIGIN_MASTER = "Master database"
 SRC_DOCS, SRC_LIST, SRC_MASTER = "Customer docs", "Customer list", "Master database"
-KNOWN_FILTERS = ["Known in: customer docs", "Known in: customer list", "Known in: master database only",
-                 "Known in: no source"]
-CHANGE_DB = "Database update"
 # 2.26.0: one master row per term and meaning, with where it was used and its alternate forms
 USED_COL, TIMES_COL, LAST_COL = "Used in efforts", "Times used", "Last used"
 MASTER_EXTRAS = [AF.ALT_COL, USED_COL, TIMES_COL, LAST_COL]
-MASTER_COLUMNS = ["Term", "Category", "Definition", "Action"] + MASTER_EXTRAS
 
 
 def _eng():
@@ -213,8 +209,6 @@ def known_text(srcs):
 
 
 # ------------------------------------------------------------------ combine an effort into the master (2.26.0)
-def effort_label(L):
-    return f"{L.name} ({L.solicitation})" if getattr(L, "solicitation", "") else L.name
 
 
 def base_cat(t):
@@ -278,49 +272,3 @@ def combine(master_rows, effort_rows, label, when=None):
         else:
             out["same"] += 1
     return rows, out
-
-
-def write_master(path, rows):
-    """Write the master database as Excel or CSV with the app's columns (Term, Category, Definition, Action, Alt forms,
-    Used in efforts, Times used, Last used) and any other columns the rows carry."""
-    extra_cols = []
-    for r in rows:
-        for k in (r[4] or {}):
-            if k not in MASTER_EXTRAS and k != ORIGIN_COL and k not in extra_cols:
-                extra_cols.append(k)
-    cols = MASTER_COLUMNS + extra_cols
-    vals = [[r[0], r[1], r[2], r[3]] + [(r[4] or {}).get(c, "") for c in MASTER_EXTRAS + extra_cols] for r in rows]
-    stem, ext = os.path.splitext(path)
-    tmp = stem + ".saving" + ext
-    if ext.lower() == ".csv":
-        with open(tmp, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.writer(f)
-            w.writerow(cols)
-            w.writerows(vals)
-    else:
-        from openpyxl import Workbook
-        from openpyxl.styles import Font
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "Acronym database"
-        ws.append(cols)
-        for c in ws[1]:
-            c.font = Font(bold=True)
-        for v in vals:
-            ws.append(v)
-        for i, c in enumerate(cols, 1):
-            ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = {"Definition": 50, USED_COL: 50}.get(c, 18)
-        ws.freeze_panes = "A2"
-        ws.auto_filter.ref = ws.dimensions
-        wb.save(tmp)
-    os.replace(tmp, path)
-
-
-def backup_master(path):
-    """Copy the master file into a 'Master database backups' folder beside it, stamped with the date and time."""
-    folder = os.path.join(os.path.dirname(path), "Master database backups")
-    os.makedirs(folder, exist_ok=True)
-    stem, ext = os.path.splitext(os.path.basename(path))
-    dest = os.path.join(folder, f"{stem}_{datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')}{ext}")
-    shutil.copy2(path, dest)
-    return dest

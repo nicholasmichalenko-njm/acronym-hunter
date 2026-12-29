@@ -199,16 +199,6 @@ class AcronymToolWindow(QMainWindow):
         self.host.status(f"Opened {self.job()}.")
         return True
 
-    def make_list(self, name):
-        """Another job beside this one (its own files, results and choices); opened. Returns its folder name or ''."""
-        import acrlists as AL
-        n = AL.create(self.host.root, name)
-        if not n:
-            self.host.status("That name is empty or already used.")
-            return ""
-        self.open_list(n)
-        return n
-
     def remove_job(self, sure=None):
         """Remove this job: its finds and decisions leave this PC (the files it read are untouched). sure (tests)."""
         import acrlists as AL

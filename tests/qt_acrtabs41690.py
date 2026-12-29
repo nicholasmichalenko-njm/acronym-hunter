@@ -155,13 +155,13 @@ check("... each a dropdown, no Add a file (AM2, C8, C36)", line.cust.menu() is n
       and not hasattr(line, "cust_add"))
 cl = os.path.join(tmp, "Kestrel_customer_list.csv")
 open(cl, "w", encoding="utf-8").write("Acronym,Definition\nKTS,Kestrel Test Stand\nKPO,Kestrel Program Office\n")
-TL.add_customer(w, [cl]); pump()
-check("Add a file beside Customer's lists keeps the list with the effort", len(w.ws.get("client_lists", [])) == 1
+w.acronym_page.client_lists(add_paths=[cl]); TL.refresh(w); pump()
+check("a customer's list added keeps the list with the effort", len(w.ws.get("client_lists", [])) == 1
       and line.cust.text() == "Customer's lists: 1 of 1 in use (this effort)", (w.ws.get("client_lists", []), line.cust.text()))
 db = os.path.join(tmp, "my_database.csv")
 open(db, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKXV,Acronym,Kestrel Crossing Vehicle,Include\nKXW,Acronym,Kestrel Crossing Wing,Include\n")
-info = TL.add_database(w, db); pump()
-check("Add a file beside the Acronym Database runs the loader Words and Terms runs, into the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
+info = w.settings_page.load_master(db); TL.refresh(w); pump()
+check("the loader Words and Terms runs adds to the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
       and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()}, (info, line.db.text()))
 
 # ---- NT5, NT5a: List

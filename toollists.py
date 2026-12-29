@@ -93,10 +93,6 @@ def suggested(ws, lib, tool):
     return [d for d in lib.all if d.get("versions") and d["id"] not in skip and any(k in want for k in T.of(lib, d))]
 
 
-def seeded(ws, tool):
-    return _one(ws, tool)["seeded"] if ws is not None else True
-
-
 def seed(ws, tool, ids, once=True):
     """call g: every document the tool already holds goes on its list (not one taken out). once: only the first time
     (Redlining: the documents marked To redline at its first look); otherwise every time, so a document a tool has

@@ -10,7 +10,6 @@ never the formatting it had before. Rules only; nothing leaves the PC."""
 import re
 
 KINDS = (("styleref", "Style on the cover (STYLEREF)"), ("docprop", "Document property (DOCPROPERTY)"))
-BUILTIN_PROPS = {"Title": "core", "Subject": "core", "Company": "app", "Manager": "app"}
 
 
 def _key(s):
@@ -65,8 +64,3 @@ def tokens(std):
     for f in custom(std):
         out[f["key"]] = f["name"]
     return out
-
-
-def strip_mergeformat(instr):
-    """A field instruction without \\* MERGEFORMAT or \\* CHARFORMAT, so the result takes the formatting where it sits."""
-    return re.sub(r"\s*\\\*\s*(MERGEFORMAT|CHARFORMAT)\b", "", instr, flags=re.I).strip()

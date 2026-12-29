@@ -26,15 +26,14 @@ def run():
     M.items[2]["page"] = 4
     M.outline = C.parse_outline("Volume I Technical\n1.1 Thermal\n1.2 Schedule")
     # files with no numbering need a rule
-    assert SD.files_needing_reference(M) == ["Kestrel_Design_Note_Amd1.docx", "SOW.pdf"]
+    modes = SD.setup_of(M)["refmode"]
     assert SD.ref_of(M, M.items[0])[0] == "L.4"
-    SD.set_refmode(M, "Kestrel_Design_Note_Amd1.docx", "para")
+    modes["Kestrel_Design_Note_Amd1.docx"] = {"mode": "para", "name": SD.short_name("Kestrel_Design_Note_Amd1.docx"), "prefix": ""}
     assert SD.ref_of(M, M.items[1]) == ("Kestrel Design Note, para 7", "The document itself"), SD.ref_of(M, M.items[1])
-    SD.set_refmode(M, "SOW.pdf", "page", name="SOW")
+    modes["SOW.pdf"] = {"mode": "page", "name": "SOW", "prefix": ""}
     assert SD.ref_of(M, M.items[2])[0] == "SOW, p. 4, para 2", SD.ref_of(M, M.items[2])
-    SD.set_refmode(M, "SOW.pdf", "prefix", prefix="SOW")
+    modes["SOW.pdf"] = {"mode": "prefix", "name": "SOW", "prefix": "SOW"}
     assert [SD.ref_of(M, it)[0] for it in M.items[2:]] == ["SOW-1", "SOW-2"]
-    assert SD.files_needing_reference(M) == []
     # people: a volume's lead flows down to its sections and their requirements
     SD.set_people(M, "Volume I Technical", "J. Smith", "A. Lee,  B. Chen")
     SD.set_people(M, "1.2 Schedule", "R. Diaz")

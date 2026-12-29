@@ -48,9 +48,9 @@ PS.data(RR.Record(w.ws.root))
 lib = DV.Library(w.ws.p("documents")).load()
 cd = shutil.copy2(os.path.join(B, "Kestrel_RFP_Sections_C_L_M.docx"), w.efforts.get("Kestrel")["customer_dir"])
 lib.add(cd, [{"x": "The Offeror shall describe its approach.", "l": "p.1", "s": "L.3", "t": "Approach"}], doc_name="Kestrel RFP", initial="R", dtype="RFP")
-folder = w.open_readable(open_it=False)
+folder = w.readable_now(overview=True)
 names = set(os.listdir(folder)) if folder else set()
-check("Open the readable copy writes it beside the effort list", folder == RD.folder_for(L, "Kestrel") and "READ ME FIRST.txt" in names, sorted(names))
+check("the readable copy is written beside the effort list", folder == RD.folder_for(L, "Kestrel") and "READ ME FIRST.txt" in names, sorted(names))
 want = {"Effort summary.txt", "Effort details.csv", "Calendar.xlsx", "Calendar.csv", "Calendar.ics", "Post-submission checklist.xlsx",
         "Post-submission checklist.csv", "Library documents.csv", "Compliance assignments.csv", "Tasks.csv", "Effort Response Team.csv", "Effort overview.docx"}
 check("everything newer is in it, in Excel, Word, CSV and Outlook files", want <= names, sorted(want - names))
@@ -64,16 +64,13 @@ rd = open(os.path.join(folder, "READ ME FIRST.txt"), encoding="utf-8-sig").read(
 check("READ ME FIRST names every file", all(f in rd for f in ("Calendar.xlsx", "Post-submission checklist.xlsx", "Effort overview.docx", "Library documents.csv")))
 summ = open(os.path.join(folder, "Effort summary.txt"), encoding="utf-8-sig").read()
 check("the summary names the proposal manager and sensitivity", "Proposal manager: Dana Ruiz" in summ and "Sensitivity: CUI" in summ)
-# kept current: a change, then quiet, then written in the background
+# a change, then written in the background
 before = os.path.getmtime(os.path.join(folder, "Tasks.csv"))
 time.sleep(1.1)
 RR.Record(w.ws.root).add_task("Draft volume I", owner="A. Lee", due="2026-11-10")
-w.readable_tick(); started = w.readable_tick()
-if w._rd_thread is not None:
-    w._rd_thread.join(timeout=60)
-check("a change is written a few seconds later, in the background", started and "Draft volume I" in open(os.path.join(folder, "Tasks.csv"), encoding="utf-8-sig").read()
+w.readable_start(w.readable_job()).join(timeout=60)
+check("a change is written in the background", "Draft volume I" in open(os.path.join(folder, "Tasks.csv"), encoding="utf-8-sig").read()
       and os.path.getmtime(os.path.join(folder, "Tasks.csv")) > before)
-check("nothing more to write until the next change", not w.readable_tick() and not w.readable_tick())
 os.remove(os.path.join(folder, "Effort overview.docx"))
 w.close_effort()
 for th in [w._rd_thread]:

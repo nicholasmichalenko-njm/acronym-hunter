@@ -39,8 +39,7 @@ sp = w.settings_page
 pc = sp.process_card
 check("Settings has a Stages, gates and roles card with the built-in ones", pc.st.rowCount() == len(PR.DEFAULT_STAGES)
       and pc.gt.rowCount() == 3 and pc.rl.count() == len(PR.DEFAULT_ROLES))
-check("4.24.0: Stages, gates and roles is set aside: in no section, not shown, its code kept", sp.focus_process() is None
-      and not pc.isVisibleTo(sp) and "process_card" in sp.SET_ASIDE
+check("4.24.0: Stages, gates and roles is set aside: in no section, not shown, its code kept", not pc.isVisibleTo(sp) and "process_card" in sp.SET_ASIDE
       and [sp.section_list.item(i).text() for i in range(sp.section_list.count())] == ["Appearance", "Keyboard shortcuts", "General", "Efforts", "People",
           "Roles", "Document types", "Shred and responses", "Global data and training", "Updates and help"])
 pc.gt.setCurrentCell(0, 0)
@@ -96,7 +95,7 @@ if os.environ.get("SHOT_DIR"):
     sa = rp.findChild(QScrollArea)
     if sa: sa.ensureWidgetVisible(rp.stages, 0, 0)
     app.processEvents(); w.grab().save(os.path.join(os.environ["SHOT_DIR"], "stages.png"))
-    w.go("settings"); sp.focus_process(); app.processEvents(); w.grab().save(os.path.join(os.environ["SHOT_DIR"], "process.png")); w.go("record")
+    w.go("settings"); app.processEvents(); w.grab().save(os.path.join(os.environ["SHOT_DIR"], "process.png")); w.go("record")
 check("the stage's window reads plainly", r.window_text(s0).endswith("5:00 p.m.") and " to " in r.window_text(s0), r.window_text(s0))
 
 # gate goal deadlines

@@ -192,9 +192,6 @@ class Result:
     def __init__(self, **kw):
         self.__dict__.update(kw)
 
-    def as_dict(self):
-        return dict(self.__dict__)
-
 
 # Stationkeeper (3.6.0): WRITE_GUARD(path) raises unless path is a copy Stationkeeper made in its output folder;
 # OPEN_CHECKS replaces the checks above (they need pywin32, which the app does not ship); snapshot=False because the

@@ -129,7 +129,6 @@ def meanings(definition):
     return [m for m in (" ".join(x.split()) for x in re.split(r"\s*;\s*", str(definition or ""))) if m] or [""]
 
 
-_GAP = r"[\s\-\u2010\u2011\u2012\u2013]+"
 # FT-A (his answer FT1, 2026-12-18 19:38 MT: "Loose match, flag real differences"): between a meaning's words the draft may
 # have spaces, a line break, hyphens or dashes, commas, full stops, colons, semicolons, quotes or slashes; "&" is "and".
 _SEP = "[\\s,.;:/'\"\u2018\u2019\u201c\u201d\\-\u2010-\u2014\x1e]"
@@ -759,24 +758,6 @@ def _strip_spelled(p, j, a, b, term):
     ts = a + k + m.start()
     te = a + k + m.end()
     return [(j, te, "del", b), (j, a, "del", ts)]
-
-
-def heading_at(path, para):
-    """4.138.0 (FL2): the heading a paragraph of a draft sits under (para counted as check counts), or ""."""
-    try:
-        with zipfile.ZipFile(path) as z:
-            root = etree.fromstring(z.read("word/document.xml"))
-    except Exception:  # noqa: BLE001  a flag is kept without its section
-        return ""
-    head = ""
-    for i, p in enumerate(_paras(root), 1):
-        st = p.find("w:pPr/w:pStyle", NS)
-        tx = _text(p)
-        if st is not None and str(st.get(_w("val")) or "").lower().startswith(("heading", "title")) and tx.strip():
-            head = " ".join(tx.split())[:120]
-        if i >= (para or 0):
-            break
-    return head
 
 
 def draft_text(path):

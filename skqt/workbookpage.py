@@ -308,9 +308,6 @@ class WorkbookPage(QDialog):
             return self.text_menu(x[1], x[2])
         return None
 
-    def left_click(self, href):
-        return self.left_menu(href)
-
     # ------------------------------------------------------------ styles given to the selection
     def style_clicked(self, name, kind):
         """A style clicked: given to what is selected; with nothing selected, its look opens."""

@@ -36,7 +36,6 @@ row = [r for r in SK.load(d) if r["term"] == "Inc"][0]
 check("the entry reads with its forms: Inc (Inc., Incorporated, Corp)", SK.display(row) == "Inc (Inc., Incorporated, Corp)", SK.display(row))
 check("... an entry with a period shows the other writing: e.g. (e.g)", SK.display([r for r in SK.load(d) if r["term"] == "e.g."][0]) == "e.g. (e.g)")
 check("which entry a writing belongs to", SK.entry_of("Incorporated.", d) == "Inc" and SK.entry_of("Inc.", d) == "Inc" and SK.entry_of("KGS", d) == "")
-check("a form is taken off by itself", SK.remove_form("Inc", "Corp", folder=d) and "Corp" not in SK.terms(d) and "Incorporated" in SK.terms(d))
 check("Take off by either writing takes the whole entry off", SK.remove("Inc.", folder=d) is True and not ({"Inc", "Inc.", "Incorporated"} & SK.terms(d)), SK.terms(d))
 res2 = dict(res)
 SK.apply(res2, d)

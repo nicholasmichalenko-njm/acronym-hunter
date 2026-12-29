@@ -18,7 +18,6 @@ def run():
         diag.error("scan", "File could not be read", exc=sys.exc_info(), ext=".PDF", pages=3, name="RFP_Kestrel")
     t = threading.Thread(target=lambda: (_ for _ in ()).throw(ValueError("Kestrel jdoe")))
     t.start(); t.join()
-    diag.scan_started(2, {".pdf": 1, ".docx": 1, "Kestrel": 5})
     diag.activity("apply_choice", term="SE&I-SECRET", n=1)
     diag.activity("Kestrel jdoe")
     for _ in range(50):
@@ -26,7 +25,7 @@ def run():
             int("Kestrel")
         except ValueError:
             diag.swallowed("loop_area")
-    diag.scan_finished(terms=4)
+    diag.activity("qt_scan_started", files=4, name="Kestrel")
     diag.shutdown()
     blob = ""
     for f in os.listdir(d):
@@ -41,7 +40,7 @@ def run():
     assert sum(1 for e in ev if e.get("area") == "loop_area") == 2, "loop flooded the log"
     assert any(e.get("ext") == ".pdf" and e.get("pages") == 3 for e in ev)
     assert any(a["action"] == "other" for a in act)
-    assert any(a["action"] == "scan_finished" and a["terms"] == 4 for a in act)
+    assert any(a["action"] == "qt_scan_started" and a["files"] == 4 for a in act)
     assert not os.path.exists(os.path.join(d, "crash_raw.txt"))
     print(f"diag ok: {len(ev)} events, {len(act)} activity lines, no data leaked")
     # crash conversion

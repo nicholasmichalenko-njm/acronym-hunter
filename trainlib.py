@@ -17,7 +17,6 @@ import efftrain as ET
 FOLDER = "Training library"
 LOOSE = "Not in an effort"
 KIND_WORDS = {"misread": "Misread", "missed": "Missed", "confirmed": "Confirmed", "not text": "Not text", "part": "Part of a term"}
-TAUGHT_WORDS = ("Sent", "In the trainer", "Not yet")
 
 
 def loose_root(data_dir):

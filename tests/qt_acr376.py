@@ -3,7 +3,7 @@ definition yet); the card keeps Add to effort list and Not a term, The picture s
 and the rest under More (no Approve, Needs author, Omit or Exclusion List); a term omitted before becomes Not a term;
 Part of a longer term, held where it sits; Import a list... with any headings, merged; every fix saves a training
 sample with the effort, and the Training app learns from an effort once. Fictional content (the Kestrel set)."""
-import csv, os, sys, tempfile, time
+import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -103,9 +103,6 @@ acts = [x.text() for x in m.actions() if x.text()]
 check("More: Plural of, one A form of... (4.168.3, NT6: it asks which kind; no Another way of writing), Part of a longer term",
       any(x.startswith("Plural of") for x in acts) and acts.count("A form of...") == 1 and "Another way of writing..." not in acts
       and "Part of a longer term..." in acts, acts)
-pm = APT.picture_menu(ap, a, run=False)
-check("The picture says something else: Part of a longer term, Misread letters, Not text",
-      [x.text() for x in pm.actions()] == ["Part of a longer term...", "Misread letters...", "Not text"])
 
 # Part of a longer term, where it sits
 import acrparts as PT
@@ -139,38 +136,13 @@ again = tw.learn_effort(s.ws.root, ask=False)
 check("... and the same effort twice adds nothing twice", again["new"] == 0, again)
 tw.close()
 
-# Import a list, any headings, merged
+# the list page's bar
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 lp.refresh(); app.processEvents()
 check("the list page: one bar of at most five; 4.169.0 (NT5a, his pick T24): Import a list... is not on it", len(lp.bar.visible_commands()) <= 5
       and "Import a list..." not in lp.bar.labels(), lp.bar.labels())
 check("... no Approve, Needs author or Proposed", not {"Approve...", "Needs author", "Proposed", "For approval..."} & set(labels(lp)))
-src = os.path.join(tmp, "Their list.csv")
-with open(src, "w", newline="", encoding="utf-8") as f:
-    wr = csv.writer(f)
-    wr.writerow(["Abbrev.", "Spelled Out", "Comments"])
-    wr.writerow([a, "Kestrel Alpha Thing", "from the team"])
-    wr.writerow(["KZQ", "Kestrel Zulu Quebec", ""])
-    wr.writerow([b, "", ""])
-import acrimport as AI
-book = AI.read(src)
-check("Import a list: the columns are guessed from the headings", book["guess"].get("Term") == 0 and book["guess"].get("Definition") == 1
-      and book["guess"].get("Notes") == 2 and not book["ours"], book["guess"])
-from skqt import acrimportview as IV
-rep = IV.import_list(lp, src, columns=book["guess"])
-L2 = E.EffortList(LIST).load()
-check("... merged: a new term comes in the list, the same term fills empty fields", rep and rep["added"] == 1 and "KZQ" in L2.rows
-      and L2.rows["KZQ"]["Status"] == "In the list" and L2.rows[a]["Definition"] == "Kestrel Alpha Thing", rep)
-check("... a term no scan found shows not found in this effort's documents yet",
-      any(lp.table.item(i, 0).text() == "KZQ" and "not found" in lp.table.item(i, 4).text() for i in range(lp.table.rowCount())))
-src2 = os.path.join(tmp, "Their list 2.csv")
-with open(src2, "w", newline="", encoding="utf-8") as f:
-    wr = csv.writer(f); wr.writerow(["Acronym", "Definition"]); wr.writerow([a, "Another Meaning Entirely"])
-rep2 = IV.import_list(lp, src2, columns=AI.read(src2)["guess"])
-L3 = E.EffortList(LIST).load()
-check("... two meanings: ours kept, theirs under Other definitions, listed for review", rep2["review"]
-      and L3.rows[a]["Definition"] == "Kestrel Alpha Thing" and "Another Meaning Entirely" in L3.rows[a]["Other definitions"])
 w.close()
 n = sum(checks)
 print(f"QT ACRONYM REVIEW 376 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

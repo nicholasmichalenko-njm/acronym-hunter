@@ -118,10 +118,6 @@ class SplitView(QWidget):
         self.gutter = Gutter(self)
         h.addWidget(left, 1); h.addWidget(self.gutter); h.addWidget(right, 1)
 
-    def set_links(self, fn):
-        self.links = fn
-        self.refresh()
-
     def refresh(self):
         self.gutter.update()
 

@@ -17,7 +17,7 @@ show(main, head) -> the line, shown on the tab row, right of the tabs, while an 
 counts(main) -> (customer's lists or None for a program, database terms)
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QEvent, QObject
-from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout
+from PySide6.QtWidgets import QFrame, QHBoxLayout
 
 import diag
 from . import design as D
@@ -117,31 +117,6 @@ def db_menu(main):
     m.addAction("Add or remove databases in Settings...", lambda: main.go("settings"))
     box.db.setMenu(m)
     return m
-
-
-def add_customer(main, paths=None):
-    """Add a file beside Customer's lists: one or more of the customer's own acronym lists, kept with this effort."""
-    ap = main.acronym_page
-    if ap.session is None:
-        main.status("Open an effort first: a customer's list is kept with its effort.")
-        return None
-    if paths is None:
-        import app_gui as A
-        exts = " ".join("*" + e for e in sorted(A.CLIENT_IMAGE_EXTS))
-        paths, _ = QFileDialog.getOpenFileNames(main, "Add customer acronym lists", "",
-                                                f"Acronym lists (*.csv *.tsv *.txt *.xlsx *.docx *.pdf);;Pictures of a list ({exts})")
-    got = ap.client_lists(add_paths=list(paths)) if paths else None
-    refresh(main)
-    return got
-
-
-def add_database(main, path=None):
-    """Add a file beside the Acronym Database: the loader Words and Terms runs, into the same file."""
-    info = main.settings_page.load_master(path)
-    refresh(main)
-    if info:
-        main.toast(f"The Acronym Database: {info['added']} new, {info['removed']} removed. Words and Terms shows it too.")
-    return info
 
 
 def open_lists(main):

@@ -2,7 +2,6 @@
 claude/stationkeeper-documents-replace-delete-plan-4.17.html). Asked 2026-11-11 17:42: "it's not clear how I can rescan the
 same doc and have the shred process identify it as the same and not a new version".
 
-- changed_on_disk(lib): the documents whose file was edited where it sits (its bytes are not the ones read).
 - replace(ws, lib, doc_id, new_path=None): the new file takes the old one's place and name (new_path None: the file
   edited in place is read again). The old file and its kept text go to the Trash first. The version keeps its label;
   its fingerprint, text and sentence count are the new file's, and it remembers it was replaced.
@@ -17,22 +16,6 @@ import docversions as DV
 import doctrash as T
 
 MARK = "Changed when the file was replaced"
-
-
-def changed_on_disk(lib):
-    """[(doc, version)]: the latest version's file is there but is no longer the file that was read."""
-    out = []
-    for d in lib.docs:
-        v = lib.latest(d)
-        p = lib.path_of(v) if v else ""
-        if not p or not os.path.isfile(p) or not v.get("sha256"):
-            continue
-        try:
-            if DV.sha256_cached(p) != v["sha256"]:
-                out.append((d, v))
-        except OSError:
-            continue
-    return out
 
 
 def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):

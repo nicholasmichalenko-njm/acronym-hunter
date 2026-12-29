@@ -173,18 +173,6 @@ class AuthorList:
         self.save()
         return True
 
-    def effort_renamed(self, old, new):
-        n = 0
-        for p in self.people:
-            if p["efforts"] != ALL:
-                for i, e in enumerate(p["efforts"]):
-                    if e.casefold() == old.casefold():
-                        p["efforts"][i] = new
-                        n += 1
-        if n:
-            self.save()
-        return n
-
     # ------------------------------------------------------------ importing and exporting
     def merge(self, entries, default=ALL, source="imported"):
         """entries: [(name, efforts or None)]. Names already on the list are kept exactly as they are; new names are

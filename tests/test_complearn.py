@@ -62,13 +62,6 @@ def run():
     assert CL.Learner.label(pk) == "Keep" and CL.Learner.label(pd) == "Drop" and CL.Learner.label(0.5) == "Review"
     agree, total, rule = CL.Learner.cross_check(items)
     assert total == 45 and agree >= 40, (agree, total, rule)
-    # mapping from similar rows the person already mapped
-    rows = [dict(text="The Offeror shall describe the thermal control design and margins.", map="1.1 Thermal Design", decision="Keep", lead=""),
-            dict(text="The Offeror shall describe the risk register and mitigation.", map="1.2 Risk Management", decision="Keep", lead="")]
-    q = dict(text="Describe thermal control margins for each mode.", decision="Keep", lead="", map="")
-    lab, sim = CL.map_from_neighbors(q, rows + [q])
-    assert lab == "1.1 Thermal Design" and sim >= 0.35, (lab, sim)
-    assert CL.map_from_neighbors(dict(text="Submit two hard copies.", lead=""), rows)[0] == ""
     # merge
     import app_gui as A
     files = sorted(os.listdir(RFP))
@@ -79,33 +72,6 @@ def run():
     n0 = len(real)
     m = C.merge_items(real, [a["id"], b["id"]])
     assert len(real) == n0 - 1 and m["text"].startswith("(a) identify") and "(b) describe" in m["text"] and b["id"] in m["notes"]
-    # amendment changes: one changed, one added, one removed
-    old = C.extract([(f, A.typed_chunks(os.path.join(RFP, f))) for f in files])
-    new = C.extract([(f, A.typed_chunks(os.path.join(RFP, f))) for f in files])
-    ch = [x for x in new if x["text"].startswith("Proposals shall not exceed 50 pages")][0]
-    ch["text"] = ch["text"].replace("50 pages", "40 pages"); ch["key"] = C.text_key(ch["text"])
-    new.append(dict(new[0], text="The Offeror shall provide a cybersecurity plan per NIST SP 800-171.", key="added1", id=""))
-    gone = [x for x in new if x["text"].startswith("The Offeror may include")][0]
-    new.remove(gone)
-    for x in old:
-        if x["text"].startswith("Proposals shall not exceed"):
-            x["decision"] = "Keep"
-    merged = C.merge_reread(old, new)
-    changes = C.amendment_changes(merged)
-    kinds = [c["kind"] for c in changes]
-    assert kinds.count("Changed") == 1 and kinds.count("Added") == 1 and kinds.count("Removed") == 1, kinds
-    c0 = changes[0]
-    assert c0["kind"] == "Changed" and "[-50-] {+40+}" in c0["diff"] and c0["decision"] == "Keep", c0
-    xl = os.path.join(d, "changes.xlsx"); C.write_changes_excel(changes, xl)
-    from openpyxl import load_workbook
-    ws = load_workbook(xl)["Amendment changes"]
-    assert ws.max_row == 4 and ws["A2"].value == "Changed"
-    # PDF source page with highlight
-    img = C.render_page(os.path.join(RFP, "Kestrel_RFP_Section_L_Part2.pdf"), 2, "identify a point of contact.")
-    px = img.convert("RGB").getpixel((int(img.width * 0.25), int(img.height * 0.142)))
-    yellow = sum(1 for x in range(0, img.width, 4) for y in range(0, int(img.height * 0.3), 4)
-                 if (lambda p: p[0] > 230 and p[1] > 200 and p[2] < 200)(img.getpixel((x, y))))
-    assert yellow > 50, yellow
     # sources keep the path so Show page can find the file
     W = C.Matrix(os.path.join(d, "m.xlsx")); W.items = real; W.sources = [["Kestrel_RFP_Section_L_Part2.pdf", "AB", "2026-10-23", os.path.join(RFP, "Kestrel_RFP_Section_L_Part2.pdf")]]
     W.save()

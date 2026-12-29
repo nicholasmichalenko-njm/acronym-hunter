@@ -43,7 +43,6 @@ check("a hidden role stays in the menu, hidden", not VR.by_id(c)["h1"]["on"] and
 check("a renamed role keeps what it does", VR.name(c, "text") == "Body text" and VR.acts(c, "text") == "text")
 check("two roles never share a key", list(VR.key_map(c).values()).count("text") == 1 and VR.by_id(c)["bullet"]["key"] == "")
 check("a built-in role taken out comes back", "skip" in VR.by_id(VR.clean([r for r in c if r["id"] != "skip"])))
-check("the nearest shown heading stands in for a hidden one", VR.heading_role(c, 1) == "h2")
 cfg = os.path.join(tmp, "cfg")
 VR.save_team(cfg, m3)
 check("Save as team default: new efforts start with it", VR.by_id(VS.Store(os.path.join(tmp, "e0")).menu(cfg)).get(rid))

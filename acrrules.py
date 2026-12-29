@@ -10,8 +10,7 @@ import diag
 import acrsay as SAY
 import datum as DT
 import effort as E
-from app_gui import (CLIENT_TAG, DB_TAG, LOC_MAX_LINES, RESOLVED_WORDS, STATUS_RANK, _file_of, ctx_text, status_kind,
-                     status_text)
+from app_gui import CLIENT_TAG, DB_TAG, LOC_MAX_LINES, STATUS_RANK, _file_of, ctx_text, status_kind
 from master_db import SRC_DOCS, SRC_LIST, SRC_MASTER, known_text
 
 KW_EXPORT_COLS = ["Keyword", "Category", "SharePoint field", "Why", "Source", "Status", "Added by", "Date"]
@@ -44,22 +43,14 @@ def clean_definition(text, term=""):
 class AcronymRules:
     # ---------------------------------------------------------------- from app_gui.py (AcronymAppGUI)
     def path_for(self, filename):
-        """Full path of a scanned file, from this session's scans or the open project."""
+        """Full path of a scanned file, from this session's scans."""
         if filename in self.scanned_paths and os.path.exists(self.scanned_paths[filename]):
             return self.scanned_paths[filename]
-        if self.project is not None:
-            for rel in self.project.data.get("files", {}):
-                if os.path.basename(rel.replace("/", os.sep)) == filename:
-                    path = self.project.member_path(rel)
-                    if os.path.exists(path):
-                        return path
         return None
 
     def apply_saved_decisions(self):
-        """Choices made with Apply Choice: this PC's saved choices, then the open project's (the project wins)."""
+        """Choices made with Apply Choice: this PC's saved choices."""
         decisions = dict(self.load_choices())
-        if self.project is not None:
-            decisions.update(self.project.data["decisions"])
         for term, choice in decisions.items():
             d = self.results.get(term)
             if d and (d.get("in_db") or d.get("customer_definitions")) and not d.get("excluded") and not d.get("gone") and \
@@ -110,40 +101,6 @@ class AcronymRules:
             order = {"New": 0, "Changed": 1, "Database update": 1, "No longer found": 2, "Unchanged": 3}
             return (order.get(data.get("change", ""), 4), term.casefold())
         return (term.casefold(),)
-
-    @staticmethod
-    def status_matches(data, wanted):
-        st = data["status"]
-        kind = status_kind(st)
-        return {
-            "Needs choice": kind == "choice",
-            "New candidates": kind == "candidate",
-            "Resolved": kind == "resolved" and status_text(st).startswith(RESOLVED_WORDS),
-            "Client list": data.get("client", False),
-            "Alt forms": bool(data.get("alt_of")),
-            "Equations and symbols": data.get("category", "").startswith(("Equation", "Symbol")) or bool(data.get("symbol")),
-            "Undefined symbols": bool(data.get("symbol")) and kind == "candidate" or (data.get("equation") and "not defined" in st),
-            "Client and database differ": bool(data.get("client") and data.get("db_definitions")),
-            "Added manually": data.get("manual", False),
-            "In effort list": bool(data.get("effort")),
-            "Customer documents": bool(data.get("customer_definitions")),
-            "Customer and database differ": bool(data.get("cust_db_differ")),
-            "Not in effort list": not data.get("effort") and not data.get("excluded", False) and not data.get("known"),
-            "Found in omit list": bool(data.get("known")),
-            "New in this scan (not in the effort list)": bool(data.get("new_in_effort")) and not data.get("effort"),
-            "Context suggests a meaning": bool((data.get("context") or {}).get("definition")) and kind == "choice",
-            "Effort: no definition yet": data.get("effort") == "In the list" and not (data.get("selected_definition") or "").strip(),
-            "New since last scan": data.get("change") == "New",
-            "Changed since last scan": data.get("change") == "Changed",
-            "No longer found": data.get("gone", False),
-            "Errors / not scanned": kind == "error",
-            "Excluded": data.get("excluded", False),
-            "Database update": data.get("change") == "Database update",
-            "Known in: customer docs": "Customer docs" in (data.get("known_in") or []),
-            "Known in: customer list": "Customer list" in (data.get("known_in") or []),
-            "Known in: master database only": (data.get("known_in") or []) == ["Master database"],
-            "Known in: no source": not data.get("known_in") and not data.get("file_error"),
-        }.get(wanted, True)
 
     def row_values(self, term, data):
         defn = data["selected_definition"]
@@ -202,10 +159,6 @@ class AcronymRules:
             lines[-1] = lines[-1][:max(0, len(lines[-1]) - 28)] + "...  (double-click for all)"
         return "\n".join(lines)
 
-    def excludable(self, term):
-        d = self.results.get(term)
-        return bool(d) and not (d.get("excluded") or d.get("manual") or d.get("gone") or d.get("file_error"))
-
     @staticmethod
     def _drop_instance(d, loc):
         if loc not in d.get("locations", []):
@@ -253,26 +206,6 @@ class AcronymRules:
         self.selected_term = term if not d.get("excluded") else None
         self.populate_table()
         return True
-
-    def restore_instances(self, term):
-        """Bring back every excluded instance of a term (they show again now and on later scans)."""
-        d = self.results.get(term)
-        ex = self.ws.instance_excludes()
-        locs = ex.pop(term, [])
-        self.ws.save_instance_excludes(ex)
-        if d:
-            back = [l for l in d.get("excluded_instances", []) if l not in d["locations"]]
-            d["locations"].extend(back)
-            d["count"] = int(d.get("count", 0)) + len(back)
-            d.pop("excluded_instances", None)
-            pre = d.pop("_pre_instances", None)
-            if pre and d.get("status") == "All instances excluded":
-                d["excluded"] = False
-                d["status"], d["selected_definition"] = pre[0], pre[1]
-        diag.activity("restore_instances", n=len(locs))
-        self.selected_term = term
-        self.populate_table()
-        return len(locs)
 
     # ---------------------------------------------------------------- from effort_ui.py (EffortMixin)
     def _definition_for(self, d):

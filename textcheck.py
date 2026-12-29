@@ -28,7 +28,6 @@ def _in_fallback(el):
 
 
 _W = "{%s}" % W_NS
-_W_SPACE = {_W + "tab", _W + "br", _W + "cr", _W + "ptab"}
 
 
 def w_text(el, owner=None):

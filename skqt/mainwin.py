@@ -18,7 +18,7 @@ from .assign import AssignPage
 from .builder import BuilderPage          # 3.30.0: the Structure Builder (with the structure text inside)
 from .verifypage import VerifyPage
 from .matrixpage import MatrixPage
-from .setuppage import SetupPage
+from .setuppage import SetupMaker
 from .homepage import HomePage
 from .dashpage import DashPage
 from .recordpage import RecordPage
@@ -214,7 +214,7 @@ class MainWindow(QMainWindow):
         self.verify_page = VerifyPage(self)
         from .outlinepage import OutlinePage; self.outline_page = OutlinePage(self)       # 4.3.0
         self.matrix_page = MatrixPage(self)
-        self.setup_page = SetupPage(self)
+        self.setup_page = SetupMaker(self)
         from .postsubpage import PostSubPage
         self.postsub_page = PostSubPage(self)          # 2.91.0
         from .myworkpage import MyWorkPage
@@ -278,7 +278,7 @@ class MainWindow(QMainWindow):
         self.pages = {"team": self.team_page, "efforts": self.efforts_page, "mywork": self.mywork_page, "home": self.home_page, "dashboard": self.dash_page, "record": self.record_page, "meetings": self.meetings_page, "reviews": self.review_page, "library": self.library_page, "ours": self.ours_page, "docs": self.docs_page, "requirements": self.requirements_page, "compare": self.compare_space, "custqa": self.custqa_page,
                       "impact": self.impact_page, "deliverables": self.deliverables_page, "evalcrit": self.evalcrit_page, "sort": self.sort_page, "studio": self.studio_page, "applyword": self.applyword_page, "qa": self.qa_page, "keywords": self.keywords_page, "exportall": self.exportall_page,
                       "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "verify": self.verify_page,
-                      "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
+                      "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "pagenums": __import__("skqt.pagenumspage", fromlist=["x"]).PageNumbersPage(self), "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
@@ -553,15 +553,6 @@ class MainWindow(QMainWindow):
             self.show_mode_chip()
         return secure.EFFORT_LEVEL
 
-    def go_branding(self):
-        """2.88.0: Settings, at the Branding card."""
-        self.go("settings")
-        try:
-            self.settings_page.jump(self.settings_page.branding_card)
-        except Exception:
-            diag.swallowed()
-        return True
-
     # ------------------------------------------------------------ 2.92.0 the readable copy
     def _readable_on(self):
         return not os.environ.get("AH_TEST") or bool(os.environ.get("SK_READABLE_TEST"))
@@ -723,21 +714,6 @@ class MainWindow(QMainWindow):
         mp = self.ws.get("compliance_path", "") or ""
         return RJ.job(self.effort_name, self.effort_path, self.ws.root, mp, info, self.version, overview, TZ.my_zone(settings()))
 
-    def readable_tick(self):
-        """Every few seconds: when the effort's saved files changed and have been quiet since the last look, rewrite the
-        readable copy in the background."""
-        import readablejob as RJ
-        if self.ws is None or not self._readable_on() or (self._rd_thread is not None and self._rd_thread.is_alive()):
-            return False
-        sig = RJ.signature(self.effort_path, self.ws.root, self.ws.get("compliance_path", "") or "")
-        quiet = sig == self._rd_seen
-        self._rd_seen = sig
-        if not quiet or sig == self._rd_done:
-            return False
-        self._rd_done = sig
-        self.readable_start(self.readable_job())
-        return True
-
     def readable_start(self, job):
         import bgwork
         import readablejob as RJ
@@ -779,19 +755,6 @@ class MainWindow(QMainWindow):
     def export_full_effort(self, folder=None, open_it=True):
         from .fullexport import export_full_effort           # 3.84.0: split out of this file
         return export_full_effort(self, folder, open_it)
-
-    def open_readable(self, open_it=True):
-        """The readable copy's folder in File Explorer (written first)."""
-        if self.ws is None:
-            self.status("Open an effort first.")
-            return ""
-        d = self.readable_now(overview=True)
-        if d and open_it and not os.environ.get("AH_TEST"):
-            from PySide6.QtCore import QUrl
-            from PySide6.QtGui import QDesktopServices
-            QDesktopServices.openUrl(QUrl.fromLocalFile(d))
-        diag.activity("qt_readable_opened")
-        return d
 
     def close_effort(self, asked=False):
         if not asked:                                # 4.353.3 (E8 to E10): never closed over work that is not saved

@@ -250,10 +250,6 @@ class StartEffort(QFrame):
         return name
 
 
-def _noop():
-    pass
-
-
 def start_effort(host, v):
     """Make the effort (folders, list, registry), open it, then put in what was given: picture, proposal manager, due
     date. Returns the name, or None."""

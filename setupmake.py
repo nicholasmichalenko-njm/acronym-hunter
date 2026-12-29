@@ -4,7 +4,7 @@ outline, or from an RFP's headings, with no review. Layers say what fills each s
 direction, pages, author and due date on by default; customer context, meeting notes and captures, topics when turned on.
 Changes per author: what changed in each person's sections since the last setup, one Word file each.
 
-layers(M) / set_layer(M, key, on) / due(M, label) / set_due / direction / set_direction / people / set_people /
+layers(M) / set_layer(M, key, on) / due(M, label) / set_due / direction / people / set_people /
 structure_from_text / structure_from_docx / structure_from_rfp / start(path, name, text) / author_packets(M, folder).
 Kept in the matrix's setup (layers, layer_skip, due: additive keys). Rules only; nothing leaves the PC."""
 import os, re, zipfile
@@ -69,17 +69,6 @@ def set_due(M, label, when):
 
 def direction(M, label):
     return SD.setup_of(M)["mgmt"].get(label, "")
-
-
-def set_direction(M, label, text):
-    S = SD.setup_of(M)
-    text = (text or "").strip()
-    if text:
-        S["mgmt"][label] = text
-    else:
-        S["mgmt"].pop(label, None)
-    if hasattr(M, "pending"):
-        M.pending = True
 
 
 def people(M, label):

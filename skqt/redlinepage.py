@@ -26,22 +26,6 @@ def folder(host, make=True):
     return EF.folder(host.effort_path, "redlines", make=make) if host.ws is not None and getattr(host, "effort_path", "") else ""
 
 
-def customer_pdfs(host):
-    """[(doc id, name, path)] of the effort's customer documents whose latest version is a PDF here."""
-    if host.ws is None:
-        return []
-    import docversions as DV
-    lib = DV.Library(host.ws.p("documents")).load()
-    out = []
-    for d in lib.docs:
-        if d.get("category", "customer") not in ("customer", "bidders", "qa") or not d.get("versions"):
-            continue
-        p = lib.path_of(d["versions"][-1])
-        if p and p.lower().endswith(".pdf") and os.path.isfile(p):
-            out.append((d["id"], d["name"], p))
-    return out
-
-
 def _table(cols):
     t = QTableWidget(0, len(cols)); t.setHorizontalHeaderLabels(cols)
     t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)

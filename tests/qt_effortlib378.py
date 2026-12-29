@@ -114,12 +114,13 @@ ap = w.acronym_page
 from skqt import acrbridge as AB
 src = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Interface_Diagram.svg")
 pic = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Large_Diagram.png")
-n = AB.add_first(ap, [pic], answer=True)
+import docintake as DI
 lib4 = DV.Library(w.ws.p("documents")).load()
-check("Scan files... offers to add them to the Effort Library first: a picture goes to Graphics", n == 1
+plan_ = DI.plan(lib4, [pic]); [e.update(category="graphics", folder="", role="reference") for e in plan_]; n = len(DI.apply(lib4, plan_, customer_dir=w.efforts.get("Heron2")["customer_dir"]))
+lib4 = DV.Library(w.ws.p("documents")).load()
+check("a picture filed in Graphics", n == 1
       and any(d["category"] == "graphics" and d["name"].startswith("Kestrel Large") for d in lib4.all)
       and os.path.isfile(os.path.join(ED2, "Library", "Graphics", "Kestrel_Large_Diagram.png")))
-check("... and a file already there is not offered again", AB.add_first(ap, [pic], answer=True) == 0)
 check("Scan the library...: Customer Documents and Graphics ticked at first", AB.FIRST == ("customer", "graphics")
       and AB.scan_library(ap, run=False) is None and ap._scan_lib_dialog is not None)
 paths = AB.library_paths(lib4, {"graphics"})
