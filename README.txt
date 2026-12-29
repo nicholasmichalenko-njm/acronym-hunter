@@ -1,6 +1,25 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+COPY REVIEW READS POWERPOINT DECKS (4.367.0)
+  - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
+    whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
+  - The deck is never changed, and no edited copy is made of one. Make the changes in PowerPoint. Accept and Skip are kept
+    for the next version, as they are for a Word draft.
+  - Rules has a Slides column. A writing rule is read on slides when it is On and Slides is ticked. These start unticked:
+    numbers one to nine spelled out, a number starting a sentence, sentence length, a list's lead-in, a short last line,
+    blank paragraphs and captions. Tick or untick one for every effort, or for one effort; it asks first for one effort.
+  - The Rules tab of both workbooks has a Slides column after On: Yes, No, or blank where it does not apply.
+
+SMALLER WINDOWS (4.368.0)
+  - Acronyms > Decide in a small window: the page shows beside the whole Decision Card. The Term List and the card get
+    narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.
+  - Setup with no sections yet: Use These Sections stays on the screen in a short window or at a large Size.
+  - Graphics Review: every drawing tool is whole in a small window.
+  - Compliance matrix: a requirement that starts with an equals sign stays as words. It was lost when the matrix was opened
+    again; one lost before this version has to be added again.
+  - Rules workbooks: a word in On or Slides that is neither yes nor no changes nothing.
+
 RESUMES (4.369.0)
   - Drafts > Resumes: what each resume says under every heading of your blank resume template, a row for each person.
   - The first time, press Read a Template... and pick your blank template (Word or PDF). Its headings become the columns, one
@@ -15,27 +34,19 @@ RESUMES (4.369.0)
   - After a new version, press Read the Files again. Your answers stay where the words are the same.
   - A scanned PDF has no words to read. Page headers and footers are not read.
 
-SMALLER WINDOWS (4.368.0)
-  - Acronyms > Decide in a small window: the page shows beside the whole Decision Card. The Term List and the card get
-    narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.
-  - Setup with no sections yet: Use These Sections stays on the screen in a short window or at a large Size.
-  - Graphics Review: every drawing tool is whole in a small window.
-  - Compliance matrix: a requirement that starts with an equals sign stays as words. It was lost when the matrix was opened
-    again; one lost before this version has to be added again.
-  - Rules workbooks: a word in On or Slides that is neither yes nor no changes nothing.
-
-COPY REVIEW READS POWERPOINT DECKS (4.367.0)
-  - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
-    whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
-  - The deck is never changed, and no edited copy is made of one. Make the changes in PowerPoint. Accept and Skip are kept
-    for the next version, as they are for a Word draft.
-  - Rules has a Slides column. A writing rule is read on slides when it is On and Slides is ticked. These start unticked:
-    numbers one to nine spelled out, a number starting a sentence, sentence length, a list's lead-in, a short last line,
-    blank paragraphs and captions. Tick or untick one for every effort, or for one effort; it asks first for one effort.
-  - The Rules tab of both workbooks has a Slides column after On: Yes, No, or blank where it does not apply.
+A MATRIX LAID OVER THE SOLICITATION (4.370.0)
+  - Shred > Matrix > More > Lay a Matrix Over the Solicitation... marks each requirement on the customer's own pages: Found,
+    Look At or Not Found. Pick the matrix at the top: this effort's, one brought in before, or a file.
+  - Click a passage to see the matrix row that covers it. Click a row to see every place it came from.
+  - A changed number, a lost "shall" or a part left out is Look At. Next to Look At goes through them. "Should" and "may"
+    are marked but not counted. A page read from a picture says so.
+  - Your answers are kept with the effort. Nothing in the matrix or the documents changes.
+  - Matrix Rows lists the rows that are not in the solicitation first. New Version makes a copy with the requirements you
+    added, marked New, in the effort's Matrix Versions folder.
+  - A matrix can be in Excel or in a Word table, here and in Bring In a Matrix. A matrix in a PDF is not read.
 
 A MATRIX MADE OUTSIDE STATIONKEEPER (4.366.0)
-  - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm). With nothing
+  - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm) or Word (.docx or .docm). With nothing
     shredded yet, the same button is on the empty page and their rows start the matrix.
   - Check Columns first: each heading and what it was read as. It is remembered for the next file with those headings.
   - Their sections, owners, status and notes go onto the rows with the same words. The customer's words are never changed.

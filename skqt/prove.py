@@ -1,8 +1,10 @@
 """Matrix's Coverage view (2.60.0; 4.363.0, LU-4: once beside Shred's page): that every line of every RFP file was read and decided. Coverage per file (requirements,
 context, the customer's, not used, assigned without a section) and the text check (every word of each file is in the
-review), with any missing line added to the review in its place."""
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+review), with any missing line added to the review in its place.
+4.370.0 (open item 302): that is By File, the last of four views. The other three lay a matrix, ours or one made outside,
+over the solicitation (skqt/overpage): On the Solicitation, Matrix Rows and New Version."""
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import diag
 import compliance_read as CR
 from . import design as D
@@ -12,14 +14,30 @@ COLS = [("file", "File"), ("total", "Pieces"), ("Keep", "Requirements"), ("Conte
         ("unused", "Ignored"), ("needs_home", "No section yet")]
 
 
+VIEWS = (("doc", "On the Solicitation"), ("rows", "Matrix Rows"), ("new", "New Version"), ("file", "By File"))
+
+
 class ProvePage(QWidget):
+    turned = Signal()                                 # another view is shown (Matrix: which button is the orange one)
+
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
         self.host = host
         self.results = []
-        v = QVBoxLayout(self)
-        v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
+        self.view = "file"
+        out = QVBoxLayout(self)
+        out.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
+        out.setSpacing(D.SPACE["s"])
+        from .overpage import OverPage
+        from .viewswitch import switch
+        row = QHBoxLayout(); out.addLayout(row)
+        self.views, seg = switch(self, VIEWS, self.view, self.show_view)
+        row.addWidget(seg); row.addStretch(1)
+        self.stack = QStackedWidget(); out.addWidget(self.stack, 1)
+        self.over = OverPage(host); self.over.opened.connect(self._followed)
+        by_file = QWidget(); self.stack.addWidget(by_file); self.stack.addWidget(self.over)
+        v = QVBoxLayout(by_file); v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(D.SPACE["m"])
         top = QHBoxLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
         self.pills = {}
@@ -57,9 +75,42 @@ class ProvePage(QWidget):
         tc.add(self.missing)
         v.addWidget(tc)
 
+    # ------------------------------------------------------------ 4.370.0: the four views
+    def show_view(self, key):
+        self.view = key
+        self.stack.setCurrentIndex(0 if key == "file" else 1)
+        if key != "file":
+            self.over.view = key
+        self.refresh()
+        self._followed()
+        return key
+
+    def _followed(self):
+        """The view the page went to by itself (a row picked shows its places on the solicitation)."""
+        if self.view != "file":
+            self.view = self.over.view
+        for k, b in self.views.items():
+            b.setChecked(k == self.view)
+        self.turned.emit()
+
+    def lay_file(self, book, sheet, roles):
+        """A matrix made outside, laid over the solicitation (Bring In a Matrix, and its end)."""
+        self.view = self.over.view = "doc"
+        self.stack.setCurrentIndex(1)
+        got = self.over.lay_file(book, sheet, roles)
+        self._followed()
+        return got
+
+    def main(self):
+        """The orange button of the view shown (None: Matrix's own)."""
+        return self.over.main() if self.view != "file" else None
+
     def refresh(self):
+        if self.view != "file":
+            self.over.refresh()
+            return
         R = self.host.review
-        self.setEnabled(R is not None)
+        self.stack.widget(0).setEnabled(R is not None)
         if R is None:
             self.table.setRowCount(0)
             return

@@ -83,7 +83,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "custinfo": ("Overview", "Who the customer is and what is being bought: typed here, or captured in Shred"),
           "linkcheck": ("Check", "What Assign has left: pieces not assigned, and sections that hold nothing"),
           "outline": ("Outline", "Our response structure: volumes and sections, prescribed by the solicitation or ours"),
-          "prove": ("Coverage", "Every piece of every file read and shredded, and the word-for-word text check"),
+          "prove": ("Coverage", "What of the solicitation a matrix has, and every piece of every file"),
           "crosswalk": ("Crosswalk", "Each instruction, the factor that scores it, and the work it describes"),
           "matrix": ("Matrix", "The compliance matrix built from Shred: assign each row its section, see what is left, export it"),   # 4.115.0
           "setup": ("Response Setup", "The Word documents your writers start from"),

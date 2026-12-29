@@ -277,6 +277,14 @@
    }
   ]
  },
+ "overnew.py": {
+  "sentence": [
+   {
+    "s": "sentences",
+    "why": "layout key 'sentences' (saved design data)"
+   }
+  ]
+ },
  "matrixdesign.py": {
   "sentence": [
    {

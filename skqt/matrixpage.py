@@ -26,7 +26,7 @@ BY_REQ = MD.LAYOUTS[1][0]                                             # 4.115.0:
 VIEWS = (("outline", "By Section", "One row per item of your outline, Section L and M side by side: the matrix as it will be"),
          (BY_REQ, "By Requirement", "One row per kept requirement and criterion; double-click its Section cell to assign it"),
          ("lm", "Crosswalk", "Each Section L instruction beside the Section M factor that scores it and the work it describes"),
-         ("cov", "Coverage", "Every piece of every customer file by decision, and the word-for-word text check"))   # 4.363.0 (LU-4)
+         ("cov", "Coverage", "A matrix laid over the solicitation: what it has and what it misses. By File: every piece by decision, and the text check"))   # 4.363.0 (LU-4)
 
 
 class MatrixPage(QWidget):
@@ -90,7 +90,7 @@ class MatrixPage(QWidget):
         lsc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); lsc.setWidget(left); lsc.setMinimumWidth(left.minimumSizeHint().width() + 18)
         split.addWidget(lsc)
         self.design_w = lsc
-        prev = D.Card("As it will be", actions=())
+        prev = self.prev = D.Card("As it will be", actions=())
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"])                  # 4.69.0: the two layouts, on the page itself
         self.layout_btns = {}
         self.view = ""                                                    # 4.115.0: "lm" or "cov" when Crosswalk or Coverage is showing
@@ -147,6 +147,8 @@ class MatrixPage(QWidget):
         from .onebutton import gives_way                        # 4.309.0: Open Shred is the one while nothing is kept
         way = gives_way(self.bar.main, self.grid.none, when=lambda: self.grids.currentWidget() is self.grid)
         self.grids.currentChanged.connect(way.again)
+        self._way = way
+        self.cov.turned.connect(lambda: self._turned())         # 4.370.0: Coverage's views have a main button of their own
         self.ver_btn = self.bar.more("Save as a new version", lambda: self.save_version(),
                                     "A new version of the view in use, with this design; the old version stays")
         self.type_btn = self.bar.more("Start this effort type with it", lambda: self.type_start(),
@@ -156,6 +158,8 @@ class MatrixPage(QWidget):
                       "Another copy of this effort's matrix: its values listed beside ours, ours kept unless you take theirs")
         self.bar.more("Bring In a Matrix...", lambda: self.bring_in(),                    # 4.366.0 (OX-1)
                       "A compliance matrix made outside Stationkeeper, in Excel: its sections, owners, status and notes go onto our rows")
+        self.bar.more("Lay a Matrix Over the Solicitation...", lambda: self.lay_over(),   # 4.370.0 (item 302)
+                      "Which of the customer's requirements a matrix has, on the customer's own pages: ours, or one made outside")
         self.bar.more("Save as the team default", self.team_save, "New matrices start with this design")
         self.bar.more("Use the team default", self.team_use)
         self.bar.export("The compliance package...", self.export_package,
@@ -214,6 +218,9 @@ class MatrixPage(QWidget):
 
     def switch(self, key):
         """The switch clicked: that view, with every row (a count's filter is put down)."""
+        if self.host.review is None:                 # 4.370.0: off a matrix laid over with nothing shredded, to the empty page
+            self.view = None
+            return self.refresh()
         self.only = None
         self.grid.show_box.blockSignals(True); self.grid.show_box.setCurrentIndex(1); self.grid.show_box.blockSignals(False)
         r = self.show_layout(key)
@@ -228,6 +235,50 @@ class MatrixPage(QWidget):
             b.setChecked(k == on)
         self.grids.setCurrentIndex({"outline": 0, "lm": 2, "cov": 3}.get(on, 1))
         self.info.setVisible(on == "outline")
+        self.orange()
+
+    def orange(self):
+        """4.370.0: one orange button: Coverage's own while one of its views over the solicitation is shown. Those views need
+        the room, so the count line of the matrix gives way."""
+        from .onebutton import kind
+        over = self.grids.currentWidget() is self.cov and self.cov.view != "file"
+        if over:
+            kind(self.bar.main, None if self.cov.main() is not None else "primary")
+        else:
+            self._way.again()
+        self.counts.setVisible(bool(self.counts.text()) and not over)
+        for w in self.findChildren(QWidget, "cardhead"):
+            if w.parentWidget() is self.prev:
+                w.setVisible(not over)
+
+    def lay_over(self):
+        """More > Lay a Matrix Over the Solicitation...: Coverage, on the solicitation."""
+        self.switch("cov")
+        self.cov.show_view("doc")
+        return self.cov.over.over
+
+    def lay_book(self, book, sheet, roles):
+        """A matrix made outside, over the solicitation, from Bring In a Matrix. Nothing needs to be shredded."""
+        if self.host.review is not None:
+            self.switch("cov")
+        self.view = "cov"
+        got = self.cov.lay_file(book, sheet, roles)
+        self.refresh()
+        return got
+
+    def laid(self):
+        """A matrix is over the solicitation, checked again for this effort."""
+        if self.view != "cov" or self.cov.view == "file":
+            return False
+        self.cov.over.refresh()
+        return self.cov.over.over is not None
+
+    def _turned(self):
+        if self.host.review is None and self.cov.view == "file":
+            self.view = None                         # nothing by file yet: the empty page and its ways in
+            self.refresh()
+        else:
+            self.orange()
 
     # ------------------------------------------------------------ 4.115.0: Check, folded in
     def show_counts(self):
@@ -249,7 +300,7 @@ class MatrixPage(QWidget):
         if self.only is not None or (by_req and self.grid.show_box.currentData() in ("unplaced", "open", "out")):
             parts.append('<a href="all">Show all</a>')
         self.counts.setText("  ·  ".join(parts))
-        self.counts.setVisible(True)
+        self.counts.setVisible(not (self.view == "cov" and self.cov.view != "file"))
         self._g = g
         return n
 
@@ -278,7 +329,13 @@ class MatrixPage(QWidget):
     # ------------------------------------------------------------ the design
     def refresh(self):
         R = self.host.review
-        self.setEnabled(True); __import__("skqt.emptyview", fromlist=["x"]).matrix(self, R is None or not (R.M.items or R.M.outline))   # 4.62.0; 4.366.0: or undone to nothing
+        bare = R is None or not (R.M.items or R.M.outline)
+        laid = bare and self.laid()                  # 4.370.0: a matrix laid over the solicitation with nothing shredded
+        self.setEnabled(True); __import__("skqt.emptyview", fromlist=["x"]).matrix(self, bare and not laid)   # 4.62.0; 4.366.0: or undone to nothing
+        if laid:
+            self.bar.setVisible(False); self.theirs_line.fill()
+            self.mark_layout()
+            return
         if R is None:                                # 3.34.1: nothing of the effort open before
             self.model.clear()
             self.info.setText("No matrix yet: read the customer's documents first.")
