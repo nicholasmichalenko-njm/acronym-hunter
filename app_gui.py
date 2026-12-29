@@ -2515,7 +2515,7 @@ def mark_alt_forms(findings, m):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.372.0"            # keep in step with version_info.txt
+APP_VERSION = "4.373.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}
@@ -2562,7 +2562,7 @@ def ocr_signature():
         except Exception:
             diag.swallowed()
             dsig = "doctr"
-    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE if _OCR_IGNORE_SIG is None else _OCR_IGNORE_SIG), dsig])
+    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE if _OCR_IGNORE_SIG is None else _OCR_IGNORE_SIG), dsig, __import__("symbolread").signature()])   # 4.373.0: pictures kept from before are read once more
 
 def engine_signature(weak=()):
     """Both signatures together (older project files store only this)."""

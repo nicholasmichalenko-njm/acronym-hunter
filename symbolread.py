@@ -13,7 +13,7 @@ with_output(model, name) -> the ONNX file's bytes with one more output (the file
 load(folder, reader_sha, threads) -> Head or None      Head.read(features) -> [(word, confidence)]
 place(readings, signs) -> the readings [(box, text, confidence, how)] with the signs put in
 Rules only (No AI: a reader of pictures); nothing leaves the PC."""
-import json, os, re
+import hashlib, json, os, re
 
 import numpy as np
 
@@ -60,11 +60,26 @@ class Head:
         return out
 
 
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "reader")      # run from source
+
+
+def signature():
+    """What the kept readings of pictures depend on here: this reader, and how pictures are read since 4.373.0."""
+    import app_gui as A
+    for d in (A.DOCTR_DIR, HERE):
+        p = os.path.join(d or "", INFO)
+        if d and os.path.isfile(p):
+            with open(p, "rb") as f:
+                return "4.373 " + hashlib.sha256(f.read()).hexdigest()[:12]
+    return "4.373"
+
+
 def load(folder, reader_sha, threads=None):
-    p = os.path.join(folder, INFO)
     try:
-        if not os.path.isfile(p):
+        folder = next((d for d in (folder, HERE) if os.path.isfile(os.path.join(d, INFO))), None)
+        if folder is None:
             return None
+        p = os.path.join(folder, INFO)
         with open(p, encoding="utf-8") as f:
             info = json.load(f)
         return Head(folder, info, threads) if info.get("for_reader_sha256") == str(reader_sha).upper() else None

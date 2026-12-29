@@ -168,7 +168,7 @@ Audit 2026-10-20: no document data, user paths, or trained knowledge in the pack
 |---|---|
 | Libraries with network features used by the app | None. PDFium, Skia, lxml, openpyxl, Pillow, imgcore, Tesseract, RapidFuzz, CustomTkinter have no network calls in the code paths used. `tools\network_audit.py` lists every shipped file that links a networking API |
 | Vector graphics (SVG, EMF, WMF) | Parsed with the hardened lxml parser (no entities, no DTD, no network) or a built-in record reader. SVG references to external images or fonts are never fetched; Skia draws the SVG from the bytes in memory |
-| OCR models | Tesseract: Google's eng.traineddata (SHA-256 checked at build). docTR (v2.1.0+): `_internal\doctr\doctr_det.onnx` and `doctr_reco.onnx`, exported by this project from Mindee's official weights; SHA-256 checked at build against `vendor\doctr\doctr_models.json`. Never downloaded |
+| OCR models | Tesseract: Google's eng.traineddata (SHA-256 checked at build). docTR (v2.1.0+): `_internal\doctr\doctr_det.onnx` and `doctr_reco.onnx`, exported by this project from Mindee's official weights; SHA-256 checked at build against `vendor\doctr\doctr_models.json`; `doctr_symbols.onnx` (v4.373.0+), taught by this project on made-up words, checked the same way. Never downloaded |
 | ONNX Runtime usage telemetry | Disabled in code (`disable_telemetry_events()`) |
 | Runtime network block | `socket.connect` to any non-loopback address, all DNS lookups, and `urllib` are replaced with functions that refuse. Tested: raw socket, direct IP, DNS, urllib HTTPS, and http.client HTTPS all refused |
 | Live monitoring of the exe (100 ms polling), full scan of 8 files + 20 s idle | **0 TCP connections, 0 UDP sockets, 0 child processes** |
@@ -209,7 +209,10 @@ PC is never used; delete them.
   - ONNX Runtime telemetry is disabled in code.
   - The in-process network guard covers it like the rest of the app.
   - `tools\network_audit.py` found no networking imports in any ONNX Runtime or docTR file in the v2.1.0 build.
-- **Build gate:** the origin check allows exactly two .onnx files, and only with the recorded SHA-256. It still
+- **Symbol reader (v4.373.0+):** `doctr_symbols.onnx`, 4 MB, reads the signs docTR's alphabet lacks (plus-minus, diameter,
+  micro, ohm and others). This project taught it with `tools\teach_symbols.py`, starting from docTR's own top layers, on
+  made-up words drawn with open fonts: no document, term list or customer content. It runs the same way as the other two.
+- **Build gate:** the origin check allows exactly three .onnx files, and only with the recorded SHA-256. It still
   refuses RapidOCR, PaddleOCR, pyclipper and shapely.
 - **Turn it off:** set `"doctr_enabled": 0` in `config\ocr_settings.json`.
 
