@@ -201,7 +201,52 @@ check("a heading added later is Not read yet, never missing", words()[0][5] == "
 xl = pg.export(P("out.xlsx"))
 import openpyxl
 r = list(openpyxl.load_workbook(xl).active.iter_rows(values_only=True))
-check("the Excel list: a row for each heading of each resume", len(r) == 1 + 4 * 5 and r[1][5] == "OK", (len(r), r[1]))
+check("the Excel list: a row for each heading of each resume", len(r) == 1 + 4 * 5 and r[1][6] == "OK", (len(r), r[1]))
+
+# ------------------------------------------------------------------ what the RFP asks for (RP-2)
+from skqt import resumeasksview as AV
+d0 = AV.open_asks(pg, run=False)
+check("with no solicitation on Documents it says so, and items can be typed", d0.table.rowCount() == 0 and "No customer document" in d0.text.text() and d0.b_add.isEnabled(), d0.text.text())
+RFP = P("Section L.docx"); d = docx.Document(); d.add_heading("L.4 Key Personnel", 1)
+for x in ("The offeror shall provide a resume for each key person, not to exceed two (2) pages.",
+          "The Program Manager shall have a bachelor's degree in engineering and ten (10) years of experience.",
+          "The Program Manager shall hold a current PMP certification.", "All key personnel shall hold an active Secret clearance.",
+          "Each resume shall include three references."):
+    d.add_paragraph(x)
+d.save(RFP)
+lib = DV.Library(ws.p("documents")).load(); sol, _v = lib.add(RFP, DV.snapshot("Section L", A.typed_chunks(RFP)), doc_name="Section L", dtype="RFP"); lib.save()
+dlg = AV.open_asks(pg, run=False); dlg.show(); app.processEvents()
+got = {a["words"]: a for a in dlg.asks}
+check("the customer's documents are read for it, not our resumes", {"PMP for the Program Manager", "Active Secret clearance", "References"} <= set(got) and all(a["from"].startswith("Section L") for a in dlg.asks), list(got))
+check("the window says it can miss items, and shows the sentence", "can miss" in AV.SAYS and dlg.text.text().startswith("\u201cThe "), dlg.text.text())
+if SHOTS:
+    dlg.grab().save(os.path.join(SHOTS, "9_asks.png"))
+row = [a["words"] for a in dlg.asks].index("References")
+dlg.table.setCurrentCell(row, 0); dlg.head.setCurrentIndex(dlg.head.findText("Publications")); dlg._put()
+check("put under a heading", dlg.table.item(row, 1).text() == "Publications")
+pages = next(i for i, a in enumerate(dlg.asks) if "page" in a["words"]); dlg.table.item(pages, 0).setCheckState(Qt.Unchecked)
+pmp = [a["words"] for a in dlg.asks].index("PMP for the Program Manager"); dlg.table.item(pmp, 0).setText("PMP, current"); dlg.table.item(row, 0).setText("  ")
+check("reworded; emptied words come back", dlg.asks[pmp]["words"] == "PMP, current" and dlg.table.item(row, 0).text() == "References")
+click(dlg.b_add); dlg.table.setCurrentCell(0, 0); dlg.table.item(dlg.table.rowCount() - 1, 0).setText("A photograph")
+check("nothing is kept before Save", pg.store.asks == [] and RC.Store(ws).asks == [])
+pg.keep_asks(dlg.kept()); app.processEvents()
+hh = pg.grid.horizontalHeader()
+check("each heading says what the RFP asks for there", pg.grid.horizontalHeaderItem(2).text() == "Certifications\nRFP: PMP, current" and hh.height() >= hh.tall() and "RFP: PMP, current" in hh.parts(2, 300)[1][0], pg.grid.horizontalHeaderItem(2).text())
+check("... and what has no heading is said below the table", pg.also.isVisible() and pg.also.text().endswith("A photograph."), pg.also.text())
+at("Resume A", "Certifications"); check("... and beside the cell's words", pg.panel.asks.isVisible() and pg.panel.asks.text() == "The RFP asks for: PMP, current", pg.panel.asks.text())
+shot("10_asks_on")
+again = AV.open_asks(pg, run=False)
+check("opened again: his list as he left it, nothing found twice", [(a["words"], a["on"], a["new"]) for a in again.asks] == [(a["words"], a["on"], False) for a in pg.store.asks] and not again.asks[pages]["on"], again.asks)
+lib = DV.Library(ws.p("documents")).load(); d.add_paragraph("Each resume shall include a list of publications."); d.save(P("L2.docx"))
+lib.add(P("L2.docx"), DV.snapshot("Section L", A.typed_chunks(P("L2.docx"))), doc_id=sol["id"], label="Amendment 1"); lib.save()
+new = [a["words"] for a in AV.open_asks(pg, run=False).asks if a["new"]]
+check("what an amendment adds is marked New", new == ["Publications"], new)
+ctx = w.finalcheck_page.whole_context([], {})
+check("the Submission Check counts the same cells", ctx["resumes"] == RC.counts(pg.store.files, pg.heads), ctx.get("resumes"))
+import finalcheck as FC
+ln = next(x for x in FC.whole(ctx)["lines"] if x["check"] == "Resumes")
+check("... and its line opens the Resumes tab", ln["open"] in w.pages and ln["detail"] == pg.line.text(), ln)
+at("Resume C", None)
 pg.take_out(ids["Resume D"]); check("taken out; the document stays", len(words()) == 3 and DV.Library(ws.p("documents")).load().doc(ids["Resume D"]) is not None)
 w.resize(1024, 680); app.processEvents(); at("Resume C", "Education"); shot("8_small")
 check("a small window: the main button and the answers are on the screen", all(not b.visibleRegion().isEmpty() and b.mapTo(w, QPoint(0, b.height())).y() <= w.height() for b in (pg.b_read, pg.panel.b_ok)),

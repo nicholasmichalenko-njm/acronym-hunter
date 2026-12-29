@@ -6,10 +6,11 @@ Store(ws): resume_check.json in the effort's working folder
           {"st", "note", "by", "at", "of": the words it was given on}}, "read": {"version", "label", "at", "heads": {id: name}, "top",
           "cells"} or None, "error", "tried": the version that could not be read}]
   .add(doc, name)  .take_out(doc)  .of(doc)  .mark(doc, hid, st, note, by)  .accept(doc, hid, words)  .save() -> .saved
+  .asks: what the solicitation asks for, as he confirmed it (resumeasks)
   .held: the file is there and can't be read now
 take(file, got, heads, version, label)   what was read, put in        failed(file, why, version, label)   the last reading stays
 cell(file, head) -> {"st": text, empty, missing or unread, "text", "maybe", "under", "mark", "note", "was"}
-who(file) -> (name, the line under it)   counts(files, heads)   says(counts)   export(path, files, heads)
+who(file) -> (name, the line under it)   counts(files, heads)   says(counts)   export(path, files, heads, asks)
 An answer is kept with the words it was given on. The next version's cell keeps it while those words are the same; when they change
 the cell is asked again and says what the answer was. No Qt; rules only (No AI); no resume is changed and nothing leaves the PC."""
 import datetime
@@ -41,6 +42,7 @@ def _of(c):
 class Store:
     def __init__(self, ws):
         self.path, self.saved, self.held = ws.p(FILE), True, False
+        self.asks = []                                      # 4.369.0 (RP-2): what the solicitation asks for (resumeasks)
         self.files, self.writable = self._read()
 
     def _read(self):
@@ -54,6 +56,7 @@ class Store:
                 for k, v in (("name", ""), ("who", ""), ("error", ""), ("tried", ""), ("read", None)):
                     x.setdefault(k, v)
                 x["renamed"], x["marks"] = dict(x.get("renamed") or {}), dict(x.get("marks") or {})
+            self.asks = [dict({"kind": "", "head": "", "on": True, "from": "", "text": "", "new": False}, **a) for a in d.get("asks") or [] if a.get("id") and a.get("words")]
             return rows, int(d.get("format") or 0) <= FORMAT
         except FileNotFoundError:
             return [], True
@@ -72,7 +75,7 @@ class Store:
         self.saved = False
         if self.writable:
             try:
-                W.write_json(self.path, {"format": FORMAT, "files": self.files})
+                W.write_json(self.path, {"format": FORMAT, "files": self.files, "asks": self.asks})
                 self.saved = True
             except OSError:
                 import diag
@@ -169,26 +172,27 @@ def says(n):
     return s[0].upper() + s[1:] + "."
 
 
-def export(path, files, heads):
+def export(path, files, heads, asks=()):
     """A row for each heading of each resume, in the order shown."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     import cwords
+    import resumeasks as RA
     wb = Workbook(); ws = wb.active; ws.title = "Resumes"
-    ws.append(["Person", "File", "Version", "Heading", "What it says", "Decision", "Note"])
+    ws.append(["Person", "File", "Version", "Heading", "What the RFP asks for", "What it says", "Decision", "Note"])
     for f in files:
         a, b = who(f)
         for h in heads:
             c = cell(f, h)
             ws.append([re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", str(x)) for x in
-                       (a + (f", {b}" if b else ""), f["name"], (f.get("read") or {}).get("label", ""), h["name"], c["text"][:32000] or SAYS.get(c["st"], ""),
+                       (a + (f", {b}" if b else ""), f["name"], (f.get("read") or {}).get("label", ""), h["name"], "; ".join(RA.of(asks, h["id"], heads)), c["text"][:32000] or SAYS.get(c["st"], ""),
                         WORDS.get(c["mark"]) or ("" if c["st"] == UNREAD else OPEN), c["note"] if c["mark"] else "")])
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
     for row in ws.iter_rows(min_row=2):
         for c in row:
             c.alignment = Alignment(wrap_text=True, vertical="top")
-    for col, wd in zip("ABCDEFG", (30, 30, 14, 26, 80, 18, 40)):
+    for col, wd in zip("ABCDEFGH", (30, 30, 14, 26, 36, 80, 18, 40)):
         ws.column_dimensions[col].width = wd
     ws.freeze_panes = "A2"; ws.auto_filter.ref = ws.dimensions
     cwords.words_only(wb).save(path)

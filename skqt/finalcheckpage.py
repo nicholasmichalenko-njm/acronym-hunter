@@ -393,6 +393,12 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
+            import resumecheck as RCK, resumeheads as RHD            # 4.369.0 (RP-2)
+            files = RCK.Store(h.ws).files if h.ws is not None else []
+            out["resumes"] = RCK.counts(files, RHD.load(h.config_dir)) if files else None
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
             import elementcheck as EC, responseelements as RE
             M = h.review.M if h.review is not None else None
             out["elements"] = EC.check(M, RE.load(h.config_dir)) if M is not None and getattr(M, "outline", None) else None

@@ -34,7 +34,7 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > By Requirement", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup", "graphicsreview": "Graphics Review",
+         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup", "graphicsreview": "Graphics Review", "resumes": "Resumes",
          "pdfbeside": "The PDF beside Word", "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 OLD_PICTURES = "Pictures against Graphics Review"
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
@@ -428,6 +428,11 @@ def whole(ctx=None):
         goes = "Confirm this is where the proposal goes." if x["label"] == "Submit to" else "Confirm this is where the work is delivered."
         lines.append(_line("Delivery", x["label"], HUMAN, f"{x['value'].rstrip('. ')} ({x['from']}). {goes}" if x["value"]
                            else f"Not filled in. Usually: {x['hint']}.", "custinfo"))
+    if ctx.get("resumes"):                                   # 4.369.0 (RP-2): his answers counted, never judged, so never a fail
+        import resumecheck as RC
+        n = ctx["resumes"]
+        left = n["missing"] + n[RC.CHANGE] + n["open"] + n[RC.UNREAD]
+        lines.append(_line("Compliance", "Resumes", HUMAN if left else PASS, RC.says(n) if left else "Every heading of every resume is marked OK or Not Needed.", "resumes"))
     wr = ctx.get("written") or []
     if wr:
         import excerpts as EX

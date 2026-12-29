@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QInputDialog, QLineEdit,
 
 import diag
 import draftvols as DV
+import resumeasks as RA
 import resumecheck as RC
 import resumeheads as RH
 import resumeread as RR
@@ -30,6 +31,7 @@ class CellPanel(QWidget):
         self.page = page
         v = QVBoxLayout(self); v.setContentsMargins(0, D.SPACE["s"], 0, 0); v.setSpacing(D.SPACE["s"])
         self.head = D.label("", "h3"); self.head.setTextFormat(Qt.PlainText); self.head.setProperty("sk_case", "keep"); v.addWidget(self.head)
+        self.asks = D.label("", "muted"); self.asks.setTextFormat(Qt.PlainText); v.addWidget(self.asks)
         self.text = QPlainTextEdit(); self.text.setReadOnly(True); self.text.setMinimumHeight(64); v.addWidget(self.text, 1)
         self.text.setAccessibleName("What the resume says under this heading"); self.text.setTabChangesFocus(True)
         self.maybe = D.label("", None); self.maybe.setTextFormat(Qt.PlainText)
@@ -48,12 +50,13 @@ class CellPanel(QWidget):
         for w in (self.b_ok, self.b_none, self.b_change, self.note):
             r.addWidget(w)
 
-    def show_cell(self, f, head):
+    def show_cell(self, f, head, asks=()):
         on = f is not None and head is not None
         c = RC.cell(f, head) if on else None
         read = on and c["st"] != RC.UNREAD
         a, b = RC.who(f) if f is not None else ("", "")
         self.head.setText(f"{a}{', ' + b if b else ''}: {head['name']}" if on else a or "Pick a cell to see all of its words")
+        self.asks.setText("The RFP asks for: " + "; ".join(asks)); self.asks.setVisible(bool(on and asks))
         self.text.setVisible(on or bool(f and f["error"]))
         self.text.setPlainText((c["text"] or (c["maybe"] and c["under"]) or RC.SAYS.get(c["st"], "")) if on else (f or {}).get("error", ""))
         named = f["renamed"].get(head["id"], "") if on else ""
@@ -73,7 +76,7 @@ class ResumePage(QWidget):
         super().__init__()
         self.setObjectName("page")
         self.host, self.store, self.heads, self.lib, self.opened, self._was = host, None, [], None, "", ("", "")
-        self.extra_files = []
+        self.extra_files, self.asked = [], {}
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.stack = ShownStack(); v.addWidget(self.stack, 1)
         self.no_heads = D.EmptyState("Which headings should a resume have?", "Pick your blank resume template. Its headings become the columns here.",
@@ -85,6 +88,7 @@ class ResumePage(QWidget):
         self.bar = CommandBar(); w.addWidget(self.bar)
         self.bar.add("Add Resumes...", lambda: self.add(), "Pick them from Documents")
         self.bar.add("Headings...", lambda: self.headings(), "The headings every resume should have: one Global list")
+        self.bar.add("What the RFP Asks For...", lambda: self.ask_for(), "The items and minimums in the customer documents, for you to confirm")
         self.bar.export("Resumes to Excel...", lambda: self.export(), "Every cell with your answer and note")
         self.b_read = self.bar.primary("Read the Files", lambda: self.read(), "Read the newest version of each resume. Nothing in them is changed")
         self.split = QSplitter(Qt.Vertical); self.split.setChildrenCollapsible(False); w.addWidget(self.split, 1)
@@ -94,6 +98,7 @@ class ResumePage(QWidget):
         self.grid.picked.connect(lambda *_a: self._moved()); self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._menu); self.grid.cellDoubleClicked.connect(lambda _r, c: self.open() if c == 0 else None)
         self.line = D.label("", "muted"); w.addWidget(self.line)
+        self.also = D.label("", "muted"); self.also.setTextFormat(Qt.PlainText); w.addWidget(self.also)
         for x in (self.no_heads, self.no_files, self.held, self.work):
             self.stack.addWidget(x)
 
@@ -107,10 +112,13 @@ class ResumePage(QWidget):
     def _draw(self):
         files = self.store.files if self.store is not None else []
         self.stack.setCurrentWidget(self.held if self.store is not None and self.store.held else self.no_heads if not self.heads else self.no_files if not files else self.work)
-        self.grid.show_rows(files, self.heads, self._under)
+        self.asked = {h["id"]: RA.of(self.store.asks, h["id"], self.heads) for h in self.heads} if self.store is not None else {}
+        self.grid.show_rows(files, self.heads, self._under, self.asked)
         if files and self.heads and self.grid.currentRow() < 0:
             self.grid.setCurrentCell(0, 1)
         self._show()
+        also = RA.of(self.store.asks, "", self.heads) if self.store is not None else []
+        self.also.setText("The RFP also asks for, with no heading here: " + "; ".join(also) + "."); self.also.setVisible(bool(also))
         says = RC.says(RC.counts(files, self.heads))
         old = sum(1 for f in files if f["read"] and self._newer(f))
         self.line.setText(says + (f" {old} resume{'s have' if old != 1 else ' has'} a newer version. Press Read the Files." if old else ""))
@@ -140,7 +148,7 @@ class ResumePage(QWidget):
     def _show(self):
         f, h = self.now()
         self._was = (f["doc"], h["id"]) if f is not None and h is not None else ("", "")
-        self.panel.show_cell(f, h)
+        self.panel.show_cell(f, h, self.asked.get(h["id"], ()) if h is not None else ())
 
     def _left(self):
         """A note typed on a cell and left without a button is kept, as Needs a Change. True when there was one."""
@@ -264,6 +272,17 @@ class ResumePage(QWidget):
             self.refresh()
         return d
 
+    # ------------------------------------------------------------ what the solicitation asks for (RP-2)
+    def ask_for(self):
+        from .resumeasksview import open_asks
+        self._left(); self._fresh()
+        return open_asks(self)
+
+    def keep_asks(self, asks):
+        store = self._fresh()
+        store.asks = asks
+        store.save(); self._kept(); self._draw()
+
     # ------------------------------------------------------------ reading
     def read(self, docs=None):
         """The newest version of each resume (or of these), read off the window's thread. Returns how many were read."""
@@ -357,7 +376,7 @@ class ResumePage(QWidget):
             return ""
         self._left()
         try:
-            RC.export(path, self.store.files, self.heads)
+            RC.export(path, self.store.files, self.heads, self.store.asks)
         except OSError:
             self.host.toast("The list could not be saved there. If it is open in Excel, close it and try again.")
             return ""

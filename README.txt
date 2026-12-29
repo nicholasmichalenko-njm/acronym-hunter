@@ -9,6 +9,9 @@ RESUMES (4.369.0)
     no resume is changed.
   - Click a cell for all of its words, then OK, Needs a Change (say what) or Not Needed. The app shows the words; whether
     they are good enough is yours to say.
+  - What the RFP Asks For... finds the items and minimums for resumes in the customer documents. Untick, reword or add to
+    them, then Save: each shows under its heading. It can miss items, so read the instructions too.
+  - Submission Check has one line: how many are missing, need a change or are not looked at. It never fails a volume.
   - After a new version, press Read the Files again. Your answers stay where the words are the same.
   - A scanned PDF has no words to read. Page headers and footers are not read.
 

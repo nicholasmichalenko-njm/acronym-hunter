@@ -83,6 +83,33 @@ class Cell(QStyledItemDelegate):
         p.restore()
 
 
+class Head(QHeaderView):
+    """Each heading and, under it in lighter words, what the RFP asks for there (4.369.0, RP-2): at most three lines; the panel has all."""
+
+    def __init__(self, grid):
+        super().__init__(Qt.Horizontal, grid)
+        self.setSectionsClickable(True)
+
+    def parts(self, c, wide):
+        g = self.parent(); b = QFont(g.font()); b.setBold(True)
+        name = g.heads[c - 1] if 1 <= c <= len(g.heads) else None
+        ask = "; ".join(g.asked.get(name["id"], ())) if name else ""
+        return [(fit(name["name"] if name else "Person", b, wide, 2), b, "text"), (fit("RFP: " + ask if ask else "", g.font(), wide, 3), g.font(), "muted")]
+
+    def tall(self):
+        return int(max(sum(len(ls) * QFontMetricsF(f).lineSpacing() for ls, f, _c in self.parts(c, self.sectionSize(c) - 2 * SIDE)) for c in range(self.count())) + 2 * PAD) if self.count() else 0
+
+    def paintSection(self, p, r, c):
+        t = D.tokens(); p.save(); p.setClipRect(r)
+        p.fillRect(r, QColor(t["surface2"])); p.setPen(QColor(t["border"])); p.drawLine(r.bottomLeft(), r.bottomRight()); p.drawLine(r.topRight(), r.bottomRight())
+        y = r.top() + PAD
+        for ls, f, tone in self.parts(c, r.width() - 2 * SIDE):
+            m = QFontMetricsF(f); p.setFont(f); p.setPen(QColor(t[tone]))
+            for ln in ls:
+                p.drawText(QPointF(r.left() + SIDE, y + m.ascent()), ln); y += m.lineSpacing()
+        p.restore()
+
+
 class Grid(QTableWidget):
     picked = Signal(str, str)                              # a document and a heading ("" on the person)
 
@@ -93,10 +120,11 @@ class Grid(QTableWidget):
         self.verticalHeader().setVisible(False); self.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.setSelectionMode(QAbstractItemView.SingleSelection); self.setSelectionBehavior(QAbstractItemView.SelectItems)
         self.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel); self.setTabKeyNavigation(False)
+        self.docs, self.heads, self.asked, self._laid = [], [], {}, None
+        self.setHorizontalHeader(Head(self))
         hh = self.horizontalHeader(); hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter); hh.setHighlightSections(False)
-        self._soon = QTimer(self); self._soon.setSingleShot(True); self._soon.setInterval(0); self._soon.timeout.connect(self.resizeRowsToContents)
+        self._soon = QTimer(self); self._soon.setSingleShot(True); self._soon.setInterval(0); self._soon.timeout.connect(self._tall)
         hh.sectionResized.connect(lambda *_a: self._soon.start())
-        self.docs, self.heads, self._laid = [], [], None
         self.currentCellChanged.connect(lambda r, c, *_a: self.picked.emit(*self.at(r, c)))
         D.themed(self, lambda t: f"QTableWidget{{gridline-color:{t['border']}}}")
 
@@ -106,15 +134,16 @@ class Grid(QTableWidget):
     def at(self, r, c):
         return (self.docs[r] if 0 <= r < len(self.docs) else "", self.heads[c - 1]["id"] if 1 <= c <= len(self.heads) else "")
 
-    def show_rows(self, files, heads, under):
+    def show_rows(self, files, heads, under, asked=None):
         """under(file) -> (the line under the person, its color)."""
         now = self.at(self.currentRow(), self.currentColumn())
         self.blockSignals(True)
+        self.asked = asked or {}
         self.heads, self.docs = list(heads), [f["doc"] for f in files]
         self.setColumnCount(len(heads) + 1); self.setRowCount(len(files))
-        self.setHorizontalHeaderLabels(["Person"] + [h["name"] for h in heads])
+        self.setHorizontalHeaderLabels(["Person"] + [h["name"] + ("\nRFP: " + "; ".join(self.asked[h["id"]]) if self.asked.get(h["id"]) else "") for h in heads])
         for c, h in enumerate(heads, 1):
-            self.horizontalHeaderItem(c).setToolTip(h["name"])
+            self.horizontalHeaderItem(c).setToolTip(self.horizontalHeaderItem(c).text())
         for r, f in enumerate(files):
             a, b = RC.who(f)
             line, tone = under(f)
@@ -153,6 +182,12 @@ class Grid(QTableWidget):
             self.setColumnWidth(0, PERSON)
             for c in range(1, n + 1):
                 self.setColumnWidth(c, max(NARROW, (wide - PERSON) // n))
+        self._tall()
+
+    def _tall(self):
+        hh = self.horizontalHeader()
+        if hh.tall() and hh.height() != hh.tall():
+            hh.setFixedHeight(hh.tall())
         self.resizeRowsToContents()
 
     def resizeEvent(self, e):

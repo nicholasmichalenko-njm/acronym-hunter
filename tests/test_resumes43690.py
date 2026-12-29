@@ -218,10 +218,10 @@ check("a file that can't be read now keeps what was read before", RC.cell(RC.Sto
 out = RC.export(P("list.xlsx"), S.files, HEADS)
 import openpyxl
 rows = [[x.value for x in r] for r in openpyxl.load_workbook(out).active.iter_rows()]
-check("the Excel list: a row for each heading of each resume", rows[0] == ["Person", "File", "Version", "Heading", "What it says", "Decision", "Note"] and len(rows) == 9
-      and rows[1][3:6] == ["Education", "B.S., Mechanical Engineering, 2004", "OK"] and rows[1][0] == "Avery Example, Program Manager", rows[:3])
+check("the Excel list: a row for each heading of each resume", rows[0] == ["Person", "File", "Version", "Heading", "What the RFP asks for", "What it says", "Decision", "Note"] and len(rows) == 9
+      and rows[1][3:7] == ["Education", None, "B.S., Mechanical Engineering, 2004", "OK"] and rows[1][0] == "Avery Example, Program Manager", rows[:3])
 S.of("d1")["read"]["cells"]["edu"]["text"] = "=HYPERLINK(1)"; RC.export(P("l2.xlsx"), S.files, HEADS)
-c2 = openpyxl.load_workbook(P("l2.xlsx")).active["E2"]
+c2 = openpyxl.load_workbook(P("l2.xlsx")).active["F2"]
 check("words that start with = stay words", c2.data_type == "s" and c2.value == "=HYPERLINK(1)", (c2.data_type, c2.value))
 S.take_out("d2")
 check("taken out of the list", [f["doc"] for f in RC.Store(ws).files] == ["d1"])
