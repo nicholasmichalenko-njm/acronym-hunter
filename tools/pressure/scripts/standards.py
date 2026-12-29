@@ -114,6 +114,12 @@ def s32(r):
         got = r.read()
         r.note("Facts and Numbers", got)
         r.check("The approved facts have their place", "approved way to state each fact" in got, got, "Facts and Numbers", "Wall of Truth key")
+        page(ui, "Drafts")
+        ui.click("Check a Draft", kind="tab")
+        ui.settle()
+        got = r.read()
+        r.note("Check a Draft", got)
+        r.check("The Red team draft can be checked there", "Red team.docx" in got.split("Files to Check")[-1], got, "the draft under Files to Check")
 
 
 @scenario("S34", "Kickoff notes to tasks", 600)
