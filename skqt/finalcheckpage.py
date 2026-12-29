@@ -394,8 +394,10 @@ class FinalCheckPage(QWidget):
             diag.swallowed()
         try:
             import resumecheck as RCK, resumeheads as RHD            # 4.369.0 (RP-2)
-            files = RCK.Store(h.ws).files if h.ws is not None else []
-            out["resumes"] = RCK.counts(files, RHD.load(h.config_dir)) if files else None
+            st, heads = RCK.Store(h.ws) if h.ws is not None else None, RHD.load(h.config_dir)
+            if st is not None and (st.held or st.files):
+                out["resumes"] = ("The resumes can't be read right now: another program is holding the effort's file. Check again." if st.held
+                                  else RCK.counts(st.files, heads) if heads else "The resume headings can't be read, so nothing was counted. Open Resumes.")
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:

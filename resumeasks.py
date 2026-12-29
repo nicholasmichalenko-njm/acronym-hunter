@@ -18,7 +18,7 @@ _ABOUT = re.compile(r"\b(?:r[e\u00e9]sum[e\u00e9]s?|curricul(?:um|a) vitae|key p
 _RESUME = re.compile(r"\br[e\u00e9]sum[e\u00e9]s?\b|\bcurricul(?:um|a) vitae\b", re.I)
 _NUM = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)(?:\s*\(\d+\))?"
 _ROLE = re.compile(r"\b(?:[Tt]he|[Pp]roposed|[Ee]ach|[Aa]n?|[Ff]or)\s+(?:[Pp]roposed\s+)?((?:[A-Z][a-z]+\s+){1,3}(?:Manager|Engineer|Lead|Director|Scientist|Architect|Analyst|Specialist|Officer))\b")
-_DEGREE = re.compile(r"\b(?:(?:bachelor|master|associate|doctor)(?:'s|\u2019s|s)?(?:\s+of\s+(?:science|arts|engineering))?(?:\s+degree)?|(?:advanced|undergraduate|graduate|college)\s+degree|ph\.?\s?d\.?)"
+_DEGREE = re.compile(r"\b(?:(?:bachelor|master|associate|doctor)(?:'s|\u2019s|s)?(?:\s+of\s+(?:science|arts|engineering))?(?:\s+degree)?|(?:advanced|undergraduate|graduate|college)\s+degree|ph\.?\s?d\.?|[bm]\.[sa]\.)"
                      r"(?:\s+(?:or higher|or equivalent))?(?:\s+in\s+(?:an?\s+)?[a-z]+(?:\s+(?!and\b|or\b|with\b|from\b|plus\b)[a-z]+){0,3}(?:\s+(?:or|and)\s+(?:an?\s+)?related\s+field)?)?", re.I)
 _YEARS = re.compile(rf"\b({_NUM})\+?\s*(?:or more\s+)?years?\b", re.I)
 _PAGES = re.compile(rf"\b({_NUM})[\s-]+pages?\b", re.I)
@@ -34,7 +34,7 @@ KINDS = {
     "training": (r"\btraining\b", r"\btraining", "Training"),
     "role": (r"\b(?:labor categor(?:y|ies)|job titles?|proposed (?:position|role|title)|position title)\b", r"\bposition|\brole|\btitle|\blabor categ", "Proposed position"),
     "references": (r"\breferences\b", r"\breference", "References"),
-    "citizen": (r"\bcitizen(?:ship)?\b", r"\bcitizen", "Citizenship"),
+    "citizen": (r"\bcitizen(?:s|ship)?\b", r"\bcitizen", "Citizenship"),
     "publications": (r"\bpublications?\b", r"\bpublication", "Publications"),
     "commitment": (r"\bletters? of (?:commitment|intent)\b", r"\bcommitment|\bletter", "Letter of commitment"),
     "time": (r"\b(?:percent(?:age)?|level) of (?:time|effort)\b|\bfull[- ]time\b|\bavailability\b", r"\bavailab|\bcommitment|\bpercent", "Time given to the work"),

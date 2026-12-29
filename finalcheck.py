@@ -431,8 +431,9 @@ def whole(ctx=None):
     if ctx.get("resumes"):                                   # 4.369.0 (RP-2): his answers counted, never judged, so never a fail
         import resumecheck as RC
         n = ctx["resumes"]
-        left = n["missing"] + n[RC.CHANGE] + n["open"] + n[RC.UNREAD]
-        lines.append(_line("Compliance", "Resumes", HUMAN if left else PASS, RC.says(n) if left else "Every heading of every resume is marked OK or Not Needed.", "resumes"))
+        bad = isinstance(n, str)                             # why they could not be counted
+        left = bad or n["missing"] + n[RC.CHANGE] + n["open"] + n[RC.UNREAD]
+        lines.append(_line("Compliance", "Resumes", HUMAN if left else PASS, n if bad else RC.says(n) if left else "Every heading of every resume is marked OK or Not Needed.", "resumes"))
     wr = ctx.get("written") or []
     if wr:
         import excerpts as EX

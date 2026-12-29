@@ -80,6 +80,10 @@ for h in HEADS:
 check("every cell answered OK or Not Needed: it passes", line(S.files)["status"] == FC.PASS, line(S.files))
 S.mark("d1", "edu", RC.CHANGE, "year")
 check("one that needs a change does not", line(S.files)["status"] == FC.HUMAN and "1 needs a change" in line(S.files)["detail"], line(S.files))
+un = [x for x in FC.whole({"resumes": "The resumes can't be read right now."})["lines"] if x["check"] == "Resumes"]
+check("resumes or headings that can't be read never pass and are never left out", len(un) == 1 and un[0]["status"] == FC.HUMAN and "can't be read" in un[0]["detail"], un)
+more = {a["words"] for a in RA.propose([("L", sents(("L", "Key Personnel", "Key personnel must be U.S. citizens.", 1), ("L", "Key Personnel", "Each resume shall show a B.S. in physics.", 1)))], HEADS)}
+check("citizens, and a degree by its letters", more == {"Citizenship", "B.S. in physics"}, more)
 n = sum(checks)
 print(f"RESUME ASKS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

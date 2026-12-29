@@ -246,6 +246,9 @@ check("the Submission Check counts the same cells", ctx["resumes"] == RC.counts(
 import finalcheck as FC
 ln = next(x for x in FC.whole(ctx)["lines"] if x["check"] == "Resumes")
 check("... and its line opens the Resumes tab", ln["open"] in w.pages and ln["detail"] == pg.line.text(), ln)
+RC.open = held; c1 = w.finalcheck_page.whole_context([], {})["resumes"]; del RC.open
+load, RH.load = RH.load, lambda _c: []; c2 = w.finalcheck_page.whole_context([], {})["resumes"]; RH.load = load
+check("... and says so when the file or the headings can't be read", isinstance(c1, str) and isinstance(c2, str) and c1 != c2, (c1, c2))
 at("Resume C", None)
 pg.take_out(ids["Resume D"]); check("taken out; the document stays", len(words()) == 3 and DV.Library(ws.p("documents")).load().doc(ids["Resume D"]) is not None)
 w.resize(1024, 680); app.processEvents(); at("Resume C", "Education"); shot("8_small")
