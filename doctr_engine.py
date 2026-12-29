@@ -141,30 +141,34 @@ class DocTREngine:
         """All lines in an RGB picture, with the app's extra passes.
         Returns [(box4pts, text, line confidence, [(word, confidence), ...])]."""
         h, w = rgb.shape[:2]
-        lines, vertical = [], False
-        if max(h, w) > 2500:                                     # tiles: small labels stay readable
-            T, O = 1600, 200
-            for y in range(0, h, T - O):
-                for x in range(0, w, T - O):
-                    for box, t, c, wc in self._pass(np.ascontiguousarray(rgb[y:y + T, x:x + T])):
-                        lines.append(([[px + x, py + y] for px, py in box], t, c, wc))
-        else:
-            got = self._pass(rgb)
-            # vertical labels come out of the normal pass as lone characters ("(", "3", "P"): read the page turned
+        lines, self.plain, T, O = [], [], 1600, 200
+        big = max(h, w) > 2500                                   # tiles: small labels stay readable
+        spots = [(x, y) for y in range(0, h, T - O) for x in range(0, w, T - O)] if big else [(0, 0)]
+        for x, y in spots:
+            part = np.ascontiguousarray(rgb[y:y + T, x:x + T]) if big else rgb
+            got = self._pass(part)
+            self.plain += [wc for ln in got for wc in ln[3]]     # 4.373.0: how sure this way round was (picturn)
+            # vertical labels come out of the normal pass as lone characters ("(", "3", "P"): read the part turned
             lone = [ln for ln in got if len(ln[1].replace(" ", "")) <= 1]
-            vertical = len(lone) >= 3
-            lines += [ln for ln in got if not (vertical and len(ln[1].replace(" ", "")) <= 1)]
-        if extra_passes:
-            if IO.rgb2gray(rgb).mean() < 110:   # light text on a dark background
-                lines += self._pass(255 - rgb)
-            if vertical:
-                wide = lambda b: (b[2] - b[0]) > 1.5 * (b[3] - b[1])   # horizontal in the turned page = vertical originally
-                for k, back in ((1, _unrot90), (3, _unrot270)):
-                    rot = np.ascontiguousarray(np.rot90(rgb, k))
-                    for box, t, c, wc in self._pass(rot, keep=wide):
-                        if len(t.replace(" ", "")) >= 2:
-                            lines.append(([back(px, py, w, h) for px, py in box], t, c, wc))
+            if len(lone) >= 3:
+                got = [ln for ln in got if ln not in lone]
+                if extra_passes:                                 # 4.373.0 (PR-1): in a large picture's tiles too
+                    got += self._sideways(part)
+            lines += [([[px + x, py + y] for px, py in ln[0]],) + tuple(ln[1:]) for ln in got]
+        if extra_passes and IO.rgb2gray(rgb).mean() < 110:       # light text on a dark background
+            lines += self._pass(255 - rgb)
         return lines
+
+    def _sideways(self, rgb):
+        """The labels written sideways, read with the picture turned each way; boxes on rgb as given."""
+        h, w = rgb.shape[:2]
+        wide = lambda b: (b[2] - b[0]) > 1.5 * (b[3] - b[1])     # horizontal in the turned page = vertical originally
+        out = []
+        for k, back in ((1, _unrot90), (3, _unrot270)):
+            for box, t, c, wc in self._pass(np.ascontiguousarray(np.rot90(rgb, k)), keep=wide):
+                if len(t.replace(" ", "")) >= 2:
+                    out.append(([back(px, py, w, h) for px, py in box], t, c, wc))
+        return out
 
     def __call__(self, img, use_det=True, text_score=None, **_ignored):
         rgb = IO.swap_rb(img) if img.ndim == 3 else IO.gray2bgr(img)

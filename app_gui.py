@@ -815,7 +815,9 @@ def _doctr_extra(image_bytes, tess_lines, clean_shape):
             return ""
         check_cancel()
         with _doctr_read_lock:          # 4.119.0: pictures are read several at a time; docTR reads one at a time
-            lines = get_doctr().read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+            eng = get_doctr()
+            lines = eng.read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+            _DOCTR_BOXES.words = getattr(eng, "plain", None) or [wc for ln in lines for wc in ln[3]]   # 4.373.0: how sure it was
     except ScanCancelled:
         raise
     except Exception as e:
@@ -880,8 +882,34 @@ def scan_readings(image_bytes):
     return _OCR_READINGS[key]
 
 
+_POOR = {}   # 4.373.0 (PR-2): sha1(image bytes) of the pictures neither reader could read well, whichever way round
+
+
 def _ocr_detail(image_bytes):
-    """(the text the scan keeps, [(box, text, confidence, how)]) for one picture."""
+    """(the text the scan keeps, [(box, text, confidence, how)]) for one picture. 4.373.0 (PR-1, D98): a picture read
+    badly is turned the way it reads best and read again by both readers; its boxes stay on the picture as stored."""
+    import picturn as PT
+    _DOCTR_BOXES.words = None
+    text, readings = _ocr_once(image_bytes)
+    if not PT.poor(_DOCTR_BOXES.words):
+        return text, readings
+    try:
+        rgb = _decode_rgb(image_bytes)
+        with _doctr_read_lock:
+            k = PT.best(get_doctr(), rgb)
+        if k:
+            check_cancel()
+            text, turned = _ocr_once(IO.imencode_png(IO.swap_rb(np.ascontiguousarray(np.rot90(rgb, k)))))
+            readings = [(PT.back(b, k, rgb.shape[1], rgb.shape[0]), t, c, how) for b, t, c, how in turned]
+    except Exception:  # noqa: BLE001  the first reading stands
+        diag.swallowed()
+    if PT.poor(_DOCTR_BOXES.words):
+        _POOR[hashlib.sha1(image_bytes).hexdigest()] = True
+    return text, readings
+
+
+def _ocr_once(image_bytes):
+    """_ocr_detail for the picture the way round it is given."""
     clean_img = enhance_image_for_ocr(image_bytes)
     if clean_img is None:
         return "", []
