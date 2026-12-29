@@ -179,6 +179,38 @@ check("after Bring In a Matrix, a link lays it over the solicitation", "Lay It O
 w.toaster._on_link(); pump()
 check("... and does", cov.view == "doc" and o.src["kind"] == "file" and o.over.counts()["all"] == 9, o.over.counts())
 
+# ---- a matrix in a Word table, from the same file window
+dw = docx.Document(); tb = dw.add_table(rows=0, cols=4)
+for r in (["Para", "Requirement", "Owner", "Comments"], ["L.2", K.SAYS, "Dana Whitfield", ""], ["4.6", K.SITES, "Tom Alvarez", ""]):
+    for c, x in zip(tb.add_row().cells, r):
+        c.text = x
+W_ = os.path.join(tmp, "Word matrix.docx"); dw.save(W_)
+o.pick_matrix(W_, accept=True); pump()
+check("a matrix in a Word table is laid over", o.over.counts()["ok"] == 2 and o.name() == "Word matrix.docx", o.over.counts())
+o.go_to(pid(K.END)); [o.acts[k].click() for k in ("Add to the New Version",) if k in o.acts]; pump()
+cov.views["new"].click(); pump(); q = o.new.make(); pump()
+t2 = docx.Document(q).tables[0]
+check("... and its new version is a Word file", q.endswith("Word matrix, version 2.docx") and [r.cells[1].text for r in t2.rows if r.cells[3].text == "New"][-1] == K.END, [[c.text for c in r.cells] for r in t2.rows])
+check("the file window offers Excel and Word", "*.docx" in OM.FILES and "*.xlsx" in OM.FILES)
+
+# ---- the customer's own pages: a PDF with nothing shredded
+w.open_effort("Osprey"); w.go("matrix"); pump()
+PDF = os.path.join(os.path.dirname(HERE), "test_samples", "rfp", "Kestrel_RFP_Section_L_Part2.pdf")
+lib = DV.Library(w.ws.p("documents")).load(); lib.add(PDF, [], role="matrix"); lib.save()
+import overrows as OR
+ps = [p for p in OR.solicitation(w.ws).passages if p["file"] == os.path.basename(PDF) and p["kind"] in ("must", "eval")]
+Y = K.book(os.path.join(tmp, "Pages.xlsx"), rows=[[str(n), "Section L", p["section"], p["full"], "L", "I", None, "Dana Whitfield", "Open", None] for n, p in enumerate(ps[:-2], 1)])
+mp.bring_in(Y, accept=2); pump()
+o.docs.setCurrentIndex(o.docs.findData(os.path.basename(PDF))); o.open_file(os.path.basename(PDF)); o.draw(); pump(1)
+check("a PDF shows its own pages, marked", o.sheet is o.pages and len(o.pages.marks) >= 0.8 * len(ps), (o.sheet, len(o.pages.marks), len(ps)))
+missed = [p["id"] for p in ps if p["id"] in o.pages.marks and o.over.state(p["id"]) == "no"]
+m = o.pages.marks[missed[0]]; o.pages.show_one(missed[0]); pump()
+QTest.mouseClick(o.pages.viewport(), Qt.LeftButton, Qt.NoModifier, o.pages.mapFromScene(m.rects[0].center())); pump()
+check("a mark on the page clicked shows it in the panel", o.sel == missed[0] and "not found in the matrix" in words().casefold(), (o.sel, words()))
+if os.environ.get("SK_SHOTS"):
+    w.grab().save(os.path.join(os.environ["SK_SHOTS"], "pages.png"))
+w.open_effort("Kestrel"); w.go("matrix"); mp.lay_over(); pump()
+
 # ---- the room it needs, and the dark look
 def cut(page):
     return [x.text() for x in page.findChildren(QPushButton) if x.isVisible() and x.text() and x.width() < x.sizeHint().width() - 2]

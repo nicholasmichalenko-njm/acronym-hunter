@@ -6,8 +6,9 @@ import re
 
 import diag
 import matrixover as MO
+import ocrpdf
 
-READS = (".docx", ".pdf", ".xlsx", ".pptx")
+READS = (".docx", ".pdf", ".xlsx", ".pptx", *ocrpdf.IMAGES)
 _kept = {}                                            # a document's pieces while the app is open, by its path, size and time
 
 
@@ -49,13 +50,18 @@ def books(effort_path):
 
 
 def documents(ws):
-    """[(name, [the path of each version, the oldest first])]: the customer documents that can be read."""
+    """[(name, [the path of each version, the oldest first])]: the customer documents Shred reads or would: not one kept to
+    look at, taken off Shred's list or no longer in force."""
     if ws is None:
         return []
     import docversions as DV
+    import toollists as TL
+    on, off = TL.on(ws, "shred"), TL.out(ws, "shred")
     lib = DV.Library(ws.p("documents")).load()
     out = []
     for d in lib.docs:
+        if d.get("withdrawn") or d["id"] in off or (d["id"] not in on and DV.use_key(lib.role_of(d)) != DV.use_key("matrix")):
+            continue
         ps = [v.get("path", "") if os.path.isfile(v.get("path", "")) else lib.path_of(v) for v in d.get("versions", [])]
         if ps:
             out.append((d["name"], ps))
@@ -64,7 +70,6 @@ def documents(ws):
 
 def _pictures(path):
     """The pages of a file that are pictures: every page of a picture, the scanned pages of a PDF."""
-    import ocrpdf
     if ocrpdf.is_image(path):
         return None
     return set(ocrpdf.scanned_pages(path)) if path.lower().endswith(".pdf") else set()
@@ -72,7 +77,6 @@ def _pictures(path):
 
 def _read(path, folder, say):
     import compliance_read as CR
-    import ocrpdf
     st = os.stat(path)
     k = (os.path.normcase(os.path.abspath(path)), st.st_size, st.st_mtime_ns)
     if k not in _kept:
