@@ -93,7 +93,7 @@ def _file(f, say):
     sheets = {f"{base} ({n})": t for n, t in _rows(path)} if ext == ".xlsx" else {}
     parts = [(lab[len(base):].strip(" ()"), _flat(x), bool(_PICTURE.search(lab))) for lab, x in chunks if lab not in sheets]
     parts += [(n[len(base):].strip(" ()"), t, False) for n, t in sheets.items() if t]
-    return parts, ([f["name"]] if skipped or not parts and ext == ".pdf" else [])
+    return parts, ([f["name"]] if [x for x in skipped if x[1] != A.POOR] or not parts and ext == ".pdf" else [])
 
 
 def _pictures(path, say):

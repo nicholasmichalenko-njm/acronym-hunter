@@ -57,13 +57,16 @@ def stats():
 
 def kept(key):
     sig = signature()
-    return pictext.get(key, sig) if sig else None
+    got = pictext.get(key, sig) if sig else None
+    if got is not None and pictext.poor(key):    # 4.373.0 (PR-2): kept, and still to check by eye
+        __import__("app_gui")._POOR[key] = True
+    return got
 
 
 def keep(key, text):
     sig = signature()
     if sig:
-        pictext.put(key, sig, text)
+        pictext.put(key, sig, text, key in __import__("app_gui")._POOR)
 
 
 def _read_one(image_bytes):

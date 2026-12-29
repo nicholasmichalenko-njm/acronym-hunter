@@ -689,6 +689,8 @@ VECTOR_TEXT_MIN_CHARS = 3   # vector graphic with less real text than this is dr
 _OCR_CACHE = {}   # sha1(image bytes) -> text; a logo repeated on 50 slides is OCR'd once
 _SKIPPED = []     # (location label, reason) for content that could not be scanned
 
+POOR = "This picture could not be read well. Check it by eye."   # 4.373.0 (PR-2): a skip with these words was read, badly
+
 def note_skip(label, reason):
     if (label, reason) not in (got := getattr(_typed_only, "skips", _SKIPPED)):   # 4.362.0: a reader beside the scan keeps its own
         got.append((label, reason))
@@ -882,6 +884,12 @@ def scan_readings(image_bytes):
     return _OCR_READINGS[key]
 
 
+def note_poor(label):
+    """4.373.0 (PR-2): names the picture read just now on this thread when neither reader could read it well (poorpics)."""
+    if getattr(_typed_only, "poor", False):
+        note_skip(label, POOR)
+
+
 _POOR = {}   # 4.373.0 (PR-2): sha1(image bytes) of the pictures neither reader could read well, whichever way round
 
 
@@ -890,6 +898,7 @@ def _ocr_detail(image_bytes):
     badly is turned the way it reads best and read again by both readers; its boxes stay on the picture as stored."""
     import picturn as PT
     _DOCTR_BOXES.words = None
+    _POOR.pop(hashlib.sha1(image_bytes).hexdigest(), None)
     text, readings = _ocr_once(image_bytes)
     if not PT.poor(_DOCTR_BOXES.words):
         return text, readings
@@ -980,6 +989,7 @@ def _count_picture():
     __import__("scansay").picture()    # 4.30.3: each picture read is said, so a long page moves the bar
 
 def read_image_bytes(image_bytes, page=False):
+    _typed_only.poor = False
     if not _reads_pictures(page):
         return ""
     _count_picture()
@@ -1004,6 +1014,7 @@ def read_image_bytes(image_bytes, page=False):
             note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. Details are in the logs folder.")
             _OCR_CACHE[key] = ""; return ""
         __import__("picpool").keep(key, _OCR_CACHE[key])
+    _typed_only.poor = key in _POOR
     return _OCR_CACHE[key]
 
 # Hardened XML parsing for untrusted Office files: no entity expansion (XXE / "billion laughs"),
@@ -1335,6 +1346,7 @@ def part_images(z, partpath, root, label_base, chunks, seen, rels=None):
                 text, method = read_vector(z.read(target), ext)
                 if text.strip():
                     chunks.append((label if method == "OCR" else label[:-1] + ", vector text)", text))
+                    if method == "OCR": note_poor(label)
                 elif not method:
                     note_skip(label, "Vector graphic could not be read or drawn.")
                 continue
@@ -1345,6 +1357,7 @@ def part_images(z, partpath, root, label_base, chunks, seen, rels=None):
                     note_skip(label, "Embedded image is over 100 MB uncompressed; skipped as a safety limit.")
                     continue
                 txt = read_image_bytes(z.read(target))
+                note_poor(label)
             except KeyError:
                 note_skip(label, "Picture is referenced but missing from the file.")
                 continue
@@ -1588,12 +1601,14 @@ def _extract_chunks(filepath, status_callback, file_idx, total_files):
             text, method = read_vector(f.read(), ext)
         if text.strip():
             chunks.append((f"{filename} ({'Vector text' if method == 'vector text' else 'Image'})", text))
+            if method == "OCR": note_poor(f"{filename} (Image)")
         else:
             note_skip(f"{filename} (Vector)", "Vector graphic has no readable text and could not be drawn for OCR.")
     elif ext in IMAGE_EXTS:
         status_callback(f"{prefix} - Running OCR on image...")
         with open(filepath, 'rb') as f:
             chunks.append((f"{filename} (Image)", read_image_bytes(f.read())))
+        note_poor(f"{filename} (Image)")
     elif ext == '.pdf':
         extract_pdf(filepath, filename, status_callback, prefix, chunks)
     elif ext in (".pptx", ".docx", ".xlsx"):
@@ -1629,6 +1644,8 @@ def record_file_error(findings, filepath, exc):
     }
 
 def record_skip(findings, label, reason):
+    if reason == POOR:                 # 4.373.0: read, badly; Decide's line names it (poorpics)
+        return
     key = f"[Not scanned] {label}"
     if key not in findings:
         findings[key] = {

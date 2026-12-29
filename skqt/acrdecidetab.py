@@ -83,6 +83,7 @@ def docs_again(page, force=False):
     """The chooser's documents and counts again, when the finds changed (a decision leaves them as they are)."""
     import acrpages as AG
     from . import acrdocpick as DP
+    __import__("skqt.poorline", fromlist=["x"]).show(page)      # 4.373.0 (PR-2)
     box = getattr(page, "showing_box", None)
     s = page.session
     res = s.results if s is not None else {}
@@ -292,6 +293,7 @@ def install(page):
     __import__("skqt.acrkey", fromlist=["x"]).install(page, bar)      # 4.310.0: the color key, on a click
     page.decide_bar = bar
     head = page.head_w.layout()
+    page.layout().insertWidget(page.layout().indexOf(page.head_w) + 1, __import__("skqt.poorline", fromlist=["x"]).line(page))   # 4.373.0
     page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
     from . import acrdocpick as DP                         # 4.214.0 (DP1): Showing came back as the Document chooser
     page.showing_box = DP.box("Only the terms found in one document, and only its pages beside the list")

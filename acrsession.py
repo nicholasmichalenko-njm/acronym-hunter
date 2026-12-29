@@ -352,6 +352,7 @@ class AcronymSession(AcronymRules):
         XL = __import__("exclusionlists"); XL.set_current(XL.effort_book(self))   # 4.275.0 (DN-A): this effort's KF# rules
         results = A.analyze_batch(list(paths), cb, capture=capture, ours=__import__("listtables").ours(self, paths))
         self.keep_pictures(capture)
+        PP = __import__("poorpics"); PP.scanned(self.ws, PP.of_capture(capture))      # 4.373.0 (PR-2)
         return self.after_scan(results)
 
     def keep_pictures(self, capture):
