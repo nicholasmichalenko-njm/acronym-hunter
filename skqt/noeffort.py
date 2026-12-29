@@ -20,6 +20,7 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
        "setups": "Setup makes each author's starting draft for an effort.",
        "authors": "Authors says what each author of an effort has out, what is back and what is late.",
        "drafts": "Drafts reads an effort's drafts back and says where each section stands.",
+       "resumes": "Resumes shows what each resume of an effort says under every heading of your blank template.",   # 4.369.0 (RP-1)
        "acronyms": "Acronyms keeps an effort's terms: a head start from the customer's documents, then each draft against the list.",   # 4.114.0
        "redline": "Redlining marks up a customer's document for an effort and exports the copy to send. For a Word file of one PDF "
                   "without an effort, use Make a Word File from a PDF... on the Overview.",

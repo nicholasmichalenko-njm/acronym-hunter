@@ -27,8 +27,9 @@ OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm")
 PICTURES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff", ".svg")
 DECKS = (".pptx", ".pptm")
 READS = {"techedit": WORD + DECKS, "readability": WORD, "audit": OFFICE, "fixcopy": OFFICE + (".dotx", ".dotm"),
-         "graphics": PICTURES + (".docx", ".pptx")}
-SUGGESTS = dict(TL.SUGGESTS, techedit=("draft",), readability=("draft",), audit=("draft",), fixcopy=("draft",))
+         "graphics": PICTURES + (".docx", ".pptx"),
+         "resumes": (".docx", ".docm", ".pdf")}                    # 4.369.0 (RP-1)
+SUGGESTS = dict(TL.SUGGESTS, techedit=("draft",), readability=("draft",), audit=("draft",), fixcopy=("draft",), resumes=("draft",))
 ELSEWHERE = "kept elsewhere on this PC"
 
 

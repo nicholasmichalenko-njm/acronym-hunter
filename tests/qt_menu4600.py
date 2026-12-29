@@ -68,7 +68,7 @@ for k in NE.SAY:
     w.go(k); app.processEvents()
 check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k, menu=k in NE.FROM_MENU) for k in NE.SAY) and not NE.wanted(w, "home")
       and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home", "techedit", "rules"}) | {"styles", "prodstd", "designs"} | {"activity", "authors", "graphics", "stylesheet",
-                                                                   "matrix", "outline", "setups", "finalcheck"})   # 4.229.0 (TE1): Style sheet; MP1: tabs now
+                                                                   "matrix", "outline", "setups", "finalcheck", "resumes"})   # 4.229.0 (TE1): Style sheet; MP1: tabs now
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("styles"); app.processEvents()

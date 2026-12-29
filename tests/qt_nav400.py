@@ -74,7 +74,7 @@ w.rail_go("matrix"); app.processEvents()
 check("Matrix: one page, Shred's tab (MP1; 4.115.0, M1)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Matrix"
       and w.page_crumb.text() == "Shred", (w._tab_keys, w.page_title.text()))
 w.rail_go("drafts"); app.processEvents()
-check("Drafts: Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside); the acronyms are their own item (4.114.0); Graphics is its last tab (4.118.0)", w._tab_keys == ["drafts", "audit", "markups", "graphics"]
+check("Drafts: Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside); the acronyms are their own item (4.114.0); Graphics is its last tab (4.118.0)", w._tab_keys == ["drafts", "audit", "resumes", "markups", "graphics"]
       and w.page_title.text() == "Drafts" and w.stack.currentWidget() is w.drafts_page, w._tab_keys)   # 4.114.0: Drafts opens on Status
 # the bar
 w.rail_go("assign"); app.processEvents()

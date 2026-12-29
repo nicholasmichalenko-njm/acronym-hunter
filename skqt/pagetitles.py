@@ -4,6 +4,7 @@ NO_SUB = frozenset({"acronyms", "acrlist", "draftacr"})   # C12: no line under t
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
           "efforts": ("Efforts and Programs", "Every effort and every program on this PC, and a new one of either"),
           "audit": ("Check a Draft", "Check files against every standard that applies to them: read only, nothing changed"),
+          "resumes": ("Resumes", "What each resume says under every heading of your blank template, for you to mark"),   # 4.369.0 (RP-1)
           "applyword": ("Apply in Word", "Beta: the Global banned phrases into a draft as tracked changes, on a copy or live in Word"),
           "studio": ("Template Studio", "One volume's template in one place: what it is made of, from where each lives; its sections and numbering; and your field recipes"),
           "formatstd": ("Page Layout", "The page and what sits on it: page setups, pagination, headers and footers, sections, the contents; and the text's numbering, lists, tables and captions"),

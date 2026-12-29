@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.369.0": ["Drafts has a Resumes tab. It shows what each resume says under every heading of your blank resume template, a row for each person. Read a Template... takes the headings once, for every effort; the template itself is not kept.",
+                "Add the resumes from Documents and press Read the Files. A heading that is missing, or has nothing under it, is in red, and a heading that is close to a missing one is offered. The app does not say whether a resume is good enough.",
+                "Mark each cell OK, Needs a Change with a note, or Not Needed. When a new version comes in, your answers stay where the words are the same. Export makes an Excel list."],
     "4.368.0": ["In a small window, Decide shows the page beside the whole Decision Card. The page was blank and the card was cut off at its right edge. The Term List and the card get narrower to make the room, and go back to your widths in a bigger window.",
                 "Setup keeps Use These Sections on the screen in a short window or at a large Size, and Graphics Review's first and last drawing tools are no longer cut in a small window.",
                 "A requirement that starts with an equals sign stays in the matrix as words. It was written to the workbook as a formula and was gone when the matrix was opened again. One lost before this version has to be added again.",

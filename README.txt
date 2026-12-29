@@ -1,6 +1,17 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+RESUMES (4.369.0)
+  - Drafts > Resumes: what each resume says under every heading of your blank resume template, a row for each person.
+  - The first time, press Read a Template... and pick your blank template (Word or PDF). Its headings become the columns, one
+    Global list for every effort. Untick, rename, add or move them. The template itself is not kept.
+  - Add Resumes... picks them from Documents, one file for each person. Nothing is read until you press Read the Files, and
+    no resume is changed.
+  - Click a cell for all of its words, then OK, Needs a Change (say what) or Not Needed. The app shows the words; whether
+    they are good enough is yours to say.
+  - After a new version, press Read the Files again. Your answers stay where the words are the same.
+  - A scanned PDF has no words to read. Page headers and footers are not read.
+
 SMALLER WINDOWS (4.368.0)
   - Acronyms > Decide in a small window: the page shows beside the whole Decision Card. The Term List and the card get
     narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.

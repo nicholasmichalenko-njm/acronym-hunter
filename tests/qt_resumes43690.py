@@ -1,0 +1,193 @@
+"""4.369.0 (RP-1, open item 301), offscreen: the Resumes tab of Drafts on a made-up effort. It starts with the headings, then the
+resumes; reads only when asked; shows every heading's words, cut to the row and whole in the panel; and keeps each answer until the
+words it was given on change. Every person here is made up."""
+import os, sys, tempfile, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+import app_gui as A
+tmp = tempfile.mkdtemp()
+A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
+A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
+A.DATA_DIR = os.path.join(tmp, "data")
+import docx
+import docversions as DV, effort as E, office_pdf as OP, resumecheck as RC, resumeheads as RH, workspace as W
+OP.available = lambda: False
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+QMessageBox.warning = staticmethod(lambda *a, **k: None)
+from skqt import design as D, docpicker, mainwin as MW, modes, resumeheadsview as RV
+
+checks = []
+P = lambda n: os.path.join(tmp, n)
+SHOTS = os.environ.get("SK_SHOTS", "")
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
+
+
+def resume(path, top, parts, style="Heading 2"):
+    d = docx.Document()
+    for t in top:
+        d.add_paragraph(t)
+    for h, body in parts:
+        d.add_paragraph(h, style=style)
+        for b in body:
+            d.add_paragraph(b)
+    d.save(path)
+    return path
+
+
+HEADS = ["Education", "Certifications", "Summary of Experience", "Clearance"]
+LONG = [f"Led test campaign {n} for a made-up program, from planning through the final report and its review" for n in range(1, 9)]
+FILES = {
+    "Resume A": resume(P("Resume A.docx"), ("A. Example", "Program Manager"), [("Education", ["B.S., Mechanical Engineering, 2004"]),
+                       ("Certifications", ["PMP, 2015"]), ("Summary of Experience", LONG), ("Clearance", [])]),
+    "Resume B": resume(P("Resume B.docx"), ("B. Sample", "Chief Engineer"), [("Education", ["Coursework toward a BS"]),
+                       ("Experience Summary", ["Joined the field in 2009"]), ("Clearance", ["Secret, active"])]),
+    "Resume C": resume(P("Resume C.docx"), ("C. Fictional", "Test Lead"), [(h, [f"Words on {h.lower()}"]) for h in HEADS])}
+bad = P("Resume D.docx"); open(bad, "wb").write(b"PK not a file"); FILES["Resume D"] = bad
+TEMPLATE = resume(P("Blank.docx"), ("[Name]",), [(h, ["[Text]"]) for h in HEADS])
+
+app = QApplication([]); D.apply(app)
+cfg = P("config"); os.makedirs(cfg)
+eff = P("Kestrel"); os.makedirs(eff)
+path = os.path.join(eff, "Kestrel_Effort_List.xlsx"); L = E.EffortList(path, "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=path)
+ws = W.Workspace(W.data_dir_for(path), "Kestrel")
+lib, ids = DV.Library(ws.p("documents")), {}
+for n, p in FILES.items():
+    d, _v = lib.add(p, [{"x": n}], doc_name=n, role="reference", category="ours", draft=True); d["draft"] = True; ids[n] = d["id"]
+lib.save()
+modes.save(hide_other_roles=False)
+w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
+w.open_effort("Kestrel"); w.go("resumes"); app.processEvents()
+pg = w.resume_page
+
+
+def shot(n):
+    app.processEvents(); time.sleep(0.05); app.processEvents()
+    if SHOTS:
+        w.grab().save(os.path.join(SHOTS, n + ".png"))
+
+
+def words():
+    return [[pg.grid.item(r, c).text() for c in range(pg.grid.columnCount())] for r in range(pg.grid.rowCount())]
+
+
+def click(b):
+    QTest.mouseClick(b, Qt.LeftButton); app.processEvents()
+
+
+def at(name, head):
+    """A real click on the cell."""
+    r, c = pg.grid.docs.index(ids[name]), HEADS.index(head) + 1 if head else 0
+    pg.grid.scrollToItem(pg.grid.item(r, c)); app.processEvents()
+    QTest.mouseClick(pg.grid.viewport(), Qt.LeftButton, Qt.NoModifier, pg.grid.visualItemRect(pg.grid.item(r, c)).topLeft() + QPoint(12, 12)); app.processEvents()
+
+
+# ------------------------------------------------------------------ nothing yet
+check("Resumes is a tab of Drafts, after Check a Draft", w._tab_keys[:3] == ["drafts", "audit", "resumes"] and w.stack.currentWidget() is pg, w._tab_keys)
+check("with no headings it asks for the blank template first", pg.stack.currentWidget() is pg.no_heads)
+shot("1_no_headings")
+dlg = RV.open_headings(w, pg, TEMPLATE, run=False); dlg.show(); app.processEvents()
+check("the template's headings are ticked", dlg.names() == HEADS and dlg.b_save.isEnabled(), dlg.rows())
+if SHOTS:
+    dlg.grab().save(os.path.join(SHOTS, "2_headings.png"))
+dlg.list.setCurrentRow(3); click(dlg.b_up)
+check("Move Up", dlg.names() == HEADS[:2] + ["Clearance", "Summary of Experience"], dlg.names())
+click(dlg.b_down); dlg.add("Publications"); dlg.list.item(4).setCheckState(Qt.Unchecked)
+check("one that is not ticked is not kept", dlg.names() == HEADS, dlg.names())
+check("a file that is not a resume says why", dlg.read(bad) is False and "Resume D.docx" in dlg.says.text() and dlg.names() == HEADS, dlg.says.text())
+dlg.save(); RV.shared(w)
+check("they are kept in the Global Standards, and the template is not", [h["name"] for h in RH.load(cfg)] == HEADS and not any("Blank" in f for _r, _d, fs in os.walk(cfg) for f in fs))
+
+w.go("drafts"); w.go("resumes"); app.processEvents()
+check("then it asks for the resumes", pg.stack.currentWidget() is pg.no_files)
+rows = pg.rows()
+check("the window offers the Word files and PDFs on Documents", {r.name for r in rows} == set(FILES), [r.name for r in rows])
+win = docpicker.window(pg, "resumes", rows, True, "Add"); check("... with a box beside each", win.many and len(win.shown()) == 4)
+pg.add([ids[n] for n in FILES]); app.processEvents()
+check("nothing is read until Read the Files", pg.stack.currentWidget() is pg.work and all(x.endswith("Not read yet") for r in words() for x in r[1:]), words())
+check("... and none of it can be marked", not pg.panel.b_ok.isEnabled() and not pg.panel.b_change.isEnabled())
+check("the count says so", pg.line.text().endswith("16 not read yet."), pg.line.text())
+shot("3_not_read")
+
+# ------------------------------------------------------------------ read
+click(pg.b_read)
+t = words()
+check("each person by name and role", [r[0].split("\n")[:2] for r in t[:3]] == [["A. Example", "Program Manager"], ["B. Sample", "Chief Engineer"], ["C. Fictional", "Test Lead"]], [r[0] for r in t])
+check("the words under a heading, not looked at yet", t[0][1] == "B.S., Mechanical Engineering, 2004\nNot looked at yet", t[0][1])
+check("nothing under a heading, and a heading that is missing", t[0][4] == "Nothing under this heading" and t[1][2] == "Heading missing", (t[0][4], t[1][2]))
+check("a heading close to a missing one is offered", t[1][3] == "Heading missing\nRenamed? Experience Summary", t[1][3])
+check("a file that can't be read says so under its name, and the others are read", "could not be opened" in t[3][0] and all(x == "Not read yet" for x in t[3][1:]), t[3])
+check("the count", pg.line.text() == "3 missing or empty, none need a change, 9 not looked at yet, 4 not read yet.", pg.line.text())
+
+g = pg.grid
+need = [max(g.itemDelegate().sizeHint(None, g.model().index(r, c)).height() for c in range(g.columnCount())) for r in range(4)]
+check("every row is as tall as its words", all(g.rowHeight(r) >= need[r] for r in range(4)), ([g.rowHeight(r) for r in range(4)], need))
+ls = g.itemDelegate().parts(g.model().index(0, 3), g.columnWidth(3) - 10)[0][0]
+check("long words are cut to four lines, ending in ...", len(ls) == 4 and ls[-1].endswith("\u2026"), ls)
+check("the columns fill the window", abs(sum(g.columnWidth(c) for c in range(5)) - g.viewport().width()) <= 6, [g.columnWidth(c) for c in range(5)])
+at("Resume A", "Summary of Experience")
+check("a click shows all of the words", pg.panel.text.toPlainText() == "\n".join(LONG) and pg.panel.head.text() == "A. Example, Program Manager: Summary of Experience", pg.panel.head.text())
+shot("4_read")
+
+# ------------------------------------------------------------------ his answers
+at("Resume A", "Education"); click(pg.panel.b_ok)
+check("OK is kept and the next open cell is picked", words()[0][1].endswith("\nOK") and pg.now()[1]["name"] == "Certifications", (words()[0][1], pg.now()[1]))
+at("Resume B", "Education"); pg.panel.note.setText("degree not finished"); click(pg.panel.b_change)
+check("Needs a Change says why", words()[1][1] == "Coursework toward a BS\nNeeds a Change: degree not finished", words()[1][1])
+at("Resume B", "Certifications")
+check("a missing heading can't be OK, but it can be Not Needed", not pg.panel.b_ok.isEnabled() and pg.panel.b_none.isEnabled())
+click(pg.panel.b_none)
+check("... and then it no longer counts as missing", words()[1][2] == "Heading missing\nNot Needed" and pg.line.text().startswith("2 missing or empty, 1 needs a change, 7 not"), (words()[1][2], pg.line.text()))
+at("Resume B", "Summary of Experience")
+check("Renamed? asks, with its words", pg.panel.b_same.isVisible() and pg.panel.text.toPlainText() == "Joined the field in 2009", pg.panel.text.toPlainText())
+shot("5_renamed")
+click(pg.panel.b_same)
+check("Same Heading: the words are that heading's now, in this resume", words()[1][3] == "Joined the field in 2009\nNot looked at yet" and not pg.panel.b_same.isVisible() and pg.panel.b_not.isVisible(), words()[1][3])
+click(pg.panel.b_not)
+check("Not the Same puts it back", words()[1][3].startswith("Heading missing\nRenamed?"), words()[1][3])
+at("Resume A", "Education"); click(pg.panel.b_ok)
+check("the same answer again takes it back", words()[0][1].endswith("Not looked at yet"), words()[0][1])
+click(pg.panel.b_ok)
+at("Resume A", "Certifications"); click(pg.panel.b_ok)
+shot("6_marked")
+
+# ------------------------------------------------------------------ the next version
+lib = DV.Library(ws.p("documents")).load()
+v2 = resume(P("Resume A v2.docx"), ("A. Example", "Program Manager"), [("Education", ["B.S., Mechanical Engineering, 2004"]), ("Certifications", ["PMP, 2015, and CSEP"]),
+            ("Summary of Experience", LONG), ("Clearance", ["Secret"])])
+lib.add(v2, [{"x": "2"}], doc_id=ids["Resume A"], label="Draft 2"); lib.save()
+w.go("drafts"); w.go("resumes"); app.processEvents()
+check("a newer version is said, not read", "Newer version not read yet" in words()[0][0] and "1 resume has a newer version" in pg.line.text() and words()[0][2].endswith("OK"), (words()[0], pg.line.text()))
+click(pg.b_read)
+check("an answer stays while the words are the same", words()[0][1].endswith("\nOK"), words()[0][1])
+check("... and is asked again when they change", words()[0][2] == "PMP, 2015, and CSEP\nChanged since it was marked OK", words()[0][2])
+shot("7_new_version")
+
+# ------------------------------------------------------------------ the row, a heading added, Excel
+at("Resume C", None)
+check("on the person: the file, the name shown and taking it out", [a.text() for a in pg.menu().actions() if a.text()] == ["Open the File", "Change the Name Shown...", "Take Out of This List..."])
+pg.person("Test Lead"); check("the name shown", words()[2][0].startswith("Test Lead"), words()[2][0])
+RH.save(cfg, RH.with_ids(RH.load(cfg), HEADS + ["Publications"])); pg.refresh(); app.processEvents()
+check("a heading added later is Not read yet, never missing", words()[0][5] == "Not read yet", words()[0][5])
+xl = pg.export(P("out.xlsx"))
+import openpyxl
+r = list(openpyxl.load_workbook(xl).active.iter_rows(values_only=True))
+check("the Excel list: a row for each heading of each resume", len(r) == 1 + 4 * 5 and r[1][5] == "OK", (len(r), r[1]))
+pg.take_out(ids["Resume D"]); check("taken out; the document stays", len(words()) == 3 and DV.Library(ws.p("documents")).load().doc(ids["Resume D"]) is not None)
+w.resize(1024, 680); app.processEvents(); at("Resume C", "Education"); shot("8_small")
+check("a small window: the main button and the answers are on the screen", all(not b.visibleRegion().isEmpty() and b.mapTo(w, QPoint(0, b.height())).y() <= w.height() for b in (pg.b_read, pg.panel.b_ok)),
+      [b.mapTo(w, QPoint(0, b.height())).y() for b in (pg.b_read, pg.panel.b_ok)])
+n = sum(checks)
+print(f"QT_RESUMES {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
+w.close()
+import hangguard
+hangguard.end(0 if n == len(checks) else 1)
