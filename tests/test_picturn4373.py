@@ -115,5 +115,16 @@ check("... and its lone characters are left out", not any(len(g[1]) == 1 for g i
 e = Tile(); e.read(np.full((2000, 3000, 3), 255, np.uint8))
 check("a large picture with no such label takes no extra pass", e.keeps == 0)
 
+# ---- a line on its side, previewed: its box is tall, so a find in it is shown by the whole line, not by a slice across it
+import acrpages as AG, inkbox as IB, picsize as PZ          # noqa: E402
+tall = (100, 200, 124, 460)
+f = AG.line_finds([(tall, "FEED LINE BRACKET", .9)], ["LINE"], np.full((600, 600), 255, np.uint8))
+check("a find in a line on its side is boxed by the whole line", [x["box"] for x in f] == [tall], f)
+check("a short upright word is not taken for one", not IB.on_side((0, 0, 14, 20), "II") and not IB.on_side((0, 0, 30, 22), "LINE"))
+from PySide6.QtGui import QImage                          # noqa: E402
+qi = QImage(600, 600, QImage.Format_RGB32); qi.fill(0xffffffff)
+m = PZ.measure(qi, [(tall, "FEED LINE BRACKET", .9, "")])
+check("... and its type size is measured across it", m and 20 <= m[0]["em"] <= 30, m)
+
 print(f"PICTURN {sum(checks)} of {len(checks)} passed" if all(checks) else f"PICTURN FAIL {sum(checks)} of {len(checks)}")
 sys.exit(0 if all(checks) else 1)

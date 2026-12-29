@@ -101,9 +101,9 @@ if floor:
     if worse:
         print("EVAL_BELOW_FLOOR: " + "; ".join(worse))
         sys.exit(1)
-    if folder == os.path.join(ROOT, "test_samples"):          # 4.373.0: each type of picture too (tools/pictures.py)
+    if folder == os.path.join(ROOT, "test_samples"):          # 4.373.0: each type of picture too (tools/picscore.py)
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import pictures as PICTURES  # noqa: E402
+        import picscore as PICTURES  # noqa: E402
         if PICTURES.main(floor=True):
             print("EVAL_BELOW_FLOOR: a type of picture reads worse than tools/picture_floor.json")
             sys.exit(1)

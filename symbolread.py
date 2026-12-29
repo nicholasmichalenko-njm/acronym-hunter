@@ -13,7 +13,7 @@ with_output(model, name) -> the ONNX file's bytes with one more output (the file
 load(folder, reader_sha, threads) -> Head or None      Head.read(features) -> [(word, confidence)]
 place(readings, signs) -> the readings [(box, text, confidence, how)] with the signs put in
 Rules only (No AI: a reader of pictures); nothing leaves the PC."""
-import hashlib, json, os, re
+import hashlib, json, os, re, sys
 
 import numpy as np
 
@@ -21,7 +21,8 @@ import diag
 
 INFO = "doctr_symbols.json"
 SIGNS = "±ΔδηµΩθσ≤≥≈Øφ·²³×√→↓λπ"
-LINE = 0.8                                       # how sure a word with a sign must be before it is used
+LINE = 0.8                                       # how sure a word with a sign must be to take the place of one that agrees
+ADDED = 0.9                                      # ... and to be added where no word agrees: specks came out as a sign at 0.80 to 0.83
 INSTEAD = {"±": "+", "Δ": "A", "δ": "6o", "η": "n", "µ": "uup", "Ω": "OQ0", "θ": "O0e8", "σ": "o0", "≤": "<=s", "≥": ">=2", "≈": "~=",
            "Ø": "O0@o", "φ": "o0@", "·": ".-*", "²": "2", "³": "3", "×": "xX", "√": "vV/", "→": ">-", "↓": "|IVvY", "λ": "Ax", "π": "nm"}
 
@@ -39,10 +40,10 @@ def with_output(model, name):
 
 
 class Head:
-    def __init__(self, folder, info, threads):
+    def __init__(self, raw, info, threads):
         import onnxruntime as ort
         so = ort.SessionOptions(); so.intra_op_num_threads = threads or 1; so.log_severity_level = 3
-        self.s = ort.InferenceSession(os.path.join(folder, info["onnx"]), so, providers=["CPUExecutionProvider"])
+        self.s = ort.InferenceSession(raw, so, providers=["CPUExecutionProvider"])
         self.vocab, self.feature = info["vocab"], info["feature"]
 
     def read(self, features):
@@ -60,32 +61,36 @@ class Head:
         return out
 
 
-HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "reader")      # run from source
+def _folders(first=None):
+    """Where the file may be: beside the reader in use, in the program's own docTR folder (a finder taught in the trainer keeps
+    our reader), or in the source."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    return [d for d in (first, os.path.join(getattr(sys, "_MEIPASS", base), "doctr"), os.path.join(base, "assets", "reader"))
+            if d and os.path.isfile(os.path.join(d, INFO))]
 
 
 def signature():
     """What the kept readings of pictures depend on here: this reader, and how pictures are read since 4.373.0."""
     import app_gui as A
-    for d in (A.DOCTR_DIR, HERE):
-        p = os.path.join(d or "", INFO)
-        if d and os.path.isfile(p):
-            with open(p, "rb") as f:
-                return "4.373 " + hashlib.sha256(f.read()).hexdigest()[:12]
+    for d in _folders(A.DOCTR_DIR):
+        with open(os.path.join(d, INFO), "rb") as f:
+            return "4.373 " + hashlib.sha256(f.read()).hexdigest()[:12]
     return "4.373"
 
 
-def load(folder, reader_sha, threads=None):
-    try:
-        folder = next((d for d in (folder, HERE) if os.path.isfile(os.path.join(d, INFO))), None)
-        if folder is None:
-            return None
-        p = os.path.join(folder, INFO)
-        with open(p, encoding="utf-8") as f:
-            info = json.load(f)
-        return Head(folder, info, threads) if info.get("for_reader_sha256") == str(reader_sha).upper() else None
-    except Exception:  # noqa: BLE001  pictures are read without it, as before
-        diag.swallowed()
-        return None
+def load(folder, reader_sha, threads=None, folders=None):
+    """The reader of signs made for this docTR reader, its file checked against its record; None without one."""
+    for d in _folders(folder) if folders is None else folders:
+        try:
+            with open(os.path.join(d, INFO), encoding="utf-8") as f:
+                info = json.load(f)
+            with open(os.path.join(d, info["onnx"]), "rb") as f:
+                raw = f.read()
+            if info["for_reader_sha256"] == str(reader_sha).upper() and hashlib.sha256(raw).hexdigest().upper() == info["onnx_sha256"]:
+                return Head(raw, info, threads)
+        except Exception:  # noqa: BLE001  pictures are read without it, as before
+            diag.swallowed()
+    return None
 
 
 def has(word):
@@ -95,6 +100,11 @@ def has(word):
 def _without(word):
     """A pattern for the same word as a reader with no signs writes it: +0.010 for ±0.010, W/m2 for W/m², 0.250 for Ø0.250."""
     return re.compile("".join(f"[{re.escape(c + INSTEAD[c])}]{{0,2}}" if c in SIGNS else re.escape(c) for c in word))
+
+
+def said(reader_sha):
+    """For the reader's own line in About and the self test."""
+    return ", with its reader of signs" if load(None, reader_sha) is not None else ", without its reader of signs"
 
 
 def _core(word):
@@ -124,6 +134,6 @@ def place(readings, signs):
             if best:
                 _off, i, t, c = best
                 toks[i] = t.replace(c, core, 1); r[1] = " ".join(toks); found = True
-        if not found:
+        if not found and (conf >= ADDED or core == "Ø"):                       # a diameter sign stands by itself on a drawing
             out.append([tuple(box), core, conf, "second reader"])
     return [tuple(r) for r in out]

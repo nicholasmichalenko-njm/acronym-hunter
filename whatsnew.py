@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.373.0": ["Pictures and scanned pages on their side, or upside down, are turned upright before they are read. The labels that run up the side of a large drawing are read too. Files you already added are read again the next time you scan them.",
+                "Decide names the pictures that could not be read well, on one line after a scan, with a button that shows each one so you can check it by eye.",
+                "Signs on drawings and in tables are read: plus-minus, diameter, micro, ohm, the Greek letters drawings use, and less than or equal to.",
+                "Stationkeeper Training: tick your acronyms, units or part numbers to make practice pictures for the reader. Keep it? shows how the new reader does on each type of picture, and does not offer to keep one that reads any type worse."],
     "4.372.0": ["Acronyms counts a unit once in each place. A unit right after a number, such as 30 kW, was counted twice the first time a file had it, so some counts are lower after the next scan.",
                 "Decide, on a Word file's own pages: the line under the page counts every term left to decide on the page in view, and follows as you scroll. The line beside Scan Again names the files just read, and Pin to the Right goes away once pressed.",
                 "Resumes reads a line that wraps in a PDF as one line. A matrix over the solicitation names a new version only beside the matrix it was made from, and Next to Look At steps back when nothing is left.",

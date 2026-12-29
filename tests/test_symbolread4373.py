@@ -2,6 +2,7 @@
 delta, micro, ohm and the rest). Its reading takes the place of a word only where it sees a sign, only that word, and only
 where the rest of the word agrees; every other word stays as read. It belongs to one docTR reader: a reader taught in the
 trainer is used without it. Fictional."""
+import shutil
 import hashlib, json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -67,8 +68,18 @@ h = SR.load(own, info["for_reader_sha256"], 1)
 check("it opens for the reader it belongs to", h is not None)
 check("... and gives a word and how sure for each picture", len(h.read(np.zeros((32, 3, 512), np.float32))) == 3)
 check("another reader (one taught in the trainer) goes without it", SR.load(own, "0" * 64, 1) is None)
-check("no model there: nothing fails", SR.load(tempfile.mkdtemp(), info["for_reader_sha256"], 1) is None)
+check("no model there: nothing fails", SR.load(None, info["for_reader_sha256"], 1, folders=[tempfile.mkdtemp()]) is None)
+bad = tempfile.mkdtemp()
+shutil.copy(os.path.join(own, SR.INFO), bad); open(os.path.join(bad, info["onnx"]), "wb").write(raw[:-1] + b"x")
+check("a file that is not the one in the record is not used", SR.load(None, info["for_reader_sha256"], 1, folders=[bad]) is None)
+check("the kept readings are read again when this reader changes", info["onnx_sha256"] and SR.signature().startswith("4.373 "))
 
+R = [((0, 0, 200, 20), "BORE +0.010 TYP", .9, "tesseract")]
+at = (60, 2, 120, 18)
+check("fairly sure: enough where the rest of the word agrees", SR.place(R, [(at, "±0.010", .85)])[0][1] == "BORE ±0.010 TYP")
+check("... not enough to add a word nothing agrees with (a speck read as a sign)", len(SR.place(R, [((300, 200, 310, 210), "≥", .85)])) == 1)
+check("... but a diameter sign stands by itself on a drawing", len(SR.place(R, [((300, 200, 310, 210), "Ø", .85)])) == 2)
+check("sure: added", len(SR.place(R, [((300, 200, 310, 210), "≥", .95)])) == 2)
 # ---- in the scan: the readings and the text both carry it
 import app_gui as A
 import doctr_engine as DE

@@ -1,0 +1,35 @@
+{
+ "note": "tools/picscore.py --floor. Measured in the cloud at 4.373.0, less 3 words and 1 sign, since another PC's Tesseract differs a little. Raise it when reading gets better.",
+ "types": {
+  "Drawing": {
+   "words": 76,
+   "signs": 7
+  },
+  "Drawing on its side": {
+   "words": 76,
+   "signs": 7
+  },
+  "Drawing, low resolution": {
+   "words": 76,
+   "signs": 7
+  },
+  "Large drawing on its side": {
+   "words": 74,
+   "signs": 5
+  },
+  "Scanned drawing": {
+   "words": 71,
+   "signs": 7
+  },
+  "Diagram": {
+   "words": 18
+  },
+  "Light on dark": {
+   "words": 19
+  },
+  "Table": {
+   "words": 36,
+   "signs": 1
+  }
+ }
+}

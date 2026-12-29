@@ -1,0 +1,95 @@
+{
+ "tree": [
+  {
+   "path": "01_Proposal",
+   "role": "volumes",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "01_Proposal/Pink Team",
+   "role": "",
+   "type": "draft",
+   "color": "pink"
+  },
+  {
+   "path": "01_Proposal/Redlines",
+   "role": "redlines",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "02_Customer Documents",
+   "role": "customer",
+   "type": "customer",
+   "color": ""
+  },
+  {
+   "path": "03_Briefings and Approvals",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "04_RFIs and White Papers",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "05_Program Management",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "06_Cost and Pricing",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "07_Tech Engineering",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "08_Operations and Supply Chain",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "09_Contracts",
+   "role": "",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "10_Proposal Management",
+   "role": "setup",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "10_Proposal Management/Exports",
+   "role": "exports",
+   "type": "",
+   "color": ""
+  },
+  {
+   "path": "11_Submission Confirmation and Results",
+   "role": "",
+   "type": "",
+   "color": ""
+  }
+ ],
+ "places": {},
+ "names": {},
+ "date_format": "%Y-%m-%d",
+ "space": "_",
+ "company": "",
+ "home": "",
+ "format": 2
+}

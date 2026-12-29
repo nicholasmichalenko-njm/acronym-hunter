@@ -140,7 +140,8 @@ def main(argv=None):
             import secure                                # 2.97.0: the SCIF build's check reads the mode here
             f.write("QT SELFTEST " + ("PASS" if ok else "FAIL") + f" (scan: {scan})"
                     + (" mode: SCIF-ready" if secure.ACTIVE else "")
-                    + (" " + SB.report() if secure.build_scif() else "") + "\n")   # 4.256.0 (SR3): what the SCIF build left out
+                    + (" " + SB.report() if secure.build_scif() else "")
+                    + (" signs: read" if "with its reader of signs" in A.doctr_info() else " signs: not read") + "\n")   # 4.256.0 (SR3): what the SCIF build left out
         w.close()
         files = [a for a in args[args.index("--selftest") + 1:] if os.path.isfile(a)]
         if files:                                        # 2.74.0: the release smoke test scans the sample files

@@ -779,7 +779,7 @@ def doctr_info():
         trained = (f"trained here by the Training Kit ({info.get('trained', '?')}), "
                    if info.get("trained_by") else "exported by this project from Mindee's weights, ")
         return (f"docTR (Mindee, Apache 2.0) {m['doctr_det']['arch']} + {m['doctr_reco']['arch']} on ONNX Runtime {_ort.__version__}, "
-                + trained + ("on" if doctr_active() else "off"))
+                + trained + ("on" if doctr_active() else "off") + __import__("symbolread").said(m["doctr_reco"]["onnx_sha256"]))
     except Exception as e:
         diag.swallowed()
         return f"unavailable ({type(e).__name__})"

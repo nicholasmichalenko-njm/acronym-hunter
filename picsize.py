@@ -66,6 +66,10 @@ def measure(qimg, readings):
         text = str(text).strip()
         if conf < SURE or sum(c.isalnum() for c in text) < 2 or any(_same(o["box"], box) for o in out):
             continue
+        if inkbox.on_side(box, text):                    # 4.373.0: a line on its side is as tall as its box is wide
+            if box[2] - box[0] >= 3:
+                out.append({"box": tuple(box), "text": text, "em": (box[2] - box[0]) / 0.9})
+            continue
         x0, y0, x1, y1 = inkbox.tighten(gray, box, text, 0, len(text))
         if y1 - y0 < 3:
             continue

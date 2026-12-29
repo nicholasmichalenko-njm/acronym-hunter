@@ -154,6 +154,8 @@ if (Test-Path "$out\$qtExe.exe") {
     }
     $qt = Get-Content "$out\_local_sandbox\$qtTest" -ErrorAction SilentlyContinue
     if ($q.ExitCode -ne 0 -or -not ($qt -match 'PASS')) { throw "QT SELFTEST FAILED: $qtExe.exe did not start (exit $($q.ExitCode)): $qt" }
+    # 4.373.0 (PR-3): every edition with docTR reads the signs on drawings, SCIF too
+    if ($App -eq 'user' -and $Edition -eq 'us' -and -not $Classic -and -not ($qt -match 'signs: read')) { throw "BUILD CHECK FAILED: the built program does not load the reader of signs: $qt" }
     "Qt selftest: $qtExe.exe starts ($qt)"
     if ($Scif) {
         # 2.97.0: the SCIF build started SCIF-ready, sealed both folders, and wrote no logs, training data or bug reports

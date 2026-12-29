@@ -1,4 +1,4 @@
-"""Fictional pictures for tools/pictures.py (test_samples/pictures/): one per type the reader has to manage, drawn here with
+"""Fictional pictures for tools/picscore.py (test_samples/pictures/): one per type the reader has to manage, drawn here with
 open fonts, and key.json with the words in each. The Kestrel set; no project content. Run once; the pictures are committed,
 so every PC scores the same ones:   python tools/make_picture_fixtures.py"""
 import json, os, random

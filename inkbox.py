@@ -152,10 +152,17 @@ def _closed(ink, top, bottom):
     return runs
 
 
+def on_side(box, text):
+    """4.373.0: a line that runs up or down the picture (a sideways drawing, a label along a side)."""
+    return len(text.strip()) >= 3 and box[3] - box[1] > 1.5 * (box[2] - box[0])
+
+
 def tighten(gray, box, text, a, b):
     """The box of text[a:b] in a reading of one line at box (x0, y0, x1, y1), put on the ink; the share-of-letters box
     when the ink cannot be matched to the reading."""
     x0, y0, x1, y1 = box
+    if on_side(box, text):                                # the words run along its height, either way: the whole line
+        return tuple(box)
     per = (x1 - x0) / max(1, len(text))
     rough = (x0 + a * per, y0, x0 + b * per, y1)
     if gray is None or b <= a:

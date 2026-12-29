@@ -1,6 +1,14 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+PICTURES READ BETTER (4.373.0)
+  - A picture or scanned page on its side, or upside down, is turned upright before it is read. Labels written up the side
+    of a large drawing are read too. A find in a sideways line is outlined on the whole line.
+  - Signs on drawings and in tables are read: plus-minus, diameter, micro, ohm, less than or equal to, squared and others.
+  - Acronyms > Decide: a line after the read names how many pictures could not be read well. Show It opens the picture at its
+    place, so you can check it by eye. One you opened leaves the line until the next read.
+  - The first read after this version reads every picture once more, so it takes longer that one time.
+
 COPY REVIEW READS POWERPOINT DECKS (4.367.0)
   - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
     whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
@@ -5111,6 +5119,7 @@ SECOND READER: docTR (from v2.1.0)
     reading only when it is at least 95% sure (TWTA where Tesseract read WTA). Nothing is counted twice.
   - Extra passes: large pictures are read in tiles, dark pictures also inverted, and pages with vertical labels
     also turned 90 and 270 degrees.
+  - 4.373.0: a small third model from this project reads the signs docTR has no letters for (plus-minus, diameter, ohm).
   - Cost: about 1 second more per picture (several seconds for very large drawings). Typed text is not affected.
   - The models were exported by this project from Mindee's official weights (vendor\doctr\SOURCE.txt has every
     SHA-256). They load from the app's own folder; nothing is downloaded.

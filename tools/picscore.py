@@ -1,7 +1,7 @@
 """The pictures scoreboard (4.373.0, PR-3): the words, and the words with a sign, the scan's own two readers get right on each
 type of picture in test_samples/pictures (made by tools/make_picture_fixtures.py). Fictional.
-    python tools/pictures.py            the table
-    python tools/pictures.py --floor    exit 1 when a type reads worse than tools/picture_floor.json (tools/evaluate.py
+    python tools/picscore.py            the table
+    python tools/picscore.py --floor    exit 1 when a type reads worse than tools/picture_floor.json (tools/evaluate.py
                                         --floor runs it, so a release cannot ship a worse picture reader)
 Needs the real readers (Tesseract and docTR). Rules only (No AI); nothing leaves the PC."""
 import json, os, sys, time
