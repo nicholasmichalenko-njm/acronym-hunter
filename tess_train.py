@@ -140,12 +140,14 @@ def _pct(err):
     return None if err is None else max(0.0, 100.0 - err)
 
 def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, cancel=None, iterations=None, runner=None,
-          current_model=None):
+          current_model=None, practice=(), checks=None, titles=None):
     """Fine-tune and write out_dir\\acronym.traineddata. Returns a report dict. Raises on failure.
     progress(message, fraction 0-1 or None) reports each stage. current_model is the reader in use now (Google's
     model, or the last trained one): the new reader is compared with it on the same held-out lines.
     runner(cmd, timeout) -> (exit code, stdout, stderr) runs each Tesseract tool; the app passes one that uses the
-    no-network sandbox. Every file the tools touch is inside tess_dir (read) and out_dir (read/write)."""
+    no-network sandbox. 4.373.0 (PR-4): practice [(picture, text)] are drawn lines taught with the corrected ones; checks
+    {type: [(picture, text)]} are drawn lines never taught, scored by type before and after (titles: {type: its name});
+    the new reader is better only when no type got worse. Every file the tools touch is inside tess_dir (read) and out_dir (read/write)."""
     raw = runner or _plain_runner
     def _run(cmd, timeout=600):
         code, out, err = raw(cmd, timeout=timeout)
@@ -163,27 +165,35 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
                            f"(about {GOOD_SAMPLES}+ for a dependable gain).")
     work = os.path.join(out_dir, "work")
     shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
-    lstmf, skipped = [], 0
-    for i, (src, text) in enumerate(samples, 1):
+    lstmf, skipped, own, kind_of = [], 0, len(samples), {}
+    every = [(p, t, "") for p, t in samples] + [(p, t, "+") for p, t in practice] + [(p, t, k) for k, v in (checks or {}).items() for p, t in v]
+    for i, (src, text, kind) in enumerate(every, 1):
         check()
         stem = os.path.join(work, f"s{i:05d}")
         size = _prepare_line(src, stem + ".png")
         if size is None:
-            skipped += 1; continue
+            skipped += not kind; continue
         with open(stem + ".box", "w", encoding="utf-8", newline="\n") as f:
             f.write(_box_text(text, *size))
         code, log = _run([tess, stem + ".png", stem, "--psm", "13", "--tessdata-dir", tessdata, "-l", "eng", "lstm.train"])
         if code == 0 and os.path.isfile(stem + ".lstmf"):
-            lstmf.append((stem + ".lstmf", text))
+            lstmf.append((stem + ".lstmf", text)); kind_of[stem + ".lstmf"] = kind
         else:
-            skipped += 1
-        if i % 5 == 0 or i == len(samples):
-            progress(f"Step 1 of 4: preparing your corrected lines ({i} of {len(samples)})", 0.25 * i / len(samples))
-    if len(lstmf) < MIN_SAMPLES:
-        raise RuntimeError(f"Only {len(lstmf)} lines could be prepared ({skipped} could not be used).")
+            skipped += not kind
+        if i % 5 == 0 or i == len(every):
+            progress(f"Step 1 of 4: preparing {'your corrected lines' if len(every) == own else 'your corrected lines and the practice words'} "
+                     f"({i} of {len(every)})", 0.25 * i / len(every))
+    good = sum(not k for k in kind_of.values())
+    if good < MIN_SAMPLES:
+        raise RuntimeError(f"Only {good} lines could be prepared ({skipped} could not be used).")
     # Stable split: the same line always lands in the same set (10% held out to check the result)
     train_l, eval_l = [], []
+    typed = {k: [p for p, _t in lstmf if kind_of[p] == k] for k in (checks or {})}
     for path, text in lstmf:
+        if kind_of[path]:
+            if kind_of[path] == "+":
+                train_l.append(path)
+            continue
         (eval_l if int(hashlib.sha1(text.encode()).hexdigest(), 16) % 10 == 0 else train_l).append(path)
     if not eval_l:
         eval_l.append(train_l.pop())
@@ -214,7 +224,8 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
     # A line with a character a model cannot write would stall Tesseract's tools: each list holds only lines the
     # model in question can write (the new reader for teaching, both readers for the before-and-after check).
     fits = lambda p, k: not k or all(c.isspace() or c in k for c in text_of.get(p, ""))
-    dropped = [p for p in train_l + eval_l if not fits(p, known_new)]
+    dropped = [p for p in train_l + eval_l if not kind_of[p] and not fits(p, known_new)]
+    typed = {k: [p for p in v if fits(p, known_new) and fits(p, known_cur)] for k, v in typed.items()}      # the same lines before and after
     train_l = [p for p in train_l if fits(p, known_new)]
     eval_l = [p for p in eval_l if fits(p, known_new)]
     if not eval_l and train_l:
@@ -226,7 +237,7 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
     eval_math = [p for p in eval_l if any(c in MATH_CHARS for c in text_of.get(p, ""))]   # Symbols and equations
     math_cur = [p for p in eval_math if fits(p, known_cur)]
     for name, rows in (("list.train", train_l), ("list.eval", eval_l), ("list.check", check_l),
-                       ("list.eval_math", eval_math), ("list.math_cur", math_cur)):
+                       ("list.eval_math", eval_math), ("list.math_cur", math_cur), *((f"list.type_{k}", v) for k, v in typed.items())):
         with open(os.path.join(work, name), "w", encoding="utf-8", newline="\n") as f:
             f.write("".join(r + "\n" for r in rows))
     check()
@@ -234,6 +245,7 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
     ev = lambda model, lst: _run([lstmeval, "--model", model, "--eval_listfile", os.path.join(work, lst)])[1]
     before_log = ev(current, "list.check") if check_l else ""
     math_before = ev(current, "list.math_cur") if math_cur else ""
+    type_before = {k: _pct(_bwer(ev(current, f"list.type_{k}"))) for k, v in typed.items() if v}
     check()
     iters = int(iterations or min(3000, max(400, 4 * len(train_l))))
     est = max(20, int(iters * 0.05 + len(train_l) * 0.02))
@@ -254,11 +266,13 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
     progress("Step 4 of 4: measuring the new reader on the same held-out lines", 0.95)
     after_log = ev(model, "list.check") if check_l else ev(model, "list.eval")
     math_after = ev(model, "list.eval_math") if eval_math else ""
+    types = [{"type": (titles or {}).get(k, k), "before": b, "after": _pct(_bwer(ev(model, f"list.type_{k}"))), "lines": len(typed[k])}
+             for k, b in type_before.items()]
     before_bad, after_bad = _misreads(before_log), _misreads(after_log)
     fixed = [(t, before_bad[t]) for t in before_bad if t not in after_bad][:6]
     broke = [(t, after_bad[t]) for t in after_bad if t not in before_bad][:6]
     b_c, a_c, b_w, a_w = _bcer(before_log), _bcer(after_log), _bwer(before_log), _bwer(after_log)
-    report = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "samples": len(samples), "prepared": len(lstmf),
+    report = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "samples": len(samples), "prepared": good, "practice_lines": sum(kind_of[p] == "+" for p in train_l),
               "skipped": skipped, "train_lines": len(train_l), "check_lines": len(check_l or eval_l), "steps": iters,
               "seconds": int(time.time() - t0), "char_error_before_pct": b_c, "char_error_after_pct": a_c,
               "words_correct_before_pct": _pct(b_w), "words_correct_after_pct": _pct(a_w),
@@ -270,6 +284,11 @@ def train(tess_dir, train_dir, out_dir, progress=lambda msg, frac=None: None, ca
               "symbols_correct_after_pct": _pct(_bcer(math_after)) if eval_math else None}
     # with no line both readers can write (all new characters), the new reader must stand on its own: 90%+ right
     report["better"] = a_c is not None and (a_c <= b_c if b_c is not None else a_c <= 10.0)
+    if types and check_l:
+        types.insert(0, {"type": "Your corrected lines", "before": _pct(b_w), "after": _pct(a_w), "lines": len(check_l)})
+    report["types"] = types
+    report["worse"] = [t["type"] for t in types if t["before"] is not None and (t["after"] is None or t["after"] < t["before"])]
+    report["better"] = report["better"] and not report["worse"]
     with open(os.path.join(out_dir, "training_report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1)
     if not os.environ.get("AH_KEEP_TRAIN_WORK"):
@@ -282,6 +301,9 @@ def describe(r):
     lines = [f"Words read correctly: {fmt(r.get('words_correct_before_pct'))} before, {fmt(r.get('words_correct_after_pct'))} after "
              f"(on {r['check_lines']} of your lines the reader did not learn from; before = {r.get('compared_with', 'current reader')}).",
              f"Characters read correctly: {fmt(r.get('chars_correct_before_pct'))} before, {fmt(r.get('chars_correct_after_pct'))} after."]
+    if r.get("types"):
+        lines.append(f"By type of picture, words read correctly ({r['practice_lines']} practice lines were taught, none of these):")
+        lines += [f"  {t['type']}: {fmt(t['before'])} before, {fmt(t['after'])} after" + (" (worse)" if t["type"] in r["worse"] else "") for t in r["types"]]
     if r.get("added_characters"):
         lines.append(f"New characters the reader learned: {r['added_characters']}")
     if r.get("skipped"):

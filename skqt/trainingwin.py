@@ -10,7 +10,7 @@ the same (corrections, studio, trainpack, tess_train, efftrain); nothing leaves 
 import datetime, json, os
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView,
                                QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QProgressBar,
                                QPushButton, QScrollArea, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import app_gui as eng
@@ -157,6 +157,7 @@ class TrainingWindow(QMainWindow):
         self.samples_refresh()
         self.fill()
         n, new = self.training_state()
+        self.practice_refresh()
         self.lbl_teach.setText(f"{n} lines to teach ({new} new since the reader was last taught).")
         self.keep_refresh()
 
@@ -451,6 +452,14 @@ class TrainingWindow(QMainWindow):
                       "offline. Or make a package for the docTR GPU kit on an RTX card, then bring back its result. Either "
                       "way, step 4 shows before and after, and nothing changes until you keep it.")
         self.lbl_teach = card.add(D.label("", "title"))
+        import practicewords as PW                       # 4.373.0 (PR-4): his lists as practice, only the ones ticked
+        card.add(D.label("Practice words, drawn on this PC from the lists you tick and taught with your lines. Step 4 then scores each "
+                         "type of picture, and the new reader can be kept only when no type reads worse.", "muted"))
+        row, self.practice = QHBoxLayout(), {}
+        for key, text in PW.LISTS:
+            b = self.practice[key] = QCheckBox(text)
+            b.clicked.connect(lambda _on=False: self._ticked()); row.addWidget(b)
+        row.addStretch(1); card.body.addLayout(row)
         cb = CommandBar(); self.bars["teach"] = cb; card.body.addWidget(cb)
         cb.add("Make a GPU kit package...", lambda: self.prepare_package(),
                "Splits the lines into the train and check lists the docTR GPU kit reads")
@@ -461,11 +470,47 @@ class TrainingWindow(QMainWindow):
         v.addWidget(card)
         v.addStretch(1)
 
+    def practice_words(self):
+        """{list: [words]} his lists hold now (the acronym databases ticked in Settings, and the corrected lines)."""
+        import acrdbs
+        import practicewords as PW
+        return PW.words_of(acrdbs.raw_rows(), [s["text"] for s in CO.samples() if not s["rejected"]])
+
+    def practice_refresh(self):
+        import practicewords as PW
+        words, on = self.practice_words(), ST.load_state(eng.CONFIG_DIR)["practice"]
+        for key, text in PW.LISTS:
+            b = self.practice[key]
+            b.setText(f"{text} ({len(words[key]):,})"); b.setEnabled(bool(words[key])); b.setChecked(bool(words[key]) and key in on)
+
+    def _ticked(self):
+        st = ST.load_state(eng.CONFIG_DIR)
+        st["practice"] = [k for k, b in self.practice.items() if b.isChecked()]
+        ST.save_state(eng.CONFIG_DIR, st)
+
     def _default_train(self, say):
+        """The corrected lines, and practice words from the lists ticked: drawn for this teaching, then deleted."""
+        import shutil
+        import practicewords as PW
         import tess_train
         out_dir = os.path.join(eng.TRAIN_DIR, "model")
+        drawn, taught, held = os.path.join(out_dir, "practice"), [], {}
+        words = PW.picked(self.practice_words(), ST.load_state(eng.CONFIG_DIR)["practice"])
+        try:
+            if words:
+                say("Drawing practice words from your lists", None)
+                taught, held = PW.make(drawn, words, n=max(200, min(1200, 2 * self.training_state()[0])))
+                if not taught:
+                    raise RuntimeError("No practice words could be drawn: no fonts were found on this PC. Untick the lists, then teach again.")
+            return self._train_on(tess_train, out_dir, say, taught, held, dict(PW.TYPES))
+        finally:
+            shutil.rmtree(drawn, ignore_errors=True)
+
+    @staticmethod
+    def _train_on(tess_train, out_dir, say, taught, held, titles):
         current = os.path.join(eng.MODELS_DIR, eng.CUSTOM_TESS_MODEL + ".traineddata")
         return tess_train.train(eng.TESS_DIR, eng.TRAIN_DIR, out_dir, progress=say, current_model=current,
+                                practice=taught, checks=held, titles=titles,
                                 runner=lambda cmd, timeout=600: eng.run_tesseract_tool(cmd, b"", timeout, write_dirs=[out_dir]))
 
     def improve(self, wait=False):
@@ -590,6 +635,10 @@ class TrainingWindow(QMainWindow):
                 score += "\n\nNow read correctly (was wrong before):\n" + "\n".join(f"  {t}    (was: {b})" for t, b in c["report"]["fixed_examples"])
             if c["report"].get("new_mistakes"):
                 score += "\n\nNew mistakes to watch:\n" + "\n".join(f"  {t}    (now: {a})" for t, a in c["report"]["new_mistakes"])
+        elif c["report"].get("worse"):
+            worse = [t[0].lower() + t[1:] for t in c["report"]["worse"]]
+            head = f"Nothing to keep. The new reader reads these worse than the one you have: {', '.join(worse)}."
+            score = tess_train.describe(c["report"]) + "\n\nSave more corrected lines of that kind, or tick fewer lists, then teach again."
         else:
             head = "Not better: the reader you have reads the held-back lines as well or better. Nothing to keep."
             score = tess_train.describe(c["report"]) + "\n\nSave more corrected lines (varied pictures and fonts), then teach again."

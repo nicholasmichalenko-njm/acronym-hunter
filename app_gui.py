@@ -819,6 +819,7 @@ def _doctr_extra(image_bytes, tess_lines, clean_shape):
         with _doctr_read_lock:          # 4.119.0: pictures are read several at a time; docTR reads one at a time
             eng = get_doctr()
             lines = eng.read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+            _DOCTR_BOXES.signs = tuple(getattr(eng, "signs", ()))
             _DOCTR_BOXES.words = getattr(eng, "plain", None) or [wc for ln in lines for wc in ln[3]]   # 4.373.0: how sure it was
     except ScanCancelled:
         raise
@@ -942,20 +943,19 @@ def _ocr_once(image_bytes):
         lines = _merge_lines(lines, tiled)
     lines.sort(key=lambda t: (round(t[1] / 20), t[0]))
     lines = __import__("ocrjoin").join_split_letters(lines)     # 4.26.1: DEFEN, S, E read apart on title type is one word
-    text = "\n".join(t[4] for t in lines)
     readings = [(back(t), t[4], t[5], "read") for t in lines]
-    _DOCTR_BOXES.boxes = []
-    extra = _doctr_extra(image_bytes, lines, clean_img.shape)
+    _DOCTR_BOXES.boxes = _DOCTR_BOXES.signs = ()
+    _doctr_extra(image_bytes, lines, clean_img.shape)
     readings += [(back(b), t, 1.0, "second reader") for b, t in getattr(_DOCTR_BOXES, "boxes", [])]
-    bare_text = ""
     if OCR_CFG.get("line_removal_pass", 1) and max(h, w) <= 4000:
         bare = remove_lines(clean_img)
         if bare is not None:     # kept apart from the first pass so docTR still adds what Tesseract missed there
             got = [t for t in _merge_lines(lines, _ocr_lines(bare))[len(lines):]]
             got = sorted(got, key=lambda t: (round(t[1] / 20), t[0]))
-            bare_text = "\n".join(t[4] for t in got)
             readings += [(back(t), t[4], t[5], "lines removed") for t in got]
-    return text + ("\n" + extra if extra else "") + ("\n" + bare_text if bare_text else ""), readings
+    if _DOCTR_BOXES.signs:                 # 4.373.0 (PR-3): a word with a sign docTR and Tesseract have no letter for
+        readings = __import__("symbolread").place(readings, _DOCTR_BOXES.signs)
+    return "\n".join(r[1] for r in readings), readings
 
 _OCR_CALLS = [0]   # pictures sent to OCR while scanning the current file (a file with 0 does not depend on the reader)
 

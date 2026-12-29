@@ -114,6 +114,29 @@ check("Fix the text", w.fix_text(rel, "TT&C link fixed") and next(x for x in CO.
 w.go("teach"); app.processEvents()
 check("Teach says how many lines there are to teach", "40 lines to teach" in w.lbl_teach.text(), w.lbl_teach.text())
 
+# 4.373.0 (PR-4): practice words from the lists ticked, none until ticked
+check("one tick for each list, none ticked, each with how many it holds", [(k, b.isChecked()) for k, b in w.practice.items()] == [("acronyms", False), ("units", False), ("parts", False)]
+      and w.practice["acronyms"].text() == "Acronyms and abbreviations (2)", [b.text() for b in w.practice.values()])
+check("a list with nothing in it cannot be ticked", not w.practice["units"].isEnabled())
+import tess_train as TT
+_real, asked = TT.train, {}
+
+
+def _train(*a, **k):
+    asked.update(k, there=all(os.path.isfile(p) for p, _t in k["practice"]))
+    return {"better": True}
+
+
+TT.train = _train
+w._default_train(lambda *_a: None)
+check("nothing ticked: only the corrected lines are taught", not asked["practice"] and not asked["checks"])
+w.practice["acronyms"].click()
+check("the tick is kept", __import__("studio").load_state(A.CONFIG_DIR)["practice"] == ["acronyms"])
+w._default_train(lambda *_a: None)
+check("ticked: practice pictures are drawn for the teaching, with a set held back by type", len(asked["practice"]) >= 200 and asked["there"] and len(asked["checks"]) == 6, len(asked["practice"]))
+check("... and are gone when it ends", not any(os.path.exists(p) for p, _t in asked["practice"]))
+TT.train = _real
+
 
 def fake_better(say):
     say("Training the new reader", 0.5)
@@ -137,6 +160,12 @@ w.train_fn = lambda say: {"better": False, "samples": 40, "check_lines": 8, "wor
                           "words_correct_after_pct": 88.0}
 loaded.clear()
 w.improve(wait=True)
+w.train_fn, was_fn = (lambda say: {"better": False, "samples": 40, "check_lines": 8, "words_correct_before_pct": 90.0, "words_correct_after_pct": 95.0, "practice_lines": 400,
+                                   "worse": ["Small print"], "types": [{"type": "Small print", "before": 90.0, "after": 80.0, "lines": 40}]}), w.train_fn
+w.improve(wait=True)
+check("a type of picture that got worse is named, and there is nothing to keep", w.lbl_keep.text() == "Nothing to keep. The new reader reads these worse than the one you have: small print." and not w.btn_keep.isEnabled()
+      and "80% after (worse)" in w.lbl_score.text(), w.lbl_keep.text())
+w.train_fn = was_fn; w.improve(wait=True)
 check("not better: nothing to keep", not loaded and not w.btn_keep.isEnabled() and "Not better" in w.lbl_keep.text(), w.lbl_keep.text())
 w.train_fn = lambda say: (_ for _ in ()).throw(RuntimeError("lstmtraining stopped"))
 w.improve(wait=True)
