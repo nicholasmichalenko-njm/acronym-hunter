@@ -936,17 +936,20 @@ class AssignPage(QWidget):
         if self.R and self.R.files():
             self.open_file(self.R.files()[0])
         else:
-            self.view.scene().clear()
-            self.canvas = None                          # 4.2.0: no pages drawn on scroll
-            self.view.boxes = {}
+            self._clear_page()
+
+    def _clear_page(self):
+        """4.371.0 (D85): the page's boxes are forgotten before they go: taking them out deselects, and that is no pick."""
+        self.view.boxes, self.view.words, self.labels = {}, {}, []
+        self._guard = True
+        self.view.scene().clear()
+        self._guard = False
+        self.canvas = None                          # 4.2.0: no pages drawn on scroll
 
     def forget(self):
         """3.34.1: nothing of the effort open before: its page, its sentences' boxes, the card, the queue."""
         self.cx = None
-        self.labels = []
-        self.view.scene().clear()
-        self.canvas = None                          # 4.2.0: no pages drawn on scroll
-        self.view.boxes = {}
+        self._clear_page()
         self.file, self.pdf = None, ""
         self.show_card([])
         self.show_queue()

@@ -24,11 +24,14 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout
 
 import diag
 import rulefacets as F
+import rulenew as RN
 import ruleguard as RG
 import ruleset as RS
 import slideset as SL
 from . import design as D
+from . import rulesnew as NW
 from .rulecells import COL_APPLIES, COL_FROM, COL_MUST, COL_SLIDES, EDITABLE, GROUP, SUB, SUB_TONE, TONE, RuleCells
+from .rulesfit import Fit
 from .rulesfilter import FilterBar, FilterPanel, SectionNav
 
 LOCK = "Followed"
@@ -38,6 +41,8 @@ COLS = ["Rule", "Value", "Slides", "From", "Applies", "Required"]   # his words 
 
 def value_cell(r):
     """What the Value column shows: the value, On or Off, Followed, a value read from elsewhere, or Not in force."""
+    if r.get("lacking"):
+        return "Not in this effort"
     if not r.get("in_force", True):
         return RG.NOT_IN_FORCE
     if r["kind"] == RS.FIXED:
@@ -123,8 +128,6 @@ class RulesView(QWidget):
         self.t.setItemDelegate(RuleCells(self.t))
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
         h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        for c, w in ((1, 118), (COL_SLIDES, 54), (COL_FROM, 92), (COL_APPLIES, 98), (COL_MUST, 72)):
-            h.setSectionResizeMode(c, QHeaderView.Interactive); self.t.setColumnWidth(c, w)
         h.sectionResized.connect(lambda *_a: self.t.resizeRowsToContents())
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
         self.t.cellClicked.connect(self._clicked)
@@ -134,10 +137,7 @@ class RulesView(QWidget):
         ev.addWidget(D.button("Clear all", "ghost", lambda: self.clear_show())); ev.addStretch(1)
         self.empty.setVisible(False)
         mv.addWidget(self.empty)
-        split.addWidget(mid)
-        split.addWidget(self._build_panel())
-        split.setStretchFactor(1, 1)
-        split.setSizes([240, 652, 340])
+        self.fit_ = Fit(self, split, mid, self._build_panel())            # 4.371.0 (D92)
 
     # ------------------------------------------------------------ the side panel
     def _build_panel(self):
@@ -163,6 +163,7 @@ class RulesView(QWidget):
         self.p_set = D.label("", None); self.p_set.setStyleSheet(f"color:{D.color('warn').name()}"); p.addWidget(self.p_set)
         self.b_reset = D.button("Back to the standard", "ghost", lambda: self.reset_value())
         p.addWidget(self.b_reset)
+        NW.build(self, p)
         self.b_except = D.button("Set aside as the customer asks...", "ghost", lambda: self.ask_exception(),
                                  "A fixed rule has no switch; this effort sets it aside only where the customer asks")
         p.addWidget(self.b_except)
@@ -226,7 +227,7 @@ class RulesView(QWidget):
         names = dict(F.VIEWS)
         counts = F.view_counts(self.every)
         keys = [k for k, _n in F.VIEWS if (self.scope == "effort" or k in F.STD_VIEWS)
-                and (k != F.SET or counts[k])]                   # his words 2026-12-20: Set for effort only while one is set
+                and (k not in (F.SET, F.NEWER) or counts[k])]    # his words 2026-12-20: Set for effort only while one is set
         self.views.blockSignals(True)
         while self.views.count():
             self.views.removeTab(0)
@@ -245,6 +246,7 @@ class RulesView(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
             self.every = []
+        NW.mark(self)
         self._views()
         self.nav.show_rows(F.nav_rows(self.every, self.st), self.st["nav"])
         self.rows = F.shown(self.every, self.st)
@@ -285,6 +287,9 @@ class RulesView(QWidget):
             elif r.get("set"):                                   # RF1: the mark, and the standard it departs from
                 vc.setData(TONE, "warn"); vc.setData(SUB, f"Set for {eff}"); vc.setData(SUB_TONE, "warn")
                 vc.setToolTip(f"Set for this effort. The standard: {standard_said(r)}.")
+            elif r.get("newer"):                                 # 4.371.0 (D90): changed for every effort since, not taken here
+                vc.setData(SUB, r["newer"] if r.get("lacking") else f"Global: {r['newer']}"); vc.setData(SUB_TONE, "warn")
+                vc.setToolTip("The Global Standards changed this rule. This effort keeps its own until you take it.")
             self.t.setItem(i, 1, vc)
             self.t.setItem(i, COL_SLIDES, self._slides_cell(r))
             self.t.setItem(i, COL_FROM, QTableWidgetItem(r.get("shown") or RS.OURS))
@@ -428,6 +433,7 @@ class RulesView(QWidget):
         self._choices(self.p_opts, self.opt_buttons, (), None, None)
         self._choices(self.p_on, self.on_buttons, (), None, None)
         self._choices(self.p_pl, self.pl_buttons, (), None, None)
+        NW.show(self, r)
         if r is None:
             self.p_where.setText(""); self.p_text.setText("Select a rule to see and change its value.")
             self.p_kind.setText(""); self.p_info.setText("")
@@ -435,6 +441,9 @@ class RulesView(QWidget):
         self.p_where.setText(f"{r['section']}  \u00b7  {r['group']}")
         self.p_text.setText(r["text"])
         off = not r.get("in_force", True)
+        if r.get("lacking"):                                     # nothing to change until it is taken
+            self.p_kind.setText(""); self.p_info.setText("")
+            return
         if off:
             self.p_kind.setText(f"{RG.NOT_IN_FORCE} for {name}: it applies " + {RG.PL: "only when an effort is page-limited.",
                                 RG.CUI: "only when an effort is CUI."}.get(r["applies"], "elsewhere."))
@@ -445,7 +454,7 @@ class RulesView(QWidget):
         else:
             self.p_kind.setText("")
         if not off and r["kind"] in (RS.CHOICE, RS.SWITCH):
-            self.p_val_label.setText(f"Value for {name}" if eff else "Value for every effort")
+            self.p_val_label.setText(f"Value for {name}" if eff else "Value on the Global Standards")
             self.p_val_label.setVisible(True)
             if r["kind"] == RS.SWITCH:
                 self._choices(self.p_opts, self.opt_buttons, ("On", "Off"), "On" if r["on"] else "Off",
@@ -462,7 +471,7 @@ class RulesView(QWidget):
                     self.p_value.setCurrentText("" if r.get("own") else RS._show(r["value"])); self.p_value.blockSignals(False)
                     self.p_value.setVisible(True); self.b_set.setVisible(True)
         if self.has_onoff(r):
-            self.p_on_label.setText(f"On or off for {name}" if eff else "On or off for every effort")
+            self.p_on_label.setText(f"On or off for {name}" if eff else "On or off on the Global Standards")
             self.p_on_label.setVisible(True)
             self._choices(self.p_on, self.on_buttons, ("On", "Off"), "On" if r["on"] else "Off", lambda v: self.switch(v == "On"))
         if r["kind"] == RG.READ:
@@ -573,7 +582,7 @@ class RulesView(QWidget):
         if rp is not None and getattr(rp, "view", None) is self:
             rp.fill_summary()
         try:
-            self.host.status(saved or ("Saved. " + ("This effort only." if self.scope == "effort" else "Every effort reads it now.")))
+            self.host.status(saved or ("Saved. This effort only." if self.scope == "effort" else RN.saved_words(self.current)))
         except Exception:  # noqa: BLE001
             pass
 
@@ -625,7 +634,7 @@ class RulesView(QWidget):
     def use_preset(self, key, v):
         """RC5: the page-limited value of a rule, for every effort (Global Standards)."""
         got = RS.set_preset(self.host.config_dir, key, RS._show(v))
-        self._done("preset", "Saved. Every page-limited effort reads it now.")
+        self._done("preset", "Saved for new page-limited efforts. An effort already started keeps its own until you take the change on its Rules page.")
         return got
 
     def can_tick(self):
@@ -672,7 +681,7 @@ class RulesView(QWidget):
         if r is None or not self.can_tick():
             return None
         got = RG.set_strength(self.host.config_dir, r["id"], strength, r.get("strength_std"))
-        self._done("strength", f"Saved. {strength} for every effort.")
+        self._done("strength", f"{strength}. " + RN.saved_words(None))
         return got
 
     def fit(self):

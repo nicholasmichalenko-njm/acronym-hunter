@@ -26,7 +26,7 @@ COL_TYPE = 4
 KEYS = Qt.UserRole + 5               # on the Type cell: the document's types
 EVERY = ("", "Every Type")
 NO_TYPE = "No Type"
-NO_DRAFT = "A draft is a Word file of your own (Source: Internal)."
+NO_DRAFT = "A draft is a Word file or a PowerPoint deck of your own (Source: Internal)."
 NO_REF = "Untick its other types first."
 
 

@@ -253,7 +253,8 @@ def _acronyms(ws, effort_path, M, L=None):
     import draftvols as DV
     lib = _lib(ws)
     newest = {d["id"]: d["versions"][-1] for d in lib.all if d.get("versions")}
-    drafts = [r for r in DV.drafts(ws, M) if r.get("file")]
+    every = DV.drafts(ws, M)
+    drafts = [r for r in every if r.get("file")]
     out, rec = {}, __import__("workrecord").Record(ws)
     if drafts:
         reads, vols = _readings(ws, effort_path, drafts, newest)
@@ -267,6 +268,8 @@ def _acronyms(ws, effort_path, M, L=None):
             old, still = len(drafts) - len(got), sum(1 for f in finds if not f.get("answer"))
             out["firstuse"] = {"left": still + old, "total": len(finds) + old,
                                "detail": f"{_n(old, 'draft')} to check" if old else f"{still} left" if still else f"{len(finds)} of {len(finds)}"}
+    elif any(r.get("deck") for r in every) and all(r.get("deck") for r in every):     # 4.371.0: every draft is a deck
+        out["scanned"] = out["firstuse"] = {"none": "The drafts are PowerPoint decks"}
     else:
         out["scanned"] = {"left": 1, "detail": "No draft yet"}
     was = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("exported") or {}

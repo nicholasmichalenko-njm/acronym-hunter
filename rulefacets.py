@@ -6,8 +6,8 @@ plain data so the counts can be checked without a window. Rules only; nothing le
 import ruleguard as RG
 import ruleset as RS
 
-ALL, SET, BREAKS, PLV = "all", "set", "breaks", "pl"
-VIEWS = ((ALL, "All rules"), (SET, "Set for {effort}"), (BREAKS, "Breaks a customer limit"), (PLV, "Page-limited"))
+ALL, SET, NEWER, BREAKS, PLV = "all", "set", "newer", "breaks", "pl"      # NEWER: 4.371.0 (D90), rulenew
+VIEWS = ((ALL, "All rules"), (SET, "Set for {effort}"), (NEWER, "Changed in Global"), (BREAKS, "Breaks a customer limit"), (PLV, "Page-limited"))
 STD_VIEWS = (ALL, PLV)                                  # the Global Standards: no effort to set or break a limit
 FROM = ("Chicago", RS.PLAIN, RS.STE, RS.NIST, RS.GPO, RS.SHIPLEY, RS.OURS)   # 4.271.0: each rule names its guide
 FACETS = (("from", "From", FROM), ("applies", "Applies", RG.APPLIES),
@@ -37,6 +37,10 @@ def values(r, key):
 
 
 def in_view(r, view):
+    if view == NEWER:
+        return bool(r.get("newer"))
+    if r.get("lacking"):                                # a Global rule this effort does not have yet
+        return False
     if view == SET:
         return bool(r.get("set"))
     if view == BREAKS:

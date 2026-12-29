@@ -206,7 +206,7 @@ def wire(page, tool):
 
     def picked(i):
         if box.itemData(i, IS_ADD):
-            box.blockSignals(True); box.setCurrentIndex(box.findData(page._had) if getattr(page, "_had", None) else -1); box.blockSignals(False)
+            box.setCurrentIndex(box.findData(page._had) if getattr(page, "_had", None) else -1)   # 4.371.0 (D93): said, so the page and its done line are the draft's again
             add_from_pc(page, tool)
             return
         page._nothing = False

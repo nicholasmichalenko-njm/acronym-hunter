@@ -35,7 +35,7 @@ def _others(page, skip):
     lib = DV._library(getattr(page.host, "ws", None)) if not getattr(page, "tool", False) else None
     out = []
     for d in (lib.all if lib is not None else []):
-        if d.get("category", "customer") == "customer" or d.get("draft"):
+        if d.get("category", "customer") == "customer" or d.get("draft") and not DV.deck_draft(lib, d):   # 4.371.0: a deck is read here
             continue
         v = lib.latest(d)
         p = lib.path_of(v) if v else ""

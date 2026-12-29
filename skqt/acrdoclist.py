@@ -37,6 +37,12 @@ def _path(lib, d):
     return p if p and os.path.isfile(p) and os.path.splitext(p)[1].lower() in A.SUPPORTED_EXTS else ""
 
 
+def _word_draft(lib, d):
+    """Read as a draft. 4.371.0: a draft that is a PowerPoint deck is read as the other documents are, for its terms."""
+    import draftvols as DV
+    return bool(d.get("draft")) and not DV.deck_draft(lib, d)
+
+
 def seed(page):
     """call g: the documents Acronyms has read (its last scan's files, every draft read) are on its list, however they
     were read; one taken out stays out."""
@@ -71,7 +77,7 @@ def paths(page):
     if lib is None:
         return []
     mine = _mine(page)
-    out = [p for p in (_path(lib, d) for d in lib.all if d["id"] in mine and not d.get("draft")) if p]
+    out = [p for p in (_path(lib, d) for d in lib.all if d["id"] in mine and not _word_draft(lib, d)) if p]
     s = page.session                                   # a file read from outside Documents (dropped on Acronyms) has no
     last = ((s.last_scan or {}).get("paths") or []) if s is not None else []      # document: its last scan keeps it
     return out + [p for p in last if p not in out and os.path.isfile(p) and TL.doc_of_path(lib, p) is None]
@@ -98,7 +104,7 @@ def volumes(page):
 def _read(page, lib, d):
     """Whether Acronyms has read this document: its file is in the last scan, or (a draft) a version was read."""
     import draftread as DR
-    if d.get("draft"):
+    if _word_draft(lib, d):
         return bool(DR.read_of(page.host.ws, d["id"]))
     s = page.session
     last = {os.path.normcase(p) for p in (((s.last_scan or {}).get("paths") or []) if s is not None else [])}
@@ -119,7 +125,7 @@ def extras(page):
         if d["id"] in mine and _path(lib, d) and not _read(page, lib, d):
             out.append((f"{d['name']} (not read yet)", SCAN + d["id"]))
     for d in TL.suggested(page.host.ws, lib, TOOL):
-        if _path(lib, d) and (not d.get("draft") or _path(lib, d).lower().endswith(".docx")):
+        if _path(lib, d):
             kind = T.NAMES["draft" if d.get("draft") else "customer"]
             out.append((f"{d['name']} (suggested: {kind})", SCAN + d["id"]))
     out.append((ADD_WORDS, ADD))
@@ -140,7 +146,7 @@ def act(page, data):
         return None
     TL.add(page.host.ws, TOOL, [d["id"]])
     diag.activity("acronym_list_pick")
-    if d.get("draft"):
+    if _word_draft(lib, d):
         import draftvols as DV
         fp = getattr(page.host, "draftacr_page", None)
         rows = DV.drafts(page.host.ws, fp.M() if fp is not None else None)

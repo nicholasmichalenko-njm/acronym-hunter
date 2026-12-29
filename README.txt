@@ -34,6 +34,14 @@ RESUMES (4.369.0)
   - After a new version, press Read the Files again. Your answers stay where the words are the same.
   - A scanned PDF has no words to read. Page headers and footers are not read.
 
+GLOBAL RULE CHANGES ON AN EFFORT, AND DECKS AS DRAFTS (4.371.0)
+  - An effort keeps the rules it started with. When a rule changes on the Global Standards, the effort's Rules page shows
+    Changed in Global. Pick a rule and press Use the Global Rule, or press Take All to take every one.
+  - A value set for the effort only stays as it is. A rule of your own added on the Global Standards can be added too.
+  - The font, spacing and graphics values are taken on Formatting, in the list of what differs.
+  - A PowerPoint deck can be a Deliverable Draft. Overview counts its technical edit, and Copy Review reads it. Check a
+    Draft's job, the page count and the first-use check are for Word drafts. Acronyms reads a deck for its terms.
+
 A MATRIX LAID OVER THE SOLICITATION (4.370.0)
   - Shred > Matrix > More > Lay a Matrix Over the Solicitation... marks each requirement on the customer's own pages: Found,
     Look At or Not Found. Pick the matrix at the top: this effort's, one brought in before, or a file.
@@ -1585,7 +1593,7 @@ THE MENU, ONE BAR ON EVERY STANDARDS PAGE, AND WORKBOOKS THAT REFUSE WHAT THE TO
     is locked.
 
 DRAFTS COME FROM DOCUMENTS (4.174.0)
-  - A draft is a Word file on Documents with the type Draft: one document per volume, its versions Draft 1, Draft 2...
+  - A draft is a Word file (or, from 4.371.0, a PowerPoint deck) on Documents with the type Draft: one document per volume, its versions Draft 1, Draft 2...
     Read the drafts, Check a Draft and Acronyms read the newest one.
   - A volume's folder (Drafts > Status > Volume folders...) is where the authors' file is. The app does not read it.
     When its newest Word file is not on Documents yet, a line on Documents, Drafts > Status and Acronyms > First use

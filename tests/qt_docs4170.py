@@ -19,6 +19,9 @@ from skqt.mainwin import MainWindow
 from skqt import docmanage as DM, docstatus as DS, fixtext as FX
 
 checks = []
+GONE = []                                              # what a slot raised on an object Qt had deleted
+_hook = sys.excepthook
+sys.excepthook = lambda t, e, tb: (GONE.append(str(e)) if "already deleted" in str(e) else None, _hook(t, e, tb))[1]
 
 
 def check(name, ok, info=""):
@@ -146,6 +149,7 @@ check("... the Trash entry says which file was not kept", ent and any(f.get("los
 check("... and Shred no longer offers the deleted document", "Section L.pdf" not in names(), names())
 got = DM.restore(lp, eid); app.processEvents()
 check("Restore still brings the record back, without the lost file, and Shred lists what is back", got is not None and lib().docs, got)
+check("no page touched a box that was gone (4.371.0, D85: the document open in Shred deleted)", not GONE, GONE[:1])
 k = sum(checks)
 print(f"QT DOCS 4170 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
 w.close(); app.quit()

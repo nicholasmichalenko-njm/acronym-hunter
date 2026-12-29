@@ -22,6 +22,10 @@ FROM = "From our drafts"
 LOOSE = "Drafts"
 # 4.156.0 (P1): a program has no volumes and no drafts' folder; its program documents (Documents) are what Our drafts reads
 PROGRAM = "Program documents"
+# 4.371.0 (D91; Nicholas 2026-12-28: "Decks can definitely be deliverables and frequently are"): a draft is a Word file or a deck
+DECKS = (".pptx", ".pptm")
+WHAT = "A draft is a Word file or a PowerPoint deck"
+DECK_SAYS = "Its draft is a PowerPoint deck. Copy Review reads it; this page reads Word files"
 
 
 def volumes(M):
@@ -114,7 +118,27 @@ def _first_name(lib, d, fallback):
         p = lib.path_of(v) or v.get("file") or v.get("name") or ""
         if str(p).lower().endswith(".docx"):
             return os.path.splitext(os.path.basename(p))[0]
+    for v in d.get("versions") or []:                     # 4.371.0: a draft that was always a deck, by its first one
+        p = lib.path_of(v) or v.get("file") or v.get("name") or ""
+        if is_deck(p):
+            return os.path.splitext(os.path.basename(p))[0]
     return os.path.splitext(os.path.basename(fallback))[0]
+
+
+def is_deck(path):
+    return str(path or "").lower().endswith(DECKS)
+
+
+def can_draft(path):
+    """A file that can be a draft: a Word file or a PowerPoint deck."""
+    return str(path or "").lower().endswith((".docx", *DECKS))
+
+
+def deck_draft(lib, d):
+    """The deck, when this document is a draft whose newest file is a PowerPoint deck on this PC; else ""."""
+    v = lib.latest(d) if d and d.get("draft") else None
+    p = (lib.path_of(v) or "") if v is not None else ""
+    return p if is_deck(p) and os.path.isfile(p) else ""
 
 
 def marked(ws, every=False, names=None, firsts=None):
@@ -186,11 +210,11 @@ def draft_file(ws, volume):
 
 
 def can_mark(lib, d):
-    """4.149.2: Read as a draft is offered on a document in Our Documents whose newest file is a Word file."""
+    """4.149.2: Read as a draft is offered on a document in Our Documents whose newest file can be a draft."""
     if lib is None or not d or d.get("category", "customer") != "ours":
         return False
     v = lib.latest(d)
-    return bool(v and str(v.get("file") or lib.path_of(v) or "").lower().endswith(".docx"))
+    return bool(v and can_draft(v.get("file") or lib.path_of(v)))
 
 
 def set_draft(lib, d, on=True):
@@ -208,7 +232,8 @@ def drafts(ws, M):
     """[{"volume", "folder", "file", "saved", "doc"}]: the effort's drafts, read from Documents only (4.174.0, DH5; his
     card D2, 2026-12-10). One row per document marked Draft, named by its volume (else its first Word file), its
     newest Word file on this PC. With a response structure the volumes come first, in the outline's order, a volume
-    with no draft yet as a row with no file. A volume's folder is not read: its file is offered (draftoffer)."""
+    with no draft yet as a row with no file. A volume's folder is not read: its file is offered (draftoffer).
+    4.371.0: a draft that is a deck is a row with "deck", the deck's path, and no "file": what reads Word leaves it alone."""
     import programs as PG
     if ws is not None and PG.holds(ws):
         out, names, got = [], {}, {}
@@ -225,13 +250,15 @@ def drafts(ws, M):
     for d in (lib.all if lib is not None else []):
         v = lib.latest(d) if d.get("draft") else None
         p = lib.path_of(v) if v is not None else ""
-        if not (p and p.lower().endswith(".docx") and os.path.isfile(p)):
+        deck = is_deck(p)
+        if not (p and (deck or p.lower().endswith(".docx")) and os.path.isfile(p)):
             continue
         name = __import__("draftof").label(d.get("volume")) or _first_name(lib, d, p)   # 4.193.0 (DV2): the whole response by name
         while name in names:
             name += " (Documents)"
         names.add(name)
-        rows.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p), "doc": d["id"]})
+        rows.append({"volume": name, "folder": os.path.dirname(p), "file": None if deck else p, "saved": saved(p), "doc": d["id"],
+                     **({"deck": p} if deck else {})})
     if M is None or not getattr(M, "outline", None):
         return rows or [{"volume": LOOSE, "folder": f.get(LOOSE, ""), "file": None, "saved": ""}]
     by = {r["volume"]: r for r in rows}
@@ -244,6 +271,8 @@ def drafts(ws, M):
 
 
 def _why_not(d):
+    if d.get("deck"):
+        return DECK_SAYS
     if d.get("volume") == PROGRAM and not d.get("folder"):
         return "No program document yet: Add Documents on Documents"
     if not d["folder"]:

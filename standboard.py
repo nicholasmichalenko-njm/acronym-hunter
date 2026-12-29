@@ -103,7 +103,8 @@ def _drafts(ws, M):
     import workrecord as WR
     out = []
     for r in DV.drafts(ws, M):
-        if r.get("file"):
+        r = dict(r, file=r.get("file") or r.get("deck"))   # 4.371.0: a deck is a draft too
+        if r["file"]:
             pl = WR.where(ws, r["file"])
             label = pl["label"] if pl["label"] != pl["file"] else ""
             out.append(dict(r, place=pl, id=pl["doc"], shown=r["volume"] + (f", {label}" if label else "")))
@@ -210,11 +211,14 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
     except Exception:  # noqa: BLE001
         diag.swallowed()
         pieces = None
-    acr, jobs = DF.draft_acronyms(ws, effort_path, M, have), []
+    word = [r for r in have if not r.get("deck")]          # 4.371.0: Copy Review reads a deck; the rest of a draft's jobs are Word's
+    acr, jobs = DF.draft_acronyms(ws, effort_path, M, word), []
     for job, name, _lines in DL.JOBS:
         if job in DL.BY_DRAFT:
-            kids = []
-            for r in have:
+            kids, mine = [], have if job == "techedit" else word
+            if have and not mine:
+                continue
+            for r in mine:
                 f = dict(DF.by_draft(job, ws, rec, r["place"], r["file"], rules), **_in_word(effort_path, job, r))
                 k = job_row(DL.status(job, f, rec, r["place"], out), f"{job}|{r['id']}", r["shown"], "doc")
                 k["go"].update(doc=r["id"], path=r["file"])
@@ -228,10 +232,10 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
             continue
         row = _shred_row(s, reqs, pieces) if job == "shred" else job_row(s)
         if job == "acronyms":
-            row["kids"] = [_acronym_kid(r, acr[r["volume"]]) for r in have if r["volume"] in acr]
+            row["kids"] = [_acronym_kid(r, acr[r["volume"]]) for r in word if r["volume"] in acr]
         jobs.append(row)
     b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}, "reqs": reqs, "pieces": pieces}
-    for r in have:
+    for r in word:
         try:
             b["pages"][r["id"]] = PC.of(ws, effort_path, r["file"], rules)
         except Exception:  # noqa: BLE001

@@ -110,13 +110,30 @@ def _get(d, path):
     return d
 
 
+def _can(a, b, path):
+    """Whether a value can be put at this path in a: its parents are there, or are plain groups b has and a left out as
+    empty (4.371.0, D90: rules.json keeps no empty group, so a rule's Global value could not be chosen)."""
+    for part in path[:-1]:
+        if not isinstance(a, (dict, list)):
+            return False
+        nxt, b = _step(a, part), _step(b, part)
+        if nxt is _MISSING:
+            if not isinstance(a, dict) or not isinstance(b, dict):
+                return False
+            nxt = {}
+        a = nxt
+    return isinstance(a, dict)
+
+
 def _set(d, path, value):
-    """Put a value at a path that exists down to its last step. Returns True when it was put."""
+    """Put a value at a path; a group left out as empty is made. Returns True when it was put."""
     node = d
     for part in path[:-1]:
-        node = _step(node, part)
+        at, node = node, _step(node, part)
         if node is _MISSING:
-            return False
+            if not isinstance(at, dict):
+                return False
+            node = at[part] = {}
     if isinstance(node, dict):
         if value is _MISSING:
             node.pop(path[-1], None)
@@ -177,7 +194,7 @@ def _value_rows(config_dir, root, sw):
                         continue
                     state = "only_here" if vb is _MISSING else "only_theirs" if va is _MISSING else "differs"
                     rows.append({"key": key, "kind": "value", "part": part, "what": _label(path), "mine": _say(va), "theirs": _say(vb),
-                                 "state": state, "using": "effort", "can": _get(a, path[:-1]) is not _MISSING and isinstance(_get(a, path[:-1]) if path[:-1] else a, dict)})
+                                 "state": state, "using": "effort", "can": _can(a, b if vb is not _MISSING else a, path)})
                 continue
         if m in mine and m in glob and GS._sha_file(mine[m]) == GS._sha_file(glob[m]):
             key = "f|" + m

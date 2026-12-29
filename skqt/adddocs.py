@@ -35,6 +35,7 @@ import docfolders as F
 import docintake as DI
 import docpackages as DP
 import docversions as DV
+import draftvols as DVL
 import draftof as DO
 import owntypes as OT
 import programs as PG
@@ -490,8 +491,8 @@ class AddDialog(QDialog):
         why = ""
         if e.get("cannot"):
             why = "Not read: " + e["cannot"] + "."
-        elif new and k == "draft" and not e["path"].lower().endswith(".docx"):
-            why = "A draft is a Word file."
+        elif new and k == "draft" and not DVL.can_draft(e["path"]):
+            why = DVL.WHAT + "."
         w["says"].setText(why); w["says"].setVisible(bool(why))
         w["says"].setProperty("role", "crit" if why else "muted")
         w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
@@ -534,8 +535,8 @@ class AddDialog(QDialog):
             name = os.path.basename(self.plan[r]["path"])
             if self.rows[r]["out"] or self.kind(r) != "new" or self.type_of(r) != "draft":
                 continue
-            if not name.lower().endswith(".docx"):
-                out.append(f"{name}: a draft is a Word file. Pick another type for it.")
+            if not DVL.can_draft(name):
+                out.append(f"{name}: a draft is a Word file or a PowerPoint deck. Pick another type for it.")
             elif r in self.unpicked():
                 out.append(f"{name}: pick the volume it is a draft of.")
         return out

@@ -224,9 +224,10 @@ class MoveTo(QDialog):
             if why:
                 return why
         if self.asks_type() and self.type.currentData() == "draft":
-            bad = next((d for d in self.docs if not str((d.get("versions") or [{}])[-1].get("file") or "").lower().endswith(".docx")), None)
+            import draftvols as DVL
+            bad = next((d for d in self.docs if not DVL.can_draft((d.get("versions") or [{}])[-1].get("file"))), None)
             if bad is not None:
-                return f"{bad.get('name')}: a draft is a Word file. Pick another type."
+                return f"{bad.get('name')}: a draft is a Word file or a PowerPoint deck. Pick another type."
         return ""
 
     def check(self):

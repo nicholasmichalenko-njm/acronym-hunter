@@ -116,7 +116,8 @@ def newest(ws, got, lib=None):
 
 def words(r):
     place = ELSEWHERE if r.place == F.ELSEWHERE else (r.place or "").replace("/", " > ")
-    more = "; ".join(x for x in (place, r.version) if x)
+    kind = "PowerPoint" if (r.path or "").lower().endswith(DECKS) else ""       # 4.371.0 (D93): a deck beside a Word draft of the same name
+    more = "; ".join(x for x in (kind, place, r.version) if x)
     return f"{r.name}  ({more})" if more else r.name
 
 

@@ -586,6 +586,7 @@ TOPICS = [
   "To see what each rule says, the value you can change, where it came from and how it is kept; to add a rule of your own.",
   ["Show: Standards and guardrails (five sections: Technical Editing, Style and Voice, Formatting, Graphics, Submission), or Reading the customer's documents. The standards bar picks the Global Standards or this effort.",
    "Pick a rule: the panel shows its value, an example, where it comes from in order, what a change reaches, how it is kept.",
+   "An effort keeps the rules it started with. A rule changed on the Global Standards since shows under Changed in Global on the effort's side: Use the Global Rule takes one, Take All takes the rest.",
    "Fixed rules have no switch; an effort sets one aside only where the customer asks. Our choice: Use this value.",
    "Change it opens the page that holds a production rule's values (Formatting, the Acronym List).",
    "Add the rule adds one of your own (a checklist item). Phrase rules: a piece holding the phrase gets that suggestion.",
