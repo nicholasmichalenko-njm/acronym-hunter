@@ -151,6 +151,7 @@ class DraftAcrPage(QWidget):
             self.fill()
             import programs as PG
             self.said.setText("No program documents to read yet. Add them on Documents." if PG.holds(self.host.ws) else
+                              DV.DECK_SAYS + "." if any(d.get("deck") for d in self.rows) else
                               "No drafts on Documents yet. Add a Word file there with the type Draft, or file the "
                               "one offered from a volume's folder.")
             return self.rows

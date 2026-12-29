@@ -71,6 +71,8 @@ w.toast = toast
 docx = os.path.join(tmp, "in", "Kestrel Review.docx"); x = docxw.Doc(); x.heading("1 Kestrel", 1); x.para("The the KTV flies."); x.save(docx)
 lib = DV.Library(w.ws.p("documents")).load()
 d2, _ = lib.add(docx, [{"x": "The the KTV flies."}], role="reference", category="ours", draft=True); d2["draft"], d2["volume"] = True, "Volume I"; lib.save()
+lib.doc(d["id"])["volume"] = "Volume I"; lib.save()
+check("a deck and a Word file of one volume: the Word draft keeps the volume's name", {r["volume"]: bool(r["file"]) for r in DVL.drafts(w.ws, None)} == {"Volume I": True, "Volume I (PowerPoint)": False})
 b = SB.board(w.ws, LIST)
 check("both are drafts to edit; only the Word one is checked for format", len(SB.every(b)["techedit"]["kids"]) == 2 and len(SB.every(b)["formatting"]["kids"]) == 1)
 check("Acronyms waits for the Word draft alone", "none" not in DF._acronyms(w.ws, LIST, None)["scanned"])

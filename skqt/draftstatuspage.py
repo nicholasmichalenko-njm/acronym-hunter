@@ -242,7 +242,7 @@ class DraftStatusPage(QWidget):
         self.fill_volumes(read=True)
         got = [r for r in self.vols if r["rep"] is not None]
         if not any(r["file"] for r in self.vols):
-            self.sum.setText("No drafts on Documents yet. Add a Word file there with the type Draft, or choose each "
+            self.sum.setText(DV.DECK_SAYS + "." if any(r.get("deck") for r in self.vols) else "No drafts on Documents yet. Add a Word file there with the type Draft, or choose each "
                              "volume's folder with Volume folders... and its newest file is offered here.")
         else:
             own = [r for r in got if r["rep"].get("own")]

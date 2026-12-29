@@ -21,13 +21,19 @@ NEW = "new:"                                     # the id a Global rule of your 
 WHERE_FORMAT, WHERE_RULES = "Formatting", "Rules"
 
 
+def _bytes(p):
+    if not os.path.isfile(p):
+        return b""
+    with open(p, "rb") as f:
+        return f.read()
+
+
 def _sides(config_dir, ws):
     """((the effort's rules.json, its rows), (the Global one, its rows)), or None when the files are the same."""
     if ws is None or not ES.has(ws.root):
         return None
     try:
-        a, b = (open(os.path.join(p, RB.FILE), "rb").read() if os.path.isfile(os.path.join(p, RB.FILE)) else b""
-                for p in (ES.set_dir(ws.root), config_dir))
+        a, b = (_bytes(os.path.join(p, RB.FILE)) for p in (ES.set_dir(ws.root), config_dir))
     except OSError:
         return None
     if a == b:
