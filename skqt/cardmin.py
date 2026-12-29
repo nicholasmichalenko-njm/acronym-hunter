@@ -63,7 +63,7 @@ def overlay(op):
     """Where the card opens for one find while it is minimized and was never moved: over the page's right side. From the
     view's own width, never its viewport's: the text view's lines wrap beside the card, which changes that."""
     from . import acrmargin as MG
-    return (max(0, MG.host(op).width() - MG.width() - BAR), 0)
+    return (max(0, MG.host(op).width() - MG.width(op) - BAR), 0)
 
 
 def minimize(op):

@@ -29,6 +29,7 @@ MORE = {
     "named": ("Named templates", ["templates_named.json", "layouts_named.json"], []),   # 4.42.0: with the page layouts and numbering they pick
     "piecetypes": ("Piece types", ["piece_types.json"], []),
     "notetopics": ("Note topics", ["note_topics.json"], []),            # 4.330.0 (NT-1)
+    "resumeheads": ("Resume headings", ["resume_headings.json"], []),   # 4.369.0 (RP-1): read from his blank template, never the template itself
     "sections": ("Section designs", [], ["section_designs"]),
     "outline": ("Outline layouts", ["outline_layouts.json"], []),
     "verify": ("Verify menu", ["verify_menu.json"], []),

@@ -51,6 +51,9 @@ for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix and Outline 
         _ks.add("matrix")
     if _ks & {"setups", "structure"}:
         _ks.add("outline")
+for _r, _ks in TOOLS.items():                       # 4.369.0 (RP-1): Resumes, beside Check a Draft; a designer has none to check
+    if _r != DESIGNER:
+        _ks.add("resumes")
 TOOLS[DESIGNER].discard("draftacr")                 # 4.283.0: First use is Acronyms', not Drafts', now
 for _r in ("Author", "Reviewer", "Capture", DESIGNER):   # 4.43.1 (ST48): everyone opens the gallery to look inside a template
     TOOLS[_r].add("templates")                          # and export it; building and changing is for BUILDERS
@@ -93,7 +96,7 @@ def profile_of(role_text):
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
         "custqa", "structure", "outline", "shredacc", "assign", "sort", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "audit", "studio", "applyword", "formatstd", "styles", "layoutstd", "designs", "templates", "tplsets", "setfmt", "pagenums", "rules", "refs", "exportall", "settings", "prodstd", "training", "graphicsreview",
-        "redline", "rcheck", "markups")   # 4.283.0: no longer always open
+        "redline", "rcheck", "markups", "resumes")   # 4.283.0: no longer always open
 TOOLS[PM] = set(MENU) - {"training"}                                   # 4.283.0: every tool by default; the team can change it.
 # 4.363.0 (pick B3, LU-6): the Training Library is in no role's list until it is ticked for the one who trains the reader
 

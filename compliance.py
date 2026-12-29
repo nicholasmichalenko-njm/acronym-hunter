@@ -1418,7 +1418,7 @@ class Matrix:
         fd, tmp = __import__("workspace").temp_file(d, ".matrix_", ".xlsx")
         os.close(fd)
         try:
-            __import__("workspace").save_book(wb, tmp)
+            __import__("workspace").save_book(cwords.words_only(wb), tmp)     # 4.368.0 (D86)
             try:
                 import workspace as _W                  # 2.80.0: a sync tool holding the file for a moment is waited out
                 _W.replace_retry(tmp, self.path)

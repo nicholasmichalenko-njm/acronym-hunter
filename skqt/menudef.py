@@ -34,7 +34,7 @@ TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), (
         "assign": [("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"), ("setups", "Setup")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Redlining")],   # 4.61.0: an entry of its own; 4.354.0 (RL-A): one page, Check no longer a tab (DETAIL)
         "techedit": [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability"), ("truth", "Facts and Numbers")],   # MP1; 4.229.0 (TE1); 4.355.0 (LU-1)
-        "drafts": [("drafts", "Status"), ("audit", "Check a Draft"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
+        "drafts": [("drafts", "Status"), ("audit", "Check a Draft"), ("resumes", "Resumes"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
                      # 4.114.0: the acronyms left for their own menu item
                    ("markups", "Reviewer Markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and

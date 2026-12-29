@@ -8,7 +8,7 @@ with what changed in their sections. Rules only (setupmake, setupdoc); nothing l
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QCheckBox, QFileDialog, QFormLayout, QHBoxLayout, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QFileDialog, QFormLayout, QHBoxLayout, QLineEdit, QPlainTextEdit, QSizePolicy, QVBoxLayout, QWidget
 
 import diag
 import pagebudget as PB
@@ -103,7 +103,9 @@ class SetupsPage(QWidget):
                                  "shred needed, and the template can be picked before or after the sections.", key=True)
         self.heads = QPlainTextEdit(); self.heads.setPlaceholderText("1 Technical Approach\n  1.1 Understanding\n2 Management Approach")
         self.heads.setMinimumHeight(110)
-        self.start_card.add(self.heads)
+        # 4.368.0 (D83): in a short window the box gives way, so its button stays on the screen
+        self.heads.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+        self.start_card.body.addWidget(self.heads, 1)
         sr = QHBoxLayout(); sr.setSpacing(D.SPACE["s"]); sr.addStretch(1)
         sr.addWidget(D.button("Use these sections", "primary", lambda: self.use_headings()))
         self.start_card.body.addLayout(sr)

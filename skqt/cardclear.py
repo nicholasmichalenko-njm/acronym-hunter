@@ -283,7 +283,7 @@ def text_margins(op):
     at = MG.spot(op)
     if at is None:
         return (0, 0)
-    wide, card = op.text.width(), MG.width()
+    wide, card = op.text.width(), MG.width(op)
     x = max(0, min(at[0], wide - card))
     before, after = x, wide - x - card
     if after <= before and after <= SIDE and before - GAP >= TEXT_LEAST:

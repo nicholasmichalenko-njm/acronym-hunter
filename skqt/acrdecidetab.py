@@ -339,8 +339,7 @@ def _together(page):
     and see the list. clicking on items in the list can navigate them to it on the page automatically." The term list
     (its Show over it; the type key is the page's) on the left, the page on the right, a bar between them to drag; the pages list,
     its document chooser and the hint under the page go (C13, C14)."""
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QVBoxLayout, QWidget
     from . import colpick as CP
     op = page.onpage
     left = op.layout().itemAt(0).layout()                  # the pages list's column: kept, unseen, in a hidden holder (its
@@ -374,7 +373,7 @@ def _together(page):
         diag.swallowed()
     page.table.cellClicked.connect(lambda r, _c: go_row(page, r))
     page.table.currentCellChanged.connect(lambda r, _c, _r0, _c0: go_row(page, r) if page.table.hasFocus() else None)
-    page.decide_split = QSplitter(Qt.Horizontal)
+    page.decide_split = DP.ListSplit()
     page.decide_split.setHandleWidth(8); page.decide_split.setChildrenCollapsible(False)
     stack = page.tab_stack
     stack.removeWidget(op)

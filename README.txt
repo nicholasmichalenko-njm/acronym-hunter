@@ -1,6 +1,29 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+RESUMES (4.369.0)
+  - Drafts > Resumes: what each resume says under every heading of your blank resume template, a row for each person.
+  - The first time, press Read a Template... and pick your blank template (Word or PDF). Its headings become the columns, one
+    Global list for every effort. Untick, rename, add or move them. The template itself is not kept.
+  - Add Resumes... picks them from Documents, one file for each person. Nothing is read until you press Read the Files, and
+    no resume is changed.
+  - Click a cell for all of its words, then OK, Needs a Change (say what) or Not Needed. The app shows the words; whether
+    they are good enough is yours to say.
+  - What the RFP Asks For... finds the items and minimums for resumes in the customer documents. Untick, reword or add to
+    them, then Save: each shows under its heading. It can miss items, so read the instructions too.
+  - Submission Check has one line: how many are missing, need a change or are not looked at. It never fails a volume.
+  - After a new version, press Read the Files again. Your answers stay where the words are the same.
+  - A scanned PDF has no words to read. Page headers and footers are not read.
+
+SMALLER WINDOWS (4.368.0)
+  - Acronyms > Decide in a small window: the page shows beside the whole Decision Card. The Term List and the card get
+    narrower to make the room, and go back to the widths you set in a bigger window. Minimize the card for a wider page.
+  - Setup with no sections yet: Use These Sections stays on the screen in a short window or at a large Size.
+  - Graphics Review: every drawing tool is whole in a small window.
+  - Compliance matrix: a requirement that starts with an equals sign stays as words. It was lost when the matrix was opened
+    again; one lost before this version has to be added again.
+  - Rules workbooks: a word in On or Slides that is neither yes nor no changes nothing.
+
 COPY REVIEW READS POWERPOINT DECKS (4.367.0)
   - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
     whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.

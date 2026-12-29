@@ -88,7 +88,9 @@ class _Bullets:
         if ph is None:
             return
         kind = ph[0]
-        up = next((s for p, s in self.layout if p and p[1] == ph[1]), None)
+        same = [(p, s) for p, s in self.layout if p and p[1] == ph[1]]
+        # 4.368.0 (D87): PowerPoint matches by number; with no number written, the layout's title has the same one as a body
+        up = next((s for p, s in same if p[0] == ph[0]), None) or next((s for p, s in same if (p[0] in TITLES) == (kind in TITLES)), None)
         if up is not None:
             yield up.find(f"{_q('p', 'txBody')}/{_q('a', 'lstStyle')}")
             kind = _ph(up)[0]
@@ -159,7 +161,7 @@ class _Reader:
         for r, tr in enumerate(tbl.findall(_q("a", "tr")), 1):
             for c, tc in enumerate(tr.findall(_q("a", "tc")), 1):
                 tx = tc.find(_q("a", "txBody"))
-                if tx is not None and not (tc.get("hMerge") or tc.get("vMerge")):
+                if tx is not None and not {tc.get("hMerge"), tc.get("vMerge")} & {"1", "true"}:
                     self.body(tx, sid, "table", table=True, row=r, col=c)
 
     def frame(self, fr, rels):

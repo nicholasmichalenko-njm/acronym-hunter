@@ -42,6 +42,8 @@ FORMATS = {
     "scan readings": ("ocrpdf.save_readings -> <page copy>.readings.json beside the copy", "format", 1),   # 3.84.0
     "section designs": ("sectiondesigns -> section_designs/index.json in the config folder", "format", 1),   # 3.87.0
     "piece types": ("shredtypes.save -> piece_types.json in the config folder", "format", 1),   # 4.1.0
+    "resume headings": ("resumeheads.save -> resume_headings.json in the config folder", "format", 1),   # 4.369.0 (RP-1): the headings a resume should have, one list for every effort
+    "resume check": ("resumecheck.Store.save -> resume_check.json in the effort's working folder", "format", 1),   # 4.369.0 (RP-1): the resumes listed, the words under each heading as last read, and the answer on each
     "note topics": ("notetopics -> note_topics.json in the config folder", "format", 1),   # 4.330.0 (NT-1): the Global topics a note can have
     "Company Standards workbook": ("standardsbook.write -> Company Standards.xlsx in the team library, and an effort's "
                                    "Effort Standards.xlsx; the Read me sheet", "Format", 5),   # 4.7.0; 2 in 4.10.0: an effort's

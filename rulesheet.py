@@ -54,6 +54,11 @@ def _yes(v):
     return str(v or "").strip().casefold() in ("yes", "y", "on", "true", "1", "x")
 
 
+def _said(v):
+    """Whether the cell says yes or no. Any other word changes nothing (4.368.0, D87): it was read as No."""
+    return _yes(v) or ("" if v is None else str(v)).strip().casefold() in ("no", "n", "off", "false", "0")
+
+
 def read_rows(config_dir, rows, ws=None):
     """A Rules tab, as typed, back into the values (for every effort with ws None, else this effort). Look values and
     the read-only columns are left alone. Returns the rule ids changed."""
@@ -70,12 +75,12 @@ def read_rows(config_dir, rows, ws=None):
         if was and all(str(row.get(c) if row.get(c) is not None else "").strip() == str(x or "").strip()
                        for c, x in zip(SEEN, was) if c != SL.COLUMN or c in row):
             continue                                     # untouched since written: the values in force stand
-        if r["kind"] != SWITCH and _has_on(r, ws) and row.get("On") not in (None, "") and _yes(row.get("On")) != r["on"]:
+        if r["kind"] != SWITCH and _has_on(r, ws) and _said(row.get("On")) and _yes(row.get("On")) != r["on"]:
             if RS.set_on(config_dir, rid, _yes(row.get("On")), ws) is not None:     # 4.271.0: a writing rule typed on or off
                 changed.append(rid)
         slides = str(row.get(SL.COLUMN) or "").strip()
         as_written = bool(was) and len(was) == len(SEEN) and slides == was[-1]          # another cell of the row was typed, not this one
-        if slides and not as_written and r.get("slides") is not None and _yes(slides) != r["slides"]:
+        if _said(slides) and not as_written and r.get("slides") is not None and _yes(slides) != r["slides"]:
             SL.set_slides(config_dir, rid, _yes(slides), ws)
             changed.append(rid)
         if r.get("preset"):
@@ -86,7 +91,7 @@ def read_rows(config_dir, rows, ws=None):
             typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
             if typed and str(RS._show(r["value"])) != typed and RS.set_value(config_dir, rid, typed, ws) is not None:
                 changed.append(rid)
-        elif r["kind"] == SWITCH and row.get("On") not in (None, ""):
+        elif r["kind"] == SWITCH and _said(row.get("On")):
             want = _yes(row.get("On"))
             if want != r["on"]:
                 RS.set_on(config_dir, rid, want, ws)

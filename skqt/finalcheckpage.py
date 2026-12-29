@@ -393,6 +393,14 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
+            import resumecheck as RCK, resumeheads as RHD            # 4.369.0 (RP-2)
+            st, heads = RCK.Store(h.ws) if h.ws is not None else None, RHD.load(h.config_dir)
+            if st is not None and (st.held or st.files):
+                out["resumes"] = ("The resumes can't be read right now: another program is holding the effort's file. Check again." if st.held
+                                  else RCK.counts(st.files, heads) if heads else "The resume headings can't be read, so nothing was counted. Open Resumes.")
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
             import elementcheck as EC, responseelements as RE
             M = h.review.M if h.review is not None else None
             out["elements"] = EC.check(M, RE.load(h.config_dir)) if M is not None and getattr(M, "outline", None) else None

@@ -70,6 +70,7 @@ OUTPUTS = [
     ("draft_redline", "Redline between two drafts", "exports", "{Doc}_Draft_Redline_{Date}", ".docx"),
     ("format_check", "Format check", "exports", "{Effort}_Format_Check_{Date}_{Time}", ".xlsx"),
     ("audit", "Production audit", "exports", "{Effort}_Production_Audit_{Date}_{Time}", ".xlsx"),          # 3.17.0
+    ("resumes", "Resumes checked", "exports", "{Effort}_Resumes_{Date}_{Time}", ".xlsx"),          # 4.369.0 (RP-1)
     ("prod_standards", "Production standards for review", "exports", "{Effort}_Production_Standards_{Date}_{Time}", ".xlsx"),
     ("submission_rules", "Submission requirements", "exports", "{Effort}_Submission_Requirements", ".xlsx"),
     ("review_packet", "Review packet", "exports", "{Effort}_{Stage}_Review_Packet_{Date}", ".docx"),

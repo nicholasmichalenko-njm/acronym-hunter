@@ -16,11 +16,15 @@ CARD_H = 760                     # CS-A (design item 1): the decision card's hei
 GAP = 8                          # between the page and the card, and the card and the view's edge
 
 
+PAGE_LEAST = 240                 # 4.368.0 (D84): the page keeps this much beside the card; the Term List, then the card, give way
+STRIP = 80                       # ... and never less than this, however the divider is dragged
+
+
 PIN = "Pin to the right"
 
 
-def margin():
-    return width() + 2 * GAP
+def margin(op=None):
+    return width(op) + 2 * GAP
 
 
 # SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now it
@@ -54,11 +58,14 @@ def set_size(wh):
         diag.swallowed()
 
 
-def width():
+def width(op=None):
+    """The card's width: the one he set, else CARD_W. With op, no wider than its page has room for (4.368.0, D84)."""
     got = size_saved()
     if got and got[0] < CARD_W and not _roomy():         # 4.296.0: a width set for the smaller tiles would wrap every row
-        return CARD_W
-    return max(MIN_W, min(MAX_W, got[0])) if got else CARD_W
+        got = None
+    w = max(MIN_W, min(MAX_W, got[0])) if got else CARD_W
+    room_w = getattr(op, "room_w", None)                 # Follow keeps it; None before the page is laid out
+    return max(MIN_W, min(w, room_w - 2 * GAP - PAGE_LEAST)) if room_w else w
 
 
 def _roomy():
@@ -120,9 +127,13 @@ class Sizer(QLabel):
 def resize_to(op, wh):
     """The card at this size from now on (this PC); pinned, the margin follows its width."""
     b = getattr(op, "bar", None)
-    set_size(wh)
+    set_size((width(), wh[1]) if wh[0] == width(op) else wh)     # D84: only made taller, a card narrowed by a small window keeps his width
+    split = getattr(getattr(op, "page", None), "decide_split", None)
+    if split is not None:                                # D84: a wider card takes from the Term List, not from the page
+        split.fit()
+        op.room_w = op.stack.width()
     if b is not None:
-        b.setFixedWidth(width()); b.base_h = 0
+        b.setFixedWidth(width(op)); b.base_h = 0
         if free_at() is not None:
             set_free((b.x(), b.y()))
     diag.activity("acronym_card_resized")
@@ -253,7 +264,7 @@ def views(op):
 def gutter(op, on):
     """Keep (on) or give back the right margin on both of the page's views (the picture and the typed text). A picture
     that was framed to the view is framed again for the narrower (or wider) view. Returns the margin."""
-    want = margin() if on and free_at() is None and not CM.on() else 0     # SF13: a card put over the page leaves no margin; nor a minimized one
+    want = margin(op) if on and free_at() is None and not CM.on() else 0     # SF13: a card put over the page leaves no margin; nor a minimized one
     changed = False
     for v in views(op):
         try:
@@ -290,7 +301,7 @@ def frame(op):
                     f"QFrame#selBar QLabel{{color:{t['text']};background:transparent;border:0}}")
     sh = QGraphicsDropShadowEffect(f); sh.setBlurRadius(10); sh.setOffset(0, 2); sh.setColor(QColor(0, 0, 0, 45))   # 4.187.12: quieter
     f.setGraphicsEffect(sh)
-    f.setFixedWidth(width())
+    f.setFixedWidth(width(op))
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
     grip = QWidget(); grip.setObjectName("cardGrip")               # CS-A (design item 2): the term's line, always a grip
     grip.setStyleSheet("QWidget#cardGrip{background:transparent}")
@@ -372,6 +383,8 @@ def place(op):
     try:
         h_ = b.parentWidget()
         away = CM.hidden(op)
+        if b.width() != width(op):                       # D84: the window's size changed while it was open
+            b.setFixedWidth(width(op))
         b.setVisible(not away)
         if away:                                         # 4.296.0: minimized: the page has the room, the Quick Bar the find
             if op.state == "text" and op.margin_on:
@@ -422,7 +435,8 @@ def place(op):
 
 class Follow(QObject):
     """4.292.0: the bar between the list and the page dragged, or the window resized: the card and the Quick Bar are put
-    in place again at the page's new width (before, they stayed where the old width had put them)."""
+    in place again at the page's new width (before, they stayed where the old width had put them). 4.368.0 (D84): the
+    page's width is kept for the card's own (width), so in a small window the card narrows instead of hiding the page."""
 
     def __init__(self, op):
         super().__init__(op)
@@ -433,11 +447,14 @@ class Follow(QObject):
         op.stack.installEventFilter(self)
 
     def eventFilter(self, _obj, e):
-        if e.type() == QEvent.Resize and getattr(self.op, "bar", None) is not None:
+        if e.type() == QEvent.Resize:
+            self.op.room_w = e.size().width()
             self.timer.start()
         return False
 
     def again(self):
+        if getattr(self.op, "margin_on", False):
+            gutter(self.op, True)
         if getattr(self.op, "bar", None) is not None:
             self.op.place_bar()
 

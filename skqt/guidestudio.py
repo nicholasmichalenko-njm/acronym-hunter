@@ -389,6 +389,25 @@ STYLESHEET = ("stylesheet", "Technical Editing", "Style Sheet",
    "Keep together: names and phrases a line should not break inside; Keep Together in Word joins them.",
    "Export the style sheet... gives authors a Word file of it."],
   ["Rules turned off here are off in Copy Review and in Word."])
+RESUMES = ("resumes", "Drafts", "Resumes",
+  "What each resume says under every heading of your blank resume template: a row for each person, a column for each heading. "
+  "It shows the words; whether they are good enough is yours to say.",
+  "When resumes come in, and again with each new version, before a color review.",
+  ["The first time, press Read a Template... and pick your blank resume template. Its headings are ticked; untick, rename, add or move "
+   "them, then Save. It is one Global list for every effort. The template itself is not kept. Headings... changes the list later.",
+   "Press Add Resumes... and tick them, one file for each person: Word or PDF, on Documents.",
+   "Press Read the Files. Heading missing means the resume has no such heading; Nothing under this heading means it is there and empty.",
+   "Press What the RFP Asks For... to see the items and minimums found in the customer documents. Untick, reword, pick the heading each goes with or add your own, then Save.",
+   "Click a cell to see all of its words, then press OK, Needs a Change (say what in the box beside it) or Not Needed. The next cell "
+   "you have not looked at is picked for you. The same button again takes the answer back.",
+   "Renamed? is a heading close to a missing one. Same Heading reads its words, in that resume only.",
+   "When a new version is on Documents, press Read the Files again. Your answers stay where the words are the same; where they changed, the cell asks again.",
+   "Right-click a row to open the file, change the name shown or take it out of the list. Export makes an Excel list."],
+  ["Nothing is read until you press Read the Files, and no resume is changed.",
+   "What the RFP asks for is found by rules and can miss items: read the instructions too. After an amendment, open it again; what is new says New.",
+   "Submission Check has one line on the resumes: how many are missing, need a change or are not looked at.",
+   "A scanned PDF has no words to read: add the Word file. Page headers and footers are not read."])
+
 READABILITY = ("readability", "Technical Editing", "Readability",
   "How hard each section of a draft is to read: grade level, words per sentence and the share of passive voice.",
   "On a full draft, before a color review, to see which sections need plain-language work.",

@@ -812,7 +812,7 @@ def export(M, path, design, effort_name="", when=None, ctx=None):
     ab.column_dimensions["B"].width = 90
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".tmp"
-    wb.save(tmp)
+    __import__("cwords").words_only(wb).save(tmp)    # 4.368.0 (D86)
     os.replace(tmp, path)
     return {"path": path, "rows": len(data), "customer": len(cust), "left_out": len(outs)}
 

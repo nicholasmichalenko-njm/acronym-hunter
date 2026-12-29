@@ -28,4 +28,6 @@ def install(w):
     from .readabilitypage import ReadabilityPage
     w.stylesheet_page, w.readability_page = StyleSheetPage(w), ReadabilityPage(w)
     w.pages.update({"stylesheet": w.stylesheet_page, "readability": w.readability_page})
+    from .resumepage import ResumePage                     # 4.369.0 (RP-1): the effort's resumes, a tab of Drafts
+    w.resume_page = w.pages["resumes"] = ResumePage(w)
     return w.pages
