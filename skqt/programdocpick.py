@@ -312,7 +312,8 @@ def first_use_empty(fp, on_):
         fp.layout().addWidget(fp.prog_empty)
     if getattr(fp, "prog_empty", None) is not None:
         fp.prog_empty.setVisible(prog and on_)
-    fp.empty.setVisible(on_ and not prog)
+    deck = on_ and not prog and any(r.get("deck") for r in fp.rows)      # 4.371.0: the only draft is a PowerPoint deck
+    fp.empty.setVisible(on_ and not prog and not deck); fp.deck_empty.setVisible(deck)
 
 
 def rows(page, got):

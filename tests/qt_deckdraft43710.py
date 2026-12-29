@@ -33,6 +33,8 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); w.open_effort("Kestrel"); app.processEvents()
 lib = DV.Library(w.ws.p("documents")).load()
 check("a deck can be a draft, a PDF cannot", DVL.can_draft("a.PPTX") and DVL.can_draft("a.docx") and not DVL.can_draft("a.pdf"))
+w.go("draftacr"); app.processEvents(); w.go("library"); app.processEvents()      # First Use was open before, with nothing to read
+check("First Use with no draft says so", w.draftacr_page.empty.isVisibleTo(w.draftacr_page))
 d, how = DO.file_draft(lib, deck)
 lib = DV.Library(w.ws.p("documents")).load(); d = lib.doc(d["id"])
 d["volume"] = "Kestrel Review"; lib.save()
@@ -53,6 +55,18 @@ TL.add(w.ws, "acronyms", [d["id"]])
 pg = w.acronym_page
 if pg.session is not None:
     check("Acronyms reads it as a document, not as a draft", any(p.endswith(".pptx") for p in AL.paths(pg)) and AL.volumes(pg) == [], (AL.paths(pg), AL.volumes(pg)))
+
+# found on the PC: what Documents and First Use say once a deck is the only draft
+import nextstep as NS
+fu = w.draftacr_page
+step = NS.after_add({d["id"]: ["draft"]}, {d["id"]})
+w.library_page.lib = DV.Library(w.ws.p("documents")).load()
+check("Documents: the next step is its acronyms, and Acronyms offers the deck to read", step[2] == ("page", "acronyms") and any(p.endswith(".pptx") for _k, _n, p in AS.files(pg)), step)
+w.go("draftacr"); app.processEvents()
+check("First Use: the draft is a deck, not No Drafts to Read Yet", fu.deck_empty.isVisible() and not fu.empty.isVisible() and "PowerPoint deck" in fu.deck_empty.title.text(), (fu.empty.isVisible(), [dict(r) for r in fu.rows]))
+from PySide6.QtWidgets import QPushButton
+fu.deck_empty.findChild(QPushButton).click(); app.processEvents()
+check("... and its button opens Copy Review", w.techedit_page.isVisible())
 
 # the edited copy made in PowerPoint, added as the next draft from Copy Review
 import shutil, techdeck

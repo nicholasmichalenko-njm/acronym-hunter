@@ -80,6 +80,9 @@ class DraftAcrPage(QWidget):
                                   "Volume folders...) is offered to it.",
                                   "Open Documents", lambda: self.host.go("library"))    # 4.176.0 (DC1): one way in
         v.addWidget(self.empty)
+        self.deck_empty = D.EmptyState("The draft is a PowerPoint deck", "Copy Review reads it. This page reads Word files.",
+                                       "Open Copy Review", lambda: self.host.go("techedit"))    # 4.371.0 (D91)
+        v.addWidget(self.deck_empty)
 
     def _words(self, f):
         """UO-A: on a used-once finding the bar says Write it out here and Keep the acronym, and Fix all of this kind is
@@ -121,7 +124,8 @@ class DraftAcrPage(QWidget):
         self.card.title.setText("Each program document" if prog else "Each volume's draft")
         self.card.subtitle.setText(PROG_SUB if prog else VOL_SUB)
         key = (self.host.ws.root, (PDP.doc(self.host.acronym_page) or {}).get("path") if prog and self.session() is not None else None)
-        if not self.rows or self._root != key:           # 4.295.0 (PB-B): in a program, the picked document alone
+        if self._root != key or not any(r["file"] for r in self.rows):   # 4.295.0 (PB-B): in a program, the picked document alone;
+            # 4.371.0: with no Word draft to read, Documents is looked at each time (a deck may have been added)
             self._root = key
             self.review.path = None
             self.rows = [dict(d, report=None, said="") for d in self._drafts()]

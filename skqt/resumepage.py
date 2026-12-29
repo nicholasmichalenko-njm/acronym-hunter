@@ -50,6 +50,15 @@ class CellPanel(QWidget):
         for w in (self.b_ok, self.b_none, self.b_change, self.note):
             r.addWidget(w)
 
+    def _room(self):
+        """Tall enough for every line the answers wrap to (a small window at Size 150%)."""
+        tall = self.layout().totalMinimumHeightForWidth(self.width())
+        if tall != self.minimumHeight():
+            self.setMinimumHeight(tall)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e); self._room()
+
     def show_cell(self, f, head, asks=()):
         on = f is not None and head is not None
         c = RC.cell(f, head) if on else None
@@ -69,6 +78,7 @@ class CellPanel(QWidget):
             x.setVisible(on); x.setChecked(mk == st); x.setEnabled(bool(read) and (st != RC.OK or c["st"] == RR.TEXT))
         self.b_ok.setToolTip("" if not read or c["st"] == RR.TEXT else "There are no words under this heading to call OK")
         self.note.setVisible(on); self.note.setEnabled(bool(read)); self.note.setText(c["note"] if on else "")
+        self._room()
 
 
 class ResumePage(QWidget):

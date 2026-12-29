@@ -78,6 +78,24 @@ for size, hidden in (((1450, 880), set()), ((1024, 700), {COL_APPLIES})):
     check("... the rest as the width allows", {c for c in (COL_FROM, COL_APPLIES) if t.isColumnHidden(c)} == hidden, t.viewport().width())
     h = t.horizontalHeader()
     check("... and Required is not cut", t.columnWidth(COL_MUST) >= h.fontMetrics().horizontalAdvance("Required") + 8, t.columnWidth(COL_MUST))
+# found on the PC: a button that goes away once pressed gave its place to the next control, and the page went to its foot
+from PySide6.QtWidgets import QScrollArea
+def above(x):
+    got = []
+    while x is not None:
+        got += [x] if isinstance(x, QScrollArea) else []
+        x = x.parentWidget()
+    return got
+v.set_scope("standards"); app.processEvents(); v.select("doubled"); v.switch(True); v.select("wordy"); v.switch(True)
+v.set_scope("effort"); app.processEvents()
+w.resize(1024, 700); w.activateWindow(); app.processEvents(); app.processEvents()
+for name, rule, press in (("Use the Global Rule", "doubled", lambda: v.b_new), ("Take All", "wordy", lambda: v.b_new_all if v.b_new_all.isVisible() else v.b_new)):
+    v.select(rule); app.processEvents()
+    bars = [a.verticalScrollBar() for a in above(v)]
+    for x in bars:
+        x.setValue(0)
+    press().setFocus(); at = app.focusWidget() is press(); press().click(); app.processEvents(); app.processEvents()
+    check(f"{name}: the list stays in sight and has the keys", at and [x.value() for x in bars] == [0] * len(bars) and app.focusWidget() is v.t, (at, [(x.value(), x.maximum()) for x in bars], app.focusWidget()))
 w.resize(1500, 950); app.processEvents()
 print("TEST_OK" if all(checks) else "TEST_FAILED", f"{sum(checks)}/{len(checks)}", flush=True)
 import hangguard

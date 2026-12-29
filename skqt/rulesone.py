@@ -18,7 +18,7 @@ import html
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontMetrics
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMessageBox, QPushButton, QScrollArea, QSplitter, QTabBar, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
@@ -577,6 +577,9 @@ class RulesView(QWidget):
     # ------------------------------------------------------------ changes
     def _done(self, what, saved=None):
         diag.activity("rule_changed")
+        f = QApplication.focusWidget()
+        if isinstance(f, QPushButton) and self.isAncestorOf(f):  # 4.371.0: a button that goes away gave the keys to the field below
+            self.t.setFocus()                                    # it, and the page scrolled there, the list out of sight
         self.fill()
         rp = getattr(self.host, "rules_page", None)
         if rp is not None and getattr(rp, "view", None) is self:

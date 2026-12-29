@@ -270,6 +270,10 @@ pg.take_out(ids["Resume D"]); check("taken out; the document stays", len(words()
 w.resize(1024, 680); app.processEvents(); at("Resume C", "Education"); shot("8_small")
 check("a small window: the main button and the answers are on the screen", all(not b.visibleRegion().isEmpty() and b.mapTo(w, QPoint(0, b.height())).y() <= w.height() for b in (pg.b_read, pg.panel.b_ok)),
       [b.mapTo(w, QPoint(0, b.height())).y() for b in (pg.b_read, pg.panel.b_ok)])
+# 4.371.0, found on the PC: Size 150% in a 1024 by 700 window is this many points; the note box wrapped to a line half cut off
+w.resize(683, 467); app.processEvents(); app.processEvents(); at("Resume C", "Education"); app.processEvents(); app.processEvents(); shot("9_size150")
+pn = pg.panel; low = pn.note.mapTo(pn, QPoint(0, pn.note.height())).y()
+check("Size 150%: the note box is whole under the answers", pn.note.y() > pn.b_ok.y() and low <= pn.height() and pn.note.height() >= pn.note.minimumSizeHint().height(), (pn.note.y(), low, pn.height()))
 n = sum(checks)
 print(f"QT_RESUMES {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 w.close()
