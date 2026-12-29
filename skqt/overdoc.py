@@ -207,7 +207,7 @@ class PageSheet(QGraphicsView):
     def fit(self):
         if self.canvas is None or not self.canvas.sizes:
             return
-        w = max(s[0] for s in self.canvas.sizes) + 60 + MARGIN - 40
+        w = self.sceneRect().width() + 4
         k = max(0.5, min(1.7, self.viewport().width() / w))
         self.resetTransform(); self.scale(k, k)
         self.canvas.timer.start()

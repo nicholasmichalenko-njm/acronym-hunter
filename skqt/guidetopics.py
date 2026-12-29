@@ -249,10 +249,15 @@ TOPICS = [
    "On a later version, changed pieces are outlined in amber and new ones in green. Show the old page shows what it "
    "was."]),
  ("prove", "Matrix", "Coverage",
-  "A view of Matrix: every piece of every customer file, by decision, and the text check, which reads each file "
+  "A view of Matrix. On the Solicitation, Matrix Rows and New Version lay a matrix (this effort's, or one made outside) "
+  "over the customer's documents. By File counts every piece of every file and runs the text check, which reads each file "
   "word for word and finds text the reader missed (in tables, text boxes, headers and footers).",
-  "Before you call the shred finished, before a gate, and when someone asks whether every line was read.",
-  ["Read the table: requirements, context, the customer's, ignored, and requirements with no section yet, per file.",
+  "When a matrix is handed to you, before you call the shred finished, and before a gate.",
+  ["Pick the matrix at the top. Each requirement is marked Found, Look At or Not Found on the customer's own pages.",
+   "Press Next to Look At, and answer: It's Covered, Not Covered, Add to the New Version, or A Row Covers It.",
+   "Matrix Rows lists the rows that are not in the solicitation first. Click one to see every place it came from.",
+   "New Version makes a copy of the matrix with the rows you added, marked New. The original stays as it is.",
+   "On By File, read the table: requirements, context, the customer's, ignored, and requirements with no section yet, per file.",
    "Press Run the text check. If anything is missing, press Add the missing lines: they go in their place in the document.",
    "Double-click a file to open it in Shred."],
   ["Every extraction runs the text check too, and says the result in the status bar."]),

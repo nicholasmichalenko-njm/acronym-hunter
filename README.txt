@@ -1,8 +1,19 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+A MATRIX LAID OVER THE SOLICITATION (4.370.0)
+  - Shred > Matrix > More > Lay a Matrix Over the Solicitation... marks each requirement on the customer's own pages: Found,
+    Look At or Not Found. Pick the matrix at the top: this effort's, one brought in before, or a file.
+  - Click a passage to see the matrix row that covers it. Click a row to see every place it came from.
+  - A changed number, a lost "shall" or a part left out is Look At. Next to Look At goes through them. "Should" and "may"
+    are marked but not counted. A page read from a picture says so.
+  - Your answers are kept with the effort. Nothing in the matrix or the documents changes.
+  - Matrix Rows lists the rows that are not in the solicitation first. New Version makes a copy with the requirements you
+    added, marked New, in the effort's Matrix Versions folder.
+  - A matrix can be in Excel or in a Word table, here and in Bring In a Matrix. A matrix in a PDF is not read.
+
 A MATRIX MADE OUTSIDE STATIONKEEPER (4.366.0)
-  - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm). With nothing
+  - Shred > Matrix > More > Bring In a Matrix... reads a compliance matrix kept in Excel (.xlsx or .xlsm) or Word (.docx or .docm). With nothing
     shredded yet, the same button is on the empty page and their rows start the matrix.
   - Check Columns first: each heading and what it was read as. It is remembered for the next file with those headings.
   - Their sections, owners, status and notes go onto the rows with the same words. The customer's words are never changed.

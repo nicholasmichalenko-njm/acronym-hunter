@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.370.0": ["A matrix can be laid over the solicitation: Matrix, More, Lay a Matrix Over the Solicitation... Each of the customer's requirements is marked Found, Look At or Not Found on the customer's own pages. It works with this effort's matrix, and with one made outside, with nothing shredded.",
+                "Click a marked passage to see the row that covers it. Click a row to see every place it came from. A changed number, a lost shall or a part left out is Look At, never Found. What you answer is kept with the effort. Nothing in the matrix changes.",
+                "New Version is a copy of the matrix with the missing requirements you added, each marked New where it belongs. The original stays as it is. Matrix Rows lists the rows that are not in the solicitation first.",
+                "Bring In a Matrix... now reads a matrix kept in a Word table, too."],
     "4.366.0": ["A compliance matrix made outside Stationkeeper can be brought in: Matrix, More, Bring In a Matrix... Pick the Excel file and check what each column was read as. Its sections, owners, status and notes go onto the rows with the same words. The customer's words always stay.",
                 "Nothing is guessed for you. Rows whose words differ, values we already have, and rows the RFP does not have are listed for you to tick. A section or status word we do not have is asked once. One Undo takes it all back.",
                 "With nothing shredded, Bring In a Matrix... is on the empty Matrix page and starts the matrix from their rows, marked From their matrix. Shred a customer document later and a line on Matrix says how many were found; those take the customer's words, page and place and keep their section, owner, status and notes."],
