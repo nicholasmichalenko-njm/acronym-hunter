@@ -41,6 +41,8 @@ GLOBAL RULE CHANGES ON AN EFFORT, AND DECKS AS DRAFTS (4.371.0)
   - The font, spacing and graphics values are taken on Formatting, in the list of what differs.
   - A PowerPoint deck can be a Deliverable Draft. Overview counts its technical edit, and Copy Review reads it. Check a
     Draft's job, the page count and the first-use check are for Word drafts. Acronyms reads a deck for its terms.
+  - Copies the app keeps of a matrix or an outline (Matrix Versions, Outline Versions) are not documents and no longer show
+    on Documents. The files stay. One you gave a type stays on the list.
 
 A MATRIX LAID OVER THE SOLICITATION (4.370.0)
   - Shred > Matrix > More > Lay a Matrix Over the Solicitation... marks each requirement on the customer's own pages: Found,

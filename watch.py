@@ -11,7 +11,7 @@ Checked when the effort opens, when the library refreshes, and every few minutes
 when its size or time changed. Nothing is added, removed or renamed by a check itself. The state lives in the
 effort's app data (watch.json). Standard library plus the effort modules.
 """
-import datetime, getpass, os
+import datetime, getpass, os, re
 from counted import s as _pl
 
 FILE = "watch.json"
@@ -84,6 +84,16 @@ NOT_DOCUMENTS = (".tmp", ".lnk", ".ini", ".db", ".url", ".skeffort", ".skpkg", "
 
 APP_DATA = "Stationkeeper Data"   # 4.30.3: what the app publishes for the Word macros (effortdata.FOLDER) is never a document
 APP_FOLDERS = (APP_DATA, __import__("matrixhistory").FOLDER)     # 4.356.0 (D58, 7): nor are the dated copies kept of the matrix
+KEPT_IN = ("Matrix Versions", "Outline Versions")       # 4.371.0: where the app keeps each matrix and outline it exports or is given
+_KEPT = re.compile(r"( v\d+| \(theirs, \d{4}-\d\d-\d\d\)( \d+)?|, version \d+| Outline \d{4}-\d\d-\d\d)\.\w+$", re.I)
+
+
+def kept_copy(p, effort_root):
+    """4.371.0 (Nicholas 2026-12-28: "the matrix would appear in the Documents and sometimes I found it confusing"): the
+    file is a copy the app made of a matrix or an outline, by its folder and the name the app gives it. A file of a
+    person's own put in the same folder is still a document."""
+    d = os.path.dirname(os.path.abspath(p))
+    return bool(effort_root and _KEPT.search(os.path.basename(p))) and _key(d) in {_key(os.path.join(effort_root, n)) for n in KEPT_IN}
 
 
 def app_data_docs(lib):
@@ -96,7 +106,12 @@ def app_data_docs(lib):
 
     def own(v):
         return bool(v.get("path")) and _key(v["path"]).startswith(pub)
-    return [d for d in lib.all if d.get("versions") and all(own(v) for v in d["versions"])]
+    root = __import__("docfolders").root(lib)
+
+    def kept(d):                    # 4.371.0: only as the folder check adds them; one a person gave a type stays
+        return (d.get("category") == AUTO and d.get("role") == "not_needed" and not d.get("type")
+                and all(not v.get("source") and kept_copy(lib.path_of(v) or v.get("path") or "", root) for v in d["versions"]))
+    return [d for d in lib.all if d.get("versions") and (all(own(v) for v in d["versions"]) or kept(d))]
 
 
 def drop_app_data(lib):
@@ -247,7 +262,7 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
                 continue
             if seen[k]["state"] in ("ignored", "before"):
                 continue
-            if _made_here(p):                        # 4.59.3: a Word copy Prepare made is not a document that came in
+            if _made_here(p) or (is_root and kept_copy(p, effort_root)):    # 4.371.0; 4.59.3: a Word copy Prepare made is not a document that came in
                 seen[k]["state"] = "ignored"
                 continue
             if is_root:

@@ -63,6 +63,33 @@ check("... and is taken off Documents; the copy stays", WA.drop_app_data(lib2) =
 theirs = os.path.join(tmp, "Desk", MH.FOLDER, "Osprey matrix.xlsx"); os.makedirs(os.path.dirname(theirs)); open(theirs, "w").write("x")
 lib2.add(theirs, S("Row."), doc_name="Osprey matrix")
 check("a file someone keeps in a folder of that name elsewhere stays", WA.drop_app_data(lib2) == [])
+# 4.371.0 (Nicholas 2026-12-28): the copies the app keeps of a matrix or an outline, in Matrix Versions and Outline Versions
+import types, matrixversions as MV, outsideplan as OP, overnew as ON, outlineversions as OV
+elist = os.path.join(eff, "Osprey_Effort_List.xlsx"); mv = os.path.join(eff, "Matrix Versions"); ov = os.path.join(eff, "Outline Versions")
+out = os.path.join(tmp, "Desk", "Capture matrix.xlsx"); open(out, "w").write("their rows")
+M = types.SimpleNamespace(setup={}, log=[], items=[])
+kept = [OP.keep_copy(out, elist), OP.keep_copy(out, elist), os.path.join(eff, *OV.record_copy(M, out, elist, 3)["kept"].split("/"))]
+kept += [ON.name_for(kept[0], mv), os.path.join(mv, "Osprey_Compliance_Matrix v1.xlsx"), os.path.join(ov, "Osprey_Compliance_Matrix Outline 2026-12-28.xlsx")]
+for i, p in enumerate(kept):
+    open(p, "w").write(f"copy {i}")
+mine = os.path.join(mv, "Notes on the matrix.txt"); open(mine, "w").write("a person's own")
+f = WA.check(lib2, data, cust, effort_root=eff, not_in=[eff])
+seen = [os.path.basename(x[0]) for k in ("new", "auto") for x in f[k]]
+check("the copies kept of a matrix or an outline are not offered or added", not any(os.path.basename(p) in seen for p in kept), seen)
+check("... and a person's own file in that folder still comes in", os.path.basename(mine) in seen, seen)
+lib2.effort_root = eff                             # effortlib.attach gives it in the app
+for p in kept + [mine]:
+    lib2.add(p, S("Row."), doc_name=os.path.basename(p), category="ours", role="not_needed")
+typed = os.path.join(mv, "Capture matrix v7.xlsx"); open(typed, "w").write("typed")
+lib2.add(typed, S("Row."), doc_name="Typed by a person", category="ours", role="deliverable")
+before = len(lib2.all)
+gone = WA.drop_app_data(lib2)
+left = [d["name"] for d in lib2.all]
+check("copies added before are taken off the list, and every file stays", sorted(gone) == sorted(os.path.basename(p) for p in kept) and len(left) == before - len(kept)
+      and all(os.path.isfile(p) for p in kept), (gone, left))
+check("a person's own file there, and a copy a person gave a type, stay", {os.path.basename(mine), "Typed by a person"} <= set(left), left)
+f = WA.check(lib2, data, cust, effort_root=eff, not_in=[eff])
+check("checked again: none comes back, none is missing", not f["auto"] and not f["missing"] and not any(os.path.basename(x[0]) in map(os.path.basename, kept) for x in f["new"]), f)
 n = sum(checks)
 print(f"APP FILES 4303 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
