@@ -19,6 +19,7 @@ from counted import s as _pl
 from . import design as D
 
 TITLE = "Bring In a Matrix"
+OVER = 2                                                # the window closed to lay the matrix over the solicitation
 HEADS = {"match": ("", "Row", "Theirs", "The RFP's Words", "What Happens"), "differ": ("", "Row", "Theirs", "The RFP's Words", "What Happens"),
          "clash": ("Take Theirs", "Row", "Requirement", "Ours", "Theirs"), "new": ("", "Row", "Theirs", "Their Reference", "Why"),
          "twice": ("Take the Later", "Rows", "Requirement", "The First Copy", "The Later Copy")}
@@ -113,6 +114,10 @@ class OutsideMatrix(QDialog):
         self.b_ok = bb.addButton("", QDialogButtonBox.AcceptRole)
         self.b_ok.setProperty("kind", "primary")
         bb.addButton(QDialogButtonBox.Cancel)
+        if book:                                         # 4.370.0 (item 302): only looked at, nothing brought in
+            self.b_over = bb.addButton("Only Lay It Over the Solicitation", QDialogButtonBox.ActionRole)
+            self.b_over.setToolTip("Which of the customer's requirements it has. Nothing is brought in and nothing changes")
+            self.b_over.clicked.connect(lambda _c=False: self.done(OVER))
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         v.addWidget(bb)
         self.later = QTimer(self, singleShot=True, interval=120, timeout=self.count)
@@ -297,6 +302,8 @@ class OutsideMatrix(QDialog):
         has = self.book is None or "requirement" in self.roles.values()
         self.b_ok.setText(f"{'Bring In' if self.book else 'Match'} {k:,} Row{_pl(k)}")
         self.b_ok.setEnabled(bool(k) and has)
+        if self.book:
+            self.b_over.setEnabled(has and bool(self.plan.rows))
         self.note.setText("Say which column holds the requirement's words." if not has else
                           f"{self.skipped:,} row{_pl(self.skipped)} with no wording {_pl(self.skipped, 'are', 'is')} not used." if self.skipped else "")
         return k
@@ -386,6 +393,8 @@ class OutsideMatrix(QDialog):
         extra = [f"{n['sections']} section{_pl(n['sections'])} added"] if n["sections"] else []
         host.toast(f"{n['rows']} row{_pl(n['rows'])} brought in from {self.book['file']}" + "".join(f", {x}" for x in extra)
                    + ("" if n["kept"] or not host.effort_path else ". Their file could not be copied into the effort"))
+        if n["kept"]:                                    # 4.370.0: what of the solicitation it has, one press away
+            host.toaster.show_text(host.toaster.said, link="Lay It Over the Solicitation", on_link=lambda: over(self.page, self.book, self.sheet, self.roles))
         diag.activity("outside_matrix_brought_in", n=n["rows"], added=n["added"])
         return n
 
@@ -465,9 +474,16 @@ def _open(page, book, accept=None):
     import compliance as C
     R = page.host.review
     dlg = page.outside_dialog = OutsideMatrix(page, R.M if R is not None else C.Matrix("", ""), book)
-    if accept is None:
-        return dlg.apply() if dlg.exec() == QDialog.Accepted else None
-    return dlg.apply() if accept else None
+    got = dlg.exec() if accept is None else accept
+    if got == OVER and accept is not True:
+        return over(page, book, dlg.sheet, dlg.roles)
+    return dlg.apply() if got else None
+
+
+def over(page, book, sheet, roles):
+    """4.370.0 (item 302): the matrix laid over the solicitation, on Matrix > Coverage."""
+    page.host.go("matrix")
+    return page.lay_book(book, sheet, roles)
 
 
 def outside_file(page, path, accept=None):
