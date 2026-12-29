@@ -104,8 +104,9 @@ check("Add a term KB (Kb): one row KB, Kb its other writing, no row KB (Kb)", "K
       and s.effort.alts("KB") == ["Kb"] and s.effort.rows["KB"]["Status"] == EF.IN, (list(s.effort.rows), s.effort.alts("KB")))
 check("... and KB (Kb) is not left to decide", "KB (Kb)" not in s.results, [t for t in s.results if "(" in t])
 AM.add_manual(s, "Mb", definition="Megabit", to=("results", "list")); lp.fill(); app.processEvents()
-said = lp.fix_term("MB (Mb)", term="Mb")
-check("List: Fix the term on Mb typed MB (Mb): one row MB with Mb its other writing", "MB" in s.effort.rows and "Mb" not in s.effort.rows
+right, alt = AM.written("MB (Mb)")                    # 4.372.0: List's Fix the term went in 4.213.0; the pieces Decide uses
+said = AM.make_alt(s, "Mb", right); lp.fill()
+check("Mb written MB (Mb): one row MB with Mb its other writing", "MB" in s.effort.rows and "Mb" not in s.effort.rows
       and "MB (Mb)" not in s.effort.rows and s.effort.alts("MB") == ["Mb"], (said, list(s.effort.rows)))
 from PySide6.QtWidgets import QLineEdit
 from skqt import acrdecide as DCX

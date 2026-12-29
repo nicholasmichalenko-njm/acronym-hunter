@@ -153,7 +153,8 @@ w.go("acrlist"); app.processEvents()
 lp.f_status.setCurrentIndex(1); app.processEvents()               # All statuses
 from skqt import acrlistbar as LB
 check("SF11, now 4.213.0 (AM4, C17): Fix the term is Decide's, not on the Lists row", "Fix the term (read wrong)..." not in [x for x, _f in LB.row_actions(lp)])
-lp.fix_term(right="KMOCC", term="KMOC"); app.processEvents()
+from skqt import acrpart as APT                                   # 4.372.0: the fix as Decide makes it
+APT.read_as(lp, "KMOC", "KMOCC", s.effort.rows["KMOC"].get("Definition", "")); lp.fill(); app.processEvents()
 rows = s.effort.rows
 check("SF11: the fixed term takes the row, with its meaning", (rows.get("KMOCC") or {}).get("Definition") == "Kestrel Mission Operations Center",
       rows.get("KMOCC"))
