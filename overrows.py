@@ -130,7 +130,7 @@ def solicitation(ws, M=None, say=None):
             it = dict(it, picture=True)
         got = MO.passages([it], old)
         if got:
-            out.passages.append(dict(got[0], decision=it.get("decision", ""), place=it.get("place", "")))
+            out.passages.append(dict(got[0], decision=it.get("decision", ""), place=it.get("place", ""), at=MO.page_no(it)))
     out.files = list(dict.fromkeys(p["file"] for p in out.passages if not p["old"]))
     out.paths = paths
     return out

@@ -380,8 +380,10 @@ class Over:
         todo = []
         for p in self.passages:
             pid = p["id"]
-            yes = [r for r in self.rows if say(p["full"], r["text"]) == "yes"] if self.answers is not None and self._asked(p) else []
-            pairs = [x for x in self._pairs[pid] if say(p["full"], self.row[x["rows"][0]]["text"]) != "no"]
+            pairs, yes = self._pairs[pid], []
+            if self.answers is not None and self._asked(p):
+                yes = [r for r in self.rows if say(p["full"], r["text"]) == "yes"]
+                pairs = [x for x in pairs if say(p["full"], self.row[x["rows"][0]]["text"]) != "no"]
             self._add[pid] = bool(self.answers is not None and self.answers.adds(p["full"]))
             if yes:
                 self._put(p, "ok", [self._link(r["n"], next((x for x in pairs if x["rows"][0] == r["n"]), None), "yes") for r in yes])
@@ -472,6 +474,19 @@ class Over:
     def places(self, n):
         """The passages a row came from, in the solicitation's order (not from a version that was replaced)."""
         return [p for p in self.passages if not p["old"] and any(k["row"]["n"] == n for k in self._links[p["id"]])]
+
+    def came(self):
+        """{row: its passages}, for every row at once."""
+        out = collections.defaultdict(list)
+        for p in self.passages:
+            if not p["old"]:
+                for n in dict.fromkeys(k["row"]["n"] for k in self._links[p["id"]]):
+                    out[n].append(p)
+        return out
+
+    def near(self, pid):
+        """The rows that share the most with a requirement, however little, the nearest first."""
+        return [x["rows"][0] for x in self._pairs[pid]]
 
     def old_places(self, n):
         return [p for p in self.passages if p["old"] and any(k["row"]["n"] == n for k in self._links[p["id"]])]
