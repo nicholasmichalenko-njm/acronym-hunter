@@ -106,7 +106,11 @@ class SetupMaker:
                 os.path.dirname(R.M.path), f"{stem}_Setup_changes_{datetime.datetime.now():%Y-%m-%d_%H%M}.docx"), "Word (*.docx)")
             if not path:
                 return None
-        SD.export_changes(R.M, path)
+        try:
+            SD.export_changes(R.M, path)
+        except PermissionError:
+            self.host.status("A file with that name is open in Word: close it, then export again.")
+            return None
         diag.activity("setup_changes_exported", n=len(ch))
         R.M.pending = True
         self.host.changed()

@@ -90,6 +90,32 @@ for folder in (ROOT, os.path.join(ROOT, "skqt")):
                 bad += [f"{f}:{i}" for i, line in enumerate(fh, 1) if re.search(r"\b[a-z]\w*\.(Accepted|Rejected)\b", line)]
 check("no window is asked for Accepted or Rejected itself", not bad, bad)
 
+# 4.372.0: Changes only, while that file is open in Word: said in the status bar, no "hit a problem", nothing counted as handed over
+import docxw, setupdoc as SD
+errors.clear(); w.setup_page.export(folder=tempfile.mkdtemp(dir=tmp))
+M = w.review.M
+_changes, SD.changes_since_last = SD.changes_since_last, lambda m: [("1.1 Technical Approach", "Added", "x", "Kestrel text")]
+said, _status = [], w.status
+w.status = lambda t, *a, **k: said.append(t)
+before = dict(SD.setup_of(M)["exports"][-1])
+_save = docxw.Doc.save
+
+
+def locked(self, path):
+    raise PermissionError(13, "Permission denied")
+
+
+docxw.Doc.save = locked
+got = "raised"
+try:
+    got = w.setup_page.export_changes(os.path.join(tmp, "changes.docx"))
+except PermissionError:
+    pass
+finally:
+    docxw.Doc.save = _save; w.status = _status; SD.changes_since_last = _changes
+check("Changes only with the file open in Word: says to close it", got is None and any("open in Word" in t for t in said), (got, said))
+check("... and the changes are still there to export", SD.setup_of(M)["exports"][-1] == before)
+
 w.close()
 n = sum(checks)
 print(f"QT MAKE SETUP {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
