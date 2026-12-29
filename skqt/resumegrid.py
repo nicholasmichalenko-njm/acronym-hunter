@@ -2,7 +2,7 @@
 column for each heading of the blank template. A cell shows the first lines of what stands under the heading and, below it, in
 words and color, where it stands: OK, Needs a Change with its note, Not Needed, Not looked at yet, Heading missing. Rows are as
 tall as their words. Plain Qt; rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import QPointF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPointF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QTextLayout, QTextOption
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem
 
@@ -100,6 +100,9 @@ class Grid(QTableWidget):
         self.currentCellChanged.connect(lambda r, c, *_a: self.picked.emit(*self.at(r, c)))
         D.themed(self, lambda t: f"QTableWidget{{gridline-color:{t['border']}}}")
 
+    def viewportEvent(self, e):
+        return True if e.type() == QEvent.ToolTip else super().viewportEvent(e)      # the panel below has all of it: no wall of words on hover
+
     def at(self, r, c):
         return (self.docs[r] if 0 <= r < len(self.docs) else "", self.heads[c - 1]["id"] if 1 <= c <= len(self.heads) else "")
 
@@ -133,7 +136,6 @@ class Grid(QTableWidget):
         it = QTableWidgetItem("\n".join(x for x in (body, st) if x))
         it.setData(BODY, body); it.setData(STATUS, st); it.setData(TONE, tone)
         it.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
-        it.setToolTip(" ")                                 # the panel below has all of it; no wall of words on hover
         self.setItem(r, c, it)
 
     def go(self, doc, hid):

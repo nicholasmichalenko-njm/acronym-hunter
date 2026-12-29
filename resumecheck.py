@@ -6,6 +6,7 @@ Store(ws): resume_check.json in the effort's working folder
           {"st", "note", "by", "at", "of": the words it was given on}}, "read": {"version", "label", "at", "heads": {id: name}, "top",
           "cells"} or None, "error", "tried": the version that could not be read}]
   .add(doc, name)  .take_out(doc)  .of(doc)  .mark(doc, hid, st, note, by)  .accept(doc, hid, words)  .save() -> .saved
+  .held: the file is there and can't be read now
 take(file, got, heads, version, label)   what was read, put in        failed(file, why, version, label)   the last reading stays
 cell(file, head) -> {"st": text, empty, missing or unread, "text", "maybe", "under", "mark", "note", "was"}
 who(file) -> (name, the line under it)   counts(files, heads)   says(counts)   export(path, files, heads)
@@ -39,7 +40,7 @@ def _of(c):
 
 class Store:
     def __init__(self, ws):
-        self.path, self.saved = ws.p(FILE), True
+        self.path, self.saved, self.held = ws.p(FILE), True, False
         self.files, self.writable = self._read()
 
     def _read(self):
@@ -63,6 +64,7 @@ class Store:
             except OSError:
                 return [], False
         except OSError:                                    # held by another program: never written over
+            self.held = True
             return [], False
 
     def save(self):

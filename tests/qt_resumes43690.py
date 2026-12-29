@@ -160,6 +160,26 @@ click(pg.panel.b_ok)
 at("Resume A", "Certifications"); click(pg.panel.b_ok)
 shot("6_marked")
 
+at("Resume C", "Education"); pg.panel.note.setFocus(); QTest.keyClicks(pg.panel.note, "year is missing"); at("Resume C", "Clearance")
+check("a note typed and left without a button is kept, as Needs a Change", words()[2][1].endswith("Needs a Change: year is missing") and pg.now()[1]["name"] == "Clearance" and pg.panel.note.text() == "", (words()[2][1], pg.panel.note.text()))
+QTest.keyClicks(pg.panel.note, "x"); click(pg.panel.b_ok)
+check("... but OK is OK", words()[2][4].endswith("\nOK"), words()[2][4])
+at("Resume C", "Clearance"); click(pg.panel.b_ok); at("Resume C", "Education"); click(pg.panel.b_change)
+check("the same answer again, with the same note, takes it back", words()[2][1].endswith("Not looked at yet"), words()[2][1])
+_open = open
+def held(p, *a, **k):
+    if str(p).endswith(RC.FILE):
+        raise PermissionError("held")
+    return _open(p, *a, **k)
+RC.open = held
+w.go("drafts"); w.go("resumes"); app.processEvents()
+check("the effort's file held by another program: it says so, and never that there are no resumes", pg.stack.currentWidget() is pg.held)
+del RC.open
+click(pg.held.findChild(QPushButton)); check("... Try Again", pg.stack.currentWidget() is pg.work and len(words()) == 4)
+dlg = RV.HeadingsDialog(w, pg); dlg.list.item(0).setText("Education and Training"); dlg.save()
+check("a heading given another name keeps its place in the list, and its answers", [h["id"] for h in RH.load(cfg)] == [h["id"] for h in pg.heads] and RH.load(cfg)[0]["name"] == "Education and Training")
+RH.save(cfg, pg.heads)
+
 # ------------------------------------------------------------------ the next version
 lib = DV.Library(ws.p("documents")).load()
 v2 = resume(P("Resume A v2.docx"), ("A. Example", "Program Manager"), [("Education", ["B.S., Mechanical Engineering, 2004"]), ("Certifications", ["PMP, 2015, and CSEP"]),

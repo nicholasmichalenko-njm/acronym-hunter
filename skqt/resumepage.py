@@ -72,7 +72,7 @@ class ResumePage(QWidget):
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
-        self.host, self.store, self.heads, self.lib, self.opened = host, None, [], None, ""
+        self.host, self.store, self.heads, self.lib, self.opened, self._was = host, None, [], None, "", ("", "")
         self.extra_files = []
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.stack = ShownStack(); v.addWidget(self.stack, 1)
@@ -80,6 +80,7 @@ class ResumePage(QWidget):
                                      "Read a Template...", lambda: self.read_template(), ("Type Them Instead", lambda: self.headings()))
         self.no_files = D.EmptyState("No resumes yet", "Pick them from Documents. Nothing is read until you say so.", "Add Resumes...", lambda: self.add(),
                                      ("Headings...", lambda: self.headings(), "The headings every resume should have"))
+        self.held = D.EmptyState("The resumes can't be read right now", "Another program is holding this effort's file. Nothing is lost.", "Try Again", lambda: self.refresh())
         self.work = QWidget(); w = QVBoxLayout(self.work); w.setContentsMargins(0, 0, 0, 0); w.setSpacing(D.SPACE["s"])
         self.bar = CommandBar(); w.addWidget(self.bar)
         self.bar.add("Add Resumes...", lambda: self.add(), "Pick them from Documents")
@@ -90,10 +91,10 @@ class ResumePage(QWidget):
         self.grid, self.panel = Grid(), CellPanel(self)
         self.split.addWidget(self.grid); self.split.addWidget(self.panel); self.split.setStretchFactor(0, 3); self.split.setStretchFactor(1, 1)
         self.grid.setMinimumHeight(160); self.split.setSizes([460, 230])
-        self.grid.picked.connect(lambda *_a: self._show()); self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.grid.picked.connect(lambda *_a: self._moved()); self.grid.setContextMenuPolicy(Qt.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._menu); self.grid.cellDoubleClicked.connect(lambda _r, c: self.open() if c == 0 else None)
         self.line = D.label("", "muted"); w.addWidget(self.line)
-        for x in (self.no_heads, self.no_files, self.work):
+        for x in (self.no_heads, self.no_files, self.held, self.work):
             self.stack.addWidget(x)
 
     # ------------------------------------------------------------ what is shown
@@ -105,7 +106,7 @@ class ResumePage(QWidget):
 
     def _draw(self):
         files = self.store.files if self.store is not None else []
-        self.stack.setCurrentWidget(self.no_heads if not self.heads else self.no_files if not files else self.work)
+        self.stack.setCurrentWidget(self.held if self.store is not None and self.store.held else self.no_heads if not self.heads else self.no_files if not files else self.work)
         self.grid.show_rows(files, self.heads, self._under)
         if files and self.heads and self.grid.currentRow() < 0:
             self.grid.setCurrentCell(0, 1)
@@ -137,7 +138,35 @@ class ResumePage(QWidget):
         return (self.store.of(doc) if self.store is not None and doc else None), next((h for h in self.heads if h["id"] == hid), None)
 
     def _show(self):
-        self.panel.show_cell(*self.now())
+        f, h = self.now()
+        self._was = (f["doc"], h["id"]) if f is not None and h is not None else ("", "")
+        self.panel.show_cell(f, h)
+
+    def _left(self):
+        """A note typed on a cell and left without a button is kept, as Needs a Change. True when there was one."""
+        n = self.panel.note
+        if not (n.isModified() and n.text().strip() and self._was[0] and self.store is not None):
+            return False
+        n.setModified(False)
+        ok = self._fresh().mark(*self._was, RC.CHANGE, n.text(), self._me())
+        self._kept()
+        return ok
+
+    def _moved(self):
+        if self._left():
+            self._draw()
+        else:
+            self._show()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        if getattr(self.host, "ws", None) is not None and self.store is not None and self.store.path == self.host.ws.p(RC.FILE):
+            self._left()
+
+    @staticmethod
+    def _me():
+        from .modes import settings
+        return ((settings() or {}).get("my_name") or "").strip()
 
     # ------------------------------------------------------------ the resumes listed
     def _fresh(self):
@@ -240,6 +269,7 @@ class ResumePage(QWidget):
         """The newest version of each resume (or of these), read off the window's thread. Returns how many were read."""
         if self.store is None or not self.heads:
             return 0
+        self._left()
         self.lib = DV._library(self.host.ws)
         jobs, heads = [], list(self.heads)
         for f in self.store.files:
@@ -286,9 +316,8 @@ class ResumePage(QWidget):
         was = RC.cell(f, h)
         if was["mark"] == st and not keep and (st != RC.CHANGE or note.strip() == was["note"]):
             st = ""
-        from .modes import settings
-        by = ((settings() or {}).get("my_name") or "").strip()
-        ok = self._fresh().mark(f["doc"], h["id"], st, note if st == RC.CHANGE else "", by)
+        self.panel.note.setModified(False)
+        ok = self._fresh().mark(f["doc"], h["id"], st, note if st == RC.CHANGE else "", self._me())
         self._kept()
         self._draw()
         if ok and st:
@@ -314,7 +343,9 @@ class ResumePage(QWidget):
         if f is None or h is None:
             return
         words = RC.cell(f, h)["maybe"] if words is None else words
-        self._fresh().accept(f["doc"], h["id"], words)
+        if self._fresh().of(f["doc"]) is None:              # taken out on another PC
+            return self._draw()
+        self.store.accept(f["doc"], h["id"], words)
         if self._kept():
             self.read({f["doc"]})
 
@@ -324,6 +355,7 @@ class ResumePage(QWidget):
             path, _f = QFileDialog.getSaveFileName(self, "Resumes to Excel", self.host.out_path("resumes"), "Excel (*.xlsx)")
         if not path:
             return ""
+        self._left()
         try:
             RC.export(path, self.store.files, self.heads)
         except OSError:

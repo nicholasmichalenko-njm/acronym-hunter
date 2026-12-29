@@ -38,13 +38,16 @@ def writable(config_dir):
 
 
 def with_ids(old, names):
-    have, out, seen = {RR.norm(h["name"]): h["id"] for h in old}, [], set()
+    have, out, seen, used = {RR.norm(h["name"]): h["id"] for h in old}, [], set(), set()
     for n in names:
         n = " ".join(str(n).split())
         k = RR.norm(n)
         if k and k not in seen:
             seen.add(k)
-            out.append({"id": have.get(k) or uuid.uuid4().hex[:8], "name": n})
+            i = have.get(k)
+            i = i if i and i not in used else uuid.uuid4().hex[:8]
+            used.add(i)
+            out.append({"id": i, "name": n})
     return out
 
 

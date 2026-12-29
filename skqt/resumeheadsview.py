@@ -37,17 +37,23 @@ class HeadingsDialog(QDialog):
         self.list.itemChanged.connect(lambda _i: self._ready()); self.list.currentRowChanged.connect(lambda _r: self._ready())
         self.fill([(h["name"], True) for h in self.old])
 
-    def _item(self, name, on):
-        it = QListWidgetItem(name)
+    def _item(self, name, on, hid=""):
+        it = QListWidgetItem(name); it.setData(Qt.UserRole, hid)
         it.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsDragEnabled)
         it.setCheckState(Qt.Checked if on else Qt.Unchecked)
         return it
 
     def fill(self, rows):
+        ids = {RR.norm(n): i for n, i in self._ids()}
         self.list.clear()
         for name, on in rows:
-            self.list.addItem(self._item(name, on))
+            self.list.addItem(self._item(name, on, ids.get(RR.norm(name), "")))
         self._ready()
+
+    def _ids(self):
+        """Each heading's name, as first read and as it stands in the list now, with its id: one given another name keeps it."""
+        its = [self.list.item(i) for i in range(self.list.count())]
+        return [(h["name"], h["id"]) for h in self.old] + [(it.text(), it.data(Qt.UserRole)) for it in its if it.data(Qt.UserRole)]
 
     def rows(self):
         return [(self.list.item(i).text(), self.list.item(i).checkState() == Qt.Checked) for i in range(self.list.count())]
@@ -95,7 +101,7 @@ class HeadingsDialog(QDialog):
         return True
 
     def save(self):
-        if RH.save(self.host.config_dir, RH.with_ids(self.old, self.names())):
+        if RH.save(self.host.config_dir, RH.with_ids([{"id": i, "name": n} for n, i in self._ids()], self.names())):
             self.saved = True
             return self.accept()
         self.says.setText("The Global list can't be saved right now, so nothing was changed. Try again in a moment.")
