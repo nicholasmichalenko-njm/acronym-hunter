@@ -84,6 +84,14 @@ un = [x for x in FC.whole({"resumes": "The resumes can't be read right now."})["
 check("resumes or headings that can't be read never pass and are never left out", len(un) == 1 and un[0]["status"] == FC.HUMAN and "can't be read" in un[0]["detail"], un)
 more = {a["words"] for a in RA.propose([("L", sents(("L", "Key Personnel", "Key personnel must be U.S. citizens.", 1), ("L", "Key Personnel", "Each resume shall show a B.S. in physics.", 1)))], HEADS)}
 check("citizens, and a degree by its letters", more == {"Citizenship", "B.S. in physics"}, more)
+# 4.371.0: a document no longer in force asks for nothing
+import docversions as DV
+wd = tempfile.mkdtemp(); lib = DV.Library(os.path.join(wd, "documents")).load()
+for nm in ("Section L", "Section L, cancelled"):
+    open(os.path.join(wd, nm + ".txt"), "w").write(nm); lib.add(os.path.join(wd, nm + ".txt"), [{"x": nm, "l": "1", "s": "", "t": ""}], doc_name=nm)
+lib.all[1]["withdrawn"] = True; lib.save()
+WS = type("WS", (), {"root": wd, "p": lambda self, *a: os.path.join(wd, *a)})()
+check("a document no longer in force is not read for what the RFP asks", [x[0] for x in RA.docs(WS)] == ["Section L"], RA.docs(WS))
 n = sum(checks)
 print(f"RESUME ASKS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

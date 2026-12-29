@@ -223,7 +223,7 @@ class PageSheet(QGraphicsView):
         else:                                          # its words were not found on the page: the page it is on
             p = next((p for p in self.ps if p["id"] == pid), None)
             n = p["at"] if p else 0
-            if not n or n > len(self.canvas.tops):
+            if not n or self.canvas is None or n > len(self.canvas.tops):
                 return False
             y = self.canvas.tops[n - 1]
         v = self.verticalScrollBar()
@@ -234,7 +234,7 @@ class PageSheet(QGraphicsView):
     def at(self, pos):
         pt = self.mapToScene(pos)
         for x in self.scene().items(pt):
-            if isinstance(x, _Mark) and x.contains(pt):
+            if isinstance(x, _Mark) and x.state and x.contains(pt):      # 4.371.0: one with no mark on it is not picked, as in the words
                 return x.pid
         return ""
 

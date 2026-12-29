@@ -151,12 +151,16 @@ class ResumePage(QWidget):
         self.panel.show_cell(f, h, self.asked.get(h["id"], ()) if h is not None else ())
 
     def _left(self):
-        """A note typed on a cell and left without a button is kept, as Needs a Change. True when there was one."""
+        """A note typed on a cell and left without a button is kept, as Needs a Change; 4.371.0: on one already OK or Not
+        Needed the answer stays and the note is kept with it. True when there was one."""
         n = self.panel.note
         if not (n.isModified() and n.text().strip() and self._was[0] and self.store is not None):
             return False
         n.setModified(False)
-        ok = self._fresh().mark(*self._was, RC.CHANGE, n.text(), self._me())
+        store, (doc, hid) = self._fresh(), self._was
+        f, h = store.of(doc), next((h for h in self.heads if h["id"] == hid), None)
+        was = RC.cell(f, h)["mark"] if f is not None and h is not None else ""
+        ok = store.mark(doc, hid, was if was in (RC.OK, RC.NOT) else RC.CHANGE, n.text(), self._me())
         self._kept()
         return ok
 
@@ -193,6 +197,7 @@ class ResumePage(QWidget):
         return [r for r in docpicker.rows_for(self.host, TOOL) if r.id and r.id not in have]
 
     def add(self, ids=None):
+        self._left()                                       # 4.371.0: the page is drawn again below, and a typed note went with it
         if ids is None:
             d = docpicker.window(self, TOOL, self.rows(), True, "Add", "Tick each resume. One file for each person.")
             ok = d.exec() == d.DialogCode.Accepted
@@ -215,12 +220,14 @@ class ResumePage(QWidget):
         return made
 
     def take_out(self, doc=None):
+        self._left()
         f = self.now()[0] if doc is None else self.store.of(doc)
         if f is None:
             return
         self._fresh().take_out(f["doc"]); self._kept(); self._draw()
 
     def person(self, name=None):
+        self._left()
         f = self.now()[0]
         if f is None:
             return
@@ -267,6 +274,7 @@ class ResumePage(QWidget):
 
     def headings(self, template=None):
         from .resumeheadsview import open_headings
+        self._left()
         d = open_headings(self.host, self, template)
         if d.saved:
             self.refresh()
@@ -358,6 +366,7 @@ class ResumePage(QWidget):
 
     def accept(self, words=None):
         """Renamed? is the same heading in this file ("" forgets it): the file is read again with it."""
+        self._left()
         f, h = self.now()
         if f is None or h is None:
             return

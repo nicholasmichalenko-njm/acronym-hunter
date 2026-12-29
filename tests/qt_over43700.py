@@ -1,7 +1,7 @@
 """4.370.0 offscreen (open item 302): a matrix laid over the solicitation on Matrix > Coverage. The customer's words marked
 Found, Look At and Not Found; a mark clicked for real; the answers and that they last; Matrix Rows; the new version made
 as a copy; the ways in; nothing shredded; and that looking changes nothing. Fictional content (Kestrel)."""
-import hashlib, os, sys, tempfile, time
+import hashlib, os, shutil, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
@@ -209,6 +209,18 @@ QTest.mouseClick(o.pages.viewport(), Qt.LeftButton, Qt.NoModifier, o.pages.mapFr
 check("a mark on the page clicked shows it in the panel", o.sel == missed[0] and "not found in the matrix" in words().casefold(), (o.sel, words()))
 if os.environ.get("SK_SHOTS"):
     w.grab().save(os.path.join(os.environ["SK_SHOTS"], "pages.png"))
+was = m.state; m.state = ""
+check("4.371.0: a requirement with no mark on the page is not picked", o.pages.at(o.pages.mapFromScene(m.rects[0].center())) == "")
+m.state = was
+o._copying.add("tried"); laid = []; lay0 = o.lay
+o.lay = lambda *a, **k: (laid.append(1), lay0(*a, **k))[1]
+o.refresh(); check("nothing changed: not laid again", not laid)
+lib = DV.Library(w.ws.p("documents")).load(); d_ = next(d for d in lib.docs if d["versions"][-1]["file"] == os.path.basename(PDF))
+new_ = os.path.join(tmp, "Section L revised.pdf"); shutil.copyfile(PDF, new_); open(new_, "ab").write(b"\n%revised\n")
+lib.add(new_, [], doc_id=d_["id"]); lib.save(); o.refresh(); pump()
+check("a new version of a customer document: laid again, on the new one", laid and "Section L revised.pdf" in o.sol.files and os.path.basename(PDF) not in o.sol.files, (laid, o.sol.files))
+check("... and a PDF copy that failed may be tried again", "tried" not in o._copying)
+o.lay = lay0
 w.open_effort("Kestrel"); w.go("matrix"); mp.lay_over(); pump()
 
 # ---- the room it needs, and the dark look

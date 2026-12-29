@@ -144,7 +144,7 @@ class _Word:
                 lead += t
             whole = lead.strip() == text.strip()
             look = STYLE if head else BOLD if whole and _short(text) else PLAIN
-            self.out.append(Line(re.sub(r"[^\S\t]+", " ", text).strip(), look, (sid, whole), "" if whole else lead.strip(), box, cell, title))
+            self.out.append(Line(re.sub(r"[^\S\t]+", " ", text).strip(), look, (sid, whole), "" if whole else re.sub(r"[^\S\t]+", " ", lead).strip(), box, cell, title))
         for b in boxes:
             self.boxes += 1
             self.body(b, box + (self.boxes,), None)

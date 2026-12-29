@@ -249,6 +249,22 @@ check("... and its line opens the Resumes tab", ln["open"] in w.pages and ln["de
 RC.open = held; c1 = w.finalcheck_page.whole_context([], {})["resumes"]; del RC.open
 load, RH.load = RH.load, lambda _c: []; c2 = w.finalcheck_page.whole_context([], {})["resumes"]; RH.load = load
 check("... and says so when the file or the headings can't be read", isinstance(c1, str) and isinstance(c2, str) and c1 != c2, (c1, c2))
+# 4.371.0: a typed note is not lost when the page is drawn again, and never changes an answer already given
+from PySide6.QtTest import QTest
+def typed(name, head, words_):
+    at(name, head); pg.panel.note.clear(); QTest.keyClicks(pg.panel.note, words_); app.processEvents()
+def held_as(name, head):
+    c = RC.cell(RC.Store(ws).of(ids[name]), next(h for h in pg.heads if h["name"] == head)); return c["mark"], c["note"]
+first = pg.heads[0]["name"]
+at("Resume A", first)
+RC_f, RC_h = pg.now(); pg._fresh().mark(RC_f["doc"], RC_h["id"], RC.OK, "", ""); pg.refresh()
+typed("Resume A", first, "spell out B.S."); at("Resume C", first)
+check("a note typed on an OK cell is kept, and it stays OK", held_as("Resume A", first) == (RC.OK, "spell out B.S."), held_as("Resume A", first))
+p_ = P("Resume E.docx"); docx.Document().save(p_)
+lib = DV.Library(ws.p("documents")).load(); e_, _v = lib.add(p_, [{"x": "e"}], doc_name="Resume E", role="reference", category="ours"); lib.save()
+typed("Resume C", first, "year is missing"); pg.add([e_["id"]]); app.processEvents()
+check("a note typed and not yet left is kept when a resume is added", held_as("Resume C", first)[1] == "year is missing", held_as("Resume C", first))
+pg.take_out(e_["id"])
 at("Resume C", None)
 pg.take_out(ids["Resume D"]); check("taken out; the document stays", len(words()) == 3 and DV.Library(ws.p("documents")).load().doc(ids["Resume D"]) is not None)
 w.resize(1024, 680); app.processEvents(); at("Resume C", "Education"); shot("8_small")

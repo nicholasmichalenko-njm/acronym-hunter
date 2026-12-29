@@ -189,9 +189,19 @@ class OverPage(QWidget):
 
     # ------------------------------------------------------------ laying it over
     def _sig(self):
+        """The effort, the customer documents read (4.371.0: a new version, one no longer in force) and the matrix's pieces."""
         R = self.host.review
-        return (getattr(self.host, "effort_path", ""), id(R.M), hash(tuple((it["id"], it.get("key"), it.get("decision")) for it in R.M.items))) if R is not None else \
-            (getattr(self.host, "effort_path", ""),)
+        def stamp(p):
+            try:
+                s = os.stat(p)
+                return p, s.st_size, int(s.st_mtime)
+            except (OSError, TypeError):
+                return p, 0, 0
+        at = (getattr(self.host, "effort_path", ""), tuple(stamp(p) for _n, ps in OR.documents(getattr(self.host, "ws", None)) for p in ps))
+        if R is None:
+            return at
+        import setupdoc as SD
+        return at + (id(R.M), hash(tuple((it["id"], it.get("key"), it.get("decision")) for it in R.M.items)), tuple(SD.setup_of(R.M).get("superseded") or ()))
 
     def refresh(self):
         """Opened, or the effort changed: laid again when the pieces or the effort are not the same as before."""
@@ -209,6 +219,7 @@ class OverPage(QWidget):
         self.answers = OA.Answers(host.ws)
         rows = OR.own(M) if src["kind"] == OWN and M is not None else OM.rows(src["sheet"], src["roles"])[0] if src["kind"] != OWN else []
         self.src, self._was = src, self._sig()
+        self._copying.clear()                              # 4.371.0: a copy that failed is tried once more each time the matrix is laid
         self.sel, self.sel_row, self.only, self.linking = "", None, "", False
         if not rows:
             self.over = self.sol = None
@@ -554,8 +565,8 @@ class OverPage(QWidget):
         v.addWidget(self.find)
         self.which = QListWidget(); self.which.setWordWrap(True); self.which.setAccessibleName("The matrix's rows"); self.which.setMinimumHeight(260)
         self.which.setAlternatingRowColors(True)
-        near = self.over.near(self.sel)
-        for n in near + [r["n"] for r in self.over.rows if r["n"] not in set(near)]:
+        near = self.over.near(self.sel); by = set(near)
+        for n in near + [r["n"] for r in self.over.rows if r["n"] not in by]:
             it = QListWidgetItem(f"Row {n}. {self.over.row[n]['text']}"); it.setData(Qt.UserRole, n); self.which.addItem(it)
         self.find.textChanged.connect(lambda t: [self.which.item(i).setHidden(t.casefold() not in self.which.item(i).text().casefold()) for i in range(self.which.count())])
         self.which.itemActivated.connect(lambda _i: self.use_row())

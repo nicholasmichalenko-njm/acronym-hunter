@@ -56,6 +56,10 @@ check("bold lines, in another order", c == WANT, c)
 r, c = got(styled(P("c.docx"), [("Education", ["BS"]), ("Summary of Experience", []), ("EDUCATION:", ["MS"])]))
 check("a heading that is not there, one with nothing under it, and one used twice", c == {"edu": ("text", "BS\nMS"), "cer": ("missing", ""), "sum": ("empty", ""), "cle": ("missing", "")}, c)
 
+d = docx.Document()                                      # 4.371.0: doubled spaces in the bold words of a line
+q = d.add_paragraph(); q.add_run("Summary   of   Experience").bold = True; q.add_run(" Python for test benches")
+d.save(P("gap.docx")); c = got(P("gap.docx"))[1]
+check("a bold heading with doubled spaces: the words after it are whole", c["sum"] == ("text", "Python for test benches"), c)
 d = docx.Document(); d.add_paragraph("B. Sample")
 t = d.add_table(rows=0, cols=2)
 for h, b in FULL:
@@ -220,6 +224,9 @@ import openpyxl
 rows = [[x.value for x in r] for r in openpyxl.load_workbook(out).active.iter_rows()]
 check("the Excel list: a row for each heading of each resume", rows[0] == ["Person", "File", "Version", "Heading", "What the RFP asks for", "What it says", "Decision", "Note"] and len(rows) == 9
       and rows[1][3:7] == ["Education", None, "B.S., Mechanical Engineering, 2004", "OK"] and rows[1][0] == "Avery Example, Program Manager", rows[:3])
+g = RC.export(P("l3.xlsx"), [{"doc": "x", "name": "X", "who": "X", "error": "", "renamed": {}, "marks": {}, "read": dict(S.of("d1")["read"], cells={h["id"]: {"st": s, "text": x, "maybe": "", "under": ""} for h, s, x in zip(HEADS, (RR.TEXT, RR.MISSING, RR.EMPTY, RR.TEXT), ("a", "", "", "b"))})}], HEADS)
+g = [r[6] for r in openpyxl.load_workbook(g).active.iter_rows(min_row=2, values_only=True)]
+check("4.371.0: a missing or empty heading is not called not looked at yet", g == ["Not looked at yet", None, None, "Not looked at yet"], g)
 S.of("d1")["read"]["cells"]["edu"]["text"] = "=HYPERLINK(1)"; RC.export(P("l2.xlsx"), S.files, HEADS)
 c2 = openpyxl.load_workbook(P("l2.xlsx")).active["F2"]
 check("words that start with = stay words", c2.data_type == "s" and c2.value == "=HYPERLINK(1)", (c2.data_type, c2.value))

@@ -139,6 +139,6 @@ def docs(ws):
     out = []
     for d in (lib.docs if lib is not None else []):
         v = lib.latest(d)
-        if v is not None and "redline" not in T.of(lib, d):
+        if v is not None and not d.get("withdrawn") and "redline" not in T.of(lib, d):   # 4.371.0: not one no longer in force
             out.append((d["name"], lib.text(v)))
     return out

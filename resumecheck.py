@@ -186,7 +186,7 @@ def export(path, files, heads, asks=()):
             c = cell(f, h)
             ws.append([re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", str(x)) for x in
                        (a + (f", {b}" if b else ""), f["name"], (f.get("read") or {}).get("label", ""), h["name"], "; ".join(RA.of(asks, h["id"], heads)), c["text"][:32000] or SAYS.get(c["st"], ""),
-                        WORDS.get(c["mark"]) or ("" if c["st"] == UNREAD else OPEN), c["note"] if c["mark"] else "")])
+                        WORDS.get(c["mark"]) or (OPEN if state(c) == "open" else ""), c["note"] if c["mark"] else "")])
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
     for row in ws.iter_rows(min_row=2):
