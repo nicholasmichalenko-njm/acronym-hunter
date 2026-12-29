@@ -184,7 +184,7 @@ def _sheet(b, sheet, S, new, more, head):
         r.set("r", str(k))
         for c in r.iter(Q("c")):
             c.set("r", re.match(r"[A-Z]+", c.get("r")).group(0) + str(k))
-    for after, xs in made.items():
+    for after, xs in sorted(made.items(), reverse=True):  # from the foot up: Excel wants the rows stored in order
         at = sum(1 for n in rows if n <= after)
         like = after + 1 if after == head else after  # the new row looks like the one it goes under, never like the headings
         base = rows.get(like)

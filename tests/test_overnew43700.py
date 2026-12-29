@@ -183,5 +183,30 @@ at = [r["text"] for r in rs]
 check("ours: the export, with the piece that is not kept in its place", n == 1 and F.VEH in at and at.index(F.VEH) == at.index(F.L51) + 1 and
       next(r for r in rs if r["text"] == F.VEH)["notes"] == "New", at)
 
+# ---- Excel opens a file only when its rows, and the cells in a row, are stored in order; other readers don't mind
+import re, xlsxrows
+from openpyxl.utils import column_index_from_string as col_no
+def stored(path):
+    """Sheets whose rows or cells are stored out of order."""
+    bad = []
+    with zipfile.ZipFile(path) as z:
+        for name in z.namelist():
+            if re.fullmatch(r"xl/worksheets/[^/]+\.xml", name):
+                x = z.read(name).decode("utf-8")
+                rows = [int(v) for v in re.findall(r'<row\b[^>]*?\sr="(\d+)"', x)]
+                cells = [[(int(n), col_no(c)) for c, n in re.findall(r'<c\b[^>]*?\sr="([A-Z]+)(\d+)"', r)] for r in re.findall(r"<row\b.*?(?:</row>|/>)", x, re.S)]
+                if rows != sorted(set(rows)) or any(c != sorted(set(c)) for c in cells):
+                    bad.append((name, rows))
+    return bad
+many = os.path.join(tmp, "many.xlsx"); wb = openpyxl.Workbook()
+for i in range(10):
+    wb.active.append([f"r{i + 1}", "b"])
+wb.active.title = "S"; wb.save(many)
+out = os.path.join(tmp, "many2.xlsx")
+xlsxrows.insert(many, out, "S", [(2, {0: "x"}), (5, {0: "y"}), (5, {3: "z", 0: "z"}), (8, {0: "w"})], [], 1)
+check("rows added in several places are stored in order", not stored(out), stored(out))
+wrong = {n: stored(os.path.join(tmp, n)) for n in sorted(os.listdir(tmp)) if n.endswith(".xlsx") and zipfile.is_zipfile(os.path.join(tmp, n))}
+check("... and so is every file made above", len(wrong) > 6 and not any(wrong.values()), {k: v for k, v in wrong.items() if v})
+
 print(f"OVER NEW {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)
