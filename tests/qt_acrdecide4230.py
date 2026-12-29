@@ -48,6 +48,7 @@ while ap.worker is not None and ap.worker.isRunning():
 app.processEvents()
 s = ap.session
 ap.tabs.setCurrentIndex(1); app.processEvents()
+check("4.372.0 (D95): the line beside the bar names every file just read, the PDF too", "Kestrel_Program_Manual.pdf" in ap.read_said.text(), ap.read_said.text())
 # ---- the bar and the face
 labels = ap.bar.labels()
 check("the bar's main button is Add a term, once", ap.bar.main is ap.b_addterm and labels.count("Add a term") == 1 and "Add a term..." not in labels, labels)

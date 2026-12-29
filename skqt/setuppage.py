@@ -4,7 +4,6 @@ your structure, the RFP text assigned to it (its reference first) and its contex
 import datetime, os
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QVBoxLayout
 import diag
-import effortfolders as EF
 import setupdoc as SD
 from . import design as D
 from counted import s as _pl

@@ -147,6 +147,19 @@ two = [(72, 100, 11, False, "INCOSE, 2019"), (72, 130, 11, True, "Summary of Exp
 r, c = got(pdf(P("r.pdf"), [page, two]))
 check("a PDF: headings alone or with their words across the page; page numbers left out; a section goes on to the next page",
       c == {"edu": ("text", "BSEE, Example State"), "cle": ("text", "Interim Secret"), "cer": ("text", "CSEP\nINCOSE, 2019"), "sum": ("text", "12 years")} and r["top"] == ["C. Fictional"], (c, r["top"]))
+# 4.372.0 (D96): a line the page wrapped is one line; lines ended on purpose, and bullets, stay apart
+full = "Led the ground test campaign for a made-up vehicle from planning through the final"
+wrapped = [(72, 60, 14, True, "D. Example"), (72, 110, 11, True, "Summary of Experience"), (72, 126, 11, False, full + " report"),
+           (72, 140, 11, False, "including its review board, then wrote the lessons for the next one."), (72, 154, 11, False, "Kestrel, 2012 to 2020"),
+           (72, 168, 11, False, "Osprey, 2020 to 2024"), (72, 200, 11, True, "Certifications"), (72, 216, 11, False, "- " + full + " report"),
+           (72, 230, 11, False, "- PMP, 2015"), (72, 244, 11, False, "CSEP")]
+r, c = got(pdf(P("wrap.pdf"), [wrapped]))
+check("a PDF's wrapped line reads as one", c["sum"][1].split("\n") == [full + " report including its review board, then wrote the lessons for the next one.", "Kestrel, 2012 to 2020", "Osprey, 2020 to 2024"], c["sum"])
+check("... a bullet after a full line starts its own", c["cer"][1].split("\n") == ["- " + full + " report", "- PMP, 2015", "CSEP"], c["cer"])
+under = [(72, 60, 14, True, "E. Example"), (72, 110, 11, False, "EDUCATION"), (72, 126, 11, False, full + " report."), (72, 140, 11, False, "Certifications"),
+         (72, 154, 11, False, full + " report"), (72, 168, 11, False, "CLEARANCE:"), (72, 182, 11, False, "Secret, active")]
+r, c = got(pdf(P("under.pdf"), [under]))
+check("... and a heading in plain type right below a full line is still a heading", c == {"edu": ("text", full + " report."), "cer": ("text", full + " report"), "sum": ("missing", ""), "cle": ("text", "Secret, active")}, c)
 for name, path, want in (("a scan", pdf(P("scan.pdf"), [[]]), "scan"), ("an old Word file", P("old.doc"), "Word 97"), ("a file that is not what its name says", P("bad.docx"), "opened")):
     if not os.path.exists(path):
         open(path, "wb").write(b"nothing")

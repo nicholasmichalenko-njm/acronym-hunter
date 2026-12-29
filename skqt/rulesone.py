@@ -257,6 +257,7 @@ class RulesView(QWidget):
         tick = self.can_tick()
         self.t.blockSignals(True)
         self.t.clearSpans()
+        at = self.t.verticalScrollBar().value()
         self.t.setRowCount(0)
         last, pick = None, -1
         for r in self.rows:
@@ -309,6 +310,8 @@ class RulesView(QWidget):
         self.t.resizeRowsToContents()
         self.t.blockSignals(False)
         if pick >= 0:
+            self.t.doItemsLayout()                               # 4.372.0 (D96): the list stays where it was
+            self.t.verticalScrollBar().setValue(at)
             self.t.setCurrentCell(pick, 0)
             self.pick_row(pick)
         else:
@@ -661,7 +664,8 @@ class RulesView(QWidget):
         if not it.data(EDITABLE):
             self.host.status(self.why_locked() if col == COL_MUST else SLIDES_OFF)
             return None
-        self.select(rid)
+        self.t.setCurrentCell(row, 0)                            # 4.372.0 (D96): select() would move the list under the box
+        self.pick_row(row)
         if col == COL_SLIDES:
             return self.set_slides(not it.data(Qt.UserRole))
         return self.set_strength(RG.SHOULD if it.data(Qt.UserRole) else RG.MUST)

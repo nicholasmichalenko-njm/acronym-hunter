@@ -328,9 +328,9 @@ def _arrive(op, first=False):
     draw(op)
     pg = next((x["page"] for x in op.items if "page" in x), None)
     op.where.setText(op.key + (f"   page {pg + 1} of {len(op.doc_view.sizes)}" if pg is not None else ""))
-    op.left_lab.setText(f"{op.left_here()} to decide on this page")
     op.wp_goto.blockSignals(True); op.wp_goto.setMaximum(max(1, len(op.doc_view.sizes)))
     op.wp_goto.setValue((pg or 0) + 1); op.wp_goto.blockSignals(False)
+    op.left_lab.setText(f"{op.left_here()} to decide on this page")
     _controls(op)
     from . import acrmove as MV
     MV.loaded(op)
@@ -396,7 +396,7 @@ def draw(op):
     for it in getattr(op, "_wp_others", []):
         if it.scene() is sc:
             sc.removeItem(it)
-    op._wp_others, op._wp_hits, op._wp_todo = [], [], []
+    op._wp_others, op._wp_hits, op._wp_todo, op._wp_left = [], [], [], []
     lay = op.wp.get("lay") or {}
     keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
     pdf, shown = PD.on(op), shown_places(op)
@@ -430,6 +430,7 @@ def draw(op):
                 it.setBrush(QBrush(QColor(252, 231, 161, 90)))
             it.setZValue(2); sc.addItem(it); op._wp_others.append(it); op._wp_hits.append((b, k, f["term"]))
             if st in ("decide", "doubt"):
+                op._wp_left.append((f["page"], f["term"]))
                 op._wp_todo.append(b)                # CC-A: the Quick Bar keeps off these too
     if pdf:
         PD.not_read(op, keys, at)
@@ -558,6 +559,13 @@ def into_view(op, i):
     return True
 
 
+def left_on_page(op, here):
+    """4.372.0 (D95): the terms marked to decide on the page of the file in view. here: those of the passage picked, {term};
+    the line counted that passage alone, while the page showed the marks of every passage on it."""
+    pg = op.wp_goto.value() - 1
+    return {x["term"] for x in op.items if x.get("term") in here and x.get("page") == pg} | {t for p, t in getattr(op, "_wp_left", []) if p == pg}
+
+
 def follow(op):
     """Call (c): the list beside the page marks the place in view while scrolling; Go to page follows."""
     if op.state != "pages":
@@ -565,6 +573,7 @@ def follow(op):
     r = op.doc_view.shown()
     op.wp_goto.blockSignals(True); op.wp_goto.setValue(op.doc_view.page_at(r.top() + r.height() / 3) + 1)
     op.wp_goto.blockSignals(False)
+    op.left_lab.setText(f"{op.left_here()} to decide on this page")
     if any(r.contains((x["box"][0] + x["box"][2]) / 2, (x["box"][1] + x["box"][3]) / 2) for x in op.items):
         want = op.key
     else:

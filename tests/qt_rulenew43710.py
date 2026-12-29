@@ -96,6 +96,19 @@ for name, rule, press in (("Use the Global Rule", "doubled", lambda: v.b_new), (
         x.setValue(0)
     press().setFocus(); at = app.focusWidget() is press(); press().click(); app.processEvents(); app.processEvents()
     check(f"{name}: the list stays in sight and has the keys", at and [x.value() for x in bars] == [0] * len(bars) and app.focusWidget() is v.t, (at, [(x.value(), x.maximum()) for x in bars], app.focusWidget()))
+# 4.372.0 (D96): ticking a rule's Slides box scrolled the list, and left the rule mostly out of sight in a small window
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+v.set_scope("standards"); v.clear_show(); app.processEvents()
+place = lambda rid: v.t.visualItemRect(v.t.item(v.row_of(rid), COL_SLIDES))
+for part in (0.0, 0.4, 1.0):
+    sb = v.t.verticalScrollBar(); sb.setValue(int(sb.maximum() * part)); app.processEvents()
+    seen = [r["id"] for r in v.rows if r.get("slides") is not None and v.t.viewport().rect().contains(place(r["id"]))]
+    for rid in seen[:1] + seen[-1:]:
+        y = place(rid).top()
+        QTest.mouseClick(v.t.viewport(), Qt.LeftButton, Qt.NoModifier, place(rid).center()); app.processEvents(); app.processEvents()
+        r, top = place(rid), v.t.viewport().mapTo(w, v.t.viewport().rect().topLeft()).y()
+        check(f"Slides ticked in a small window: {rid} stays where it was", r.top() == y and v.t.viewport().rect().contains(r), (y, r, v.t.viewport().height(), top, [x.verticalScrollBar().value() for x in above(v)]))
 w.resize(1500, 950); app.processEvents()
 print("TEST_OK" if all(checks) else "TEST_FAILED", f"{sum(checks)}/{len(checks)}", flush=True)
 import hangguard

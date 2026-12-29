@@ -143,6 +143,7 @@ drag(state)
 check("... and shows once it was", b.pin_btn.isVisibleTo(b))
 b.pin_btn.click(); app.processEvents()
 check("... and pins it back", MG.free_at() is None)
+check("4.372.0 (D95): ... and is gone once pressed, on the same card", not b.pin_btn.isVisibleTo(b))
 
 from skqt import cardtiles as CT
 b = card((MG.MIN_W, 420))    # CS-A: the card is the size he sets and scrolls inside; 420 tall shows Add

@@ -17,7 +17,7 @@ from .overpage import RowLines
 class NewView(QWidget):
     def __init__(self, over):
         super().__init__()
-        self.o, self.made = over, ""
+        self.o, self._made = over, {}
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         h = QHBoxLayout(); v.addLayout(h)
         self.line = QLabel(); self.line.setWordWrap(True); self.line.setTextFormat(Qt.RichText)
@@ -35,6 +35,15 @@ class NewView(QWidget):
         for c, n in ((0, 70), (1, 110), (3, 130), (4, 70)):
             self.grid.setColumnWidth(c, n)
         v.addWidget(self.grid, 1)
+
+    def _which(self):
+        src = self.o.src
+        return getattr(self.o.host, "effort_path", ""), src["kind"], src.get("path", "")
+
+    @property
+    def made(self):
+        """The file made last from the matrix shown (4.372.0, D96: another matrix picked still named the one before)."""
+        return self._made.get(self._which(), "")
 
     def fill(self):
         over = self.o.over
@@ -77,7 +86,7 @@ class NewView(QWidget):
             why = "the folder cannot be written to right now" if isinstance(e, PermissionError) else filecheck.unread(o.src.get("path", ""), e)
             host.status(f"The new version was not made: {why}")
             return None
-        self.made = out
+        self._made[self._which()] = out
         diag.activity("matrix_over_new_version", n=n)
         host.toast(f"{os.path.basename(out)} made, with {n} new row{_pl(n)}")
         self.fill()

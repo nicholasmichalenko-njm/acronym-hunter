@@ -71,13 +71,16 @@ mp.lay_over(); pump()
 o, cov = mp.cov.over, mp.cov
 check("More > Lay a Matrix Over the Solicitation opens Coverage on the solicitation", mp.grids.currentWidget() is cov and cov.view == "doc" and o.stack.isVisible() and not o.none.isVisible())
 check("our own matrix, all kept: everything is found", o.over.counts()["ok"] == o.over.counts()["all"] == 9, o.over.counts())
-check("one orange button, and it is this view's", oranges(mp) == ["Next to Look At"], oranges(mp))
+check("4.372.0 (D96): nothing left to look at: Next is not orange, Matrix's own button is", len(oranges(mp)) == 1 and oranges(mp) != ["Next to Look At"], oranges(mp))
+from skqt import titlecase as TC
+check("4.372.0 (D96): the empty page's title is in title case", TC.tc(o.none.title.text()) == "Nothing to Lay Over Yet", TC.tc(o.none.title.text()))
 
 # ---- theirs
 bk = OM.read(X); sh = bk["sheets"][bk["best"]]
 o.pick_matrix(X, accept=True); pump()
 c = o.over.counts()
 check("theirs: found, changed and missing", (c["ok"], c["look"], c["no"]) == (3, 1, 5), c)
+check("one orange button, and it is this view's", oranges(mp) == ["Next to Look At"], oranges(mp))
 check("the counts are on the buttons, in words", [b.text() for b in o.chips.values()] == ["3 Found", "1 Look At", "5 Not Found"], [b.text() for b in o.chips.values()])
 check("each document says how many of its requirements are found", any("2 of 5 found" in o.docs.itemText(i) for i in range(o.docs.count())), [o.docs.itemText(i) for i in range(o.docs.count())])
 check("nothing brought in, nothing changed", [dict(it) for it in w.review.M.items] == before and sha(X) == was)
@@ -113,6 +116,10 @@ check("... and it is Found", o.over.state(pid(K.END)) == "ok")
 o.go_to(pid(K.END)); o.acts["This Row Doesn't Cover It"].click(); pump()
 check("taken back: Not Found", o.over.state(pid(K.END)) == "no")
 o.go_to(pid(K.VEH)); o.acts["Add to the New Version"].click(); pump()
+kept, o.over.todo = o.over.todo, lambda *_a: []; o.draw(); pump()
+check("4.372.0 (D96): the last one answered: Next steps back at once", not o.b_next.isEnabled() and len(oranges(mp)) == 1 and oranges(mp) != ["Next to Look At"], oranges(mp))
+o.over.todo = kept; o.draw(); pump()
+check("... and comes forward when there is one again", oranges(mp) == ["Next to Look At"], oranges(mp))
 
 # ---- Matrix Rows
 cov.views["rows"].click(); pump()
@@ -136,6 +143,10 @@ ws = openpyxl.load_workbook(p)["Matrix"]
 got = [(r[3], r[9]) for r in ws.iter_rows(min_row=3, values_only=True)]
 check("the file is what was shown", [g[0] for g in got] == L and [g[0] for g in got if g[1] == "New"] == [x for x in L if x in (K.VEH, K.CARGO)], got)
 check("the page says so, with a way to open it", "version 2.xlsx" in new.line.text() and new.open() == p)
+o.pick_matrix("own"); cov.views["new"].click(); pump()                   # 4.372.0 (D96)
+check("another matrix picked: the page no longer names the first one's file", "Made:" not in new.line.text(), new.line.text())
+o.pick_matrix(X, accept=True); cov.views["new"].click(); pump()
+check("... and names it again beside its own matrix", "version 2.xlsx" in new.line.text(), new.line.text())
 
 # ---- the answers last
 w.open_effort("Osprey"); pump(); w.go("matrix"); pump()

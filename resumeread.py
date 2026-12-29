@@ -184,6 +184,24 @@ class _Word:
 
 
 # ------------------------------------------------------------------ a PDF
+_BULLET = re.compile(r"^\s*(?:[-\u2013\u2014*\u2022\u25aa\u25cf\u25e6\u2023\u00b7\u27a2\uf0b7\uf0a7]|\(?(?:\d{1,2}|[a-z])[.)])\s", re.I)
+
+
+def _wrapped(up, ln, width, left):
+    """4.372.0 (D96): whether a line of a page goes on from the one above it: that one ran so far across the page that the next
+    word had no room before the right margin (taken as wide as the left one), and this one is set the same way, right below it."""
+    if len(up["segs"]) != 1 or len(ln["segs"]) != 1 or up["bold"] != ln["bold"] or abs(up["size"] - ln["size"]) > 0.5 or _BULLET.match(ln["text"]):
+        return False
+    a, b, high = up["box"], ln["box"], max(up["size"], 6)
+    if not 0 < b[3] - a[3] <= 1.7 * high or not -0.5 * high <= b[0] - a[0] <= 3 * high:
+        return False                                                # not the next line down, or set further to the left
+    text = " ".join(ln["text"].split())
+    if text.endswith(":") or _short(text) and (text.isupper() or text[:1].isupper() and up["text"].rstrip().endswith(".")):
+        return False                                                # it reads like a heading in plain type
+    word = (b[2] - b[0]) * len(text.split(" ")[0]) / max(1, len(text))
+    return a[2] + 0.25 * high + word > width - left - 0.1 * high
+
+
 def _pdf(path):
     import pagesent as PS
     doc = PS.read(path)
@@ -191,11 +209,17 @@ def _pdf(path):
     said = collections.Counter(PS._norm(doc["pages"][i]["lines"][k]["text"]) for i, k in furniture)
     out = []
     for i, p in enumerate(doc["pages"]):
+        up, left = None, min((ln["box"][0] for k, ln in enumerate(p["lines"]) if (i, k) not in furniture), default=0)
         for k, ln in enumerate(p["lines"]):
             text = "\t".join(s[2] for s in ln["segs"]) or " ".join(ln["text"].split())
             if (i, k) in furniture and (said[PS._norm(ln["text"])] > 1 or PS._PAGE_NO.match(ln["text"].strip())):
                 continue                                            # a name standing alone at the top of page 1 is no page header
-            out.append(Line(text, BOLD if ln["bold"] and _short(text) else PLAIN, (ln["bold"], round(ln["size"])), "", (), None, False))
+            if up is not None and _wrapped(up, ln, p["w"], left):
+                text = out[-1].text + ("" if out[-1].text.endswith("-") else " ") + text
+                out[-1] = out[-1]._replace(text=text, look=BOLD if ln["bold"] and _short(text) else PLAIN)
+            else:
+                out.append(Line(text, BOLD if ln["bold"] and _short(text) else PLAIN, (ln["bold"], round(ln["size"])), "", (), None, False))
+            up = ln
     return out
 
 

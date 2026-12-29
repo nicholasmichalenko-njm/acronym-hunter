@@ -242,8 +242,10 @@ class OnPage(QWidget):
         if s is None or not self.key:
             return 0
         mk = LT.marks(s)
-        return sum(1 for t in {x["term"] for x in self.items if x.get("term") and not x.get("taken")}
-                   if DB.open_at(s, self.key, t) and t not in mk)
+        here = {t for t in {x["term"] for x in self.items if x.get("term") and not x.get("taken")}
+                if DB.open_at(s, self.key, t) and t not in mk}
+        WV = __import__("skqt.acrwordview", fromlist=["x"])
+        return len(WV.left_on_page(self, here) if self.state == "pages" and not WV.PD.on(self) else here)
 
     def _picked(self, item):
         """SF18 (4.168.1; his words 2026-12-09: "Some items I'm clicking on in the left list that are yellow ... sometimes I

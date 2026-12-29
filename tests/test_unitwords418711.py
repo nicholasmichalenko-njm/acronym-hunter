@@ -38,5 +38,14 @@ for w in ("will", "and", "begins", "after", "at", "weighs", "runs", "with", "wor
 for u in ("gal", "bar", "kg", "km", "kHz", "ohm", "bit"):
     check(f"the unit {u!r} after a number is still found", u in got, sorted(got))
 check("a common word the database holds as a unit is found (ion)", "ion" in found("A beam of 3 ion pulses."), found("A beam of 3 ion pulses."))
+def count(text):
+    out = {}
+    A.match_chunks(out, [("a.pptx (Slide 1)", text)], A.build_matcher())
+    return {t: d["count"] for t, d in out.items()}
+
+
+# 4.372.0 (D96): a unit after a number was counted by the check for a unit alone and again by the one for a number and its unit
+for text, want in (("The GSE powers the TTC link and the EPS for 30 kW.", 1), ("The kW rating is set.", 1), ("It uses 30 kW now and 40 kW later.", 2), ("Between 30 kW and the kW limit.", 2)):
+    check(f"kW is counted once each place: {text}", count(text).get("kW") == want, count(text))
 print(f"UNIT WORDS 418711 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

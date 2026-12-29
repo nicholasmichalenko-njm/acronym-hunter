@@ -379,5 +379,22 @@ except Exception:  # noqa: BLE001  a fault here is named, not a crash
     import traceback
     check("the review-fix checks ran to the end", False, traceback.format_exc())
 
+# ---- 4.372.0 (D95): "to decide on this page" counts the page in view, not only the passage picked
+SH.remove(s, P1, list(s.results))
+op.go(P1); op.wait(); settle(); op.doc_view.fit_width(); settle()
+lay = op.wp["lay"]
+
+
+def to_decide(pg):
+    return {f["term"] for k, fs in lay["finds"].items() for f in fs if f.get("boxes") and f["page"] == pg
+            and AG.state_of(s.results.get(f["term"]) or {}) == "decide" and not SH.has(s, k, f["term"])}
+
+
+for n in (1, 2, 3):
+    WV.go_to_page(op, n); settle(); WV.follow(op); pump()
+    pg = op.wp_goto.value() - 1
+    check(f"page {n}: the count is every term marked to decide on it", op.left_lab.text() == f"{len(to_decide(pg))} to decide on this page", (pg, op.left_lab.text(), sorted(to_decide(pg))))
+check("... and the pages differ, so it follows the page", len({len(to_decide(p)) for p in range(3)}) > 1, [len(to_decide(p)) for p in range(3)])
+
 print(f"QT WORDPAGES 42880 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

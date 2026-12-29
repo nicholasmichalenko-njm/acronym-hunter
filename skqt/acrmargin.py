@@ -180,6 +180,9 @@ def pin(op):
     CC.settle(op, glide=False)                           # CC-A (4.293.0): the page back at its usual place
     gutter(op, True)
     place(op)
+    b = getattr(op, "bar", None)
+    if getattr(b, "pin_btn", None) is not None:
+        b.pin_btn.hide()                                 # 4.372.0 (D95): it is pinned now
     diag.activity("acronym_card_pinned")
     return place(op)
 

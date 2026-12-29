@@ -2274,11 +2274,14 @@ def match_chunks(findings, chunks, m):
                 record_included(findings, tok, loc_label, m['include_db'])
             else:
                 record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
+        after_number = {u.span(1) for u in m['unit_re'].finditer(text) if not any(a <= u.start() < b for a, b in digit_spans + code_spans)}
         for key, kind in (("bareunit_re", "Unit (Candidate)"), ("hyphen_name_re", "Acronym (Candidate)"), ("lowone_re", "Acronym (Candidate)")):
             for match in m[key].finditer(text):
                 tok = match.group(1)
                 if in_code(match.span(1)) or tok in findings or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
                     continue
+                if key == "bareunit_re" and match.span(1) in after_number:
+                    continue   # 4.372.0 (D96): 30 kW is counted below, with its number; it was counted here too
                 if key == "hyphen_name_re" and MXC.prefixed_word(tok, HYPHEN_PREFIXES, m['common_words']):
                     continue   # Re-Do, Co-Op, Pre-Bid in a heading: an ordinary word with a prefix (not No-Op, 4.210.0)
                 if key == "lowone_re" and tok.lower() in m['common_words']:

@@ -120,7 +120,7 @@ class OverPage(QWidget):
             top.addWidget(cb, 1)
         self.matrices.activated.connect(lambda _i: self.pick_matrix(self.matrices.currentData()))
         self.docs.activated.connect(lambda _i: self.open_file(self.docs.currentData()))
-        self.none = D.EmptyState("Nothing to lay over yet", "Pick the matrix to check against the solicitation.", "Pick a Matrix...",
+        self.none = D.EmptyState("Nothing to lay Over yet", "Pick the matrix to check against the solicitation.", "Pick a Matrix...",
                                  lambda: self.pick_matrix(PICK))
         v.addWidget(self.none, 1)
         self.stack = QStackedWidget(); v.addWidget(self.stack, 1)
@@ -178,14 +178,21 @@ class OverPage(QWidget):
         self.none.setVisible(not on); self.stack.setVisible(on)
         self.docs.setVisible(view == "doc" and on); self.matrices.setVisible(on)
         self.stack.setCurrentIndex(("doc", "rows", "new").index(view))
-        from .onebutton import kind
-        kind(self.b_next, "primary" if view == "doc" else None)
+        self.orange()
         if on:
             {"doc": self.draw, "rows": self.fill_rows, "new": self.new.fill}[view]()
 
+    def orange(self):
+        """4.372.0 (D96): with nothing left to look at, Next is plain, and the page around it is told as it changes."""
+        from .onebutton import kind
+        now = "primary" if self.main() is self.b_next else None
+        if (self.b_next.property("kind") or None) != now:
+            kind(self.b_next, now)
+            self.opened.emit()
+
     def main(self):
         """The page's one orange button, in the view shown."""
-        return None if self.over is None else self.b_next if self.view == "doc" else self.new.b_make if self.view == "new" else None
+        return None if self.over is None else (self.b_next if self.over.todo() else None) if self.view == "doc" else self.new.b_make if self.view == "new" else None
 
     # ------------------------------------------------------------ laying it over
     def _sig(self):
@@ -351,6 +358,7 @@ class OverPage(QWidget):
         self.note.setText(f"Not read: {', '.join(failed)}" if failed else "")
         self.note.setToolTip("\n".join(f"{f}: {w}" for f, w in self.sol.failed))
         self.b_next.setEnabled(bool(self.over.todo()))
+        self.orange()
         sel = set()
         if self.sel_row is not None:                   # nowhere on the page: all of it steps back
             sel = {p["id"] for p in self.over.places(self.sel_row)} or {""}
