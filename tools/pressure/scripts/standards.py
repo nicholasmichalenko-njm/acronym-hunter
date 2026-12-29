@@ -109,11 +109,11 @@ def s32(r):
         ui.settle()
         r.note("Drafts", r.read())
     with r.step("There is one place to load the facts and check a draft"):
-        ui.click("Check a Draft")
+        page(ui, "Facts and Numbers")                            # 4.355.0 and 4.363.0: it took the Wall of Truth's place
         ui.settle()
         got = r.read()
-        r.note("Check a Draft", got)
-        r.check("Wall of Truth is offered", "Wall of Truth" in got, got, "Wall of Truth", "Wall of Truth key")
+        r.note("Facts and Numbers", got)
+        r.check("The approved facts have their place", "approved way to state each fact" in got, got, "Facts and Numbers", "Wall of Truth key")
 
 
 @scenario("S34", "Kickoff notes to tasks", 600)
