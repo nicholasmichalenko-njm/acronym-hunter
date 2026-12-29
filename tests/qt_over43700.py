@@ -212,7 +212,8 @@ if os.environ.get("SK_SHOTS"):
 was = m.state; m.state = ""
 check("4.371.0: a requirement with no mark on the page is not picked", o.pages.at(o.pages.mapFromScene(m.rects[0].center())) == "")
 m.state = was
-o._copying.add("tried"); laid = []; lay0 = o.lay
+import types
+o._copying.update({k: types.SimpleNamespace(isRunning=lambda r=r: r) for k, r in (("tried", False), ("still", True))}); laid = []; lay0 = o.lay
 o.lay = lambda *a, **k: (laid.append(1), lay0(*a, **k))[1]
 o.refresh(); check("nothing changed: not laid again", not laid)
 lib = DV.Library(w.ws.p("documents")).load(); d_ = next(d for d in lib.docs if d["versions"][-1]["file"] == os.path.basename(PDF))
@@ -220,6 +221,7 @@ new_ = os.path.join(tmp, "Section L revised.pdf"); shutil.copyfile(PDF, new_); o
 lib.add(new_, [], doc_id=d_["id"]); lib.save(); o.refresh(); pump()
 check("a new version of a customer document: laid again, on the new one", laid and "Section L revised.pdf" in o.sol.files and os.path.basename(PDF) not in o.sol.files, (laid, o.sol.files))
 check("... and a PDF copy that failed may be tried again", "tried" not in o._copying)
+check("... but not one still being made", "still" in o._copying); o._copying.pop("still", None)
 o.lay = lay0
 w.open_effort("Kestrel"); w.go("matrix"); mp.lay_over(); pump()
 

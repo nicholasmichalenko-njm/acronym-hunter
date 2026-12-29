@@ -108,7 +108,7 @@ class OverPage(QWidget):
         self.src = {"kind": OWN}
         self.view = "doc"
         self.sel, self.sel_row, self.only, self.linking = "", None, "", False
-        self.file, self._was, self._boxes, self._copying = "", None, {}, set()
+        self.file, self._was, self._boxes, self._copying = "", None, {}, {}
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         top = QHBoxLayout(); top.setSpacing(D.SPACE["s"]); v.addLayout(top)
         self.matrices = QComboBox(); self.matrices.setAccessibleName("The matrix laid over the solicitation")
@@ -219,7 +219,8 @@ class OverPage(QWidget):
         self.answers = OA.Answers(host.ws)
         rows = OR.own(M) if src["kind"] == OWN and M is not None else OM.rows(src["sheet"], src["roles"])[0] if src["kind"] != OWN else []
         self.src, self._was = src, self._sig()
-        self._copying.clear()                              # 4.371.0: a copy that failed is tried once more each time the matrix is laid
+        # 4.371.0: a copy that failed is tried once more each time the matrix is laid; one still being made is left to finish
+        self._copying = {p: w for p, w in self._copying.items() if w.isRunning()}
         self.sel, self.sel_row, self.only, self.linking = "", None, "", False
         if not rows:
             self.over = self.sol = None
@@ -326,9 +327,8 @@ class OverPage(QWidget):
         """The PDF copy Shred would make, made behind the page; the pages come up when it is done."""
         if path in self._copying:
             return
-        self._copying.add(path)
         from .assign import CopyWorker
-        w = CopyWorker([path], folder)
+        w = self._copying[path] = CopyWorker([path], folder)
         self.host.assign_page.workers.append(w)        # ended with the others when Stationkeeper closes
         w.done.connect(self._copied)
         w.start()
