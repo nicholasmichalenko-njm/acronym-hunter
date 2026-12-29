@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.372.0": ["Acronyms counts a unit once in each place. A unit right after a number, such as 30 kW, was counted twice the first time a file had it, so some counts are lower after the next scan.",
+                "Decide, on a Word file's own pages: the line under the page counts every term left to decide on the page in view, and follows as you scroll. The line beside Scan Again names the files just read, and Pin to the Right goes away once pressed.",
+                "Resumes reads a line that wraps in a PDF as one line. A matrix over the solicitation names a new version only beside the matrix it was made from, and Next to Look At steps back when nothing is left.",
+                "Rules: ticking Slides or Required leaves the list where it is. Parts of the program that no page used any more are taken out; no page or button is gone."],
     "4.371.0": ["A rule changed for every effort no longer says that every effort reads it. An effort already started keeps its own rules, and its Rules page now has Changed in Global: what the Global Standards have now, with Use the Global Rule for one and Take All for the rest. Formatting can use the Global value of those rules, too.",
                 "A PowerPoint deck can be a volume's draft. Add it on Documents with the type Deliverable Draft. Its technical edit counts on Overview, and Acronyms reads it like any other document. Pages that read Word files say that the draft is a deck.",
                 "Rules keeps Slides and Required on the screen in a small window. In Copy Review, Draft says which row is a PowerPoint deck, and closing Add a File From This PC... leaves the page as it was.",
