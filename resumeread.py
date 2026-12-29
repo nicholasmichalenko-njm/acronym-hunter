@@ -196,8 +196,8 @@ def _wrapped(up, ln, width, left):
     if not 0 < b[3] - a[3] <= 1.7 * high or not -0.5 * high <= b[0] - a[0] <= 3 * high:
         return False                                                # not the next line down, or set further to the left
     text = " ".join(ln["text"].split())
-    if text.endswith(":") or _short(text) and (text.isupper() or text[:1].isupper() and up["text"].rstrip().endswith(".")):
-        return False                                                # it reads like a heading in plain type
+    if text.endswith(":") or _short(text) and (text.isupper() or text[:1].isupper()):
+        return False                                                # it may be a heading in plain type: better a line too many than a heading lost
     word = (b[2] - b[0]) * len(text.split(" ")[0]) / max(1, len(text))
     return a[2] + 0.25 * high + word > width - left - 0.1 * high
 

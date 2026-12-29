@@ -47,5 +47,6 @@ def count(text):
 # 4.372.0 (D96): a unit after a number was counted by the check for a unit alone and again by the one for a number and its unit
 for text, want in (("The GSE powers the TTC link and the EPS for 30 kW.", 1), ("The kW rating is set.", 1), ("It uses 30 kW now and 40 kW later.", 2), ("Between 30 kW and the kW limit.", 2)):
     check(f"kW is counted once each place: {text}", count(text).get("kW") == want, count(text))
+check("a unit the database holds is counted once each place too (km)", count("It runs 30 km now, near the km limit.").get("km") == 2, count("It runs 30 km now, near the km limit."))
 print(f"UNIT WORDS 418711 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

@@ -156,6 +156,9 @@ wrapped = [(72, 60, 14, True, "D. Example"), (72, 110, 11, True, "Summary of Exp
 r, c = got(pdf(P("wrap.pdf"), [wrapped]))
 check("a PDF's wrapped line reads as one", c["sum"][1].split("\n") == [full + " report including its review board, then wrote the lessons for the next one.", "Kestrel, 2012 to 2020", "Osprey, 2020 to 2024"], c["sum"])
 check("... a bullet after a full line starts its own", c["cer"][1].split("\n") == ["- " + full + " report", "- PMP, 2015", "CSEP"], c["cer"])
+plain = [(72, 60, 14, True, "F. Example"), (72, 110, 11, False, "EDUCATION"), (72, 126, 11, False, full + " report"), (72, 140, 11, False, "Certifications"), (72, 154, 11, False, "PMP, 2015")]
+said = [ln.text for ln in RR.lines(pdf(P("plain.pdf"), [plain]))]
+check("a plain heading right under a full line with no full stop stays a line of its own", "Certifications" in said, said)
 under = [(72, 60, 14, True, "E. Example"), (72, 110, 11, False, "EDUCATION"), (72, 126, 11, False, full + " report."), (72, 140, 11, False, "Certifications"),
          (72, 154, 11, False, full + " report"), (72, 168, 11, False, "CLEARANCE:"), (72, 182, 11, False, "Secret, active")]
 r, c = got(pdf(P("under.pdf"), [under]))
