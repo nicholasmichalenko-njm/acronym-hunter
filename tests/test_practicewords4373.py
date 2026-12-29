@@ -88,5 +88,10 @@ r = teach()
 check("no type worse: worth keeping", r["better"] is True and r["worse"] == [])
 r = T.train(tess, td, os.path.join(tmp, "out"), runner=run)
 check("nothing ticked: taught as before", r["practice_lines"] == 0 and r["types"] == [] and r["better"] is True, r["types"])
+import numpy as np
+for kind, k in (("dark", 0), ("clean", 0)):
+    T._prepare_line(held[kind][k][0], os.path.join(tmp, "p.png"))
+    px = np.asarray(Image.open(os.path.join(tmp, "p.png")).convert("L"))[8:-8, 8:-8]
+    check(f"{kind}: taught as dark letters on light, as Tesseract itself reads such a line", np.median(px) > 170, np.median(px))
 check("never in the SCIF edition", "practicewords" in scifbuild.LEFT_OUT)
 print(f"PRACTICE {sum(checks)} of {len(checks)} passed"); sys.exit(0 if all(checks) else 1)

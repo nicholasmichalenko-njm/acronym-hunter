@@ -106,6 +106,8 @@ def _prepare_line(src, dst, min_h=40):
     img = IO.imread(src, "gray")
     if img is None:
         return None
+    if np.median(img) < 110:                    # 4.373.0: light letters on dark: turned over, as Tesseract does when it reads
+        img = 255 - img                         # (the training tools do not, so such a line taught nothing: 0% before and after)
     if img.shape[0] < min_h:
         f = min_h / img.shape[0]
         img = IO.resize(img, fx=f, fy=f, cubic=True)
