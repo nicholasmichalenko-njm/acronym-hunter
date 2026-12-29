@@ -777,7 +777,7 @@ WHATS_NEW = {
                "When the files arrived as an amendment or another release of a package, the same window lists the package's documents the release did not replace. They stay in force. Tick one the customer no longer uses: it stays in Documents, says No longer in force, and stops building the matrix. Right-click > Back in force undoes it."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.79.0 (4.357.0, 4.366.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.84.0 (4.357.0, 4.366.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)
