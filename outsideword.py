@@ -90,9 +90,9 @@ def write(todo, book, sheet, roles, out):
     trs = [tr for t in tbls for tr in WR.rows(t)]     # a row's number less one is its place here
     ends = {id(rs[-1]) for rs in (WR.rows(t) for t in tbls) if rs}
     after = lambda k: trs[k] if k < len(trs) and id(trs[k - 1]) not in ends else None     # the row under row k of the same table
-    by, extra = {}, None
+    by, extra, top = {}, None, ON.first(sheet, roles)
     for p, n in todo:
-        at = n if n is not None else sheet["head_row"]
+        at = n if n is not None else top
         c, extra = ON.cells(sheet, roles, p)
         while after(at) is not None and any(m == "on" and k in c for k, _tc, m in WR.cells(after(at))):
             at += 1                                   # its own words would be covered by a cell merged down: under the last of them
@@ -100,14 +100,14 @@ def write(todo, book, sheet, roles, out):
     if extra is not None:
         made = {id(trs[sheet["head_row"] - 1]): ON.HEAD}
         for t in tbls:
-            top = _rows(t)[0]
+            line = _rows(t)[0]
             words = {k: made.get(id(tr), "") for k, tr in enumerate(WR.rows(t))}
-            if t is not tbls[0] and _same(top, _rows_[sheet["head_row"] - 1][1]):
+            if t is not tbls[0] and _same(line, _rows_[sheet["head_row"] - 1][1]):
                 words[0] = ON.HEAD
             WR.add_column(t, words)
     for at, news in by.items():
         base, below = trs[at - 1], after(at)
-        like = below if at == sheet["head_row"] and below is not None else base
+        like = below if at == top and below is not None else base
         wide = {k for k, _tc, _m in WR.cells(like)}
         for c in reversed(news):
             if extra is not None:

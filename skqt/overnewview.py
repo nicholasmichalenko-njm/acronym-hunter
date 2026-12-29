@@ -72,7 +72,7 @@ class NewView(QWidget):
             else:
                 n = offthread.run(host, "Making the new version", os.path.basename(out),
                                   lambda: ON.write(o.over, o.src["book"], o.src["sheet"], o.src["roles"], out))
-        except (OSError, KeyError, ValueError) as e:
+        except Exception as e:  # noqa: BLE001  open in Excel, a full disk, or a file it cannot copy: said, and nothing is left behind
             diag.swallowed()
             why = "the folder cannot be written to right now" if isinstance(e, PermissionError) else filecheck.unread(o.src.get("path", ""), e)
             host.status(f"The new version was not made: {why}")

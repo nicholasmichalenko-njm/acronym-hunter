@@ -68,6 +68,13 @@ def cells(sheet, roles, p):
     return out, extra
 
 
+def first(sheet, roles):
+    """The row a new one goes under to be the first: the one above the first row with wording (the headings, or a line that
+    names its section)."""
+    want = next(c for c, r in roles.items() if r == "requirement")
+    return next((n for n, r in sheet["rows"] if r.get(want)), sheet["head_row"] + 1) - 1
+
+
 def write(over, book, sheet, roles, out):
     """Their matrix with the new rows, at out. Returns how many."""
     todo = _under(over)
@@ -75,18 +82,18 @@ def write(over, book, sheet, roles, out):
         import outsideword
         return outsideword.write(todo, book, sheet, roles, out)
     spans = xlsxrows.merged(book["path"], sheet["name"])
-    new, extra = [], None
+    new, extra, top = [], None, first(sheet, roles)
     for p, n in todo:
-        at = n if n is not None else sheet["head_row"]
+        at = n if n is not None else top
         c, extra = cells(sheet, roles, p)
         while True:                                   # inside cells merged down it joins them, unless they would cover its own words
-            top = max((b for a, b, x, y in spans if a <= at < b and any(x <= k <= y for k in c)), default=at)
-            if top == at:
+            end = max((b for a, b, x, y in spans if a <= at < b and any(x <= k <= y for k in c)), default=at)
+            if end == at:
                 break
-            at = top
+            at = end
         new.append((at, c))
     more = [(sheet["head_row"], extra, HEAD, extra - 1)] if extra is not None else []
-    xlsxrows.insert(book["path"], out, sheet["name"], new, more, sheet["head_row"])
+    xlsxrows.insert(book["path"], out, sheet["name"], new, more, top)
     return len(new)
 
 
@@ -109,8 +116,9 @@ def write_own(over, M, out, effort_name=""):
         at = {}
         for n, r in sheet["rows"]:
             at[r.get(col["Stationkeeper ID"], "")] = n
-        new = [(at.get(n, sheet["head_row"]), cells(sheet, roles, p)[0]) for p, n in _under(over)]
-        xlsxrows.insert(tmp, out, sheet["name"], new, (), sheet["head_row"])
+        top = first(sheet, roles)
+        new = [(at.get(n, top), cells(sheet, roles, p)[0]) for p, n in _under(over)]
+        xlsxrows.insert(tmp, out, sheet["name"], new, (), top)
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)

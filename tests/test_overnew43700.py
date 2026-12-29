@@ -130,6 +130,21 @@ _o, p, _n = made(book(os.path.join(tmp, "first.xlsx"), kept=(1, 2)), (0,), "g.xl
 ws = openpyxl.load_workbook(p)["Their Matrix"]
 check("before the first row: it looks like a row, not like the headings", ws["D3"].value == A[0] and ws["D3"].font.name == "Georgia", (ws["D3"].value, ws["D3"].font.name))
 
+wb = openpyxl.load_workbook(src); w1 = wb.active; w1.insert_rows(3); w1["A3"] = "Section 3"; wb.save(os.path.join(tmp, "band.xlsx"))
+bk = OM.read(os.path.join(tmp, "band.xlsx")); sh = bk["sheets"][0]
+check("a line that names a section stays above the first row", ON.first(sh, OM.roles_for(sh)) == 3, sh["head_row"])
+
+# ---- a summary table made from the matrix, and letters a file cannot hold
+import xlsxrows as XR
+s6 = os.path.join(tmp, "pivot.xlsx")
+with zipfile.ZipFile(src) as zi, zipfile.ZipFile(s6, "w") as zo:
+    for x in zi.namelist():
+        zo.writestr(x, zi.read(x))
+    zo.writestr("xl/pivotCache/pivotCacheDefinition1.xml", f'<pivotCacheDefinition xmlns="{XR.NS}"><cacheSource type="worksheet"><worksheetSource ref="A2:H5" sheet="Their Matrix"/></cacheSource></pivotCacheDefinition>')
+XR.insert(s6, os.path.join(tmp, "h.xlsx"), "Their Matrix", [(5, {3: "A\x0bB"})])
+check("the summary takes the new row in", b'ref="A2:H6"' in zipfile.ZipFile(os.path.join(tmp, "h.xlsx")).read("xl/pivotCache/pivotCacheDefinition1.xml"))
+check("a letter a file cannot hold is left out", openpyxl.load_workbook(os.path.join(tmp, "h.xlsx"))["Their Matrix"]["D6"].value == "AB")
+
 # ---- shared formulas (what Excel writes when one is filled down)
 wb = openpyxl.load_workbook(src); w1 = wb.active; w1["I3"] = "=H3*2"; w1["I4"] = "=H4*2"; w1["I5"] = "=H5*2"; q = os.path.join(tmp, "shared0.xlsx"); wb.save(q)
 s4 = os.path.join(tmp, "shared.xlsx")

@@ -2,6 +2,7 @@
 workbook is not read and written again, which would lose what the reader does not know (text boxes, charts' looks, words
 in two colors in a cell): only the row numbers in it are moved on, in the cells, formulas, merged cells, filters,
 tables, rules, lists, notes, links, pictures and names. Standard library, lxml and openpyxl's formula reader."""
+import bisect
 import os
 import posixpath
 import re
@@ -13,10 +14,19 @@ NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 XM = "http://schemas.microsoft.com/office/excel/2006/main"
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
-CHART = "http://schemas.openxmlformats.org/drawingml/2006/chart"
 _CELL = re.compile(r"^(\$?[A-Z]{1,3})(\$?)(\d+)$", re.I)
 _ROWS = re.compile(r"^(\$?)(\d+)$")
 Q = lambda t: f"{{{NS}}}{t}"
+_XML = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=True)
+_BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")      # letters a file of this kind cannot hold
+
+
+def _parse(b):
+    return etree.fromstring(b, _XML)
+
+
+def clean(text):
+    return _BAD.sub("", text)
 
 
 class Shift:
@@ -26,7 +36,7 @@ class Shift:
         self.after = sorted(after)
 
     def row(self, r):
-        return r + sum(1 for a in self.after if a < r)
+        return r + bisect.bisect_left(self.after, r)
 
     def end(self, r, start):
         """The last row of a range: rows put right under it belong to it."""
@@ -74,7 +84,7 @@ def _rels(z, part):
     if p not in z.namelist():
         return []
     out = []
-    for r in etree.fromstring(z.read(p)):
+    for r in _parse(z.read(p)):
         if r.get("TargetMode") != "External":
             t = r.get("Target")
             out.append((r.get("Type").rsplit("/", 1)[-1], t.lstrip("/") if t.startswith("/") else posixpath.normpath(posixpath.join(posixpath.dirname(part), t)), r.get("Id")))
@@ -83,7 +93,7 @@ def _rels(z, part):
 
 def _sheets(z):
     """{sheet's name: its part}."""
-    book = etree.fromstring(z.read("xl/workbook.xml"))
+    book = _parse(z.read("xl/workbook.xml"))
     at = {i: p for _t, p, i in _rels(z, "xl/workbook.xml")}
     return {s.get("name"): at.get(s.get(f"{{{R}}}id")) for s in book.iter(Q("sheet"))}
 
@@ -100,7 +110,7 @@ def _text(c, text):
         c.remove(x)
     c.set("t", "inlineStr")
     t = etree.SubElement(etree.SubElement(c, Q("is")), Q("t"))
-    t.text = text
+    t.text = clean(text)
     t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
 
 
@@ -157,8 +167,10 @@ def _plain(data):
 
 
 def _sheet(b, sheet, S, new, more, head):
-    root = etree.fromstring(b)
+    root = _parse(b)
     data = root.find(Q("sheetData"))
+    if data is None:                                  # Excel's "Strict" kind has other names inside
+        raise ValueError("the workbook is saved in a kind this cannot copy")
     _numbered(data); _plain(data)
     rows = {int(r.get("r")): r for r in data}
     made = {}
@@ -225,7 +237,7 @@ def _other(b, sheet, S, here):
     """A sheet that is not the one changed: its formulas about it."""
     if b"<f" not in b and b":f>" not in b and b"formula" not in b:
         return b
-    root = etree.fromstring(b)
+    root = _parse(b)
     for x in root.iter(Q("f"), Q("formula"), Q("formula1"), Q("formula2"), f"{{{XM}}}f"):
         if x.text:
             x.text = S.formula(x.text, sheet, here)
@@ -245,7 +257,7 @@ def _beside(kind, b, S):
                 n[2], n[6] = str(int(n[2]) + by), str(int(n[6]) + by)
             return m.group(1) + ", ".join(n) + m.group(3)
         return re.sub(r"(<(?:\w+:)?Anchor>)(.*?)(</(?:\w+:)?Anchor>)", anchor, s, flags=re.S).encode("utf-8")
-    root = etree.fromstring(b)
+    root = _parse(b)
     if kind in ("comments", "threadedComment"):
         for x in root.iter():
             if isinstance(x.tag, str) and etree.QName(x).localname in ("comment", "threadedComment") and x.get("ref"):
@@ -267,7 +279,7 @@ def _beside(kind, b, S):
 
 
 def _workbook(b, sheet, S):
-    root = etree.fromstring(b)
+    root = _parse(b)
     for x in root.iter(Q("definedName")):
         if x.text:
             x.text = S.formula(x.text, sheet, "")
@@ -283,7 +295,7 @@ def _workbook(b, sheet, S):
 def merged(path, sheet):
     """[(first row, last row, first column, last column)] of the cells merged down rows, columns from 0."""
     with zipfile.ZipFile(path) as z:
-        root = etree.fromstring(z.read(_sheets(z)[sheet]))
+        root = _parse(z.read(_sheets(z)[sheet]))
     out = []
     for m in root.iter(Q("mergeCell")):
         a, _c, b = m.get("ref").partition(":")
@@ -295,7 +307,8 @@ def merged(path, sheet):
 
 def insert(src, out, sheet, new, more=(), head=0):
     """A copy of src at out with rows put into a sheet. new: [(the row it goes under, {column from 0: text})], those under
-    the same row in this order; more: [(row, column, text, the column it should look like)]; head: the row of headings."""
+    the same row in this order; more: [(row, column, text, the column it should look like)]; head: under this row a new
+    one looks like the row below it (the headings, or a line above the first row)."""
     S = Shift([a for a, _c in new])
     tmp = out + ".tmp"
     try:
@@ -315,10 +328,16 @@ def insert(src, out, sheet, new, more=(), head=0):
                     b = _beside(beside[n], b, S)
                 elif n == "xl/workbook.xml":
                     b = _workbook(b, sheet, S)
-                elif n.startswith("xl/charts/chart") and n.endswith(".xml"):
-                    root = etree.fromstring(b)
-                    for x in root.iter(f"{{{CHART}}}f"):
+                elif re.match(r"xl/charts/chart(Ex)?\d+\.xml$", n):
+                    root = _parse(b)
+                    for x in root.iter("{*}f"):
                         x.text = S.formula(x.text or "", sheet, "")
+                    b = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+                elif n.startswith("xl/pivotCache/pivotCacheDefinition") and n.endswith(".xml"):
+                    root = _parse(b)
+                    for x in root.iter(Q("worksheetSource")):
+                        if x.get("ref") and (x.get("sheet") or "").casefold() == sheet.casefold():
+                            x.set("ref", S.ref(x.get("ref")))
                     b = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
                 elif n == "xl/calcChain.xml":         # Excel makes it again
                     continue

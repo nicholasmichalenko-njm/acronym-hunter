@@ -6,6 +6,8 @@ import zipfile
 
 from lxml import etree
 
+from xlsxrows import clean
+
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 Q = lambda t: f"{{{W}}}{t}"
 PART = "word/document.xml"
@@ -116,7 +118,7 @@ def _fill(tc, words, like):
                     rpr.remove(x)
             r.append(rpr)
         t = etree.SubElement(r, Q("t"))
-        t.text = words
+        t.text = clean(words)
         t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
     return new
 
