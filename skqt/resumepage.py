@@ -303,7 +303,7 @@ class ResumePage(QWidget):
         bad = len(got) - n
         if self._kept() and docs is None:
             self.host.toast(f"{n} resume{'s' if n != 1 else ''} read." + (f" {bad} could not be read; the reason is under the name." if bad else ""))
-        diag.activity("resumes_read", n=n, bad=bad)
+        diag.activity("resumes_read", n=n)
         return n
 
     # ------------------------------------------------------------ his answers
