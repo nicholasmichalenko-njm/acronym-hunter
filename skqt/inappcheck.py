@@ -7,7 +7,7 @@ decided or kept. They stay on that version while the button is on; another pictu
 it there reads that one."""
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, QSize, Qt
 from PySide6.QtGui import QActionGroup, QColor, QImage, QImageReader, QPen
-from PySide6.QtWidgets import QApplication, QGraphicsRectItem, QMenu, QToolButton
+from PySide6.QtWidgets import QGraphicsRectItem, QMenu, QToolButton
 
 import diag
 import grjoin as J
@@ -156,10 +156,10 @@ def run(win, read=None):
         import app_gui as A
         read = A.scan_readings
     failed = ""
-    QApplication.setOverrideCursor(Qt.WaitCursor)
     try:
+        from . import offthread as OT                     # 4.375.0 (E42): reading a picture held the window for 10 s
         data, k = for_reader(data)
-        raw = read(data)
+        raw = OT.run(win, "Reading the picture", "Its words, to check them", lambda: read(data))
         readings = _scaled(raw, k)
         win.check_lines = [dict(ln, box=tuple(c / k for c in ln["box"]), em=ln["em"] / k)
                            for ln in PS.measure(QImage.fromData(data), raw)]
@@ -167,8 +167,6 @@ def run(win, read=None):
         diag.swallowed()
         win.check_lines = []
         readings, failed = [], f"The picture could not be read ({type(e).__name__})."
-    finally:
-        QApplication.restoreOverrideCursor()
     host = win.check_host
     win.check_found = PC.check(readings, known_terms(host), PC.rules_for(rec_of(host)))
     win.check_key = (win.pid, win.n)

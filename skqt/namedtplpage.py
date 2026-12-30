@@ -267,7 +267,10 @@ class NamedTemplatesPage(QWidget):
             import prodword
             word = prodword.update_fields
         try:
-            job = NT.make(self.host.config_dir, self.folder(), tid, word=word)
+            from . import offthread as OT                   # 4.375.0 (E42)
+            folder = self.folder()
+            job = OT.run(self.host, "Making the template", (NT.get(self.host.config_dir, tid) or {}).get("name") or "",
+                         lambda: NT.make(self.host.config_dir, folder, tid, word=word))
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self.host.status(f"The template was not made ({type(e).__name__}).")
