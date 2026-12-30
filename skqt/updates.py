@@ -128,6 +128,12 @@ class Handoff(QDialog):
             self.ok.show()
 
 
+def _closed():
+    import app_gui as A
+    import supportfile as SF
+    SF.ended(A.SANDBOX_DIR)
+
+
 def _finish(win, on_close, restart, to="", kind="update"):
     """Save and close, start the new version, show the hand-over until its window is up, then quit this one."""
     if on_close:
@@ -135,6 +141,7 @@ def _finish(win, on_close, restart, to="", kind="update"):
     if restart is None:
         folder = app_dir()
         U.clear_handoff(folder)
+        _closed()                                    # 4.375.0 (E37): closed, on record before the new version reads it
         started = U.restart(folder, program_name(), ["--after-update"])
         if started and to:
             win.hide()

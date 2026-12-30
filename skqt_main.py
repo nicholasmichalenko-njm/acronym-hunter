@@ -106,7 +106,7 @@ def main(argv=None):
     except Exception:                                # noqa: BLE001
         pass
     import supportfile as SF                         # 2.81.0: two starts in a row that never finished: a safe start
-    safe = SF.begin(A.SANDBOX_DIR) if "--selftest" not in args else False
+    safe = SF.begin(A.SANDBOX_DIR, after_update="--after-update" in args) if "--selftest" not in args else False
     if "--firstuse" in args or "/firstuse" in args:          # 3.50.0: First Use Check alone
         from skqt.firstusetool import open_tool as _open_fu
         _fu = _open_fu(A.CONFIG_DIR, [a for a in args[1:] if a.lower().endswith(".docx") and os.path.isfile(a)])
