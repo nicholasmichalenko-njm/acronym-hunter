@@ -8,9 +8,12 @@
 
 ## 1. Bottom line
 
-- **No internet, ever.** The app makes no network connections. Nothing in its code calls out, its OCR models
+- **Stationkeeper itself makes no network connections.** Nothing in its code calls out, its OCR models
   ship inside the folder, and it actively blocks outbound connections at runtime. Verified: 0 connections
   during a full scan and while idle.
+- **Microsoft Word makes its own.** The app starts the PC's own copy of Word in the background to read and make some
+  files, and Word connects to the internet by itself where the network lets it, in SCIF-ready too. IT can turn most of
+  that off. Section 4 says how.
 - **Everything the app creates stays in its two folders.** From 2.80.0 the program folder holds the program, logs and
   temporary files, and "Stationkeeper Data" beside it holds settings, the database, knowledge and training lines
   (section 13). Effort files go where the person creates them (by default in Stationkeeper Data\Efforts). From 2.90.0
@@ -56,7 +59,8 @@ disabled (tested against an entity bomb and an XXE file read); openpyxl uses def
 
 There is no server, no cloud service, no account, no license check, no telemetry, and no auto-update. New versions
 arrive only as signed update packs that the user picks and installs (section 11).
-The app is a single process. It starts no child programs while scanning (verified: 0 child processes).
+The app is one process. It starts other programs for some jobs: its own picture reader in a no-network sandbox (section 4),
+and the PC's own Microsoft Word, with no window, to read and make some Word files. Word makes its own connections (section 4).
 
 ---
 
@@ -162,7 +166,7 @@ Audit 2026-10-20: no document data, user paths, or trained knowledge in the pack
 
 ---
 
-## 4. Why no internet is needed or possible
+## 4. Why the app needs no internet and makes no connections
 
 | Check | Result |
 |---|---|
@@ -171,9 +175,23 @@ Audit 2026-10-20: no document data, user paths, or trained knowledge in the pack
 | OCR models | Tesseract: Google's eng.traineddata (SHA-256 checked at build). docTR (v2.1.0+): `_internal\doctr\doctr_det.onnx` and `doctr_reco.onnx`, exported by this project from Mindee's official weights; SHA-256 checked at build against `vendor\doctr\doctr_models.json`; `doctr_symbols.onnx` (v4.373.0+), taught by this project on made-up words, checked the same way. Never downloaded |
 | ONNX Runtime usage telemetry | Disabled in code (`disable_telemetry_events()`) |
 | Runtime network block | `socket.connect` to any non-loopback address, all DNS lookups, and `urllib` are replaced with functions that refuse. Tested: raw socket, direct IP, DNS, urllib HTTPS, and http.client HTTPS all refused |
-| Live monitoring of the exe (100 ms polling), full scan of 8 files + 20 s idle | **0 TCP connections, 0 UDP sockets, 0 child processes** |
+| Live monitoring of the exe (100 ms polling), full scan of 8 files + 20 s idle, 2026-10-20 (v1.0.1, before the app used Word) | **0 TCP connections, 0 UDP sockets, 0 child processes** |
+| Live monitoring of the exe and of the Word it starts, 2026-12-30 (v4.371.0, SCIF-ready on) | **Stationkeeper: 0 connections. Word: 51**, see below |
 
 The app works identically with the network cable unplugged or Wi-Fi off.
+
+**Microsoft Word, which the app starts in the background, makes its own connections.** To read and make some Word files
+the app starts the copy of Word on the PC, with no window, and closes it again. Word is Microsoft's program: it connects
+as it does when a person opens it, and the app's network block does not reach it. This is so in every work mode,
+SCIF-ready included. Where the app uses the PC's Excel or PowerPoint in the same way, expect the same of them.
+
+| Question | Answer |
+|---|---|
+| What was seen? | 2026-12-30, version 4.371.0, SCIF-ready on, six files read in Shred and three templates made: Stationkeeper 0 connections; Word, started 9 times, 51 connections, all to port 443, at addresses that look like Microsoft's (the names were not confirmed). What Word sent was not examined |
+| On a network with no way out? | Word's connections cannot leave the network. The app works the same |
+| Can IT turn them off? | Most of them. Turn off Microsoft's policy "Allow the use of connected experiences in Office" (Group Policy: User Configuration > Policies > Administrative Templates > Microsoft Office 2016 > Privacy > Trust Center, or Cloud Policy). It applies to Microsoft 365 Apps. What Word reports about its own use has its own policy, "Configure the level of client software diagnostic data sent by Office to Microsoft" |
+| What stays on? | Microsoft's essential services, such as the check that Office is licensed. Only a firewall or a network with no way out stops those |
+| Where does Microsoft say so? | https://learn.microsoft.com/microsoft-365-apps/privacy/manage-privacy-controls |
 
 **Tesseract (v1.7.0+): three independent layers, no network possible.**
 1. **No network code.** `tools\build_tesseract.ps1` builds Tesseract 5.5.3 from its official source with
@@ -281,6 +299,7 @@ $p = Get-Process AcronymHunter
 Get-NetTCPConnection -OwningProcess $p.Id    # expect: nothing
 Get-NetUDPEndpoint  -OwningProcess $p.Id     # expect: nothing
 ```
+The same lines with `WINWORD` in place of `AcronymHunter` show what Word connects to while the app uses it (section 4).
 Stronger: unplug the network or turn off Wi-Fi, then run a full scan. It works the same.
 
 **Files:** note the time, run a scan, close the app, then list recent changes outside the folder:
@@ -366,6 +385,7 @@ Install Stationkeeper once (2.76.0 or later); each new version then comes as one
 | What is a work mode? | Where the PC is used, chosen by the person: **Offline** (this PC on its own, for testing and everyday work on General business, Proprietary and CUI documents), **Connected** (Microsoft 365 with OneDrive) or **SCIF-ready** (a SCIF or any classified system). It decides where backups and packages go, what the app keeps about itself and which steps it shows. The chip in the top bar shows it |
 | Does Connected mode add network code? | No. The app writes files into a folder that the OneDrive client already syncs; OneDrive does the upload under the company's Microsoft 365 controls. The build's network audit is unchanged |
 | What does Offline mode keep? | Content-free logs (section 3) and the training lines a person chooses to save, on this PC only, so problems can be fixed and reading improved. A backup or package folder that OneDrive uploads is flagged |
+| Does SCIF-ready stop Word from connecting? | No. Word is Microsoft's program and connects as it does anywhere. On a network with no way out its connections cannot leave; elsewhere IT can turn most of them off (section 4) |
 | What does SCIF-ready enforce? | No logs at all (not even content-free ones; nothing is recorded, not even in memory), no training data, no bug reports, no support files. It cannot be switched back (section 14) |
 | Does SCIF-ready make the app approved for classified use? | No. It removes what the app records about itself and certifies nothing. A site's security officer (ISSM) authorizes software on a classified system; give them this file, the SBOM and the checksums |
 | What happened to Secured mode? | Before 2.97.0 "Secured" described a closed network without a lock. Those PCs read as Offline until someone chooses SCIF-ready, because the lock cannot be undone and is never set for anyone |

@@ -8,6 +8,8 @@ DAMAGED FILES, STYLES IN WORD, AND LARGE FILES (4.375.0)
     it from there.
   - Two drafts of one volume are told apart by their file names.
   - Making a template, Check Picture and choosing a very large file show their progress while you wait.
+  - SECURITY.md says that Microsoft Word, which the app starts in the background for some jobs, makes its own connections,
+    SCIF-ready or not, and names the Office setting IT can turn off. Stationkeeper itself still makes none.
 
 A COPIED EFFORT, AND THE STAGE ON OVERVIEW (4.374.0)
   - A copy of an effort's folder opens on its own matrix and saves there, also while the original is still in its place.
@@ -5392,7 +5394,8 @@ WHAT STAYS IN THIS FOLDER
   feedback\              Feedback reports you write (Feedback button, Ctrl+Shift+F).
   config\choices.json    Definition choices made with Apply Choice, reused on every later scan.
 
-  The app makes no network connections and writes no files outside this folder
+  The app itself makes no network connections (Microsoft Word, which it starts for some jobs, makes its own: SECURITY.md,
+  section 4) and writes no files outside this folder
   (except an Export CSV report and project files, saved where you choose). To remove it, delete the folder.
   Windows itself keeps generic records such as recently used file names; details in SECURITY.md.
 
