@@ -72,7 +72,7 @@ check("... three door cards, in order, of one size", list(ov.landing.cards) == [
       and len({c.width() for c in ov.landing.cards.values()}) == 1
       and [c.name.text() for c in ov.landing.cards.values()] == ["Acronyms", "Shred to setup", "Check a document"])
 check("... a place to drop a document and Choose a file...", ov.landing.drop.isVisibleTo(w) and ov.landing.drop.acceptDrops()
-      and ov.landing.choose_btn.text() == "Choose a file..." and ov.landing.choose_btn.isVisibleTo(w))
+      and ov.landing.choose_btn.text() == "Choose Files..." and ov.landing.choose_btn.isVisibleTo(w))
 check("... no All tools (4.158.0, Quick tools retired); All Efforts waits until an effort or program exists",
       not hasattr(ov.landing, "tools_btn") and not ov.landing.efforts_btn.isVisibleTo(w))
 check("... no path, no step, no counts", not ov.stand.isVisibleTo(w) and not ov.door_row.isVisibleTo(w))

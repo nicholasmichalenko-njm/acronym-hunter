@@ -171,6 +171,7 @@ class RedlinePage(PreparePage):
             return False
         self.table.selectRow(r)
         row = self.rows[r]
+        __import__("skqt.ownplaces", fromlist=["x"]).once(self.host, "redlines")     # 4.376.0: his own folders: asked once
         base = self.base_of(row)
         if not base:
             if not self.prepare(r, anyway=anyway):        # it says why in the status line, and the row is there to act on

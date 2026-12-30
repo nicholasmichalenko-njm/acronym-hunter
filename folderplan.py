@@ -255,6 +255,11 @@ def name_of(key, fields, plan=None, when=None, ext=None):
     return fill(pat, fields, plan, when) + (ext if ext is not None else e)
 
 
+def kind_of(key):
+    """The job of the folder an output goes to (setup, exports...); a name that is none of the outputs is an export."""
+    return OUT[key][1] if key in OUT else "exports"
+
+
 def next_version(folder, key, fields, plan=None, when=None, ext=None):
     """With {Version} in the pattern: v1, then v2... (the first number not used in the folder)."""
     plan = plan or current()

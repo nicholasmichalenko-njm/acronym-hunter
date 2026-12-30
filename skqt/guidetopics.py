@@ -51,7 +51,7 @@ TOPICS = [
   ["Press Start an effort (here, at the top of the menu, or on the Overview with nothing open). Type a name, choose where it is saved, press Create effort. Under Programs the button is Start a program, which asks a name only.",
    "Click an effort's card to open it. The menu then works on that effort.",
    "To pick up a teammate's effort, press Import effort package... and choose the .skpkg file they sent. An effort folder moved or copied: Open an effort from its folder... (pick the folder or its Open this effort.skeffort file). Right-click an effort: Archive... (Show archived restores it) or Add to this effort... to merge another copy of it.",
-   "To read documents before you know the effort, drop them on Quick tools and pick A new effort: a name and the folder it is saved in."],
+   "To start from its files, open the Overview with nothing open and drop files or a folder there, or press Choose Files... or Choose a Folder.... The effort is named from them. Use This Folder keeps the effort in the folder you picked, with nothing copied; Save Somewhere Else copies the files, in their folders."],
   ["Each effort keeps its own decisions, lists and settings. Nothing crosses between efforts.",
    "The card shows the stage, the due date and what needs attention."]),
  ("home", "Overview", "Overview",
@@ -162,7 +162,7 @@ TOPICS = [
   "Every document of the effort: customer files and every version of them, categories, folders, tags and roles.",
   "Documents arrive: the RFP, amendments, Q&A rounds, forms, task orders.",
   ["The folders at the left are the effort's folder as it is on disk. Click one to see its documents; Find looks in every folder. Show says which: Everything, From the customer, Internal or a type. Made by the app and Trash are the last two.",
-   "Press Add Documents..., or drop files on the page or on a folder. Each file has its own Type and Folder; Set All Files To, over the list, fills every row. A Customer Doc also has its stage, Draft, Final or Amendment with its number, and can be a version of a document you have. In a program only the type is asked: its files go to Program Documents.",
+   "Press Add Documents..., or drop files on the page or on a folder. Add a Folder... takes everything in a folder and keeps its folders. Each file has its own Type and Folder. Check one or more files to set them together on the line over the list; with none checked, it sets every file. A Customer Doc also has its stage, Draft, Final or Amendment with its number, and can be a version of a document you have. In a program only the type is asked: its files go to Program Documents.",
    "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
    "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
    "A file you put into the effort's folder is added by itself, where it sits, with its folder's type or no type, and nothing reads it. A file in the customer's "

@@ -91,12 +91,34 @@ def plan(list_path, data_dir, matrix_path="", customer_dir="", volumes_dir="", c
     for p in _files_in(readable_dir):
         items.append(("readable/" + os.path.relpath(p, readable_dir).replace(os.sep, "/"), p))
     have = {os.path.normcase(os.path.abspath(p)) for _a, p in items}
+    for rel, p in _own_docs(list_path, data_dir, library):          # 4.376.0: an effort in his own folders: its documents
+        if os.path.normcase(os.path.abspath(p)) not in have:
+            items.append(("own/" + rel, p)); have.add(os.path.normcase(os.path.abspath(p)))
     for i, p in enumerate(extra_files or ()):
         if p and os.path.isfile(p) and os.path.normcase(os.path.abspath(p)) not in have:
             items.append((f"files/{i + 1}/{os.path.basename(p)}", p))
             have.add(os.path.normcase(os.path.abspath(p)))
     size = sum(os.path.getsize(p) for _a, p in items if os.path.isfile(p))
     return items, size
+
+
+def _own_docs(list_path, data_dir, library="all"):
+    """[(place in the effort's folder, file)] of the documents of an effort that keeps his own folders (4.376.0, SF-1): it
+    has no customer or volumes folder to pack. library "customer": only the customer's documents and Q&A."""
+    import docversions as DV
+    import effortfolders as EF
+    import effortlib as EL
+    if not EF.own_layout(list_path):
+        return []
+    lib, out = EL.attach(DV.Library(os.path.join(data_dir, "documents")).load(), list_path), []
+    for d in lib.all:
+        if library == "customer" and d.get("category", "customer") not in ("customer", "qa"):
+            continue
+        for v in d["versions"]:
+            p = lib.path_of(v) if v.get("erel") else ""
+            if p and os.path.isfile(p):
+                out.append((v["erel"], p))
+    return out
 
 
 def save(out_path, effort_name, list_path, data_dir, info=None, matrix_path="", customer_dir="", volumes_dir="",
@@ -183,6 +205,8 @@ def unpack(pkg_path, dest_folder, data_dir_for, list_name=""):
             elif top == "volumes":
                 out["volumes_dir"] = os.path.join(dest_folder, "Volumes")
                 target = os.path.join(out["volumes_dir"], *rest)
+            elif top == "own":                          # 4.376.0: his documents, in his folders
+                target = os.path.join(dest_folder, *rest)
             elif top == "files":
                 target = os.path.join(dest_folder, "Our files", *rest)
             elif top == "efflib":                       # 3.78.0: the Effort Library beside the list, as it was

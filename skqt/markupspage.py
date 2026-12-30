@@ -484,7 +484,7 @@ class MarkupsPage(QWidget):
         if r is None:
             return None
         try:
-            r._fresh()
+            r._fresh(); __import__("skqt.ownplaces", fromlist=["x"]).once(self.host, "redlines")
             res = OT.run(self.host, "Making the Word copy", r.name + ": the accepted comments, then the check", lambda: RO.export(r, folder(self.host)))
         except (OSError, ValueError, KeyError, SyntaxError) as e:
             diag.swallowed()
