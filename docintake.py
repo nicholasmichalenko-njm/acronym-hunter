@@ -49,6 +49,12 @@ def _not_documents():
     return watch.NOT_DOCUMENTS
 
 
+def _apps_own(name):
+    """4.376.0: the app's own folders in an effort's folder are not documents (its data, what the macros read, the Trash)."""
+    import docfolders as F
+    return F._own(name)
+
+
 def walk(folder):
     """2.83.0: every document file in a dropped folder, with the folder path it sits in (relative to the folder, with the
     dropped folder's own name first): [(path, relative folder)]."""
@@ -56,7 +62,7 @@ def walk(folder):
     root = os.path.abspath(folder)
     top = os.path.basename(root.rstrip("\\/"))
     for dp, dns, fns in os.walk(root):
-        dns[:] = sorted(d for d in dns if not d.startswith((".", "~", "_")))
+        dns[:] = sorted(d for d in dns if not d.startswith((".", "~", "_")) and not _apps_own(d))
         for f in sorted(fns):
             if f.startswith("~$") or f.lower().endswith(_not_documents()):      # 4.25.2: any kind of file is a document
                 continue                                                         # to keep (a kind the reader does not open has no text)
@@ -247,6 +253,9 @@ def apply(lib, entries, customer_dir="", log=None, progress=None, who=None):
             e = dict(e, folder=EL.clean_folder(lib, cat, e.get("folder", "")), tags=list(dict.fromkeys(list(e.get("tags", [])) + tags0)))
         if not program:
             cd = customer_dir if cat == "customer" else library_dir(lib, cat, e.get("folder", ""))
+        if not program and e["choice"] == "new" and e.get("place") is not None and getattr(lib, "effort_root", ""):
+            cd = os.path.join(lib.effort_root, *[x for x in e["place"].split("/") if x])    # 4.376.0 (SF-1): straight to the
+            os.makedirs(cd, exist_ok=True)                 # folder its row says, so files of one name in two folders keep it
         if cat != "customer" and not in_effort(lib, src) and cd:
             os.makedirs(cd, exist_ok=True)
         inside = cd and os.path.normcase(os.path.abspath(src)).startswith(os.path.normcase(os.path.abspath(cd)) + os.sep)

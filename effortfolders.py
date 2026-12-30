@@ -41,13 +41,50 @@ def root(effort_path):
 
 
 def _root_up(effort_path):
+    try:
+        return max(0, min(4, int(_settings(effort_path).get("root_up", 0))))
+    except (ValueError, TypeError):
+        return 0
+
+
+def _settings(effort_path):
     import json
     import workspace as W
     try:
         with open(os.path.join(W.data_dir_for(effort_path), "settings.json"), encoding="utf-8") as f:
-            return max(0, min(4, int((json.load(f) or {}).get("root_up", 0))))
-    except (OSError, ValueError, TypeError):
-        return 0
+            got = json.load(f)
+        return got if isinstance(got, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def own_layout(effort_path):
+    """4.376.0 (SF-1; decision 214): the effort started in a folder with its own layout, or with a copy of one. None of
+    the default folders is made in it; a kind of file the app saves goes to the folder picked for it (own_places)."""
+    return bool(effort_path) and _settings(effort_path).get("own_layout") is True
+
+
+def own_places(effort_path):
+    """{the kind of file (folderplan's jobs): its folder in the effort} as picked, for an effort with its own layout."""
+    got = _settings(effort_path).get("own_places") if effort_path else None
+    return {k: v for k, v in got.items() if isinstance(v, str)} if isinstance(got, dict) else {}
+
+
+def set_own_place(effort_path, kind, place):
+    import workspace as W
+    W.Workspace(W.data_dir_for(effort_path), "").set("own_places", dict(own_places(effort_path), **{kind: place}))
+
+
+def _own(effort_path, kind, p):
+    """The folder for a kind of file in an effort with its own layout: the one picked, else his folder that has the
+    default name, else the effort's folder."""
+    r = root(effort_path)
+    got = own_places(effort_path).get(kind)
+    if got is not None:
+        q = os.path.join(r, *[x for x in got.split("/") if x])
+        if os.path.isdir(q):
+            return q
+    return p if os.path.isdir(p) else r
 
 
 def remember(effort_path, fields):
@@ -93,6 +130,9 @@ def folder(effort_path, kind, make=True):
         return ""
     parts = FP.folder_path(FP.folder_of(role=kind), fields_of(effort_path)) or [SUBS[kind]]
     p = _kept(r, on_disk(r, parts), kind)
+    if own_layout(effort_path):                      # 4.376.0: with nothing picked, looking says the default (as in a program)
+        got = _own(effort_path, kind, p)
+        return got if make or got != r else p
     return _make(p, r) if make else p
 
 
@@ -129,7 +169,9 @@ def place(effort_path, key, fields=None, ext=None, make=True):
     d = on_disk(r, parts) if parts else r
     if parts:
         d = _kept(r, d, next((t["role"] for t in FP.current()["tree"] if t["path"] == rel), ""))
-    if make:
+    if parts and own_layout(effort_path):
+        d = _own(effort_path, FP.OUT[key][1] if key in FP.OUT else "exports", d)
+    elif make:
         d = _make(d, r)
     if key not in FP.OUT or not FP.OUT[key][3] and ext is None:
         return d

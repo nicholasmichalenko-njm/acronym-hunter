@@ -1,0 +1,145 @@
+"""The list inside Add Documents (4.376.0; out of adddocs): the lines of the folders the files came in, the boxes that check
+files, Add Files... and Add a Folder..., and the answers kept while the list is made again. Nicholas 2026-12-30: "I want to
+be able to select one or multiple to assign the folder and type. Might be good with checkboxes on the lefthand side."
+AddDialog and Start an Effort (startfiles) use it. Nothing here copies or changes a file."""
+import os
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QTableWidgetItem
+
+import docintake as DI
+
+FILE = 0                                                     # the column a file's name and box are in
+
+
+class Lines:
+    """What AddDialog's table does with folders and boxes."""
+
+    @staticmethod
+    def words(folder):
+        return folder.replace("/", " / ")
+
+    # ------------------------------------------------------------ folders and checks (4.376.0)
+    def _kept_place(self, e, first):
+        """The folder a file keeps: the one it was picked with, inside the folder the add starts in. "keep" is Start an
+        Effort's answer. None: it has none, or a program's file (those go to Program Documents)."""
+        if e.get("keep") is not None:
+            return e["keep"]
+        rel = (e.get("folder") or "").strip("/")
+        if self.program or not rel or DI.in_effort(self.lib, e["path"]):
+            return None
+        return "/".join(x for x in (first, rel) if x)
+
+    def _lines(self):
+        """Each file's line, with a line for a folder above its first file."""
+        at, heads, now = [], {}, ""
+        for r, e in enumerate(self.plan):
+            f = (e.get("folder") or "").strip("/")
+            if f != now or (r == 0 and f):
+                heads[len(at) + len(heads)] = []
+                now = f
+            if heads:
+                heads[max(heads)].append(r)
+            at.append(r + len(heads))
+        return at, heads
+
+    def _show_heads(self):
+        for line, rows in self.heads.items():
+            f = (self.plan[rows[0]].get("folder") or "").strip("/")
+            it = QTableWidgetItem(self.words(f) if f else "Files Added on Their Own")
+            it.setFlags((it.flags() & ~Qt.ItemIsEditable) | Qt.ItemIsUserCheckable); it.setCheckState(Qt.Unchecked)
+            font = it.font(); font.setBold(True); it.setFont(font)
+            it.setToolTip("Check the files in this folder")
+            self.table.setItem(line, FILE, it)
+            self.table.setSpan(line, FILE, 1, self.table.columnCount())
+
+    def left(self):
+        """The files still in the list."""
+        return [r for r, w in enumerate(self.rows) if not w["out"]]
+
+    def checked(self):
+        return [r for r in self.left() if self.table.item(self.at[r], FILE).checkState() == Qt.Checked]
+
+    def check_rows(self, rows, on=True):
+        for r in rows:
+            it = self.table.item(self.at[r], FILE)
+            if it.flags() & Qt.ItemIsUserCheckable:
+                it.setCheckState(Qt.Checked if on else Qt.Unchecked)
+
+    def _checked(self, it):
+        if it.column() != FILE:
+            return
+        if it.row() in self.heads:
+            self.table.blockSignals(True)
+            self.check_rows([r for r in self.heads[it.row()] if not self.rows[r]["out"]], it.checkState() == Qt.Checked)
+            self.table.blockSignals(False)
+        self.show_checks()
+
+    def show_checks(self):
+        """The folders' boxes, the box above the list and its words follow the files' boxes."""
+        on, left = set(self.checked()), self.left()
+
+        def state(rows):
+            n = sum(1 for r in rows if r in on)
+            return Qt.Unchecked if not n else Qt.Checked if n == len(rows) else Qt.PartiallyChecked
+        self.table.blockSignals(True)
+        for line, rows in self.heads.items():
+            rows = [r for r in rows if not self.rows[r]["out"]]
+            self.table.item(line, FILE).setCheckState(state(rows))
+            self.table.setRowHidden(line, not rows)
+        self.table.blockSignals(False)
+        self.check_all.setCheckState(state(left))
+        self.all_lbl.setText("Set All Files To" if not on else f"Set {len(on)} Checked File" + ("" if len(on) == 1 else "s") + " To")
+        self.changed.emit()
+
+    def bring(self, files=False, got=None):
+        """Add Files... and Add a Folder...: read with the ones here, and the window opens again with the answers kept."""
+        import startplace as SP
+        from . import docfolderpick as DFP
+        paths = got if got is not None else DFP.ask_files(self) if files else DFP.ask(self)
+        found = SP.gather(paths)
+        had = {os.path.normcase(e["path"]) for e in self.plan}
+        found["files"] = [f for f in found["files"] if os.path.normcase(f[0]) not in had]
+        if not found["files"]:
+            if paths:
+                self.problem.setText("There is nothing new to add there."); self.problem.show()
+            return False
+        self.more = found
+        self.done(QDialog.Rejected)
+        return True
+
+    def answers(self):
+        """{file: what its row says}, for the same files in a table made again."""
+        out = {}
+        for r, w in enumerate(self.rows):
+            out[self.plan[r]["path"]] = {
+                "out": w["out"], "on": r in self.checked(), "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
+                "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value(),
+                "num": w["num"].value(), "deliv": w["deliv"].currentData(), "vol": w["vol"].currentData()}
+        return out
+
+    def restore(self, answers, folders=True):
+        """Put rows back as answers() had them. folders False: only the types and details (the folders are others now)."""
+        for r, e in enumerate(self.plan):
+            a, w = (answers or {}).get(e["path"]), self.rows[r]
+            if not a:
+                continue
+            for i in range(w["what"].count()):
+                if a["what"] and tuple(w["what"].itemData(i)) == tuple(a["what"]):
+                    w["what"].setCurrentIndex(i)
+            if self.kind(r) == "new" and (a["typ_by"] or a["typ"]):
+                w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
+            if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
+                w["fol"].by_hand = w["fol_by"] = True
+            self.show_row(r)
+            w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
+            for k in ("deliv", "vol"):
+                if a[k] is not None and w[k].findData(a[k]) < 0 and k == "vol":
+                    w[k].insertItem(w[k].count() - 1, a[k], a[k])
+                if a[k] is not None and w[k].findData(a[k]) >= 0:
+                    w[k].setCurrentIndex(w[k].findData(a[k]))
+            if a["out"]:
+                self.take_out(r)
+            elif a["on"]:
+                self.check_rows([r])
+        self.show_all()

@@ -59,9 +59,8 @@ def install(page, side="all"):
     if not page.focus:
         return
     from PySide6.QtWidgets import QComboBox
-    # the header: Find, More, Add documents...
-    for b in (page.b_folder, page.b_watch):
-        b.setVisible(False)
+    # the header: Find, More, Add a Folder... (4.376.0, SF-2), Add Documents...
+    page.b_watch.setVisible(False)
     for b in list(page.bar.commands):
         if b is not page.bar.main and b.text() == "New folder...":
             b.setVisible(False)
@@ -108,7 +107,8 @@ def install(page, side="all"):
     lay = page.empty.parentWidget().layout()
     new = D.EmptyState("No documents yet",
                        "Add the customer's files and your own, or drop files or a folder on this page.",
-                       "Add Documents...", lambda: page.add())
+                       "Add Documents...", lambda: page.add(),
+                       also=("Add a Folder...", lambda: page.add_folder(watch=False), "Everything in a folder and in the folders inside it"))
     lay.insertWidget(lay.indexOf(page.table), new, 1)      # 4.357.0 (I11): in the table's place, not under it
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new
