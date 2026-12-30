@@ -180,26 +180,23 @@ def kept(ws, old, new):
     import firstusestart as FS
     import onpurpose as OP
     import poorpics as PP
+    every = dict(ws.settings())                           # read once and each changed one written once: they can be large
+    own = getattr(ws, "_mine", None)                      # a program's document has some of its own
+    if own is not None:
+        mine, theirs = own(), __import__("programdocs").KEYS
+        every = {**{k: v for k, v in every.items() if k not in theirs}, **{k: v for k, v in mine.items() if k in theirs}}
     n = 0
-    for key in (FX.KEY, FX.WHEN, FX.CHANGED, FS.KEY, FS.NEED_KEY, OP.KEY):
-        got = dict(ws.get(key, {}) or {})
-        if old in got:
-            was = got.pop(old)
-            got[new] = _join(got[new], was) if new in got else was
-            ws.set(key, got)
-            n += 1
-    reads = {k: dict(m, volume=new) if isinstance(m, dict) and m.get("volume") == old else m for k, m in (ws.get(DRD.KEY, {}) or {}).items()}
-    if reads != (ws.get(DRD.KEY, {}) or {}):
-        ws.set(DRD.KEY, reads)
-        n += 1
-    poor = list(ws.get(PP.KEY) or [])
-    if any(r.get("volume") == old for r in poor):
-        ws.set(PP.KEY, [dict(r, volume=new, name=new + r["name"][len(old):] if str(r.get("name") or "").startswith(old + ", ") else r.get("name"))
-                        if r.get("volume") == old else r for r in poor])
-        n += 1
-    for key in list(dict.fromkeys(list(ws.settings()) + list(__import__("programdocs").KEYS))):    # a program's document has its own
-        was = ws.get(key)
+    for key, was in every.items():
         now = _walk(was, old, new) if isinstance(was, (dict, list, str)) else was
+        if key in (FX.KEY, FX.WHEN, FX.CHANGED, FS.KEY, FS.NEED_KEY, OP.KEY) and isinstance(now, dict) and old in now:
+            now = dict(now)
+            had = now.pop(old)
+            now[new] = _join(now[new], had) if new in now else had
+        elif key == DRD.KEY and isinstance(now, dict):
+            now = {k: dict(m, volume=new) if isinstance(m, dict) and m.get("volume") == old else m for k, m in now.items()}
+        elif key == PP.KEY and isinstance(now, list):
+            now = [dict(r, volume=new, name=re.sub("^" + re.escape(old + ", "), lambda _m: new + ", ", str(r.get("name") or "")))
+                   if isinstance(r, dict) and r.get("volume") == old else r for r in now]
         if now != was:
             ws.set(key, now)
             n += 1
