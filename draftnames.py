@@ -1,6 +1,6 @@
 """The name each draft goes by when two share a volume (4.375.0, error E38: each further whole-response draft had one more
 "(Documents)" on its name). The first keeps the volume's name; a further one adds its first file's name, which stays the
-same whatever its later versions are called: "The whole response (Kestrel Draft 2)". A deck beside a Word draft says
+same whatever its later versions are called: "The whole response (Response Draft 2)". A deck beside a Word draft says
 PowerPoint. Drafts (draftvols.drafts) and the kept readings (acrreadings) both name a draft here.
 
 names(lib)      {document id: name} for every document marked Draft
