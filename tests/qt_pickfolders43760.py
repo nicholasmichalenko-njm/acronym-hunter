@@ -186,13 +186,14 @@ def more(dlg):
         dlg.rows[0]["typ"].pick("reference"); dlg.rows[0]["fol"].pick(VOL); dlg.take_out(1); app.processEvents()
         dlg.bring(got=[os.path.dirname(K5)])
     else:
-        seen.update(kept=(dlg.type_of(0), dlg.place_of(0)), out=dlg.rows[1]["out"], place=dlg.place_of(2), ok=dlg.ok.text())
+        seen.update(kept=(dlg.type_of(0), dlg.place_of(0)), out=dlg.rows[1]["out"], place=dlg.place_of(2), ok=dlg.ok.text(), heads=[(dlg.table.item(k, 0).text(), v) for k, v in dlg.heads.items()])
 
 
 AD.AddDialog.exec = lambda self: (more(self), None if self.more else self.accept(), self.result())[2]
 pg.add([P_NEW, P_NEW2]); wait(lambda: "ok" in seen and not pg.running())
 check("Add a Folder... inside the window: the list grows and what was answered stays", len(times) == 2 and times[1] == ["Heron Charter.pdf", "Heron Plan.pdf", "Schedule.pdf"]
       and seen.get("kept") == ("reference", VOL) and seen.get("out") is True and seen.get("place") == "Third" and seen.get("ok") == "Add 2 Documents", (times, seen))
+check("files added on their own have a line too when they come before a folder", seen.get("heads") == [("Files Added on Their Own", [0, 1]), ("Third", [2])], seen.get("heads"))
 check("a folder with no documents says so", pg.add_folder(tempfile.mkdtemp(), watch=False) is None)
 w.close(); app.processEvents()
 print(f"{sum(checks)} of {len(checks)}"); print("QT PICK FOLDERS OK" if all(checks) else "QT PICK FOLDERS FAILED"); sys.stdout.flush()

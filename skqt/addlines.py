@@ -33,7 +33,8 @@ class Lines:
 
     def _lines(self):
         """Each file's line, with a line for a folder above its first file."""
-        at, heads, now = [], {}, ""
+        at, heads = [], {}
+        now = None if any((e.get("folder") or "").strip("/") for e in self.plan) else ""      # no folder at all: no lines
         for r, e in enumerate(self.plan):
             f = (e.get("folder") or "").strip("/")
             if f != now:
