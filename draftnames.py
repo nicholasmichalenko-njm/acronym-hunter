@@ -6,10 +6,13 @@ PowerPoint. Drafts (draftvols.drafts) and the kept readings (acrreadings) both n
 names(lib)      {document id: name} for every document marked Draft
 carry(ws, path) once per effort, as it opens: what was kept by the names before 4.375.0 (checks, flags, finds, answers) is
                 kept by the new ones (draftrename). Returns {old name: new name}
+follow(ws, s, lib, path)  4.376.0 (D109): each time Documents changes: the work of a draft whose name another one changed
 Rules only (No AI); nothing leaves the PC. No Qt."""
 import os
 
 KEY, NOW = "draft_names", 2                              # the effort's setting: 2 once its names are as here
+KEPT = "draft_names_kept"                                # the effort's setting: {document id: the name its work is kept by}
+GONE = " (taken off Documents)"
 
 
 def _file(lib, d):
@@ -77,17 +80,67 @@ def carry(ws, effort_path=""):
     import draftrename as DR
     import draftvols as DV
     import programs as PG
-    if ws is None or ws.get(KEY) == NOW:
+    if ws is None:
         return {}
     done = {}
-    if not PG.holds(ws):                                 # a program's documents are named by their files
-        lib = DV._library(ws)
-        if lib is None:                                  # Documents could not be read: the next opening
-            return {}
-        now = names(lib)
-        for i, old in _before(lib).items():
-            if now[i] != old:
-                DR.rename(ws, None, old, now[i], effort_path)
-                done[old] = now[i]
-    ws.set(KEY, NOW)
+    lib = None if PG.holds(ws) else DV._library(ws)      # a program's documents are named by their files
+    if ws.get(KEY) != NOW:
+        if not PG.holds(ws):
+            if lib is None:                              # Documents could not be read: the next opening
+                return {}
+            now = names(lib)
+            for i, old in _before(lib).items():
+                if now[i] != old:
+                    DR.rename(ws, None, old, now[i], effort_path)
+                    done[old] = now[i]
+        ws.set(KEY, NOW)
+    follow(ws, None, lib, effort_path)
     return done
+
+
+def follow(ws, s, lib, effort_path=""):
+    """D109: a draft's name can change because of another one: the first draft of a volume left Documents or took another
+    volume, and the next has the volume's own name now. The name each draft's work is kept by is kept with the effort
+    (KEPT); where it is no longer the draft's name, the work is moved to the name it has now. s: the open acronym session,
+    or None. A draft that is gone and whose name another one takes keeps its work under that name and GONE, until it is put
+    back. Returns {document id: draftrename's counts} for the drafts whose work moved."""
+    import draftrename as DR
+    import programs as PG
+    if ws is None or lib is None or PG.holds(ws):
+        return {}
+    had = {i: n for i, n in (ws.get(KEPT, {}) or {}).items() if isinstance(n, str) and n}
+    now = names(lib)
+    kept, taken = dict(had), {n: i for i, n in now.items()}
+    for i, n in had.items():
+        by = taken.get(n)
+        if i in now:
+            kept[i] = now[i]
+        elif by is not None and by in had:               # another draft moves in: the one that left makes room
+            name, k = n + GONE, 2
+            while name in taken or name in kept.values():
+                name, k = f"{n}{GONE} {k}", k + 1
+            kept[i] = name
+        elif by is not None:                             # a new draft takes the place of the one that left, and its work
+            del kept[i]
+    out, wait = {}, {i: (had[i], kept[i]) for i in had if i in kept and kept[i] != had[i]}
+    if wait or any(i not in had for i in now):
+        steps = []
+        while wait:
+            held = {a for a, _b in wait.values()}
+            i = next((i for i, (_a, b) in wait.items() if b not in held), None)
+            if i is None:                                # they change names with each other: one steps aside
+                i = next(iter(wait))
+                aside = wait[i][0] + " \u2026"
+                steps.append((i, wait[i][0], aside))
+                wait[i] = (aside, wait[i][1])
+                continue
+            steps.append((i, *wait.pop(i)))
+        for i, a, b in steps:
+            got = DR.rename(ws, s, a, b, effort_path)
+            out[i] = {k: max(v, out.get(i, {}).get(k, 0)) for k, v in got.items()}
+            had[i] = b
+            ws.set(KEPT, dict(had))                      # each move as it is made: one cut short goes on from here
+        ws.set(KEPT, {**kept, **now})
+    elif kept != had:
+        ws.set(KEPT, kept)
+    return out

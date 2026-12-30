@@ -324,6 +324,9 @@ def merge(lib, ws, s, src, dst, effort_path=""):
     and src leaves Documents (its files are dst's now). Returns the rename's counts."""
     import draftof as DO
     old, new = DO.name_of(lib, src), DO.name_of(lib, dst)
+    kept = (ws.get(__import__("draftnames").KEPT, {}) or {}) if ws is not None else {}
+    if kept.get(dst.get("id")):                           # D109: the names their work is kept by; src just marked Draft has none
+        old, new = kept.get(src.get("id")) or "", kept[dst["id"]]
     vs = list(dst.get("versions") or []) + [v for v in src.get("versions") or [] if v not in (dst.get("versions") or [])]
     vs.sort(key=lambda v: str(v.get("added") or ""))
     dst["versions"] = vs
@@ -337,8 +340,11 @@ def merge(lib, ws, s, src, dst, effort_path=""):
             ws.set(P.READS, reads)
     out = rename(ws, s, old, new, effort_path)
     if ws is not None:                                    # the readings name their document: dst's from now on
+        import draftnames as DN
+        ws.set(DN.KEPT, {i: n for i, n in (ws.get(DN.KEPT, {}) or {}).items() if i != src.get("id")})    # D109: its work is dst's
         import acrchecks as AK
         h = AK.history(ws, new)
         if any(c.get("doc") == src.get("id") for c in h):
             AK.set_history(ws, new, [dict(c, doc=dst["id"]) if c.get("doc") == src.get("id") else c for c in h])
+        DN.follow(ws, s, lib, effort_path)                # D109: src may have had the volume's own name
     return out

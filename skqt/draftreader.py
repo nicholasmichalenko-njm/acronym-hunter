@@ -101,6 +101,12 @@ class Reader(QObject):
             return 0
         if self.root != ws.root:                          # another effort: what waited for the last one is dropped
             self.queue, self.failed, self.root, self.offered = [], {}, ws.root, []
+        if self.worker is None and getattr(getattr(self.host, "acronym_page", None), "worker", None) is None:
+            try:                                          # D109: a draft added, or its file changed, can rename another one
+                from .draftofask import names_follow
+                names_follow(self.host, __import__("draftvols")._library(ws))
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
         try:
             every = DR.jobs(ws, self._m())
             now = {(j["doc"], j["version"]) for j in every}

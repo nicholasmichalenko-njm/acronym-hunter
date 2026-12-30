@@ -299,7 +299,8 @@ def _set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, t
                     from . import draftofask as DOA
                     n += bool(DOA.tick(page, d, volume, taken))
                 else:
-                    DVL.set_draft(lib, d, on); n += 1
+                    from .draftofask import names_follow
+                    names_follow(page.host, lib, lambda d=d: DVL.set_draft(lib, d, on)); n += 1
     diag.activity("library_type_set", n=n)
     page.host.toast(f"{n} document{_pl(n)}: " + ("" if on else "not ") + T.NAMES[key])
     if not n and on and key == "draft":
