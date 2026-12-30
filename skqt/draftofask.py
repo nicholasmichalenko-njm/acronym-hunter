@@ -141,6 +141,7 @@ def change(page, d, answer=None, taken=None, run=True):
         if other is not None:
             if _taken(page, d, other, value, taken) != AS_VERSION:
                 return None
+            names_follow(page.host, lib)
             n = DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
             _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}."
                   + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))

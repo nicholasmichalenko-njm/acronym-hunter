@@ -121,8 +121,8 @@ check("the last draft's line on Lists says the same by the new name", "1 no long
 tmp, ws, lst, ds = effort("Heron")
 DN.carry(ws, lst)
 s = S.AcronymSession(ws, lst, None); s.restore()
-N2 = DN.names(DVL._library(ws))[ds[1]["id"]]
-DR.rename(ws, s, N2, "Volume II Management", lst); s.save_now()
+lib = DVL._library(ws); N2 = DN.names(lib)[ds[1]["id"]]
+DO.set_volume(lib, lib.doc(ds[1]["id"]), "Volume II Management"); DN.follow(ws, s, lib, lst); s.save_now()     # D109: as Draft of... does
 check("after Draft of... no file has the name before", not left(tmp, N2), left(tmp, N2))
 check("a name that already has answers keeps them, and takes the others", DR._join({"a": 1}, {"a": 2, "b": 3}) == {"a": 1, "b": 3})
 put(OP.shared_path(lst), {"format": 99, "volumes": {"Volume II Management": {}}})
