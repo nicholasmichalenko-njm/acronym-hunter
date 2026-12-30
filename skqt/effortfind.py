@@ -82,7 +82,7 @@ def open_from_folder(win, path=None):
 
 
 def _books_follow(lst, was, name):
-    """4.374.0: an effort's two workbooks go by its name. A copy opened as "Kestrel (2)" takes the ones copied with it, so
+    """4.374.0: an effort's two workbooks go by its name. A copy opened under a name of its own takes the ones copied with it, so
     what is typed in them is still read; before, it started new ones beside them."""
     if was == name:
         return
@@ -102,16 +102,25 @@ def _books_follow(lst, was, name):
 
 def own_folder(win):
     """4.374.0 (D99): the effort just held for opening, on its own files. One whose folder is not where it was last opened
-    (a copy, or a move) is pointed at its own; a copy that had been saving into the original until now is said once."""
+    (a copy, or a move) is pointed at its own; a copy that had been saving into the original until now is said once.
+    False: it could not be parted from the original now, so it must not open."""
     try:
         old = ER.settle(win.effort_path, lambda p: win.ws.backup(p, "matrix", force=True))
-    except Exception:  # noqa: BLE001  a folder that cannot be written: the effort still opens
+    except Exception:  # noqa: BLE001  a workbook open in Excel, or a folder that cannot be written
         diag.swallowed()
-        return
+        m = win.ws.get("compliance_path") or ""
+        if not (os.path.isfile(m) and ER.came_from(win.effort_path)):
+            return True                               # nothing of another effort is in reach: it opens as before
+        QMessageBox.information(win, "This effort is a copy", PART_SAYS.format(name=win.effort_name, m=m))
+        return False
     if old:
         diag.activity("effort_copy_parted")
         QMessageBox.information(win, "This effort is a copy", COPY_SAYS.format(name=win.effort_name, old=old))
+    return True
 
+
+PART_SAYS = ("{name} is a copy, and its matrix is still the original's:\n{m}\n\nIt could not be given its own just now, so it was "
+             "not opened. If the copy's matrix is open in Excel, close it there and open the effort again.")
 
 COPY_SAYS = ("{name} is a copy of the effort in:\n{old}\n\nUntil now the copy's matrix was saved into the original's. From "
              "now on each keeps its own. The copy starts with the matrix as you last saw it; an older one of its own is in "

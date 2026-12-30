@@ -438,7 +438,9 @@ class MainWindow(QMainWindow):
             self.fill_efforts()
             return False
         self.ws, self.effort_name, self.effort_path = ws, name, info["path"]
-        own_folder(self)                            # 4.374.0 (D99): a copy works in its own files, never the original's
+        if not own_folder(self):                    # 4.374.0 (D99): a copy works in its own files, never the original's
+            self.close_effort(asked=True); self.fill_efforts()
+            return False
         import outline_ops as _O                   # 3.29.1: captures and topics follow their sections
         _O.HOOKS[:] = [lambda m, root=ws.root: _relabel_record(root, m)]
         import pagesent as _PS, verifystate as _VS   # 3.84.0: the reader follows what Verify decided

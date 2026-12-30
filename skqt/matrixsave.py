@@ -103,7 +103,8 @@ def soon(win):
 
 def promised(win):
     """4.374.0 (D103): the window says Saving... and nothing would save: no wait running, no write under way, no trouble
-    already said and tried again by safety.tick. The wait is started, so the words are true."""
+    already said and tried again by safety.tick. It was so when opening an effort took in a document's new type
+    (setupdoc.sync_docs). The wait is started, so the words are true."""
     t = getattr(win, "_matrix_saver", None)
     if win.save_timer.isActive() or getattr(win, "matrix_error", None) is not None or t is not None and not getattr(t, "handled", True):
         return False

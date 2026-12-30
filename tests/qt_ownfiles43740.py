@@ -120,6 +120,23 @@ w.review.M.items[0]["notes"] = "Work in the copy"; w.changed(); w.save_now()
 check("work in the copy leaves the original as it was", sha(MATRIX) == before)
 w.open_effort("Kestrel"); app.processEvents()
 check("the original opens with its own matrix", w.review.M.path == MATRIX and w.review.M.items[0].get("notes") == "Kestrel note", w.review.M.path)
+check("a document's type taken into the matrix while the effort opens is saved, not left at Saving... (D103)",
+      w.review.M.pending and wait(lambda: w.saved.text() == "Saved" and not w.review.M.pending, 15), (w.review.M.pending, w.saved.text()))
+import effortrelink as ER
+third = os.path.join(tmp, "Kestrel - Copy 3"); shutil.copytree(eff, third)
+w.efforts.put("Kestrel (3)", path=os.path.join(third, os.path.basename(path)))
+was = ER.settle
+
+
+def held(*_a, **_k):
+    raise PermissionError("open in Excel")
+
+
+ER.settle = held; SAID.clear()
+check("a copy that cannot be given its own matrix is not opened, and says why", w.open_effort("Kestrel (3)") is False and w.ws is None
+      and len(SAID) == 1 and "close it there" in SAID[0], SAID)
+ER.settle = was
+check("... and opens on its own once it can", w.open_effort("Kestrel (3)") and os.path.dirname(w.review.M.path) == third)
 print(f"QT OWNFILES 43740 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.stdout.flush()
 import hangguard
