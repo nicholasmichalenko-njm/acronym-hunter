@@ -247,4 +247,4 @@ t0 = time.time(); d.other.setChecked(True); d.saved.edit.setText(SAVED); app.pro
 print(f"200 files: {took:.1f} s to read and show, {again:.1f} s to change the place")
 check("200 files are listed in a workable time", len(d.table.rows) == 200 and took < 30 and again < 8, (took, again))
 d.reject()
-print(f"{sum(checks)} of {len(checks)}"); print("QT START FILES OK" if all(checks) else "QT START FILES FAILED"); os._exit(0 if all(checks) else 1)
+print(f"{sum(checks)} of {len(checks)}"); print("QT START FILES OK" if all(checks) else "QT START FILES FAILED"); hangguard.end(0 if all(checks) else 1)

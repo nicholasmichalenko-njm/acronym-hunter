@@ -958,7 +958,7 @@ class LibraryPage(QWidget):
                    else IntakeDialog(self, plan, self.lib, self.effort_rec()))
             got = dlg.exec()
             if getattr(dlg, "more", None):               # 4.376.0 (SF-2): Add Files... or Add a Folder... in the window
-                self.lock(False); self.worker = None
+                self.lock(False)
                 return __import__("skqt.addplan", fromlist=["x"]).again(self, dlg)
             if got != QDialog.Accepted:
                 self.lock(False)

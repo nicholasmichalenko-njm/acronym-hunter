@@ -4,7 +4,7 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 WHATS_NEW = {
     "4.376.0": ["Start an effort from its files. With nothing open, drop files or a folder on Overview, or press Choose Files or Choose a Folder. One window names the effort from them, asks where it is saved, and lists every document with its type. The list at its top adds them to an effort you already have.",
                 "Point to a folder that is already set up, and Use This Folder makes it the effort: nothing is copied, moved or renamed. Save Somewhere Else copies the files with their folders and leaves the originals as they are. Files already in the place you save to are not copied again.",
-                "Add Documents has Add a Folder beside Add Files. Documents in the folders inside it come too, listed under their folder, and keep those folders when they are copied in.",
+                "Add Documents takes folders: the arrow on the button, or Add a Folder in its window. Documents in the folders inside it come too, listed under their folder, and keep those folders when they are copied in.",
                 "Add Documents has a checkbox for each file, each folder, and all of them. The line above the list sets the type or the folder of the ones you check, or of every file when none is checked.",
                 "In an effort that uses your own folder, the app asks once where a kind of file it makes goes. Where Files Go, beside Saved In, changes it."],
     "4.375.0": ["Submission Check no longer stops at a Word file that is damaged or cut short. It names the file, says it could not be read, and checks the others.",

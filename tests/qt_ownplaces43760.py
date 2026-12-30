@@ -76,4 +76,4 @@ LIST2 = os.path.join(tmp, "Efforts", "Heron", "Heron_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Heron", "path": LIST2}); app.processEvents()
 n = len(asked); w.out_path("audit"); rp.refresh() if hasattr(rp, "refresh") else None
 check("an effort with the default folders is asked nothing, and its settings do not offer it", len(asked) == n and rp.places_btn.isHidden())
-print(f"{sum(checks)} of {len(checks)}"); print("QT OWN PLACES OK" if all(checks) else "QT OWN PLACES FAILED"); os._exit(0 if all(checks) else 1)
+print(f"{sum(checks)} of {len(checks)}"); print("QT OWN PLACES OK" if all(checks) else "QT OWN PLACES FAILED"); hangguard.end(0 if all(checks) else 1)

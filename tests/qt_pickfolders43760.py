@@ -116,10 +116,11 @@ seen = {}
 PICKS = [[SRC], [os.path.join(tmp, "pick", "Second Folder")]]
 DFP.ask = lambda parent, start="": PICKS.pop(0) if PICKS else []
 AD.AddDialog.exec = lambda self: (seen["do"](self), self.accept(), self.result())[2]
-btn = next((b for b in pg.bar.commands if b.text() == "Add a Folder..."), None)
+ways = {a.text(): a for a in pg.bar.main.split.menu.actions()}; btn = ways.get("Add a Folder...")
 from PySide6.QtWidgets import QPushButton
-check("Add a Folder... is beside Add Documents..., on an empty page too", btn is not None and not btn.isVisibleTo(w)
-      and [b.text() for b in pg.empty.findChildren(QPushButton) if b.isVisibleTo(pg.empty)] == ["Add Documents...", "Add a Folder..."],
+one = [b for b in pg.empty.findChildren(QPushButton) if b.isVisibleTo(pg.empty)]
+check("Add a Folder... is under the arrow of Add Documents..., on an empty page too", btn is not None and not pg.bar.main.isVisibleTo(w)
+      and [b.text() for b in one] == ["Add Documents..."] and [a.text() for a in one[0].split.menu.actions()] == list(ways),
       [b.text() for b in pg.empty.findChildren(QPushButton)])
 
 
@@ -137,7 +138,7 @@ def look(dlg):
 
 seen["do"] = look
 if btn is not None:
-    btn.click()
+    btn.trigger()
 wait(lambda: "after" in seen and not pg.running())
 check("the files are listed under their folders", seen.get("lines") == ["Kestrel RFP", "Section L.pdf", "Kestrel RFP / Attachments", "Form A.pdf", "Form B.pdf"], seen.get("lines"))
 check("... and start in them", seen.get("places") == ["Kestrel RFP", "Kestrel RFP/Attachments", "Kestrel RFP/Attachments"], seen.get("places"))
@@ -150,7 +151,18 @@ pg.refresh()
 at = {d["name"]: F.place_of(pg.lib, d) for d in pg.lib.all}
 check("... and on Documents", sorted(at.values()) == ["Kestrel RFP", "Kestrel RFP/Attachments", "Kestrel RFP/Attachments"], at)
 
-check("... and in the bar once there are documents", btn.isVisibleTo(w) and pg.bar.main.isVisibleTo(w))
+from PySide6.QtCore import QPoint
+from PySide6.QtTest import QTest
+m, b, added = pg.bar.main.split.menu, pg.bar.main, []
+check("... and in the bar once there are documents, behind the arrow of Add Documents..., so the bar still holds five", b.isVisibleTo(w)
+      and list(ways) == ["Add Files...", "Add a Folder..."] and len(pg.bar.visible_commands()) <= 5, [x.text() for x in pg.bar.visible_commands()])
+was, pg.add = pg.add, lambda *a, **k: added.append(a)
+QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, QPoint(b.width() - 12, b.height() // 2)); app.processEvents()
+check("a click on the arrow opens the list and picks no files", m.isVisible() and not added); m.hide(); app.processEvents()
+QTest.mouseClick(b, Qt.LeftButton, Qt.NoModifier, QPoint(20, b.height() // 2)); app.processEvents()
+check("a click on the words picks files at once, as before", added == [()] and not m.isVisible(), added)
+QTest.keyClick(b, Qt.Key_Down); app.processEvents()
+check("Down opens the list from the keyboard", m.isVisible()); m.hide(); pg.add = was
 
 # several folders dropped at once, onto a folder of the effort
 seen.clear(); seen["do"] = lambda d: seen.update(places=[d.place_of(r) for r in range(len(d.rows))])
@@ -184,4 +196,4 @@ check("Add a Folder... inside the window: the list grows and what was answered s
 check("a folder with no documents says so", pg.add_folder(tempfile.mkdtemp(), watch=False) is None)
 w.close(); app.processEvents()
 print(f"{sum(checks)} of {len(checks)}"); print("QT PICK FOLDERS OK" if all(checks) else "QT PICK FOLDERS FAILED"); sys.stdout.flush()
-os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)
