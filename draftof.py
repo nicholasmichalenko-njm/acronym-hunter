@@ -58,8 +58,11 @@ def options(M, lib=None):
 
 
 def name_of(lib, d, fallback=""):
-    """The name a draft goes by: its volume (the whole response in words), else its first Word file's name."""
+    """The name a draft goes by: its volume (the whole response in words), else its first Word file's name. 4.375.0
+    (E38): of two that share one, each has its own (draftnames), so a change of name moves its own checks."""
     import draftvols as DVL
+    if lib is not None and d.get("draft") and any(x is d for x in lib.all):
+        return __import__("draftnames").names(lib)[d["id"]]
     return label(d.get("volume")) or DVL._first_name(lib, d, fallback or d.get("name") or "")
 
 

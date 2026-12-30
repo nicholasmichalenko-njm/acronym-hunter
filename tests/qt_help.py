@@ -64,7 +64,7 @@ check("two starts that never finished make the third safe", SF.begin(sd) is Fals
 SF.started(sd)
 check("a finished start clears it", SF.begin(sd) is False)
 src = open(os.path.join(A.BASE_DIR, "skqt_main.py"), encoding="utf-8").read()
-check("the program counts starts and skips the last effort in a safe start", "SF.begin(A.SANDBOX_DIR)" in src and "SF.safe_words(SF.REASON)" in src
+check("the program counts starts and skips the last effort in a safe start", "SF.begin(A.SANDBOX_DIR, " in src and "SF.safe_words(SF.REASON)" in src
       and "SF.started(A.SANDBOX_DIR)" in src)
 # what's new
 st = A.load_settings(); st["last_version"] = "2.78.0"; A.save_settings(st)

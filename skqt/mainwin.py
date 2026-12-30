@@ -452,6 +452,7 @@ class MainWindow(QMainWindow):
             EF.note_app_data(ws.root); __import__("effortset").enter(self.config_dir, ws.root)   # 4.32.0: the effort's own standards
             __import__("globalsets").adopt(self.config_dir, ws, info["path"])   # 4.332.0: the Global set it starts from
             __import__("ruleset").refresh_effort(ws)                 # RU3 (4.245.0): customer limits, page-limited preset
+            __import__("draftnames").carry(ws)                       # 4.375.0 (E38): what was kept by a draft's old name
         except Exception:
             diag.swallowed()
         if self.efforts.current != name:          # 2.84.0: the next start (after an update too) reopens this effort

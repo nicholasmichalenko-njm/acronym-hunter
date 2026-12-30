@@ -246,18 +246,14 @@ def drafts(ws, M):
         return out or [{"volume": PROGRAM, "folder": "", "file": None, "saved": ""}]
     f = folders(ws)
     lib = _library(ws)
-    rows, names = [], set()
+    rows, names = [], __import__("draftnames").names(lib)  # 4.375.0 (E38): two drafts of one volume, told apart by their files
     for d in sorted(lib.all if lib is not None else [], key=lambda d: bool(deck_draft(lib, d))):   # a Word draft keeps its volume's name
         v = lib.latest(d) if d.get("draft") else None
         p = lib.path_of(v) if v is not None else ""
         deck = is_deck(p)
         if not (p and (deck or p.lower().endswith(".docx")) and os.path.isfile(p)):
             continue
-        name = __import__("draftof").label(d.get("volume")) or _first_name(lib, d, p)   # 4.193.0 (DV2): the whole response by name
-        while name in names:
-            name += " (PowerPoint)" if deck else " (Documents)"
-        names.add(name)
-        rows.append({"volume": name, "folder": os.path.dirname(p), "file": None if deck else p, "saved": saved(p), "doc": d["id"],
+        rows.append({"volume": names[d["id"]], "folder": os.path.dirname(p), "file": None if deck else p, "saved": saved(p), "doc": d["id"],
                      **({"deck": p} if deck else {})})
     if M is None or not getattr(M, "outline", None):
         return rows or [{"volume": LOOSE, "folder": f.get(LOOSE, ""), "file": None, "saved": ""}]
