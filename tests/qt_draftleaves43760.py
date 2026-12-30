@@ -149,5 +149,33 @@ k = ws.get(DN.KEPT); ws.set(DN.KEPT, {a: k[b], b: k[a]})
 DN.follow(ws, None, DVL._library(ws))
 check("two that change names with each other", mine(ws, V) == all_of(2) and mine(ws, k[b]) == all_of(1), mine(ws, V))
 
+# moving the names fails (a full disk): Delete and Restore still do the rest, and the next look puts the names right
+import acrdocpart as P, draftrename as DR
+ws, host, page, (a, b) = start()
+res = {f"T{i}": {"category": "Acronym", "count": 1, "from_drafts": [names(ws)[d]], "draft_uses": {names(ws)[d]: 1}, "locations": []}
+       for i, d in enumerate((a, b), 1)}
+host.acronym_page.session.results.update(res)
+filled, real = [], DR.rename
+host.acronym_page.fill = lambda *x: filled.append(1)
+
+
+def full(*_a, **_k):
+    raise OSError("No space left")
+
+
+DR.rename = full
+eid = DM.delete(page, page.lib.doc(a), answer=True, moved="Kestrel Two")
+check("the names can't be moved: Delete still fills Acronyms and says in the Trash where it went",
+      filled == [1] and any(e.get("moved_to") == "Kestrel Two" or (e.get("payload") or {}).get("moved_to") == "Kestrel Two" for e in T.entries(ws)), (filled, T.entries(ws)))
+DR.rename = real; DRR.Reader(host).look()
+DR.rename = full
+DM.restore(page, eid)
+DR.rename = real
+R = host.acronym_page.session.results
+check("... Restore still brings its finds back", len(filled) == 2 and "T1" in R, (filled, sorted(R)))
+DRR.Reader(host).look()
+check("... and the next look gives each draft its own", mine(ws, V) == all_of(1) and mine(ws, names(ws)[b]) == all_of(2)
+      and R["T1"]["from_drafts"] == [V] and R["T2"]["from_drafts"] == [names(ws)[b]], (mine(ws, V), R.get("T1"), R.get("T2")))
+
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

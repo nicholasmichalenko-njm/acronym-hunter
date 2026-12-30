@@ -27,14 +27,22 @@ def _session(page):
 
 def names_follow(host, lib, change=None):
     """D109: change() Documents, and every draft whose name that changed keeps its acronym work (draftnames.follow). The
-    names are looked at before it too, so the work's name is known. Returns {document id: what moved}."""
+    names are looked at before it too, so the work's name is known. Names that can't be moved now (a full disk) stop
+    nothing else: the next look at Documents goes on from there. Returns {document id: what moved}."""
     import draftnames as DN
     ap = getattr(host, "acronym_page", None)
     s, path = getattr(ap, "session", None), getattr(host, "effort_path", "") or ""
+
+    def follow():
+        try:
+            return DN.follow(host.ws, s, lib, path)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return {}
     if change is not None:
-        DN.follow(host.ws, s, lib, path)
+        follow()
         change()
-    return DN.follow(host.ws, s, lib, path)
+    return follow()
 
 
 class DraftOf(QDialog):

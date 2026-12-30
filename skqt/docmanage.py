@@ -347,9 +347,9 @@ def restore(page, eid):
         ap = acr_page(host, {"id": part["doc"]} if prog and not part.get("whole") else None) if part else None
         if part and ap is not None and ap.session is not None:
             import acrdocpart as P
-            if not prog and part.get("doc") and part.get("volume"):    # D109: by the name it has now that it is back
-                import docmove as MV
-                MV._retie(part, P.volume(host.ws, lib.doc(part["doc"])) or part["volume"], "")
+            if not prog and part.get("doc") and part.get("volume"):    # D109: by the name its other work is kept by
+                import docmove as MV, draftnames as DN
+                MV._retie(part, (host.ws.get(DN.KEPT, {}) or {}).get(part["doc"]) or P.volume(host.ws, lib.doc(part["doc"])) or part["volume"], "")
             P.put(ap.session, host.ws, part)
             P.put_list(ap.session, part)             # 4.222.0: and its terms on the list
             ap.refresh() if prog else ap.fill()
