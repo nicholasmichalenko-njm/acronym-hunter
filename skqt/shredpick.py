@@ -243,8 +243,9 @@ def open_after(page, f):
     if page.R is not None and f in page.R.files():
         was = page.file
         page.files.setCurrentText(f)
-        if page.file == was:                    # 4.367.0 (D83): the list stood on it already, so no change opened it (or drew
-            page.open_file(f)                   # what was just read)
+        if page.file == was and not __import__("skqt.shredpages", fromlist=["x"]).fresh(page):
+            page.open_file(f)                   # 4.367.0 (D83): the list stood on it already, so no change opened it (or
+                                                # drew what was just read). 4.375.0 (E35): not a second time
     return f
 
 
