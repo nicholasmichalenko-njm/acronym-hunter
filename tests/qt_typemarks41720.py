@@ -235,7 +235,7 @@ check("an empty folder that is deleted takes what was set for it along", F.delet
 # ------------------------------------------------------------------ the saved file
 saved = json.load(open(pg.lib.index_path, encoding="utf-8"))
 keys = set().union(*(set(d) for d in saved["docs"]))
-check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == __import__("docversions").INDEX_FORMAT == 4   # DF1: 4
+check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == __import__("docversions").INDEX_FORMAT == 5   # DF1: 4; 5 in 4.377.0
       and isinstance(saved.get("folder_types"), dict) and saved["folder_types"].get("06_pricing") == "submit", (saved.get("v"), saved.get("folder_types")))
 check("... a document's saved words are the ones it had (role, returns, draft); no new word for a type", "type_keys" not in keys and "types" not in keys
       and {"role"} <= keys and any(d.get("draft") for d in saved["docs"]) and any(d.get("returns") == ["redline"] for d in saved["docs"]), sorted(keys))

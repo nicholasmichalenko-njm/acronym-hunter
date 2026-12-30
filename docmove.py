@@ -131,7 +131,7 @@ def _fit(tlib, td, kind, program, place):
     import docfolders as F
     import docversions as DV
     import typemarks as T
-    for k in ("draft", "volume", "returns", "package", *T.WERE):
+    for k in ("draft", "volume", "returns", "package", "made_from", *T.WERE):
         td.pop(k, None)
     td.pop("own_type", None)
     td["category"] = "ours"
@@ -195,6 +195,9 @@ def _documents(lib, tlib, d, dst, place=None, kind=None, program=False):
     for v in d.get("versions") or []:
         sha = v.get("sha256") or ""
         hit = tlib.find_sha(sha) if sha else None
+        mine = bool(d.get("made_from"))                    # 4.377.0: the customer's file and our copy of it stay two documents
+        if hit is not None and bool(hit[0].get("made_from")) != mine:
+            hit = next(((x, y) for x in tlib.all if bool(x.get("made_from")) == mine for y in x["versions"] if y.get("sha256") == sha), None)
         if hit is not None:
             td, tv = hit
             same += 1
@@ -205,7 +208,9 @@ def _documents(lib, tlib, d, dst, place=None, kind=None, program=False):
                 cd = into or (dst.get("customer_dir") or EF.folder(dst["path"], "customer") if cat == "customer" else DI.library_dir(tlib, cat, ""))
                 os.makedirs(cd, exist_ok=True)
                 dest = os.path.join(cd, os.path.basename(src))
-                if os.path.exists(dest) and _sha(dest) != sha:
+                if mine and os.path.exists(dest):
+                    dest = __import__("ourcopy")._free(cd, os.path.basename(src), cd)
+                elif os.path.exists(dest) and _sha(dest) != sha:
                     dest = DI.free_name(dest, sha)
                 if not os.path.exists(dest):
                     shutil.copy2(src, dest)
@@ -347,7 +352,7 @@ def move(registry, target, ws, lib, s, d, source, who=None, terms=True, place=No
         tdoc, ids, files, where, same, missing = _documents(lib, tlib, d, dst, place, kind, program)
         if tdoc is None:
             return {"ok": False, "why": f"{name}'s files are not on this PC, so nothing moved."}
-        out = {"ok": True, "holds": h, "same": same, "missing": missing, "review": [], "listed": []}
+        out = {"ok": True, "doc": (tdoc["id"], ids), "holds": h, "same": same, "missing": missing, "review": [], "listed": []}
         own, lst, lname = None, dst["path"], target
         if program or kind is not None:
             _retie(p, tdoc.get("name", "") if program else P.volume(tws, tdoc), (P.names(tlib, tdoc) or [""])[-1])

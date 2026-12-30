@@ -94,7 +94,7 @@ check("... a folder's name alone gives no type now (Reference made by hand)", F.
 check("10_Proposal Management shows even when empty; Exports and Redlines do not", "10_Proposal Management" in F.places(lib)
       and "10_Proposal Management/Exports" not in F.places(lib) and "01_Proposal/Redlines" not in F.places(lib), F.places(lib))
 lib.save()
-check("the documents file is saved as format 4", json.load(open(lib.index_path, encoding="utf-8"))["v"] == DV.INDEX_FORMAT == 4
+check("the documents file is saved as format 5", json.load(open(lib.index_path, encoding="utf-8"))["v"] == DV.INDEX_FORMAT == 5
       == FM.number("effort documents"))
 
 # ------------------------------------------------------------------ an effort made before (format 3)

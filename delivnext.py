@@ -7,21 +7,23 @@ Its file lives once, in Documents, and the deliverable points at it: the custome
 to redline) as doc_id, as the 4.25.3 tiles already do; ours (the file we submit) as our_doc, or as file for the copy to
 send Redlining made (4.354.0, redlinedeliv). A file added from the Shred
 bar's "Add a file now..." goes through Documents' own Add and is attached once it is in (file_wanted). The state is worked
-out too: Nothing yet; In work (it has our file, a Word copy was made, or the team moved it on); Ready is not reached until
+out too: Nothing yet; Same as Received (4.377.0: our copy of the customer's file, untouched); In Work (it has our file, a Word copy was made, or the team moved it on); Ready is not reached until
 the Submission Check reads this list. Rules only (No AI); nothing leaves the PC. Standard library only."""
 import difflib, os, re
 
 import deliverables as DL
+import ourcopy as OC
 from saydate import day as say_day
 
 NAME = {"write": "Document We Write", "form": "Form We Fill In", "file": "File We Submit", "redline": "Redline We Return"}
-STATES = ("Nothing yet", "In work", "Ready")
+STATES = ("Nothing yet", "Same as Received", "In Work", "Ready")
 PDFISH = (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp")
-LABEL = {"redline": "Redline it", "word": "Make a Word file", "form": "Open the form", "attach": "Attach a file...",
+LABEL = {"redline": "Redline it", "word": "Make a Word file", "form": "Open the form", "copy": "Make our copy", "attach": "Attach a file...",
          "outline": "Open in Outline"}
 TIP = {"redline": "Opens Redlining on this document",
        "word": "A Word file of the customer's PDF, made in the effort's Redlines folder (Redlining > Prepare)",
-       "form": "Opens the form where it is in Documents. No copy is made",
+       "form": "Opens our file, where it is in Documents",
+       "copy": "Copies the customer's file for us to work in. The customer's own stays as it was received",
        "attach": "Pick its file from Documents",
        "outline": "The Outline, where this volume is planned"}
 MARK = {"redline": "redline", "form": "fill"}             # the mark the customer's document gets in Documents (docmarks.RETURNS)
@@ -84,17 +86,21 @@ def next_of(d, lib=None, folder="", volume="", due=""):
     if cust is not None:
         names.append(cust.get("name", ""))
     if ours is not None:
-        names.append(("ours: " if names else "") + ours.get("name", ""))
+        nm = ours.get("name", "")
+        names.append(("ours: " if names else "") + (nm[len(OC.OURS):] if names and nm.startswith(OC.OURS) else nm))
     elif opath:
         names.append(("ours: " if names else "") + os.path.basename(opath))
     if names:
         out["file"] = "; ".join(n for n in names if n)
         out["file_line"] = "Its file: " + out["file"]
     copy = ""
+    st = OC.state(lib, ours) if OC.link(ours) else ""             # 4.377.0: our copy of the customer's file, against the one it was made from
     if k == "write":
         out["action"] = "outline"
     elif k == "file":
-        if ours is not None or opath:
+        if st == "same":
+            pass
+        elif ours is not None or opath:
             out["file_line"] = (out["file_line"] + ". File is here") if names else "File is here"
         else:
             out["action"] = "attach"
@@ -102,13 +108,16 @@ def next_of(d, lib=None, folder="", volume="", due=""):
         out["action"], out["path"] = ("attach", "") if cust is None else ("redline", cpath)
         copy = copy_of(cpath, folder) if cust is not None and os.path.splitext(cpath or "")[1].lower() in PDFISH else ""
     elif k == "form":
-        if cust is None:
+        path = opath if ours is not None else cpath
+        if cust is None and ours is None:
             out["action"] = "attach"
-        elif os.path.splitext(cpath or "")[1].lower() in PDFISH:
-            copy = copy_of(cpath, folder)
-            out["action"], out["path"] = (k, copy) if copy else ("word", cpath)
+        elif ours is None and cust.get("category", "customer") == "customer":      # 4.377.0: a customer's document is never filled in itself
+            out["action"], out["path"] = "copy", cpath
+        elif os.path.splitext(path or "")[1].lower() in PDFISH:
+            copy = copy_of(path, folder)
+            out["action"], out["path"] = (k, copy) if copy else ("word", path)
         else:
-            out["action"], out["path"] = k, cpath
+            out["action"], out["path"] = k, path
     elif not names:
         out["action"] = "attach"
     if out["action"]:
@@ -116,7 +125,7 @@ def next_of(d, lib=None, folder="", volume="", due=""):
         if out["action"] == "outline" and volume:
             out["tip"] = f"The Outline, where {volume} is planned"
     if ours is not None or opath or copy or (d.get("status") or "Not started") != "Not started":
-        out["state"] = "In work"
+        out["state"] = "Same as Received" if st == "same" and not copy else "In Work"
     return out
 
 
@@ -163,7 +172,7 @@ def slot_of(d):
     return "doc_id" if kind_key(d) in MARK else "our_doc"
 
 
-def attach(rec, lib, did, doc_id, who=None):
+def attach(rec, lib, did, doc_id, who=None, waited=False):
     """Point the deliverable at a document in Documents. A form or a redline takes it as the customer's file and the
     document is given the purpose Form to fill in or Redline to return (the 4.25.3 link, both ways); anything else as
     ours, and a File We Submit's document File to submit (4.83.0). Returns the slot, or ""."""
@@ -171,6 +180,15 @@ def attach(rec, lib, did, doc_id, who=None):
     doc = lib.doc(doc_id) if lib is not None and doc_id else None
     if d is None or doc is None:
         return ""
+    k = kind_key(d)
+    how = {"form": "fill", "file": "submit"}.get(k)
+    if how and OC.can(lib, doc) and not (waited and k == "file") or OC.link(doc) and OC.source(lib, doc) is not None and OC.how_of(lib, doc) == how:
+        try:                                                      # 4.377.0: a customer's document: our copy of it, linked
+            ours = doc if OC.link(doc) else OC.make(lib, doc_id, how, who=who)
+            OC.tile(rec, lib, ours, did, who)
+            return "our_doc"
+        except OC.Cannot:                                         # its file is not here: pointed at, and offered a copy later
+            pass
     slot = slot_of(d)
     d[slot] = doc_id
     if slot == "doc_id":

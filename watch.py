@@ -216,7 +216,8 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
     ck = _key(customer_dir) if customer_dir else ""
     cust_later = CUSTOMER_AUTO and bool(ck) and bool(st.get("cust_seen"))    # 4.29.2: after its first check, the customer's folder adds by itself
     auto = []
-    shas = {v.get("sha256") for d in lib.all for v in d["versions"]}
+    import ourcopy as OC                          # 4.377.0: our copy of a customer's file that is gone does not stand for that file
+    shas = {v.get("sha256") for d in lib.all for v in d["versions"] if not (OC.is_blank(d, v) and OC.source(lib, d) is None)}
     latest = {}                                   # file path -> (doc, version) of each document's latest version
     sources = {}                                  # 3.15.1: where a latest version came from, outside the effort
     for d in lib.all:
@@ -254,11 +255,13 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
             seen[k] = {"size": s.st_size, "mtime": int(s.st_mtime), "sha": h, "state": c.get("state", "") if c.get("sha") == h else ""}
             if k in latest or k in sources:
                 d, v = latest.get(k) or sources[k]
+                if OC.link(d) and not d.get("draft"):              # 4.377.0: our copy being filled in: its row says In Work
+                    continue
                 if h != v.get("sha256") and h not in shas and seen[k]["state"] != "ignored":
                     out["changed"].append((p, d, v))
                 continue
             if h in shas:
-                again.setdefault(h, p)
+                again.setdefault(h, []).append(p)
                 continue
             if seen[k]["state"] in ("ignored", "before"):
                 continue
@@ -289,7 +292,12 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
     for m in list(out["missing"]):               # 4.187.8: the same file found at another place in the folders: it moved
         if m[1].get("sha256") in again:
             out["missing"].remove(m)
-            out["moved"].append((again.pop(m[1]["sha256"]), m[0], m[1], m[2]))
+            at = again[m[1]["sha256"]]            # 4.377.0: a customer's file and our copy both moved: each to its own side
+            best = min(at, key=lambda p: (_inside(p, [ck]) if m[0].get("made_from") else bool(ck) and not _inside(p, [ck]), os.path.basename(p) != os.path.basename(m[2])))
+            at.remove(best)
+            if not at:
+                again.pop(m[1]["sha256"])
+            out["moved"].append((best, m[0], m[1], m[2]))
     for k in [k for k in seen if k not in found]:            # forget files that are gone (missing documents are in the library)
         seen.pop(k, None)
     if er and os.path.isdir(effort_root):
