@@ -2,6 +2,7 @@
 files, Add Files... and Add a Folder..., and the answers kept while the list is made again. Nicholas 2026-12-30: "I want to
 be able to select one or multiple to assign the folder and type. Might be good with checkboxes on the lefthand side."
 AddDialog and Start an Effort (startfiles) use it. Nothing here copies or changes a file."""
+import contextlib
 import os
 
 from PySide6.QtCore import Qt
@@ -52,6 +53,17 @@ class Lines:
             it.setToolTip("Check the files in this folder")
             self.table.setItem(line, FILE, it)
             self.table.setSpan(line, FILE, 1, self.table.columnCount())
+
+    @contextlib.contextmanager
+    def at_once(self):
+        """Several rows changed together: the lines over and under the list are worked out once, at the end."""
+        self.held += 1
+        try:
+            yield
+        finally:
+            self.held -= 1
+            if not self.held:
+                self.show_top()
 
     def left(self):
         """The files still in the list."""
@@ -120,26 +132,27 @@ class Lines:
 
     def restore(self, answers, folders=True):
         """Put rows back as answers() had them. folders False: only the types and details (the folders are others now)."""
-        for r, e in enumerate(self.plan):
-            a, w = (answers or {}).get(e["path"]), self.rows[r]
-            if not a:
-                continue
-            for i in range(w["what"].count()):
-                if a["what"] and tuple(w["what"].itemData(i)) == tuple(a["what"]):
-                    w["what"].setCurrentIndex(i)
-            if self.kind(r) == "new" and (a["typ_by"] or a["typ"]):
-                w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
-            if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
-                w["fol"].by_hand = w["fol_by"] = True
-            self.show_row(r)
-            w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
-            for k in ("deliv", "vol"):
-                if a[k] is not None and w[k].findData(a[k]) < 0 and k == "vol":
-                    w[k].insertItem(w[k].count() - 1, a[k], a[k])
-                if a[k] is not None and w[k].findData(a[k]) >= 0:
-                    w[k].setCurrentIndex(w[k].findData(a[k]))
-            if a["out"]:
-                self.take_out(r)
-            elif a["on"]:
-                self.check_rows([r])
+        with self.at_once():
+            for r, e in enumerate(self.plan):
+                a, w = (answers or {}).get(e["path"]), self.rows[r]
+                if not a:
+                    continue
+                for i in range(w["what"].count()):
+                    if a["what"] and tuple(w["what"].itemData(i)) == tuple(a["what"]):
+                        w["what"].setCurrentIndex(i)
+                if self.kind(r) == "new" and (a["typ_by"] or a["typ"]):
+                    w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
+                if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
+                    w["fol"].by_hand = w["fol_by"] = True
+                self.show_row(r)
+                w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
+                for k in ("deliv", "vol"):
+                    if a[k] is not None and w[k].findData(a[k]) < 0 and k == "vol":
+                        w[k].insertItem(w[k].count() - 1, a[k], a[k])
+                    if a[k] is not None and w[k].findData(a[k]) >= 0:
+                        w[k].setCurrentIndex(w[k].findData(a[k]))
+                if a["out"]:
+                    self.take_out(r)
+                elif a["on"]:
+                    self.check_rows([r])
         self.show_all()

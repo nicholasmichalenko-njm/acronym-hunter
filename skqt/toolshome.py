@@ -111,9 +111,9 @@ def save_pins(config_dir, pins):
 
 
 class DropZone(QFrame):
-    def __init__(self, on_files, text=None):
+    def __init__(self, on_files, text=None, folders=False):
         super().__init__()
-        self.on_files = on_files
+        self.on_files, self.folders = on_files, folders           # 4.376.0: the Overview's takes folders too
         self.setAcceptDrops(True); self.setObjectName("dropzone")
         self.setStyleSheet("QFrame#dropzone { border: 2px dashed palette(mid); border-radius: 8px; }")
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["l"])
@@ -125,7 +125,8 @@ class DropZone(QFrame):
             e.acceptProposedAction()
 
     def dropEvent(self, e):
-        files = [os.path.normpath(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile() and os.path.isfile(u.toLocalFile())]
+        files = [os.path.normpath(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()
+                 and (os.path.isfile(u.toLocalFile()) or self.folders and os.path.isdir(u.toLocalFile()))]
         if files:
             self.on_files(files)
 

@@ -426,16 +426,20 @@ class SettingsPage(QWidget):
         import effortfolders as EF                       # 2.90.0: Customer Documents, Volumes, Response Setup, Exports
         import folderplan as FP                          # 2.95.0: the team's tree, with the list in its home folder
         import workspace as W
-        home = FP.folder_path(FP.current().get("home", ""), {"Effort": name})
+        own = values.get("own_layout") is True           # 4.376.0 (SF-1): in his own folders; no default folder is made
+        if own:
+            W.Workspace(W.data_dir_for(path), name).set("own_layout", True)
+        home = [] if own else FP.folder_path(FP.current().get("home", ""), {"Effort": name})
         if home and os.path.normpath(os.path.dirname(os.path.abspath(path))).split(os.sep)[-len(home):] == home:
             W.Workspace(W.data_dir_for(path), name).set("root_up", len(home))
-        EF.create_all(path, {"Effort": name, "Client": values.get("client", ""), "Solicitation": values.get("solicitation", ""),
-                             "Internal": values.get("internal_no", "")})
+        fields = {"Effort": name, "Client": values.get("client", ""), "Solicitation": values.get("solicitation", ""), "Internal": values.get("internal_no", "")}
+        EF.remember(path, fields) if own else EF.create_all(path, fields)
         __import__("globalsets").start(h.config_dir, path, values.get("starts_from") or "efforts")   # 4.332.0 (TS-1)
-        __import__("docfolders").start(path)             # DF1: the tree's types and colors (4.171.0 to DF1: four unnumbered folders)
+        if not own:
+            __import__("docfolders").start(path)         # DF1: the tree's types and colors (4.171.0 to DF1: four unnumbered folders)
         values = dict(values)
-        values["customer_dir"] = values.get("customer_dir") or EF.folder(path, "customer")
-        values["volumes_dir"] = values.get("volumes_dir") or EF.folder(path, "volumes")
+        for k, job in (("customer_dir", "customer"), ("volumes_dir", "volumes")):
+            values[k] = values.get(k) or ("" if own else EF.folder(path, job))
         h.efforts.put(name, path=path, first_use=values.get("first_use", "volume"),
                       **{k: values.get(k, "") for k in ("customer_dir", "volumes_dir", "client", "solicitation", "internal_no")})
         diag.activity("qt_effort_created")

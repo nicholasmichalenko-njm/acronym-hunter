@@ -201,7 +201,7 @@ class AddDialog(Lines, QDialog):
         if kind in T.NAMES and put_in in (None, "") and self.place_for(kind) is not None:
             self.first = self.place_for(kind)                # DF1 (call e): a draft starts in 01_Proposal
         self.first_type = kind if kind in T.NAMES else T.gives(lib, self.first)      # 4.234.0 (N3): the folder's type, else none
-        self.rows = []
+        self.rows, self.held = [], 0
         for i, e in enumerate(plan):
             self._row(i, e, folders)
         self._show_heads()
@@ -237,10 +237,11 @@ class AddDialog(Lines, QDialog):
 
     def _set_all(self, box, what):
         key = box.value()
-        for r in self.checked() or self.left():
-            w = self.rows[r]
-            if w[what].isEnabled() and self.kind(r) in ("new", "version"):
-                w[what].pick(key)
+        with self.at_once():
+            for r in self.checked() or self.left():
+                w = self.rows[r]
+                if w[what].isEnabled() and self.kind(r) in ("new", "version"):
+                    w[what].pick(key)
         box.setCurrentIndex(-1)
 
     # ------------------------------------------------------------ one row
@@ -532,12 +533,12 @@ class AddDialog(Lines, QDialog):
         self.show_top()
 
     def show_all(self):
-        for r in range(len(self.rows)):
-            self.show_row(r)
-        self.show_top()
+        with self.at_once():
+            for r in range(len(self.rows)):
+                self.show_row(r)
 
     def show_top(self):
-        if len(self.rows) < len(self.plan):
+        if len(self.rows) < len(self.plan) or self.held:
             return
         left = [r for r, w in enumerate(self.rows) if not w["out"]]
         self.all_row.setVisible(len(left) > 1)
@@ -575,16 +576,21 @@ class AddDialog(Lines, QDialog):
                 out.append(f"{name}: pick the volume it is a draft of.")
         return out
 
-    def accept(self):
+    def ready(self):
+        """Nothing is left to fix in the rows: a problem is said over the buttons, and a name typed here is kept."""
         problems = self.problems()
         if problems:
             self.problem.setText("Before adding: " + " ".join(problems[:6]) + (" ..." if len(problems) > 6 else ""))
             self.problem.show()
-            return
+            return False
         for r, w in enumerate(self.rows):                        # a name typed here is offered from now on
             if not w["out"] and T.is_own(self.type_of(r)):
                 OT.add(T.side(self.lib), T.name(self.type_of(r)))
-        super().accept()
+        return True
+
+    def accept(self):
+        if self.ready():
+            super().accept()
 
     def result_plan(self):
         """The plan docintake.apply takes, with what finish() needs after it: place, draft, own_type, volume."""
