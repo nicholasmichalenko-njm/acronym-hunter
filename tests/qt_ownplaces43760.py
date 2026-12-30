@@ -72,6 +72,12 @@ at = sorted(os.path.relpath(back.path_of(d["versions"][-1]), to).replace(os.sep,
 check("its package holds his documents, and they come out in the same folders", at == ["Forms/Price.txt", "Section L.txt", "Staffing/Price.txt"]
       and all(back.has_original(d["versions"][-1]) for d in back.all), at)
 check("... and the copy is still an effort in his own folders", EF.own_layout(got["list"]))
+from skqt import pkgimport as PI
+into = os.path.join(tmp, "Imported"); os.makedirs(into); PI.import_package(w, path=pk, dest=into, mode="both"); app.processEvents()
+mine = os.path.join(into, os.listdir(into)[0]) if os.listdir(into) else into
+check("imported into the app it keeps his folders, and Customer Documents is not made", w.effort_path.startswith(mine) and EF.own_layout(w.effort_path)
+      and os.path.isfile(os.path.join(mine, "Forms", "Price.txt")) and not os.path.isdir(os.path.join(mine, "Customer Documents")), sorted(os.listdir(mine)))
+w.open_effort("Kestrel"); app.processEvents()
 lb = EL.attach(DV.Library(w.ws.p("documents")).load(), LIST); dr = lb.all[0]; dr["category"], dr["draft"] = "volume", True
 for d in lb.all[1:]:
     d["category"] = "volume"; d.pop("draft", None)
