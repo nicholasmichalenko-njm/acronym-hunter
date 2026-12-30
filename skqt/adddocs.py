@@ -43,6 +43,7 @@ import docpackages as DP
 import docversions as DV
 import draftvols as DVL
 import draftof as DO
+import ourcopy as OC
 import owntypes as OT
 import programs as PG
 import typemarks as T
@@ -54,15 +55,18 @@ COLS = ["File", "Type", "Folder", "Details", ""]
 C_FILE, C_TYPE, C_FOLDER, C_ASK, C_OUT = range(len(COLS))
 WHOLE, NEW_VOLUME = DO.WHOLE, "*new"              # 4.193.0 (DV2): the whole response is its own answer (it was "")
 NO_TYPE = "No Type"
+RETURN_IT = [("We Return It: No", "")] + [(n, k) for k, n in OC.HOWS if k]     # 4.377.0 (CD-2): on a Customer Doc
 
 
 def place_words(place):
     return place.replace("/", " / ") if place else "The Effort's Folder"
 
 
-def like_of(e):
-    """The document here a new file looks like (never another file of the same add), or None."""
-    return next((d for d, sc, _how in e.get("cands") or [] if not str(d.get("id", "")).startswith("batch:") and DV.Library.band(sc)), None)
+def like_of(e, theirs=False):
+    """The document here a new file looks like (never another file of the same add), or None. theirs: a Customer Doc, so
+    never our copy of one (4.377.0)."""
+    return next((d for d, sc, _how in e.get("cands") or [] if not str(d.get("id", "")).startswith("batch:") and DV.Library.band(sc)
+                 and not (theirs and OC.link(d))), None)
 
 
 class Pick(QComboBox):
@@ -146,7 +150,7 @@ class AddDialog(Lines, QDialog):
         self.embedded, self.more = embedded, None
         self.program = T.side(lib) == "program"
         self.set_home(home)
-        self.resize(900 if self.program else 1120, 560)
+        self.resize(900 if self.program else 1280, 560)
         self.plan, self.lib, self.rec = plan, lib, rec
         self.first = None
         self.places = [""] + F.places(lib)
@@ -166,8 +170,9 @@ class AddDialog(Lines, QDialog):
         folders = [(place_words(p), p) for p in self.places]
         self.all_typ = Pick([(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)], "Type for every file", "Sets the checked files, or every file when none is checked", "Type")
         self.all_fol = Pick(folders, "Folder for every file", "Sets the checked files, or every file when none is checked", "Folder")
-        for b, what in ((self.all_typ, "typ"), (self.all_fol, "fol")):
-            b.setMinimumWidth(170)
+        self.all_ret = Pick([(n, k) for k, n in OC.HOWS], "We Return It for every file", "Sets the checked Customer Docs, or every one when none is checked", "We Return It")
+        for b, what in ((self.all_typ, "typ"), (self.all_fol, "fol"), (self.all_ret, "ret")):
+            b.setMinimumWidth(150 if b is self.all_ret else 170)
             b.setSizeAdjustPolicy(QComboBox.AdjustToContents)
             b.picked.connect(lambda b=b, what=what: self._set_all(b, what))
             top.addWidget(b)
@@ -179,7 +184,7 @@ class AddDialog(Lines, QDialog):
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        for c, wdt in enumerate((250, 190, 230, 330, 84)):
+        for c, wdt in enumerate((250, 170, 210, 330, 84)):
             self.table.setColumnWidth(c, wdt)
         hh = self.table.horizontalHeader(); hh.setStretchLastSection(False)
         hh.setSectionResizeMode(C_FILE if self.program else C_ASK, QHeaderView.Stretch)
@@ -240,7 +245,7 @@ class AddDialog(Lines, QDialog):
         with self.at_once():
             for r in self.checked() or self.left():
                 w = self.rows[r]
-                if w[what].isEnabled() and self.kind(r) in ("new", "version"):
+                if w[what].isEnabled() and self.kind(r) in ("new", "version") and (what != "ret" or self.can_return(r)):
                     w[what].pick(key)
         box.setCurrentIndex(-1)
 
@@ -260,6 +265,8 @@ class AddDialog(Lines, QDialog):
         what.setToolTip("A version is kept with its document, and what was decided there stays")
         stage = Pick([("No Stage", "")] + [(n, k) for n, k in DP.STAGES], "Stage", "Where the customer's document is: a draft, the final, or an amendment")
         num = Number(); num.setAccessibleName("Number")
+        ret = Pick(RETURN_IT, "We Return It", "How this file goes back to the customer. The customer's own is never changed: any answer "
+                   "but No and Redline It makes a copy that is ours")
         deliv = QComboBox(); deliv.setAccessibleName("Deliverable"); deliv.setToolTip("The deliverable this is the file of")
         vol = QComboBox(); vol.setAccessibleName("Draft Of"); vol.setToolTip("The volume this draft is of")
         if self.several:                                         # 4.193.0 (DV2): several volumes, so nothing is picked yet
@@ -273,14 +280,15 @@ class AddDialog(Lines, QDialog):
         for b in (what, deliv, vol):
             b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
         what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMaximumWidth(340)
-        for wdg in (stage, num, deliv, vol, what, says):
+        ret.setMinimumWidth(ret.sizeHint().width())
+        for wdg in (stage, num, ret, deliv, vol, what, says):
             ah.addWidget(wdg, 10 if wdg is what else 0)
         ah.addStretch(1)
         out = D.button("Remove", "ghost", lambda _c=False, r=i: self.take_out(r), "This file is not added")
         for c, wdg in ((C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
             self.table.setCellWidget(line, c, wdg)
         here = F.rel(lib, os.path.dirname(e["path"])) if DI.in_effort(lib, e["path"]) else None
-        w = {"what": what, "typ": typ, "fol": fol, "stage": stage, "num": num, "deliv": deliv, "vol": vol, "says": says,
+        w = {"what": what, "typ": typ, "fol": fol, "stage": stage, "num": num, "ret": ret, "deliv": deliv, "vol": vol, "says": says,
              "out": False, "here": here, "deliv_for": None, "doc_for": None, "as_new": None, "fol_by": False}
         self.rows.append(w)
         self._fill_what(i, (e["choice"], e.get("doc")))
@@ -306,6 +314,7 @@ class AddDialog(Lines, QDialog):
         typ.picked.connect(lambda r=i: self._type_picked(r))
         fol.picked.connect(lambda r=i: (self.rows[r].update(fol_by=True), self._folder_picked(r)))
         stage.currentIndexChanged.connect(lambda _k, r=i: self._show_num(r))
+        ret.picked.connect(lambda r=i: self.show_row(r))
         vol.activated.connect(lambda _k, r=i: self._vol_picked(r))
         vol.currentIndexChanged.connect(lambda _k: self.show_top())
 
@@ -323,7 +332,8 @@ class AddDialog(Lines, QDialog):
             if dup[0].get("id"):
                 rows.append((f"Version of {dup[0]['name']}", ("version", dup[0]["id"])))
         else:
-            like = like_of(e) if not back else None          # 4.234.0 (NR1, call b): said, never chosen
+            theirs = w["typ"].value() == "customer"
+            like = like_of(e, theirs) if not back else None          # 4.234.0 (NR1, call b): said, never chosen
             if e.get("cannot"):                              # 4.313.0 (G9): said at the door; kept only if asked
                 rows.append(("Cannot Be Read", ("skip", None)))
             rows.append(("Add It Anyway" if e.get("cannot") and not back else
@@ -333,9 +343,10 @@ class AddDialog(Lines, QDialog):
             if rd is not None:
                 rows.append((f"Replaces the File of {rd['name']}", ("replace", rd["id"])))
             near = [d for d, sc, _how in e.get("cands") or [] if DV.Library.band(sc) or d["id"] == (keep or ("", None))[1]]
+            near = [d for d in near if not (theirs and OC.link(d))]          # 4.377.0: the customer's file is no version of our copy
             if rd is not None and rd["id"] not in [d["id"] for d in near]:
                 near.append(rd)
-            if w["typ"].value() == "customer":
+            if theirs:
                 near += [d for d in lib.docs if "customer" in T.of(lib, d) and not d.get("withdrawn") and d["id"] not in [x["id"] for x in near]]
             rows += [(f"Version of {d['name']}", ("version", d["id"])) for d in near]
         if [(box.itemText(k), tuple(box.itemData(k))) for k in range(box.count())] == rows:
@@ -392,6 +403,18 @@ class AddDialog(Lines, QDialog):
     def type_of(self, r):
         """The row's type ("" for none). None for a new version (it keeps its document's)."""
         return self.rows[r]["typ"].value() if self.kind(r) == "new" else None
+
+    def can_return(self, r):
+        """We Return It is asked of a new Customer Doc of an effort (4.377.0)."""
+        return self.rec is not None and not self.program and self.type_of(r) == "customer"
+
+    def returns(self, r):
+        """How a row's file goes back: "" (No), fill, draft, redline or submit."""
+        return self.rows[r]["ret"].value() or "" if self.can_return(r) else ""
+
+    def drafted(self, r):
+        """The row makes a draft: a Deliverable Draft, or a customer's file we write from."""
+        return self.kind(r) == "new" and "draft" in (self.type_of(r), self.returns(r))
 
     def place_of(self, r):
         """Where the row's file goes: where it already is, else its folder. None when it is not added."""
@@ -517,15 +540,17 @@ class AddDialog(Lines, QDialog):
         w["what"].setVisible(w["asked"])
         w["stage"].setVisible(self.is_customer(r) and kind in ("new", "version"))
         w["num"].setVisible(not w["stage"].isHidden() and w["stage"].value() in DP.NUMBERED)
-        door = new and k in DD.DOOR_MARKS and self.rec is not None and not self.program
+        w["ret"].setVisible(self.can_return(r))
+        mark = self.returns(r) or k
+        door = new and mark in DD.DOOR_MARKS and self.rec is not None and not self.program
         if door:
-            self._fill_deliv(r, k)
+            self._fill_deliv(r, mark)
         w["deliv"].setVisible(door)
-        w["vol"].setVisible(new and k == "draft")                # DF1: Draft Of answers the volume, never the folder
+        w["vol"].setVisible(self.drafted(r))                # DF1: Draft Of answers the volume, never the folder
         why = ""
         if e.get("cannot"):
             why = "Not read: " + e["cannot"] + "."
-        elif new and k == "draft" and not DVL.can_draft(e["path"]):
+        elif self.drafted(r) and not DVL.can_draft(e["path"]):
             why = DVL.WHAT + "."
         w["says"].setText(why); w["says"].setVisible(bool(why))
         w["says"].setProperty("role", "crit" if why else "muted")
@@ -542,6 +567,7 @@ class AddDialog(Lines, QDialog):
             return
         left = [r for r, w in enumerate(self.rows) if not w["out"]]
         self.all_row.setVisible(len(left) > 1)
+        self.all_ret.setVisible(any(self.can_return(r) for r in left))
         self.show_checks()
         if self.program:                                         # a program's row asks nothing beside the type, but may say something
             self.table.setColumnHidden(C_ASK, not any(self.rows[r]["asked"] or self.rows[r]["says"].text() for r in left))
@@ -553,7 +579,7 @@ class AddDialog(Lines, QDialog):
 
     def unpicked(self):
         """The rows of new drafts whose Draft Of is not answered yet (several volumes start on Pick a volume)."""
-        return [r for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft"
+        return [r for r, w in enumerate(self.rows) if not w["out"] and self.drafted(r)
                 and w["vol"].currentData() in (None, NEW_VOLUME)]
 
     def take_out(self, r):
@@ -568,10 +594,11 @@ class AddDialog(Lines, QDialog):
         out = DI.check(self.lib, self.result_plan())
         for r in range(len(self.rows)):
             name = os.path.basename(self.plan[r]["path"])
-            if self.rows[r]["out"] or self.kind(r) != "new" or self.type_of(r) != "draft":
+            if self.rows[r]["out"] or not self.drafted(r):
                 continue
             if not DVL.can_draft(name):
-                out.append(f"{name}: a draft is a Word file or a PowerPoint deck. Pick another type for it.")
+                out.append(f"{name}: a draft is a Word file or a PowerPoint deck. Pick another "
+                           + ("type for it." if self.type_of(r) == "draft" else "answer to We Return It."))
             elif r in self.unpicked():
                 out.append(f"{name}: pick the volume it is a draft of.")
         return out
@@ -602,7 +629,7 @@ class AddDialog(Lines, QDialog):
             e["choice"], e["doc"] = choice, doc
             if e.get("dup_how") and choice == "version":
                 e["dup"] = None
-            for k in ("place", "draft", "own_type", "volume", "part_of", "arrived_as", "arrived_on"):
+            for k in ("place", "draft", "own_type", "volume", "part_of", "arrived_as", "arrived_on", "return_it", "return_volume", "return_deliverable"):
                 e.pop(k, None)
             rel = self.release_of(r) if choice in ("new", "version") else None
             if rel is not None:
@@ -627,6 +654,12 @@ class AddDialog(Lines, QDialog):
                 e["draft"] = True
                 got = w["vol"].currentData()
                 e["volume"] = got if got not in (None, NEW_VOLUME) else WHOLE
+            how = self.returns(r)                         # 4.377.0 (CD-2): done after the add, by returnit.after_add
+            if how:
+                e["return_it"] = how
+                got = w["vol"].currentData() if how == "draft" else None
+                e["return_volume"] = got if got not in (None, NEW_VOLUME) else WHOLE
+                e["return_deliverable"] = (w["deliv"].currentData() or DD.NEW) if how != "draft" else None
             if k in DD.DOOR_MARKS and self.rec is not None:
                 e["deliverable"] = w["deliv"].currentData() or DD.NEW
             else:
@@ -676,6 +709,7 @@ def finish(page, plan, made):
         n = settle(lib, plan)
         if n:
             page.fill_tree(); page.fill()
+        __import__("skqt.returnit", fromlist=["x"]).after_add(page, plan)          # 4.377.0: our copies of what goes back
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return n

@@ -87,7 +87,11 @@ def next_of(d, lib=None, folder="", volume="", due=""):
         names.append(cust.get("name", ""))
     if ours is not None:
         nm = ours.get("name", "")
-        names.append(("ours: " if names else "") + (nm[len(OC.OURS):] if names and nm.startswith(OC.OURS) else nm))
+        nm = nm[len(OC.OURS):] if names and nm.startswith(OC.OURS) else nm
+        if OC.link(ours) and names == [nm]:                       # 4.377.0: one name, two files
+            names = [f"{nm}, the customer's and ours"]
+        else:
+            names.append(("ours: " if names else "") + nm)
     elif opath:
         names.append(("ours: " if names else "") + os.path.basename(opath))
     if names:
@@ -111,7 +115,7 @@ def next_of(d, lib=None, folder="", volume="", due=""):
         path = opath if ours is not None else cpath
         if cust is None and ours is None:
             out["action"] = "attach"
-        elif ours is None and cust.get("category", "customer") == "customer":      # 4.377.0: a customer's document is never filled in itself
+        elif ours is None and cust.get("category", "customer") == "customer" and cust.get("role", "matrix") == "matrix":      # 4.377.0: a customer's document is never filled in itself
             out["action"], out["path"] = "copy", cpath
         elif os.path.splitext(path or "")[1].lower() in PDFISH:
             copy = copy_of(path, folder)
@@ -229,7 +233,7 @@ def take_wanted(rec, lib):
         for doc in lib.all:
             v = (doc.get("versions") or [{}])[-1]
             if os.path.basename(v.get("path", "") or "").lower() == w or os.path.basename(lib.path_of(v) or "").lower() == w:
-                n += bool(attach(rec, lib, d["id"], doc["id"]))
+                n += bool(attach(rec, lib, d["id"], doc["id"], waited=True))
                 break
     return n
 

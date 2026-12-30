@@ -11,6 +11,7 @@ shows on their own screens and in the panel, not here. The header has Find, More
 The focus changes what the page shows, never what it can do (as shredfocus did for Shred in 4.5.0). SK_DOCS_CLASSIC=1
 keeps the page as it was, for the tests written before 4.6.0 that drive its tree. Rules only (No AI); nothing leaves the PC."""
 import os
+import ourcopy as OC
 
 import diag
 from saydate import day as say_day
@@ -217,6 +218,9 @@ def shown(page, docs):
 
 
 # ------------------------------------------------------------------ a status, only when the document needs you
+OFFER = "Goes back to the customer: Make Our Copy"            # 4.377.0
+
+
 def needs(page, d):
     """(text, tone) when the document needs the person, ("", "") when it does not (4.25.0). How far its shred and its
     acros and abs are is on their own screens, and in the panel."""
@@ -230,6 +234,8 @@ def needs(page, d):
     if d.get("withdrawn") or page.lib.role_of(d) == "not_needed":
         return "", ""
     lost = __import__("incoming").row_words(page.host.ws, d) if d.get("draft") and page.host.ws is not None else ""
+    if not lost and OC.link(d):                              # 4.377.0: our copy of the customer's file, against that file
+        return OC.line(page.lib, d)
     if lost:                                                 # 4.358.0 (ID-1): what its newest version is missing, until settled
         return lost, "warn"
     ch = DS._changes(page, d)
@@ -240,6 +246,8 @@ def needs(page, d):
         return (f"{v[2]} page" + ("" if v[2] == 1 else "s") + " to look at", "warn")
     if DS._edited(page, d):
         return ("The file was edited: read it again", "warn")
+    if OC.both(page.lib, d):                                 # 4.377.0: marked as returned before there were copies
+        return OFFER, "warn"
     return "", ""
 
 
@@ -261,7 +269,7 @@ def fill_row(page, r, d, st, terms, item):
     from . import design as D
     vs = d.get("versions") or []
     name = d["name"] + (f" ({d['initial']})" if d.get("initial") else "")
-    if d.get("under") and page.lib.doc(d["under"]):
+    if d.get("under") and page.lib.doc(d["under"]) or OC.source(page.lib, d) is not None:       # 4.377.0: ours, under the customer's
         name = "↳ " + name
     it = item(name + (f"   {len(vs)} versions" if len(vs) > 1 else ""), d["id"], vs[-1].get("file", "") if vs else "")
     if d.get("withdrawn"):
@@ -296,6 +304,8 @@ def fill_row(page, r, d, st, terms, item):
         ci.setForeground(D.color(tone)); ci.setIcon(D.dot_icon(D.color(tone)))
         if d.get("draft") and page.host.ws is not None and __import__("incoming").row_words(page.host.ws, d) == txt:
             ci.setToolTip("Click to see them")
+        elif txt == OFFER or OC.link(d) and tone == "warn":
+            ci.setToolTip(txt + ". Click to see what can be done")
     page.table.setItem(r, 5, ci)
     tint = D.color("cust_soft" if side == "customer" else "accent_soft")     # a light tint says whose it is
     for c in range(len(COLUMNS)):

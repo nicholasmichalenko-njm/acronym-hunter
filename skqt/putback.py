@@ -40,8 +40,8 @@ def match(ws, sha):
         d = pl.get("doc") or {}
         if e.get("kind") != "document" or pl.get("moved_to") or not d.get("versions"):
             continue
-        if sha and d["versions"][-1].get("sha256") == sha:
-            return e
+        if sha and d["versions"][-1].get("sha256") == sha and not __import__("ourcopy").is_blank(d, d["versions"][-1]):
+            return e                                         # 4.377.0: our untouched copy is not the customer's file come back
     return None
 
 

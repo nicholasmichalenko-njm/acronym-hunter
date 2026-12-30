@@ -128,7 +128,7 @@ class Lines:
             out[self.plan[r]["path"]] = {
                 "out": w["out"], "on": r in on, "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
                 "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value(),
-                "num": w["num"].value(), "deliv": w["deliv"].currentData(), "vol": w["vol"].currentData()}
+                "num": w["num"].value(), "ret": w["ret"].value(), "deliv": w["deliv"].currentData(), "vol": w["vol"].currentData()}
         return out
 
     def restore(self, answers, folders=True):
@@ -145,6 +145,7 @@ class Lines:
                     w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
                 if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
                     w["fol"].by_hand = w["fol_by"] = True
+                w["ret"].set_to(a.get("ret") or "")
                 self.show_row(r)
                 w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
                 for k in ("deliv", "vol"):

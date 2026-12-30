@@ -10,6 +10,7 @@ graphics and a team's own), so an effort made before reads the same; "returns" i
 Rules only (No AI); nothing leaves the PC."""
 import diag
 import docversions as DV
+import ourcopy as OC
 from counted import s as _pl
 
 FILTERS = (("shred", "Customer Doc"), ("returned", "Returned to the customer"))
@@ -48,6 +49,11 @@ def toggle(page, key, ids=None, answer=None, deliverable=None):
         lose = _tiles_lost(page, lib, ids, key)
         if lose and not _proceed(page, lose, answer):
             return 0
+    if on and key in ("fill", "submit") and page.host.ws is not None and any(OC.can(lib, lib.doc(i)) for i in ids):
+        from . import returnit as RI                 # 4.377.0: on a Customer Doc the type is given to our copy of it
+        got = RI.set_how(page, key, [i for i in ids if OC.can(lib, lib.doc(i))], deliverable=deliverable)
+        ids = [i for i in ids if not OC.can(lib, lib.doc(i))]
+        return got + (toggle(page, key, ids, answer, deliverable) if ids else 0)
     pick = None
     if on and key in DOOR and page.host.ws is not None:
         if len(ids) == 1:

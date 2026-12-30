@@ -237,6 +237,7 @@ def row_menu(page, at=None, run=True):
     m.addAction("Show in Folder", lambda: show_in_folder(page, d))
     m.addSeparator()
     DTY.menu(page, m, d)
+    __import__("skqt.returnit", fromlist=["x"]).menu(page, m, ids)        # 4.377.0 (CD-2): on Customer Docs
     m.addAction("Rename...", lambda: page.rename())
     m.addAction("Move To...", lambda: MD.run(page))
     m.addSeparator()

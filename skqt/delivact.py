@@ -148,6 +148,9 @@ def run(page, did, action=None, choose=None):
         done = "attach" if attach(page, did, choose) else ""
     elif act == "word":
         done = "word" if make_word(page, d, nx["path"]) else ""
+    elif act == "copy":                                           # 4.377.0: our copy of the customer's file, then its button opens it
+        from . import returnit as RI
+        done = "copy" if RI.set_how(host.library_page, {"form": "fill"}.get(DN.kind_key(d), "submit"), [d["doc_id"]], deliverable=did) else ""
     elif act == "redline":
         done = "redline" if redline(page, d) else ""
     elif act == "form":
@@ -164,7 +167,7 @@ def run(page, did, action=None, choose=None):
     if done:
         diag.activity("deliverable_action")
     try:
-        if done in ("attach", "word") and getattr(host, "deliverables_page", None) is not None:
+        if done in ("attach", "word", "copy") and getattr(host, "deliverables_page", None) is not None:
             host.deliverables_page.refresh()
     except Exception:  # noqa: BLE001
         diag.swallowed()

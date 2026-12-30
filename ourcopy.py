@@ -82,6 +82,13 @@ def is_blank(d, v):
     return bool(link(d)) and v.get("sha256") == link(d).get("sha")
 
 
+def split(docs):
+    """(docs without the copies whose customer's document is among them, {that document's id: our copy})."""
+    here = {d["id"] for d in docs}
+    ours = {link(d)["doc"]: d for d in docs if link(d) and link(d)["doc"] in here}
+    return [d for d in docs if ours.get(link(d).get("doc")) is not d], ours
+
+
 def first(cands, band):
     """docversions.suggest's list, in place: a form come back filled in is offered first as a version of our copy, before
     the customer's blank it was made from."""

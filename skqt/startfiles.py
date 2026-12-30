@@ -66,7 +66,7 @@ class StartFiles(QDialog):
         self.plan, self.table, self.key, self.worker, self.stopped = [], None, None, None, ""
         self.here_by = self.name_by = self.held = False                  # set by the person: never filled in again
         self.stage_dir = tempfile.mkdtemp(prefix="sk_start_")
-        self.setWindowTitle("Start an Effort"); self.resize(1120, 680); self.setAcceptDrops(True)
+        self.setWindowTitle("Start an Effort"); self.resize(1280, 680); self.setAcceptDrops(True)
         v = QVBoxLayout(self); v.setSpacing(D.SPACE["s"])
         self.form = QFormLayout(); self.form.setSpacing(D.SPACE["s"]); v.addLayout(self.form)
         self.into = QComboBox(); self.into.setAccessibleName("Add the files to")
