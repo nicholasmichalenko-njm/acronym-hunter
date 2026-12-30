@@ -43,6 +43,7 @@ import openpyxl
 obook = XL.path(None, XL.TERMINOLOGY)
 check("4.233.0: carried words go to Ordinary Words.xlsx beside it; no Exclusion Lists made for them",
       os.path.basename(obook) == "Ordinary Words.xlsx" and os.path.isfile(obook) and not os.path.isfile(book))
+os.startfile = lambda *_a: None                    # D110: on Windows this left Excel open on it after every run
 XL.open_in_excel()                                 # makes the Exclusion Lists (no Excel here)
 wb = openpyxl.load_workbook(obook)
 wb[XL.ORDINARY].append(["Warning", "", "", "a heading word", "By hand", "2026-12-15"])
