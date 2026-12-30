@@ -43,7 +43,9 @@ REL = "rel:"
 _AMD = re.compile(r"(?<![a-z])(?:amend(?:ment)?|amd)[\s_.-]*(?:no\.?\s*)?(\d{1,4})(?![0-9])", re.I)
 _DRAFT = re.compile(r"(?<![a-z])(?:draft(?:[\s_.-]*(?:rfp|solicitation))?|drfp)[\s_.-]*(\d{0,2})(?![0-9])", re.I)
 _DRAFT_RFP = re.compile(r"(?<![a-z])(?:draft[\s_.-]*(?:rfp|solicitation)|drfp)", re.I)
-_QA = re.compile(r"(?<![a-z])(?:q\s*&\s*a|q\s*and\s*a|questions[\s_.-]*and[\s_.-]*answers)(?:[\s_.-]*(?:set)?[\s_.-]*(\d{1,2}))?(?![0-9])", re.I)
+# 4.374.0 (D101): "Government Responses to Questions Round 1" too; it was offered as the next amendment
+_QA = re.compile(r"(?<![a-z])(?:q\s*&\s*a|q\s*and\s*a|questions[\s_.-]*(?:and|&)[\s_.-]*(?:answers|responses)|"
+                 r"(?:responses|answers|replies)[\s_.-]*to[\s_.-]*(?:[a-z']+[\s_.-]+){0,3}?questions)(?:[\s_.-]*(?:set|round)?[\s_.-]*(\d{1,2}))?(?![0-9])", re.I)
 
 
 def release_name(kind, n=None):

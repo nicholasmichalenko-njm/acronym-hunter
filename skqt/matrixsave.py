@@ -101,6 +101,16 @@ def soon(win):
     return t
 
 
+def promised(win):
+    """4.374.0 (D103): the window says Saving... and nothing would save: no wait running, no write under way, no trouble
+    already said and tried again by safety.tick. The wait is started, so the words are true."""
+    t = getattr(win, "_matrix_saver", None)
+    if win.save_timer.isActive() or getattr(win, "matrix_error", None) is not None or t is not None and not getattr(t, "handled", True):
+        return False
+    win.save_timer.start()
+    return True
+
+
 def saved(win):
     """A save went through: the line that said otherwise goes."""
     if getattr(win, "matrix_error", None) is not None:

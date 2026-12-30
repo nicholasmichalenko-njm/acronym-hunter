@@ -73,7 +73,7 @@ def can_edit(r, me, locked=LOCKED):
     if me and (me.casefold() == pm.casefold() or "proposal manager" in (r.role_of(me) or "").casefold()):
         return True, ""
     return False, (f"{locked} ({pm}). " + (f"You are set as {me} on this PC." if me else
-                                            "Customize... > I am sets who you are on this PC."))
+                                            "Click the stage beside the effort's name on Overview to say who you are."))
 
 
 def my_name():

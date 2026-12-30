@@ -292,11 +292,31 @@ class OverviewPage(QWidget):
     def move_stage(self, run=True):
         """4.374.0 (D100): Move stage, from the stage beside the effort's name. run=False (tests): the dialog."""
         hp = self.host.home_page
+        if run:
+            self.say_who()
         hp.refresh()                                         # the effort as it is now: that page may not have been open
         got = hp.move_dialog(run=run)
         if run and got:
             self.refresh()
         return got
+
+    def say_who(self, answer=None):
+        """4.374.0: a proposal manager is named and this PC has no name set: asked once, because only that person moves the
+        stage, and no page in the menu sets the name any more. answer (tests): the name. Returns the name set, or ""."""
+        import effortrec as R
+        from . import modes, stagesplan as SP
+        if SP.my_name() or self.host.ws is None or not SP.proposal_manager(R.Record(self.host.ws.root)):
+            return ""
+        if answer is None:
+            from PySide6.QtWidgets import QInputDialog
+            names = list(self.host.people())
+            answer, ok = QInputDialog.getItem(self, "Your name", "Only the proposal manager moves the stage. Your name, kept on this PC:",
+                                              [""] + names, 0, True)
+            answer = answer if ok else ""
+        name = " ".join((answer or "").split())
+        if name:
+            modes.save(my_name=name)
+        return name
 
     def set_strip(self, key, on):
         return None                                          # the strips are All cards' own; their toggles are hidden here

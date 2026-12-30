@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QListWidg
 import diag
 import meetings as MT
 from . import design as D
+from .meetingspage import me
 
 STATUS = {"open": "Open", "considered": "Done", "not_needed": "Not needed"}
 
@@ -43,7 +44,7 @@ class MeetingNotes(QDialog):
         self.fill_offers(); self.fill_topics()
 
     def save(self):
-        MT.update_meeting(self.rec, self.mid, notes=self.notes.toPlainText())
+        MT.update_meeting(self.rec, self.mid, notes=self.notes.toPlainText(), who=me())
         return True
 
     def close_save(self):
@@ -70,7 +71,7 @@ class MeetingNotes(QDialog):
 
     def keep(self, text):
         self.save()
-        tid = MT.add_topic(self.rec, self.mid, text)
+        tid = MT.add_topic(self.rec, self.mid, text, who=me())
         diag.activity("meeting_topic_kept")
         self.fill_offers(); self.fill_topics()
         return tid
@@ -84,7 +85,7 @@ class MeetingNotes(QDialog):
         if it is None:
             return None
         tid = it.data(256)
-        MT.set_status(self.rec, self.mid, tid, "considered")
+        MT.set_status(self.rec, self.mid, tid, "considered", who=me())
         self.fill_topics()
         return tid
 

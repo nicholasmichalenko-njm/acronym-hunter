@@ -1193,6 +1193,8 @@ class MainWindow(QMainWindow):
         if hasattr(self, "saved"):
             self.saved.setText(("Not saved" if getattr(self, "matrix_error", None) else "Saving...") if dirty else ("Saved" if self.review is not None else "No matrix"))
             self.saved.set_tone("warn" if dirty else ("ok" if self.review is not None else "head"))
+        if dirty:                                  # 4.374.0 (D103): "Saving..." is only said while a save is coming
+            __import__("skqt.matrixsave", fromlist=["x"]).promised(self)
 
     def warm_up(self, wait=False):
         """Work out version changes and submission requirements in the background, so Documents, Requirements, Effort

@@ -213,9 +213,10 @@ def free_name(dest, sha):
     return cand
 
 
-def apply(lib, entries, customer_dir="", log=None, progress=None):
+def apply(lib, entries, customer_dir="", log=None, progress=None, who=None):
     """Add the planned files: copy each into the customer documents folder (2.83.0: other categories into the effort's
-    library folder), then record it. log(kind, text, ref): the effort's timeline. Returns [(doc, version)]."""
+    library folder), then record it. log(kind, text, ref): the effort's timeline. who: the name set in the app (4.374.0,
+    D103), else the Windows login. Returns [(doc, version)]."""
     made, batch_doc = [], {}
     program = bool(customer_dir) and __import__("typemarks").side(lib) == "program"
     todo = [e for e in entries if not (e.get("dup") or e["choice"] == "skip")]
@@ -267,7 +268,7 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
                        tags=[t for t in e.get("tags", []) if t not in DV.folder_tags(e.get("folder", ""))], role=e.get("role"),
                        save=False, role_confirmed=DV.use_key(e.get("role")) != DV.use_key(e.get("suggested_role", e.get("role"))), source=src,
                        part_of=e.get("part_of", ""), arrived_as=e.get("arrived_as", ""), arrived_on=e.get("arrived_on", ""),
-                       draft=bool(e.get("draft")))                 # 4.203.0: a draft's first version is Draft 1
+                       draft=bool(e.get("draft")), who=who)        # 4.203.0: a draft's first version is Draft 1
         if e.get("under") and not d.get("under") and e["choice"] == "new":   # an order, under its contract or RFP
             lib.set_under(d["id"], e["under"], save=False)
         if e.get("sensitivity", -1) > d.get("sensitivity", -1):     # 2.97.0: the highest level found in its versions

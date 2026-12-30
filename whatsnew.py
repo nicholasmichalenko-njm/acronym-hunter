@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.374.0": ["A copy of an effort's folder works in its own files. Until now, a copy opened while the original was still in its place saved its matrix into the original's workbook. When you open a copy that did this, the app says so, gives the copy its own matrix, and leaves the original as it is. Check the original: it may hold work done in the copy.",
+                "Overview shows the stage beside the effort's name. Click it to move the stage. The app asks for your name once if this PC does not have it.",
+                "Copy Review checks captions that have a tab after the number, and finds The government at the start of a sentence. Acronyms offers terms such as Eb/N0 whole.",
+                "A file named Responses to Questions is no longer offered as an amendment. An answer can change a formatting rule or how to submit. A meeting with no end time says No end, and what you add carries your name. Saving... no longer stays on with nothing being saved."],
     "4.373.0": ["Pictures and scanned pages on their side, or upside down, are turned upright before they are read. The labels that run up the side of a large drawing are read too. Files you already added are read again the next time you scan them.",
                 "Decide names the pictures that could not be read well, on one line after a scan, with a button that shows each one so you can check it by eye.",
                 "Signs on drawings and in tables are read: plus-minus, diameter, micro, ohm, the Greek letters drawings use, and less than or equal to.",

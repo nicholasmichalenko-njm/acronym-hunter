@@ -39,5 +39,11 @@ for f, want in (("Draft RFP Section L.docx", "RFP Section L"), ("Copy Editing Gu
                 ("Effort_RFP_CLM_Amd2 (1).docx", "Effort RFP CLM")):
     check(f"{f} is named {want}", DV.display_name(f) == want, DV.display_name(f))
 check("... and still matches the final file", DV.name_similarity("Draft RFP Section L.docx", "RFP Section L.docx") == 1.0)
+after = lib_with(("a.docx", "Draft RFP 1"), ("b.docx", "Final RFP"))        # 4.374.0 (D101)
+for n in ("Government Responses to Questions Round 1.xlsx", "Answers to Offeror Questions.docx", "Questions and Responses 2.xlsx", "Q&A Set 3.xlsx"):
+    check(f"the customer's answers are not an amendment: {n}", say(after, n)[0] == "Q&A set" and DP.says_release(n), say(after, n))
+check("... and their round is their number", say(after, "Government Responses to Questions Round 4.xlsx") == ("Q&A set", 4))
+check("... an amendment that sends answers is still one", say(after, "Amendment 0002 Answers to Questions.pdf") == ("Amendment", 2))
+check("... a questionnaire is not an answers file", say(after, "Past Performance Questionnaire.docx")[0] == "Amendment")
 print(f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)

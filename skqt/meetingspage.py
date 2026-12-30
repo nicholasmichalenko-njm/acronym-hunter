@@ -18,6 +18,41 @@ from saydate import day as say_day
 TONE = {"open": "warn", "considered": "ok", "not_needed": "faint"}
 
 
+def me():
+    """The name set in the app, else the Windows login (4.374.0, D103)."""
+    from .sharedfacts import who
+    return who() or None
+
+
+class MaybeTime(QTimeEdit):
+    """A time that can be none (4.374.0, D103): none reads as words, a digit starts a time, Delete goes back to none.
+    None is held as 00:00, the lowest a time box can hold, so its words show there."""
+    def __init__(self, none):
+        super().__init__()
+        self.none = none
+        self.setDisplayFormat("HH:mm"); self.setSpecialValueText(none)
+        self.setToolTip(f"Type a time. Delete sets it back to {none}")
+
+    def value(self):
+        return "" if self.time() == self.minimumTime() else self.time().toString("HH:mm")
+
+    def set_value(self, text):
+        self.setSpecialValueText(self.none)
+        self.setTime(QTime.fromString(text or "00:00", "HH:mm"))
+
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key_Delete:
+            return self.set_value("")
+        if e.text().isdigit() and not self.value() and self.specialValueText():      # the words give way to 00:00 to type over
+            self.setSpecialValueText("")
+            self.setSelectedSection(QTimeEdit.HourSection)
+        super().keyPressEvent(e)
+
+    def focusOutEvent(self, e):
+        super().focusOutEvent(e)
+        self.setSpecialValueText(self.none)
+
+
 class MeetingsPage(QWidget):
     def __init__(self, host):
         super().__init__()
@@ -53,7 +88,7 @@ class MeetingsPage(QWidget):
         f.addRow("Meeting", self.title)
         when = QWidget(); wh = QHBoxLayout(when); wh.setContentsMargins(0, 0, 0, 0)
         self.date = QDateEdit(); self.date.setCalendarPopup(True); self.date.setDisplayFormat("MMM d, yyyy")
-        self.start = QTimeEdit(); self.start.setDisplayFormat("HH:mm"); self.end = QTimeEdit(); self.end.setDisplayFormat("HH:mm")
+        self.start, self.end = MaybeTime("No time"), MaybeTime("No end")
         for wdg in (self.date, self.start, self.end):
             wdg.editingFinished.connect(lambda: self.save_fields())
         wh.addWidget(self.date); wh.addWidget(D.label("from", "muted", wrap=False)); wh.addWidget(self.start)
@@ -155,8 +190,7 @@ class MeetingsPage(QWidget):
         try:
             self.title.setText(m["title"])
             self.date.setDate(QDate.fromString(m["date"], "yyyy-MM-dd"))
-            self.start.setTime(QTime.fromString(m.get("start") or "09:00", "HH:mm"))
-            self.end.setTime(QTime.fromString(m.get("end") or (m.get("start") or "10:00"), "HH:mm"))
+            self.start.set_value(m.get("start")); self.end.set_value(m.get("end"))     # 4.374.0 (D103): none was shown, and saved, as 09:00
             self.people.set_names(m.get("participants", []))
             self.notes.setPlainText(m.get("notes", ""))
             self.fill_topics(m)
@@ -187,8 +221,8 @@ class MeetingsPage(QWidget):
         if self._loading or not self.mid:
             return False
         rec = self.rec()
-        ok = MT.update_meeting(rec, self.mid, title=self.title.text() or "Meeting", date=self.date.date().toString("yyyy-MM-dd"),
-                               start=self.start.time().toString("HH:mm"), end=self.end.time().toString("HH:mm"),
+        ok = MT.update_meeting(rec, self.mid, who=me(), title=self.title.text() or "Meeting", date=self.date.date().toString("yyyy-MM-dd"),
+                               start=self.start.value(), end=self.end.value(),
                                participants=self.people.names(), notes=self.notes.toPlainText())
         if ok:
             self.host.status("Meeting saved.")
@@ -212,7 +246,7 @@ class MeetingsPage(QWidget):
             title, ok = QInputDialog.getText(self, "New meeting", "What the meeting is (for example: Kickoff, Pink team debrief):")
             if not ok or not title.strip():
                 return None
-        mid = MT.add_meeting(rec, title, date or datetime.date.today().isoformat(), start="09:00", end="10:00",
+        mid = MT.add_meeting(rec, title, date or datetime.date.today().isoformat(), start="09:00", end="10:00", who=me(),
                              participants=participants or [])
         if mid:
             diag.activity("meeting_added")
@@ -251,7 +285,7 @@ class MeetingsPage(QWidget):
             if d.exec() != QDialog.Accepted or not te.text().strip():
                 return None
             text, target, owner, kind = te.text(), tg.currentText(), ow.currentText(), kb.currentText()
-        tid = MT.add_topic(self.rec(), self.mid, text, owner=owner, target=target, kind=kind)
+        tid = MT.add_topic(self.rec(), self.mid, text, owner=owner, target=target, kind=kind, who=me())
         if tid:
             diag.activity("meeting_topic_added")
             self.refresh()
@@ -345,7 +379,7 @@ class MeetingsPage(QWidget):
             if d.exec() != QDialog.Accepted:
                 return 0
             picked = [lst.item(i).text() for i in range(lst.count()) if lst.item(i).checkState() == Qt.Checked]
-        n = sum(1 for x in picked if MT.add_topic(rec, self.mid, x))
+        n = sum(1 for x in picked if MT.add_topic(rec, self.mid, x, who=me()))
         if n:
             diag.activity("meeting_topics_from_notes", n=n)
         self.refresh()
@@ -365,7 +399,7 @@ class MeetingsPage(QWidget):
             why, ok = QInputDialog.getText(self, "Not needed", "Why (kept with the topic):")
             if not ok:
                 return False
-        ok = MT.set_status(self.rec(), self.mid, tid, status, why or "")
+        ok = MT.set_status(self.rec(), self.mid, tid, status, why or "", who=me())
         if ok:
             diag.activity("meeting_topic_status")
             self.refresh()

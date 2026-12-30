@@ -1,6 +1,14 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+A COPIED EFFORT, AND THE STAGE ON OVERVIEW (4.374.0)
+  - A copy of an effort's folder opens on its own matrix and saves there, also while the original is still in its place.
+    A copy that had been saving into the original is told once: it gets its own matrix, as you last saw it, and an older one
+    of its own is in its backups. The original is not changed. Check it, since it may hold work done in the copy.
+  - Overview: the stage is beside the effort's name. Click it to move the stage. Only the proposal manager can, when one is
+    named; the app asks for your name once if this PC does not have it.
+  - Meetings: Delete in a time box takes the time away.
+
 PICTURES READ BETTER (4.373.0)
   - A picture or scanned page on its side, or upside down, is turned upright before it is read. Labels written up the side
     of a large drawing are read too. A find in a sideways line is outlined on the whole line.
