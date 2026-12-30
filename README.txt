@@ -1,6 +1,14 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+DAMAGED FILES, STYLES IN WORD, AND LARGE FILES (4.375.0)
+  - Checks > Submission Check: a Word file that is damaged or cut short is named as not read, and the other files are still
+    checked. Open that file in Word and save it again, or ask for a new copy.
+  - A style changed in the app is written to the effort's workbook soon after you save it. In Word, Stationkeeper Macros take
+    it from there.
+  - Two drafts of one volume are told apart by their file names.
+  - Making a template, Check Picture and choosing a very large file show their progress while you wait.
+
 A COPIED EFFORT, AND THE STAGE ON OVERVIEW (4.374.0)
   - A copy of an effort's folder opens on its own matrix and saves there, also while the original is still in its place.
     A copy that had been saving into the original is told once: it gets its own matrix, as you last saw it, and an older one

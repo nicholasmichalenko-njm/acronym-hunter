@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.375.0": ["Submission Check no longer stops at a Word file that is damaged or cut short. It names the file, says it could not be read, and checks the others.",
+                "A style changed in the app reaches the effort's workbook soon after you save it, so Stationkeeper Macros take the new one in Word.",
+                "Two drafts of one volume are told apart by their file names in the lists and in the checks.",
+                "Making a template, checking a picture and choosing a very large file show their progress and no longer make the window stop answering. A 400-page file is drawn once when you choose it, not twice.",
+                "Installing an update soon after opening the app no longer starts it as a safe start."],
     "4.374.0": ["A copy of an effort's folder works in its own files. Until now, a copy opened while the original was still in its place saved its matrix into the original's workbook. When you open a copy that did this, the app says so, gives the copy its own matrix, and leaves the original as it is. Check the original: it may hold work done in the copy.",
                 "Overview shows the stage beside the effort's name. Click it to move the stage. The app asks for your name once if this PC does not have it.",
                 "Copy Review checks captions that have a tab after the number, and finds The government at the start of a sentence. Acronyms offers terms such as Eb/N0 whole.",
