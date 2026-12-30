@@ -429,7 +429,7 @@ class ChecksPage(QWidget):
             want = set(paths)
         else:
             want = None
-        out = []
+        out, torn = [], []
         for i in range(self.l_files.count()):
             it = self.l_files.item(i)
             p = it.data(Qt.UserRole)
@@ -438,6 +438,7 @@ class ChecksPage(QWidget):
                     out.append((it.text(), LO.check(p)))
                 except Exception:
                     diag.swallowed()
+                    torn.append(f"{it.text()}: not checked, {__import__('filecheck').unread(p)}")      # 4.375.0 (E41)
                 filewarn.say(self.host, [p])
         self.leftover = out
         t = self.l_table
@@ -449,8 +450,8 @@ class ChecksPage(QWidget):
                     t.setItem(k, c, QTableWidgetItem(text))
                 t.item(k, 1).setToolTip(LO.WHY.get(x["kind"], ""))
         t.resizeRowsToContents()
-        self.l_sum.setText("No Word files to check: add files, or put drafts in the effort's Volumes folder." if not out else
-                           "; ".join(f"{name}: {LO.summary(r)}" for name, r in out))
+        self.l_sum.setText("No Word files to check: add files, or put drafts in the effort's Volumes folder." if not out + torn else
+                           "; ".join([f"{name}: {LO.summary(r)}" for name, r in out] + torn))
         diag.activity("leftovers_checked", n=t.rowCount())
         return out
 
