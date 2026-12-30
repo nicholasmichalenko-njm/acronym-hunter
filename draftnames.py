@@ -131,6 +131,8 @@ def follow(ws, s, lib, effort_path=""):
             if i is None:                                # they change names with each other: one steps aside
                 i = next(iter(wait))
                 aside = wait[i][0] + " \u2026"
+                while aside in taken or aside in had.values() or aside in kept.values():
+                    aside += "\u2026"
                 steps.append((i, wait[i][0], aside))
                 wait[i] = (aside, wait[i][1])
                 continue

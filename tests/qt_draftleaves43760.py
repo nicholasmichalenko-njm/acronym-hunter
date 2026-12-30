@@ -149,6 +149,19 @@ k = ws.get(DN.KEPT); ws.set(DN.KEPT, {a: k[b], b: k[a]})
 DN.follow(ws, None, DVL._library(ws))
 check("two that change names with each other", mine(ws, V) == all_of(2) and mine(ws, k[b]) == all_of(1), mine(ws, V))
 
+ws, host, page, (a, b, c) = effort(n=3)
+k = names(ws)
+for first in (k[a], k[b]):                               # a volume whose name is the one used to step aside
+    lib = DM._lib(host); DO.set_volume(lib, lib.doc(c), first + " \u2026"); DN.follow(ws, None, DVL._library(ws))
+    k = names(ws)
+    for key in (FX.KEY, OP.KEY):
+        ws.set(key, {})
+    FL._save(ws, dict(FL._load(ws), flags=[]))
+    ws.set(DN.KEPT, dict(k, **{a: k[b], b: k[a]}))
+    work(ws, 2, k[a]); work(ws, 1, k[b]); work(ws, 3, k[c])
+    DN.follow(ws, None, DVL._library(ws))
+    check("... and a third draft named like the step between keeps its own", [mine(ws, k[d]) for d in (a, b, c)] == [all_of(1), all_of(2), all_of(3)], [mine(ws, k[d]) for d in (a, b, c)])
+
 # moving the names fails (a full disk): Delete and Restore still do the rest, and the next look puts the names right
 import acrdocpart as P, draftrename as DR
 ws, host, page, (a, b) = start()
