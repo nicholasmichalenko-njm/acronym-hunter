@@ -104,6 +104,8 @@ def run(host, title, detail, fn, safe=SAFE):
     if app is None or host is None or busy(host):         # no window to keep answering (or already inside one): plainly
         return fn()
     if getattr(host, "overlay", None) is None:
+        if not isinstance(host, QWidget):                 # 4.375.0: a page on its own, with no window to cover
+            return fn()
         host.overlay = PR.Overlay(host)
     ov = host.overlay
     was = ov.safe.text()
