@@ -76,6 +76,7 @@ def menu(pg, *ids):
 
 
 EFFORT = ["Open", "Show in Folder", "|", "Type", "Rename...", "Move To...", "|", "Add New Version...", "Details...", "|", "Delete..."]
+CUST = EFFORT[:4] + ["We Return It"] + EFFORT[4:]      # 4.377.0, his card 2026-12-30: "When adding, or later on Documents"
 TWO = EFFORT[:8] + ["Compare with Last Version"] + EFFORT[8:]
 lib, put = opened("Kestrel", d)
 SOW = put("Kestrel SOW", "02_Customer Documents/Kestrel SOW.docx", "The SOW.", category="customer", role="matrix", dtype="SOW", initial="SOW",
@@ -88,7 +89,7 @@ lib.doc(VOL)["draft"], lib.doc(VOL)["volume"] = True, "Technical Volume"
 FORM = put("Kestrel Form", "02_Customer Documents/Form.docx", "A form.", category="customer", role="reference")
 lib.doc(FORM)["returns"] = ["fill"]
 pg = show()
-check("an effort's customer document: exactly the agreed lines", lines(menu(pg, SOW)) == EFFORT, lines(menu(pg, SOW)))
+check("an effort's customer document: exactly the agreed lines", lines(menu(pg, SOW)) == CUST, lines(menu(pg, SOW)))
 check("... a draft with two versions: Compare with Last Version beside Add New Version...", lines(menu(pg, VOL)) == TWO, lines(menu(pg, VOL)))
 check("... a form that goes back has the same lines", lines(menu(pg, FORM)) == EFFORT, lines(menu(pg, FORM)))
 hub = [b.text() for b in pg.bar.findChildren(type(pg.b_move)) if b.isVisibleTo(pg) and b.text()]
