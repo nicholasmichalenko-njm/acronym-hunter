@@ -321,8 +321,13 @@ def settle(list_path, backup=None):
             shared = old
             if backup is not None:
                 backup(own)
-            shutil.copy2(m, own + ".tmp")
-            os.replace(own + ".tmp", own)
+            try:
+                shutil.copy2(m, own + ".tmp")
+                os.replace(own + ".tmp", own)
+            except OSError:                           # open in Excel: nothing is left beside it
+                if os.path.exists(own + ".tmp"):
+                    os.remove(own + ".tmp")
+                raise
     relink(list_path, keep_lock=True)
     return shared
 

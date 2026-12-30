@@ -194,14 +194,14 @@ class EffortsHome(QWidget):
                 it.widget().setParent(None)
         self.cards = {}
         from . import programsview as PV                   # 4.50.0: the Programs view
-        progs = PV.fill_view(self, h.effort_name) if prog else []
+        progs = PV.fill_view(self, h.effort_name if h.ws is not None else "") if prog else []
         self.prog_empty.setVisible(prog and not progs)
         self.add_btn.setText("Start a program" if prog else "Start an effort")
         self.add_btn.setToolTip("A new program: a name, and a folder for its program documents" if prog else "A new effort, with its own folder")
         self.imp_btn.setVisible(not prog); self.folder_btn.setVisible(not prog)
         self.show_prog.setText(f"Programs ({len(PG.names(reg))})")
         for s in rows:
-            c = EffortCard(self, s, current=(s["name"] == h.effort_name))
+            c = EffortCard(self, s, current=(h.ws is not None and s["name"] == h.effort_name))
             if arch:
                 c.setEnabled(True); c.setToolTip("Archived. Right-click to restore it, or to delete it from Stationkeeper."); c.setStyleSheet(c.styleSheet() + " QFrame#ecard QLabel{color:gray;}")
             self.cards[s["name"]] = c
@@ -223,7 +223,7 @@ class EffortsHome(QWidget):
 
     def open(self, name):
         h = self.host
-        if h.effort_name != name and not h.open_effort(name):
+        if (h.ws is None or h.effort_name != name) and not h.open_effort(name):   # a closed effort keeps its name
             return False
         h.effort_box.setCurrentText(name)
         h.go("overview")

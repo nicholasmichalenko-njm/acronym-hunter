@@ -3,7 +3,8 @@
 find_moved(win, name, folder=None) -> True when the effort was found and re-pointed (the window then opens it)
 open_from_folder(win, path=None) -> the effort's name, or None
 mark(win) writes the marker in the open effort's folder.
-own_folder(win) keeps the effort being opened on its own files (4.374.0, D99)."""
+own_folder(win) keeps the effort being opened on its own files (4.374.0, D99).
+not_opened(win) leaves nothing open, and says nothing is, when an effort is refused after the last one closed (4.375.0)."""
 import os
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
@@ -117,6 +118,21 @@ def own_folder(win):
         diag.activity("effort_copy_parted")
         QMessageBox.information(win, "This effort is a copy", COPY_SAYS.format(name=win.effort_name, old=old))
     return True
+
+
+def not_opened(win):
+    """4.375.0 (E43): refused after the effort before it closed, so nothing is open. The window kept a name, and the menu and
+    the card took that effort as open and did not open it again. Its hold is let go; Efforts and Programs shows. False."""
+    if win.ws is not None:
+        try:
+            win.ws.release_lock()
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    win.ws, win.effort_name, win.effort_path = None, "", ""
+    win.fill_efforts()
+    win.go("efforts")
+    win.title()
+    return False
 
 
 PART_SAYS = ("{name} is a copy, and its matrix is still the original's:\n{m}\n\nIt could not be given its own just now, so it was "

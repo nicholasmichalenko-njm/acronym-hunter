@@ -220,7 +220,8 @@ QTest.mouseClick(o.pages.viewport(), Qt.LeftButton, Qt.NoModifier, o.pages.mapFr
 check("a mark on the page clicked shows it in the panel", o.sel == missed[0] and "not found in the matrix" in words().casefold(), (o.sel, words()))
 if os.environ.get("SK_SHOTS"):
     w.grab().save(os.path.join(os.environ["SK_SHOTS"], "pages.png"))
-was = m.state; m.state = ""
+o._copied(None)                                     # a page copy made in the background ends: the marks are drawn anew
+m = o.pages.marks[missed[0]]; was = m.state; m.state = ""
 check("4.371.0: a requirement with no mark on the page is not picked", o.pages.at(o.pages.mapFromScene(m.rects[0].center())) == "")
 m.state = was
 import types

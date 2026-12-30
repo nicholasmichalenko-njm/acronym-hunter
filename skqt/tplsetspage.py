@@ -253,7 +253,7 @@ class SetsPage(QWidget):
 
     def open_effort(self, name):
         """An effort's own set: the effort opens when another one is open, on its Formatting."""
-        if self.host.effort_name != name and not self.host.open_with_progress(name):
+        if (self.host.ws is None or self.host.effort_name != name) and not self.host.open_with_progress(name):
             return False
         return self.host.rail_go("prodstd")
 
