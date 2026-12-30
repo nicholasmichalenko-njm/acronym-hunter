@@ -253,6 +253,7 @@ class StylesPage(QWidget):
         self.lib.fresh()
         SV.read_tab(self)                                  # 4.97.0: the Styles tab as last read, each time the page opens
         SV.join(self, say=True)                            # 4.110.0 (FS4): joined as it opens, and said
+        self.strip.reread()                                # 4.334.0: which set each comes from
         self.fill_sets()
         self.fill_rows()
 
@@ -278,7 +279,6 @@ class StylesPage(QWidget):
 
     def fill_rows(self):
         SV.join(self)                                      # 4.110.0 (FS4): the library and the Styles tab, one record
-        self.strip.reread()                                # 4.334.0: which set each comes from; 4.375.0 (E40): and its size, after each save
         rows = __import__("skqt.styleedit", fromlist=["x"]).keep_kind(self, SO.rows(self.lib, self.sid, self.find.text(), self.shown_ver))
         rows = SV.keep_where(self, rows)                   # 4.97.0: only the rows kept where the filter says
         self.earlier = {r["shown"]: r["earlier"] for r in rows if r.get("earlier")}      # 4.30.2: versions no row shows
@@ -302,6 +302,8 @@ class StylesPage(QWidget):
                            if has else "")
         items = rows
         self.fill_notice()
+        if self.strip.rows:                                # 4.375.0 (E40): the box above says what was just saved
+            self.strip.reread()
         self.strip.show_item(self.cur_item())
         return items
 
