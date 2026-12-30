@@ -4,7 +4,7 @@ same whatever its later versions are called: "The whole response (Response Draft
 PowerPoint. Drafts (draftvols.drafts) and the kept readings (acrreadings) both name a draft here.
 
 names(lib)      {document id: name} for every document marked Draft
-carry(ws)       once per effort, as it opens: what was kept by the names before 4.375.0 (checks, flags, finds, answers) is
+carry(ws, path) once per effort, as it opens: what was kept by the names before 4.375.0 (checks, flags, finds, answers) is
                 kept by the new ones (draftrename). Returns {old name: new name}
 Rules only (No AI); nothing leaves the PC. No Qt."""
 import os
@@ -73,7 +73,7 @@ def _before(lib):
     return out
 
 
-def carry(ws):
+def carry(ws, effort_path=""):
     import draftrename as DR
     import draftvols as DV
     import programs as PG
@@ -87,7 +87,7 @@ def carry(ws):
         now = names(lib)
         for i, old in _before(lib).items():
             if now[i] != old:
-                DR.rename(ws, None, old, now[i])
+                DR.rename(ws, None, old, now[i], effort_path)
                 done[old] = now[i]
     ws.set(KEY, NOW)
     return done

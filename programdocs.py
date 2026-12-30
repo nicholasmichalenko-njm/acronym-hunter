@@ -178,7 +178,7 @@ def open_session(ws, home, efforts, settings=None, doc=None):
         adopt(ws, home[0], s, d)
     elif was.get("name") != name:                 # renamed on Documents: its finds, readings and list go by the new name
         import draftrename as DR
-        DR.rename(s.ws, s, was.get("name") or "", name)
+        DR.rename(s.ws, s, was.get("name") or "", name, home[0])
         if s.effort.rows:
             s.effort.name = name
             s._save_list_now(s.effort, backup=False)
