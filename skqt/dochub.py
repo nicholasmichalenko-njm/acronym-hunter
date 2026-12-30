@@ -293,7 +293,7 @@ def _clicked(page, r, c):
         return toggle(page, d["id"])
     if v is None and c == STATUS and d.get("draft") and __import__("incoming").row_words(page.host.ws, d):
         return __import__("skqt.incomingwin", fromlist=["x"]).see(page, d["id"])      # 4.358.0 (ID-1): what the draft is missing
-    if v is None and c == STATUS:                                # 4.377.0: Make Our Copy, or a newer version from the customer
+    if v is None and c == STATUS and __import__("skqt.returnit", fromlist=["x"]).says(page, d, page.table.item(r, c).text()):     # 4.377.0
         return __import__("skqt.returnit", fromlist=["x"]).status_clicked(page, d)
     return None
 

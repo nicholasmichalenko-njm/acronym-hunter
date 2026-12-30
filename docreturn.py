@@ -90,6 +90,10 @@ def sync(rec, lib):
         d = lib.doc(x.get("doc_id")) if x.get("doc_id") else None
         o = lib.doc(x.get("our_doc")) if x.get("our_doc") else None
         if d is not None and o is not None and (o.get("made_from") or {}).get("doc") == d["id"]:     # 4.377.0: ours goes back, not the customer's
+            how = {"form": "fill", "file": "submit"}.get(_kind(x))
+            if how and not o.get("draft") and how not in lib.returns_of(o):
+                lib.set_returns(o["id"], [how])
+                marked += 1
             continue
         if d is not None and not [m for m in lib.returns_of(d) if m in CUSTOMER_MARKS]:
             lib.set_returns(d["id"], lib.returns_of(d) + [x.get("returns") if x.get("returns") in CUSTOMER_MARKS else "fill"])

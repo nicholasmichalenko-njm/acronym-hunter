@@ -46,11 +46,11 @@ def doc_maps(src_data, dst_data):
     for d in dl.all:
         for v in d["versions"]:
             if v.get("sha256"):
-                by_sha.setdefault(v["sha256"], (d, v))
+                by_sha.setdefault((v["sha256"], bool(d.get("made_from"))), (d, v))      # 4.377.0: our copy is not the customer's file
     files, ids, paths = {}, {}, {}
     for d in sl.all:
         for v in d["versions"]:
-            hit = by_sha.get(v.get("sha256"))
+            hit = by_sha.get((v.get("sha256"), bool(d.get("made_from"))))
             if not hit:
                 continue
             od, ov = hit
@@ -379,11 +379,11 @@ def lay_returns(src_data, dst_data):
     import docversions as DV
     sl = DV.Library(os.path.join(src_data, "documents")).load()
     dl = DV.Library(os.path.join(dst_data, "documents")).load()
-    ours = {v["sha256"]: d["id"] for d in dl.all for v in d["versions"] if v.get("sha256")}
+    ours = {(v["sha256"], bool(d.get("made_from"))): d["id"] for d in dl.all for v in d["versions"] if v.get("sha256")}
     got = []
     for d in sl.all:
         marks = sl.returns_of(d)
-        oid = next((ours[v["sha256"]] for v in d["versions"] if v.get("sha256") in ours), None)
+        oid = next((ours[k] for k in ((v.get("sha256"), bool(d.get("made_from"))) for v in d["versions"]) if k in ours), None)
         if not marks or oid is None:
             continue
         have = dl.returns_of(dl.doc(oid))

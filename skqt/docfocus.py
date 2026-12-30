@@ -244,10 +244,10 @@ def needs(page, d):
     v = DS._verify(page, d)
     if v is not None and v[2]:
         return (f"{v[2]} page" + ("" if v[2] == 1 else "s") + " to look at", "warn")
-    if DS._edited(page, d):
-        return ("The file was edited: read it again", "warn")
     if OC.both(page.lib, d):                                 # 4.377.0: marked as returned before there were copies
         return OFFER, "warn"
+    if DS._edited(page, d):
+        return ("The file was edited: read it again", "warn")
     return "", ""
 
 

@@ -181,7 +181,15 @@ import docreturn as DR
 DR.sync(rec(), pg.lib); pg.fill(); app.processEvents()
 from skqt import docfocus as DF
 check("a file marked both ways is left as it is, with one line", T.of(pg.lib, old) == ["customer", "fill"] and DF.needs(pg, old) == (DF.OFFER, "warn"), DF.needs(pg, old))
-docx(dest, ["Old form", "The offeror shall state its size.", "Size: small"]); filled = sha(dest); n = len(DL.items(rec()))
+r_ = next(i for i in range(pg.table.rowCount()) if pg.table.item(i, 0).text().startswith("Heron RFP")); n0 = len(pg.lib.all)
+from skqt import dochub as DHB
+DHB._clicked(pg, r_, DHB.STATUS); check("a click on an empty status does nothing", len(pg.lib.all) == n0)
+docx(dest, ["Old form", "The offeror shall state its size.", "Size: small"]); pg.fill()
+check("filled in where it was, its line is still the offer, not read it again", DF.needs(pg, old) == (DF.OFFER, "warn"), DF.needs(pg, old))
+_n = DF.needs; DF.needs = lambda *a: ("Changes to review", "warn"); pg.fill(); DF.needs = _n
+r_ = next(i for i in range(pg.table.rowCount()) if pg.table.item(i, 0).text().startswith("Heron Old Form"))
+DHB._clicked(pg, r_, DHB.STATUS); check("a click on another status makes no copy", OC.copy_of(pg.lib, old["id"]) is None); pg.fill()
+filled = sha(dest); n = len(DL.items(rec()))
 check("its blank is gone: Cancel changes nothing", RI.set_how(pg, "fill", [old["id"]], blank="", deliverable="new") == 0 and OC.copy_of(pg.lib, old["id"]) is None and sha(dest) == filled)
 tid = DR.tile_of(rec(), old["id"], "fill")["id"]
 check("the blank added again: what was filled in is ours, and the customer's file is itself", RI.set_how(pg, "fill", [old["id"]], blank=P_OLD, deliverable=tid) == 1

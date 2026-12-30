@@ -343,12 +343,12 @@ class Library(PathsMixin, MarksMixin):
                 except Exception:
                     pass
 
-    def _theirs_first(self):
-        """4.377.0: our copies of the customer's files last: an untouched one has the customer's own bytes."""
-        return sorted(self.all, key=lambda d: bool(d.get("made_from")))
+    def _theirs_first(self, ours=False):
+        """4.377.0: our copies of the customer's files last (ours: first): an untouched one has the customer's own bytes."""
+        return sorted(self.all, key=lambda d: bool(d.get("made_from")) != ours)
 
-    def find_sha(self, h):
-        return next(((d, v) for d in self._theirs_first() for v in d["versions"] if v.get("sha256") == h), None)
+    def find_sha(self, h, ours=False):
+        return next(((d, v) for d in self._theirs_first(ours) for v in d["versions"] if v.get("sha256") == h), None)
 
     def find_text(self, tp):
         """3.15.1: (doc, version) whose words are the same as tp (a text_print), or None. Versions added before 3.15.1

@@ -207,6 +207,40 @@ a, b = lib2.doc(ends[c2["id"]][0]), lib2.doc(ends[x["id"]][0])
 check("in the other effort they are two documents, two files, linked again", a["id"] != b["id"] and lib2.path_of(a["versions"][0]) != lib2.path_of(b["versions"][0])
       and OC.source(lib2, b) is a and OC.link(b)["version"] == a["versions"][0]["id"], (a, b))
 check("a program has no Customer Docs, so no copies", not OC.can(type("L", (), {"folder": os.path.join(tmp, "x")})(), {"versions": []}))
+# ---- the code review of 4.377.0
+import quickcarry as QC, newestdraft as ND, editednext as EN
+p3, l3, r3 = effort("Tern")
+qf = docx(IN + "/tern/Size Form.docx", ["Size form", "The offeror shall state its size."]); qd = add(l3, qf, CUST); qo = OC.make(l3, qd["id"], "fill"); l3.save()
+t3 = OC.tile(r3, l3, qo)
+l3.set_returns(qo["id"], []); DR.sync(r3, l3)
+check("a deliverable put back with Undo gives our copy its type again, and the customer's file none", T.of(l3, qo) == ["fill"] and T.of(l3, qd) == ["customer"], (T.of(l3, qo), T.of(l3, qd)))
+p4, l4, r4 = effort("Plover")
+import effortmerge as EMG
+EMG.merge_documents({"data": W.data_dir_for(p3), "name": "Tern"}, {"path": p4})
+l4 = EL.attach(DV.Library(l4.folder).load(), p4); a4 = next(d for d in l4.all if d["name"] == "Size Form"); b4 = OC.copy_of(l4, a4["id"])
+check("efforts put together: two documents, linked", len(l4.all) == 2 and b4 is not None and b4["id"] != a4["id"], [d["name"] for d in l4.all])
+mk = next(n for n in dir(QC) if n != "doc_maps" and callable(getattr(QC, n)) and "How a document goes back" in (getattr(QC, n).__doc__ or ""))
+l4.set_returns(b4["id"], [])
+getattr(QC, mk)(W.data_dir_for(p3), W.data_dir_for(p4)); l4 = DV.Library(l4.folder).load()
+check("a mark carried over goes to our copy, never to the customer's file", l4.returns_of(l4.doc(b4["id"])) == ["fill"] and l4.returns_of(l4.doc(a4["id"])) == [], [(d["name"], d.get("returns")) for d in l4.all])
+_f, idm, _p = QC.doc_maps(W.data_dir_for(p3), W.data_dir_for(p4))[:3]
+check("... and each document's work to its own", b4["id"] in idm.values() and a4["id"] in idm.values() and idm.get(qo["id"]) == b4["id"], idm)
+tp = add(l3, docx(IN + "/tern/Volume.docx", ["Volume", "The offeror shall write here."]), CUST); td = OC.make(l3, tp["id"], "draft", volume="Volume I")
+check("an untouched draft is found as ours by its bytes when ours is asked for", l3.find_sha(tp["versions"][0]["sha256"], ours=True)[0] is td and l3.find_sha(tp["versions"][0]["sha256"])[0] is tp
+      and ND._held(l3, l3.path_of(td["versions"][0]))[0] is td)
+# a blank that cannot be put back leaves nothing behind
+bl = docx(IN + "/tern/Bio.docx", ["Bio form", "The offeror shall name the manager."]); bd = add(l3, bl, CUST); bp = l3.path_of(bd["versions"][0]); docx(bp, ["Bio form", "The offeror shall name the manager.", "Lee"])
+files = sorted(os.listdir(F.path(l3, VOLS))); _cf = shutil.copyfile
+def _held_open(a, b, **k):
+    if os.path.abspath(b) == os.path.abspath(bp):
+        raise PermissionError(13, "in use")
+    return _cf(a, b, **k)
+shutil.copyfile = _held_open
+said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); shutil.copyfile = _cf
+check("the customer's file open in Word: said, and no copy is left in the folder", "Close it" in said and sorted(os.listdir(F.path(l3, VOLS))) == files and OC.copy_of(l3, bd["id"]) is None, (said, os.listdir(F.path(l3, VOLS))))
+_s = DV.sha256; DV.sha256 = lambda p: (_ for _ in ()).throw(PermissionError(13, "in use"))
+said = cannot(lambda: OC.make(l3, bd["id"], "fill")); DV.sha256 = _s
+check("a file that cannot be read is said", "could not be read" in said, said)
 n = sum(checks)
 print(f"OUR COPY {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

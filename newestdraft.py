@@ -15,7 +15,7 @@ def _held(lib, path):
     if lib is None or not path:
         return None
     try:
-        got = lib.find_source(path) or (lib.find_sha(DVS.sha256_cached(path)) if os.path.isfile(path) else None)
+        got = lib.find_source(path) or (lib.find_sha(DVS.sha256_cached(path), ours=True) if os.path.isfile(path) else None)
     except OSError:
         return None
     return got if got and got[0].get("draft") else None

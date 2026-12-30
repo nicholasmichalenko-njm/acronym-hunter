@@ -149,7 +149,11 @@ def _file(lib, d, v):
     p = lib.path_of(v) or ""
     if not p or not os.path.isfile(p):
         raise Cannot(f"The file of {d['name']} is not on this PC, so no copy was made.")
-    if v.get("sha256") and DV.sha256(p) != v["sha256"]:
+    try:
+        now = DV.sha256(p)
+    except OSError as e:
+        raise Cannot(f"{os.path.basename(p)} could not be read ({e.strerror or type(e).__name__}). Close it and try again.") from e
+    if v.get("sha256") and now != v["sha256"]:
         raise Changed(f"{os.path.basename(p)} was changed after it was added, so the customer's blank is gone.")
     return p
 
@@ -201,11 +205,13 @@ def _new(lib, d, v, how, place, who, blank):
     sha = DV.sha256(dest)
     if theirs:                                     # what was filled in is ours now; the customer's file is itself again
         if sha != DV.sha256(theirs):
+            os.remove(dest)
             raise Cannot(f"{os.path.basename(src)} changed while it was copied. Close it and try again.")
         try:
             os.chmod(theirs, 0o666)
             shutil.copyfile(blank, theirs)
         except OSError as e:
+            os.remove(dest)                        # the filled-in file is still where it was: no second one is left
             raise Cannot(f"{os.path.basename(theirs)} could not be replaced ({e.strerror or type(e).__name__}). Close it and try again.") from e
         v["sha256"] = DV.sha256(theirs)
         import docintake as DI

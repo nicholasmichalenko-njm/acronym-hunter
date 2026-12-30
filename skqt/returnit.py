@@ -191,6 +191,12 @@ def after_add(page, plan):
 
 
 # ---------------------------------------------------------------------------------------------- the Status cell
+def says(page, d, text):
+    """The Status cell shows one of this module's two lines (a click on any other status is not for here)."""
+    from .docfocus import OFFER
+    return bool(text) and text in (OFFER, OC.newer_words(page.lib, d) if OC.link(d) else OFFER)
+
+
 def status_clicked(page, d, answer=None):
     """Make Our Copy on an older effort's file, or the customer's newer version on our copy. Returns what was done, or None."""
     lib = page.lib
