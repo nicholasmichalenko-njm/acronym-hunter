@@ -11,6 +11,7 @@ Rules only (No AI); nothing leaves the PC. No Qt."""
 import draftvols as DVL
 
 FROM = DVL.FROM
+LIST = "draft_names_list"                    # the effort's setting: {old: new} the acronym list has not taken yet
 
 
 def _place(loc, old, new):
@@ -49,8 +50,9 @@ def _find(d, old, new):
         if moved != locs:
             d["locations"] = list(dict.fromkeys(moved))
             hit = True
-    for x in (d.get("spelled") or []) + (d.get("phrases") or []):      # 4.348.0 (HP-A, HP-C)
-        x["where"] = _place(x.get("where"), old, new)
+    for x in (d.get("spelled") or []) + (d.get("phrases") or []) + (d.get("text_defs") or []):      # 4.348.0 (HP-A, HP-C); 4.375.0
+        if x.get("where"):
+            x["where"] = _place(x["where"], old, new)
     if d.get("read_conf"):                                # 4.348.0 (HP-B)
         d["read_conf"] = {_place(k, old, new): v for k, v in d["read_conf"].items()}
     return hit
@@ -119,6 +121,59 @@ def held(ws, s, old, new):
     return n
 
 
+def uses(ws, old, new):
+    """4.375.0: Found in (acrfound): the terms the draft uses, in its text and in its figures. A use the new name has stays."""
+    import acrfound as AF
+    n = 0
+    for key in (AF.TEXT_KEY, AF.FIG_KEY):
+        got, hit = {t: dict(v) for t, v in (ws.get(key, {}) or {}).items()}, 0
+        for v in got.values():
+            if old in v:
+                v.setdefault(new, v.pop(old))
+                hit += 1
+        if hit:
+            ws.set(key, got)
+        n += hit
+    return n
+
+
+def listed(L, names):
+    """4.375.0: the acronym list's Used in volumes, by the drafts' new names ({old: new}, all at once). Returns the rows changed."""
+    from writtenout import PREFIX
+    n = 0
+    for row in (getattr(L, "rows", None) or {}).values():
+        old = [v.strip() for v in str(row.get("Used in volumes") or "").split(";") if v.strip()]
+        now = [PREFIX + names.get(v[len(PREFIX):], v[len(PREFIX):]) if v.startswith(PREFIX) else names.get(v, v) for v in old]
+        if now != old:
+            row["Used in volumes"] = "; ".join(dict.fromkeys(now))
+            n += 1
+    return n
+
+
+def _list(ws, s, old, new):
+    L = getattr(s, "effort", None)
+    if L is not None:
+        if listed(L, {old: new}):
+            s._save_effort_list()
+        return
+    wait = {a: new if b == old else b for a, b in (ws.get(LIST, {}) or {}).items()}
+    ws.set(LIST, dict({old: new}, **wait) if old not in wait else wait)
+
+
+def take_list(s):
+    """The names changed while the acronym list was not open, taken by it as it opens, once (acrsession)."""
+    get = getattr(getattr(s, "ws", None), "get", None)
+    names = (get(LIST, {}) or {}) if get is not None and s.effort is not None else {}
+    if not names:
+        return 0
+    n = listed(s.effort, names)
+    if n:
+        s.effort.pending = True
+        s._save_list_now(s.effort)               # held by Excel: kept in the list's recovery copy, as every other change is
+    s.ws.set(LIST, {})
+    return n
+
+
 def rename(ws, s, old, new):
     """Everything kept by the draft's old name, kept by its new name. Returns {"checks", "finds", "flags", "acts"}."""
     out = {"checks": 0, "finds": 0, "flags": 0, "acts": 0}
@@ -128,6 +183,8 @@ def rename(ws, s, old, new):
     out["flags"] = flags(ws, old, new)
     out["acts"] = acts(ws, old, new)
     held(ws, s, old, new)
+    uses(ws, old, new)
+    _list(ws, s, old, new)
     if s is not None:
         out["finds"] = finds(s.results, getattr(s, "manual_items", None), old, new)
         if out["finds"]:

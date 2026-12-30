@@ -68,7 +68,13 @@ olds = [W0, W0 + " (Documents)", W0 + " (Documents) (Documents)"]
 for i, n in enumerate(olds, 1):
     AK.set_history(ws2, n, [{"at": f"2026-12-0{i} 10:00:00", "file": f"Osprey Draft {i}.docx", "doc": es[i - 1]["id"], "terms": {}}])
 FL._save(ws2, dict(FL._load(ws2), flags=[{"volume": olds[2], "term": "KTV"}]))
-ws2.save_session({"results": {"KTV": {"from_drafts": [olds[1], olds[2]], "locations": [f"{DVL.FROM}: {olds[2]}"]}}, "manual_items": {}})
+ws2.save_session({"results": {"KTV": {"from_drafts": [olds[1], olds[2]], "locations": [f"{DVL.FROM}: {olds[2]}"],
+                                      "text_defs": [{"definition": "Kestrel Test Vehicle", "where": f"{DVL.FROM}: {olds[1]} | section '1'"}]}}, "manual_items": {}})
+import acrdraftlist as DL, acrfound as AF, acrsession as S, draftrename as DR, effort as E
+ws2.set(AF.TEXT_KEY, {"SOW": {olds[0]: 3, olds[1]: 4, olds[2]: 4}, "KTV": {olds[2]: 1}}); ws2.set(AF.FIG_KEY, {"SOW": {olds[1]: ["Figure 1"]}})
+LST = os.path.join(tmp, "Osprey_Effort_List.xlsx"); L = E.EffortList(LST, "Osprey")
+L.add_or_update("SOW", Type="Acronym", Definition="Statement of Work", **{"Used in volumes": "; ".join(olds)})
+L.add_or_update("KTV", Type="Acronym", Definition="Kestrel Test Vehicle", **{"Used in volumes": f"{olds[0]}; Written out in {olds[2]}"}); L.save()
 moved = DN.carry(ws2)
 new = [f"{W0} (Osprey Draft {i})" for i in (2, 3)]
 check("the names that changed are carried over", moved == {olds[1]: new[0], olds[2]: new[1]}, moved)
@@ -77,6 +83,22 @@ check("... each draft's kept checks are under its new name", [[c["file"] for c i
 check("... and its flags and finds", FL._load(ws2)["flags"][0]["volume"] == new[1])
 k = W.Workspace(ws2.root).load_session()["results"]["KTV"]
 check("... and the terms it sent to Decide", sorted(k["from_drafts"]) == new and k["locations"] == [f"{DVL.FROM}: {new[1]}"], k)
+check("... with where each spells a term out", k["text_defs"][0]["where"] == f"{DVL.FROM}: {new[0]} | section '1'", k["text_defs"])
+check("Found in names each draft by its new name", AF.label({"text": ws2.get(AF.TEXT_KEY)["SOW"], "figure": ws2.get(AF.FIG_KEY)["SOW"]})
+      == f"Our text ({W0}: 3, {new[0]}: 4, {new[1]}: 4) \u00b7 Our figure ({new[0]}: Figure 1)" and ws2.get(AF.TEXT_KEY)["KTV"] == {new[1]: 1}, ws2.get(AF.TEXT_KEY))
+s2 = S.AcronymSession(ws2, LST, None)
+want = {"SOW": "; ".join([W0] + new), "KTV": f"{W0}; Written out in {new[1]}"}
+check("the acronym list's Used in volumes does too, as the list opens", {t: s2.effort.rows[t]["Used in volumes"] for t in want} == want, s2.effort.rows)
+check("... it is saved, once", {t: E.EffortList(LST, "Osprey").load().rows[t]["Used in volumes"] for t in want} == want and ws2.get(DR.LIST) == {})
+AK.set_history(ws2, new[0], [{"at": "2026-12-05 10:00:00", "file": "Osprey Draft 2.docx", "doc": es[1]["id"], "terms": {}}])
+check("a term a draft no longer has is shown for it by its new name", DL.check(ws2, s2.effort.rows)["red"]["SOW"] == [W0] + new, DL.check(ws2, s2.effort.rows)["red"])
+AF.record(ws2, new[0], {"use": {"SOW": 9}})
+check("a new check takes the place of the one before", ws2.get(AF.TEXT_KEY)["SOW"] == {W0: 3, new[0]: 9, new[1]: 4}, ws2.get(AF.TEXT_KEY))
+DR.rename(ws2, s2, new[0], "Volume II Management")
+check("Draft Of... with the list open renames it there at once", s2.effort.rows["SOW"]["Used in volumes"] == f"{W0}; Volume II Management; {new[1]}"
+      and "Volume II Management" in ws2.get(AF.TEXT_KEY)["SOW"], s2.effort.rows["SOW"])
+DR.rename(ws2, None, "Volume II Management", "A"); DR.rename(ws2, None, "A", "Volume III Cost")
+check("... and two renames before the list opens are one", S.AcronymSession(ws2, LST, None).effort.rows["SOW"]["Used in volumes"] == f"{W0}; Volume III Cost; {new[1]}")
 check("it is done once", DN.carry(ws2) == {} and ws2.get(DN.KEY) == DN.NOW)
 check("an effort with nothing to carry says so", DN.carry(ws) == {} or ws.get(DN.KEY) == DN.NOW)
 src = open(os.path.join(os.path.dirname(HERE), "skqt", "mainwin.py"), encoding="utf-8").read()

@@ -92,6 +92,7 @@ class AcronymSession(AcronymRules):
         self.list_failed = False                             # 4.56.1: the last write of the list was refused
         self.save_error, self.list_kept = None, False        # 4.353.3: why the last write was refused; the list is in its recovery copy
         self.list_recovered = self._recover_list()
+        __import__("draftrename").take_list(self)              # 4.375.0 (E38): a draft renamed while the list was not open
         self.tree, self.entry_def, self.status = _Tree(), _Entry(), _Status()
         self._last_approver = ""
         self.client_lists = []
