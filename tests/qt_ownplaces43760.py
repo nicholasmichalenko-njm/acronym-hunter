@@ -65,6 +65,11 @@ at = sorted(os.path.relpath(back.path_of(d["versions"][-1]), to).replace(os.sep,
 check("its package holds his documents, and they come out in the same folders", at == ["Forms/Price.txt", "Section L.txt", "Staffing/Price.txt"]
       and all(back.has_original(d["versions"][-1]) for d in back.all), at)
 check("... and the copy is still an effort in his own folders", EF.own_layout(got["list"]))
+lb = EL.attach(DV.Library(w.ws.p("documents")).load(), LIST); dr = lb.all[0]; dr["category"], dr["draft"] = "volume", True
+for d in lb.all[1:]:
+    d["category"] = "volume"; d.pop("draft", None)
+lb.save(); names = [n for n, _p in P.plan(LIST, w.ws.root, library="customer")[0] if n.startswith("own/")]
+check("the backup carries its drafts, as it does for any effort, and not the other documents", names == ["own/" + lb.latest(dr)["erel"]], names)
 w.close_effort()
 
 LIST2 = os.path.join(tmp, "Efforts", "Heron", "Heron_Effort_List.xlsx")

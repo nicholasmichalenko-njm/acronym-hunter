@@ -104,7 +104,7 @@ def plan(list_path, data_dir, matrix_path="", customer_dir="", volumes_dir="", c
 
 def _own_docs(list_path, data_dir, library="all"):
     """[(place in the effort's folder, file)] of the documents of an effort that keeps his own folders (4.376.0, SF-1): it
-    has no customer or volumes folder to pack. library "customer": only the customer's documents and Q&A."""
+    has no customer or volumes folder to pack. library "customer": the customer's documents, Q&A and the drafts, as an effort with the default folders packs."""
     import docversions as DV
     import effortfolders as EF
     import effortlib as EL
@@ -112,7 +112,7 @@ def _own_docs(list_path, data_dir, library="all"):
         return []
     lib, out = EL.attach(DV.Library(os.path.join(data_dir, "documents")).load(), list_path), []
     for d in lib.all:
-        if library == "customer" and d.get("category", "customer") not in ("customer", "qa"):
+        if library == "customer" and not d.get("draft") and d.get("category", "customer") not in ("customer", "qa"):
             continue
         for v in d["versions"]:
             p = lib.path_of(v) if v.get("erel") else ""
