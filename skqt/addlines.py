@@ -122,10 +122,10 @@ class Lines:
 
     def answers(self):
         """{file: what its row says}, for the same files in a table made again."""
-        out = {}
+        out, on = {}, set(self.checked())
         for r, w in enumerate(self.rows):
             out[self.plan[r]["path"]] = {
-                "out": w["out"], "on": r in self.checked(), "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
+                "out": w["out"], "on": r in on, "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
                 "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value(),
                 "num": w["num"].value(), "deliv": w["deliv"].currentData(), "vol": w["vol"].currentData()}
         return out
