@@ -14,6 +14,8 @@ START AN EFFORT FROM ITS FILES (4.376.0)
     everything in it. With none checked, the line sets every file.
   - In an effort that uses your own folder, the app asks once where setup files, exports and redlines go. Where Files Go...,
     beside Saved In on the effort's details, changes it.
+  - When a volume has two drafts and one is removed or moved to another volume, the other keeps its acronym checks, first use
+    answers and flags. A draft put back from the Trash gets its own back.
 
 DAMAGED FILES, STYLES IN WORD, AND LARGE FILES (4.375.0)
   - Checks > Submission Check: a Word file that is damaged or cut short is named as not read, and the other files are still
