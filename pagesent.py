@@ -489,6 +489,36 @@ def place_map(pdf, page_no, items, headings=(), pd=None):
             pd.close()
 
 
+def page_maps(pdf, pages, items, headings=(), kept=None):
+    """place_map for every page: {page number: map}; a page that cannot be read is left out. 4.375.0 (E35): kept is a dict
+    the caller holds for the document on its screen; a page whose sentences are where they were is taken from it, so
+    combining two pieces of a 400-page file reads one page again and not 400."""
+    kept = {} if kept is None else kept
+    doc, heads = doc_of(pdf), [((x.get("num") or ""), (x.get("title") or "")) for x in headings or ()]
+    if kept.get("doc") is not doc or kept.get("heads") != heads:
+        kept.clear()
+        kept.update(doc=doc, heads=heads, pages={})
+    on, had, out, pd = by_page(items), kept["pages"], {}, None
+    try:
+        for n in range(1, pages + 1):
+            mine = on.get(n, [])
+            key = [(it["id"], it.get("place"), it.get("lead_place")) for it in mine]
+            if n not in had or had[n][0] != key:
+                had.pop(n, None)
+                try:
+                    if pd is None:                             # opened once, and only when a page has to be read
+                        pd = __import__("pypdfium2").PdfDocument(pdf)
+                    had[n] = (key, place_map(pdf, n, mine, headings, pd=pd))
+                except Exception:  # noqa: BLE001
+                    __import__("diag").swallowed()
+                    continue
+            out[n] = had[n][1]
+    finally:
+        if pd is not None:
+            pd.close()
+    return out
+
+
 def merge_places(items):
     """The places of several sentences combined into one (in page and character order)."""
     spans = sorted((sp for it in items for sp in parse_place(it.get("place"))), key=lambda x: (x[0], x[1]))

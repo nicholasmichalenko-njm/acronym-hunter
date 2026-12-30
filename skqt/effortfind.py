@@ -2,7 +2,9 @@
 
 find_moved(win, name, folder=None) -> True when the effort was found and re-pointed (the window then opens it)
 open_from_folder(win, path=None) -> the effort's name, or None
-mark(win) writes the marker in the open effort's folder."""
+mark(win) writes the marker in the open effort's folder.
+own_folder(win) keeps the effort being opened on its own files (4.374.0, D99).
+not_opened(win) leaves nothing open, and says nothing is, when an effort is refused after the last one closed (4.375.0)."""
 import os
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
@@ -69,6 +71,7 @@ def open_from_folder(win, path=None):
         while win.efforts.get(f"{base} ({k})"):
             k += 1
         name = f"{base} ({k})"
+    _books_follow(lst, got["name"] or "Effort", name)
     prog = lst.endswith(PG.LIST_TAIL)       # 4.50.0: a program's folder comes back as a program
     win.efforts.put(name, path=lst, customer_dir=os.path.join(os.path.dirname(lst), PG.DOCS) if prog else _customer(lst),
                     program=True if prog else None)
@@ -77,6 +80,68 @@ def open_from_folder(win, path=None):
     win.open_effort(name)
     win.toast(f"{name} opened from its folder" + (f": {got['repointed']} saved path{_pl(got['repointed'])} re-pointed" if got["repointed"] else ""))
     return name
+
+
+def _books_follow(lst, was, name):
+    """4.374.0: an effort's two workbooks go by its name. A copy opened under a name of its own takes the ones copied with it, so
+    what is typed in them is still read; before, it started new ones beside them."""
+    if was == name:
+        return
+    import effortbookfile as F
+    from teamnames import effort_book_names
+    d = os.path.dirname(os.path.abspath(lst))
+    old = [os.path.join(d, n) for n in effort_book_names(lst, was)]
+    pairs = [(F.book_path(lst, was), F.book_path(lst, name)),
+             (next((p for p in old if os.path.isfile(p)), old[0]), os.path.join(d, effort_book_names(lst, name)[0]))]
+    for a, b in pairs:
+        try:
+            if os.path.isfile(a) and not os.path.exists(b):
+                os.rename(a, b)
+        except OSError:                               # open in Excel: it stays, and the effort writes its own
+            diag.swallowed()
+
+
+def own_folder(win):
+    """4.374.0 (D99): the effort just held for opening, on its own files. One whose folder is not where it was last opened
+    (a copy, or a move) is pointed at its own; a copy that had been saving into the original until now is said once.
+    False: it could not be parted from the original now, so it must not open."""
+    try:
+        old = ER.settle(win.effort_path, lambda p: win.ws.backup(p, "matrix", force=True))
+    except Exception:  # noqa: BLE001  a workbook open in Excel, or a folder that cannot be written
+        diag.swallowed()
+        m = win.ws.get("compliance_path") or ""
+        if not (os.path.isfile(m) and ER.came_from(win.effort_path)):
+            return True                               # nothing of another effort is in reach: it opens as before
+        QMessageBox.information(win, "This effort is a copy", PART_SAYS.format(name=win.effort_name, m=m))
+        return False
+    if old:
+        diag.activity("effort_copy_parted")
+        QMessageBox.information(win, "This effort is a copy", COPY_SAYS.format(name=win.effort_name, old=old))
+    return True
+
+
+def not_opened(win):
+    """4.375.0 (E43): refused after the effort before it closed, so nothing is open. The window kept a name, and the menu and
+    the card took that effort as open and did not open it again. Its hold is let go; Efforts and Programs shows. False."""
+    if win.ws is not None:
+        try:
+            win.ws.release_lock()
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    win.ws, win.effort_name, win.effort_path = None, "", ""
+    win.fill_efforts()
+    win.go("efforts")
+    win.title()
+    return False
+
+
+PART_SAYS = ("{name} is a copy, and its matrix is still the original's:\n{m}\n\nIt could not be given its own just now, so it was "
+             "not opened. If the copy's matrix is open in Excel, close it there and open the effort again.")
+
+COPY_SAYS = ("{name} is a copy of the effort in:\n{old}\n\nUntil now the copy's matrix was saved into the original's. From "
+             "now on each keeps its own. The copy starts with the matrix as you last saw it; an older one of its own is in "
+             "its backups.\n\nThe original's matrix was not changed just now, but it may hold work done in the copy. Check it "
+             "before you use it.")
 
 
 def mark(win):

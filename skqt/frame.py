@@ -44,11 +44,12 @@ def effort_menu(w):
     and My Work."""
     from .programsview import new_program
     m = QMenu(w)
-    if w.effort_name:
+    now = w.effort_name if w.ws is not None else ""            # 4.375.0: a closed effort keeps its name
+    if now:
         m.addAction("Overview", lambda: w.go("overview"))
     import unfiled as UF                                       # 4.27.2: Unfiled is a list under Quick tools, not an effort to switch to
     others = [w.effort_box.itemText(i) for i in range(w.effort_box.count())
-              if w.effort_box.itemText(i) and w.effort_box.itemText(i) not in (w.effort_name, UF.NAME)]
+              if w.effort_box.itemText(i) and w.effort_box.itemText(i) not in (now, UF.NAME)]
     progs = [n for n in others if (w.efforts.get(n) or {}).get("program")]     # 4.50.0: the programs after the efforts
     m.addSeparator()
     m.addAction("Start an effort...", lambda: w.efforts_page.add_effort())

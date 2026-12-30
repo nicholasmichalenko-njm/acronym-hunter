@@ -57,10 +57,11 @@ def _write(folder, d):
         pass
 
 
-def begin(folder):
+def begin(folder, after_update=False):
     """Count this start. Returns True when this start should be safe: the last two never finished starting, or
     (4.59.3; Nicholas 2026-11-23, the crash loop) the last run reopened the last effort and then ended without being
-    closed, less than ten minutes after it began. A start that reopens the same effort would do the same work again."""
+    closed, less than ten minutes after it began. A start that reopens the same effort would do the same work again.
+    after_update: an update or a roll back started it (4.375.0, E37), so the run before it was closed for that."""
     global REASON, BEGAN
     import time
     d = _read(folder)
@@ -69,7 +70,7 @@ def begin(folder):
         lived = float(d.get("alive") or d.get("began") or 0) - float(d.get("began") or 0)
     except (TypeError, ValueError):
         lived = 0.0
-    soon = bool(d.get("began")) and bool(d.get("opened")) and not d.get("clean") and lived < SOON
+    soon = bool(d.get("began")) and bool(d.get("opened")) and not d.get("clean") and lived < SOON and not after_update
     safe = pending >= SAFE_AFTER or soon
     REASON = ("twice" if pending >= SAFE_AFTER else "soon") if safe else ""
     BEGAN = time.time()
@@ -79,7 +80,10 @@ def begin(folder):
 
 
 def _mark(folder, **kw):
+    """Only on this program's own start: another may have begun while this one was ending (4.354.1; 4.375.0, every mark)."""
     d = _read(folder)
+    if BEGAN is not None and d.get("began") != BEGAN:
+        return
     d.update(kw)
     _write(folder, d)
 
@@ -101,10 +105,8 @@ def alive(folder):
 
 
 def ended(folder):
-    """4.59.3: the window was closed by the person. 4.354.1: only this program's own start: another may have begun while
-    this one was ending."""
-    if BEGAN is None or _read(folder).get("began") == BEGAN:
-        _mark(folder, clean=True, pending=0)              # 4.356.0 (E14): closed by the person, so it came up
+    """4.59.3: the window was closed by the person."""
+    _mark(folder, clean=True, pending=0)                  # 4.356.0 (E14): closed by the person, so it came up
 
 
 def safe_words(why):

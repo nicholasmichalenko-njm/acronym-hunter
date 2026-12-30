@@ -28,16 +28,8 @@ def _docs(ws):
         return None
     if PG.holds(ws):
         return {}
-    by, names = {}, set()
-    for d in lib.all:
-        if not d.get("draft"):
-            continue
-        name = __import__("draftof").label(d.get("volume")) or DV._first_name(lib, d, "")   # 4.193.0 (DV2)
-        while name in names:
-            name += " (Documents)"
-        names.add(name)
-        by[name] = d
-    return by
+    names = __import__("draftnames").names(lib)           # 4.375.0 (E38): one rule for both
+    return {names[d["id"]]: d for d in lib.all if d["id"] in names}
 
 
 def _file(v):

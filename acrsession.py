@@ -92,6 +92,7 @@ class AcronymSession(AcronymRules):
         self.list_failed = False                             # 4.56.1: the last write of the list was refused
         self.save_error, self.list_kept = None, False        # 4.353.3: why the last write was refused; the list is in its recovery copy
         self.list_recovered = self._recover_list()
+        __import__("draftrename").take_list(self)              # 4.375.0 (E38): a draft renamed while the list was not open
         self.tree, self.entry_def, self.status = _Tree(), _Entry(), _Status()
         self._last_approver = ""
         self.client_lists = []
@@ -352,6 +353,7 @@ class AcronymSession(AcronymRules):
         XL = __import__("exclusionlists"); XL.set_current(XL.effort_book(self))   # 4.275.0 (DN-A): this effort's KF# rules
         results = A.analyze_batch(list(paths), cb, capture=capture, ours=__import__("listtables").ours(self, paths))
         self.keep_pictures(capture)
+        PP = __import__("poorpics"); PP.scanned(self.ws, PP.of_capture(capture))      # 4.373.0 (PR-2)
         return self.after_scan(results)
 
     def keep_pictures(self, capture):

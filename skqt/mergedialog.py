@@ -79,7 +79,7 @@ def add_to_effort(host, target, answer=None, show=True):
     if not answer.get("source"):
         return None
     if answer["source"] == FILES:                        # files and folders go in through the Library, as always
-        if host.effort_name != target and not host.open_effort(target):
+        if (host.ws is None or host.effort_name != target) and not host.open_effort(target):
             return None
         host.go("library")
         return {"ok": True, "library": True}

@@ -185,12 +185,36 @@ def _pages(nums, k=12):
     return ", ".join(map(str, nums[:k])) + (" ..." if len(nums) > k else "")
 
 
+WORD_OPENS = "The Word file can be read"
+
+
+def word_unread(path):
+    """4.375.0 (E41): why this Word file cannot be read ("it is damaged or was cut short"), or "" when it can."""
+    import zipfile
+    import filecheck
+    said = filecheck.why(path)
+    if not said:
+        try:
+            import leftovers as LO
+            with zipfile.ZipFile(path) as z:
+                if z.testzip() or LO._parse(z.read("word/document.xml")).find(LO.W + "body") is None:
+                    said = filecheck.DAMAGED
+        except Exception:  # noqa: BLE001  a part that does not unpack or is not whole
+            said = filecheck.unread(path) if not os.path.isfile(path) else filecheck.DAMAGED
+    return said
+
+
 def run(volume, ctx=None):
     ctx = ctx or {}
     name = volume.get("name") or os.path.splitext(os.path.basename(volume.get("docx") or volume.get("pdf") or ""))[0]
     docx, pdf = volume.get("docx") or "", volume.get("pdf") or ""
     has_docx, has_pdf = docx.lower().endswith((".docx", ".docm")) and os.path.isfile(docx), bool(pdf) and os.path.isfile(pdf)
     lines = []
+    unread = word_unread(docx) if has_docx else ""      # 4.375.0 (E41): said once, and nothing else reads the file
+    if unread:
+        has_docx = False
+        lines.append(_line("Files", WORD_OPENS, FAIL, f"{os.path.basename(docx)}: {unread}. Nothing in it was checked. Save it again in Word "
+                           "or bring back a good copy, then check again."))
     P = read_pdf(pdf) if has_pdf else {"texts": [], "meta": {}, "error": "not set"}
     texts = P["texts"]
     no_pdf = _line("", "", NEEDPDF, "Set this volume's PDF to check this. Not a fail: the Word file is checked without it.")
@@ -242,7 +266,9 @@ def run(volume, ctx=None):
 
     # 3 format rules
     std = ctx.get("std")
-    if not has_docx:
+    if unread:
+        pass
+    elif not has_docx:
         lines.append(_line("Format rules", "Against the standards", HUMAN, "No Word file for this volume."))
     elif std is None:
         lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Template Sets > Other Templates > More > Effort Profiles)."))
@@ -316,7 +342,7 @@ def run(volume, ctx=None):
 
     # 5 acronyms
     qr = ctx.get("qa_report")
-    if one:
+    if one or unread:
         pass
     elif not has_docx:
         lines.append(_line("Acronyms", "First use and the list", HUMAN, "No Word file for this volume."))
@@ -344,16 +370,22 @@ def run(volume, ctx=None):
     # 6 leftovers
     if has_docx:
         import leftovers as LO
-        r = LO.check(docx)
-        lines.append(_line("Leftovers", "Setup text, hidden text, comments, tracked changes, placeholders",
-                           FAIL if any(r["counts"].values()) else PASS, LO.summary(r), "checks"))
+        left = "Setup text, hidden text, comments, tracked changes, placeholders"
+        try:
+            r = LO.check(docx)
+            lines.append(_line("Leftovers", left, FAIL if any(r["counts"].values()) else PASS, LO.summary(r), "checks"))
+        except Exception as e:  # noqa: BLE001  4.375.0 (E41): a part of the file that is damaged costs its own line
+            lines.append(_line("Leftovers", left, FAIL, f"Not checked: a part of the Word file is damaged ({type(e).__name__}). Save it again in Word, then check again.", "checks"))
         names = [n for n in (ctx.get("other_names") or []) if n and len(n) > 3]
         if names:
-            import techedit as T
-            body = " ".join(p["text"] for p in T.read(docx)[0])
-            hit = sorted({n for n in names if re.search(r"\b" + re.escape(n) + r"\b", body, re.I)})
-            lines.append(_line("Leftovers", "Another effort's name", FAIL if hit else PASS,
-                               "Found: " + ", ".join(hit) if hit else "No other effort's name in the text."))
+            try:
+                import techedit as T
+                body = " ".join(p["text"] for p in T.read(docx)[0])
+                hit = sorted({n for n in names if re.search(r"\b" + re.escape(n) + r"\b", body, re.I)})
+                lines.append(_line("Leftovers", "Another effort's name", FAIL if hit else PASS,
+                                   "Found: " + ", ".join(hit) if hit else "No other effort's name in the text."))
+            except Exception as e:  # noqa: BLE001  E41
+                lines.append(_line("Leftovers", "Another effort's name", HUMAN, f"Not checked ({type(e).__name__})."))
     if has_docx or has_pdf:                                 # 4.270.0 (RC-C, rule S-meta): author, company, template, paths
         import submithold as SH
         st, det = SH.props_line(docx if has_docx else "", P["meta"] if has_pdf else None)
@@ -403,7 +435,7 @@ def run(volume, ctx=None):
         at = max([i for i, x in enumerate(lines) if x["section"] == "Format rules"], default=len(lines) - 1) + 1   # with its section
         lines.insert(at, _line("Format rules", "Working from", HUMAN if none else PASS,
                                ctx["datum_line"] + (". The standards checked are Stationkeeper's own defaults." if none else ".")))
-    if ctx.get("first", True):                              # 4.92.0: Outline and Template lead the volume's part
+    if ctx.get("first", True) and not unread:               # 4.92.0: Outline and Template lead the volume's part
         import subsections as SS
         lines = SS.volume_lines(dict(volume, name=name), ctx) + lines
     for x in lines:
@@ -437,7 +469,7 @@ def whole(ctx=None):
     wr = ctx.get("written") or []
     if wr:
         import excerpts as EX
-        docx = [p for p in (ctx.get("docx") or []) if os.path.isfile(p)]
+        docx = [p for p in (ctx.get("docx") or []) if os.path.isfile(p) and not word_unread(p)]   # E41: its own part says so
         gone, untick, nofile = [], 0, 0
         for r in wr:
             if r.get("check") == "phrase" and r.get("phrase"):

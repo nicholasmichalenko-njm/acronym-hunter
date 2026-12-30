@@ -106,7 +106,7 @@ def tick(page, d, answer=None, taken=None):
         if _taken(page, d, other, value, taken) != AS_VERSION:
             return False
         d["draft"] = True
-        DR.merge(lib, page.host.ws, _session(page), d, other)
+        DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
         _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}.")
         return True
     DO.set_volume(lib, d, value, save=False)
@@ -128,12 +128,12 @@ def change(page, d, answer=None, taken=None, run=True):
         if other is not None:
             if _taken(page, d, other, value, taken) != AS_VERSION:
                 return None
-            n = DR.merge(lib, page.host.ws, _session(page), d, other)
+            n = DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
             _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}."
                   + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))
             return DO.name_of(lib, other)
         was, now = DO.set_volume(lib, d, value)
-        n = DR.rename(page.host.ws, _session(page), was, now)
+        n = DR.rename(page.host.ws, _session(page), was, now, page.host.effort_path)
     except Exception:  # noqa: BLE001
         diag.swallowed()
         page.host.toast("Draft of could not be changed. Nothing was lost.")

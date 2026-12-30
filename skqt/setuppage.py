@@ -76,8 +76,10 @@ class SetupMaker:
             if WG.available():
                 import prodword
                 word = prodword.update_fields
-            out = ST.make_all(R.M, folder, self.host.config_dir, self.host.ws, self.host.effort_name or "", info,
-                              context=CX.section_context(self.host.ws.root), word=word, starts=starts, volumes=volumes)
+            from . import offthread as OT                   # 4.375.0 (E42): Word took 43 s for five volumes on the window's thread
+            h, ctx = self.host, CX.section_context(self.host.ws.root)
+            out = OT.told(h, "Making the setup", "Starting", lambda say: ST.make_all(
+                R.M, folder, h.config_dir, h.ws, h.effort_name or "", info, context=ctx, word=word, progress=say, starts=starts, volumes=volumes))
         except PermissionError:
             self.host.status("A file with that name is open in Word: close it, then make again.")
             return None

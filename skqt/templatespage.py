@@ -97,7 +97,9 @@ class TemplatesPage(QWidget):
             import prodword
             word = prodword.update_fields
         try:
-            job = TB.make(self.host.config_dir, self.folder(), row, word=word)
+            from . import offthread as OT                   # 4.375.0 (E42): Word held the window for 6 to 10 s
+            folder = self.folder()
+            job = OT.run(self.host, "Making the template", row.get("name") or "", lambda: TB.make(self.host.config_dir, folder, row, word=word))
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self.host.status(f"The template was not made ({type(e).__name__}).")
@@ -125,7 +127,8 @@ class TemplatesPage(QWidget):
             word = prodword.update_fields
         h.status("Making the template...")
         try:
-            job = RS.make_template(h.config_dir, ws, folder, name, word=word)
+            from . import offthread as OT                   # 4.375.0 (E42)
+            job = OT.run(h, "Making the template", name, lambda: RS.make_template(h.config_dir, ws, folder, name, word=word))
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             h.status(f"The template was not made ({type(e).__name__}).")

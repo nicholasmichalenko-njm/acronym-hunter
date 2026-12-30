@@ -19,7 +19,7 @@ FORBIDDEN_EXT = {".safetensors", ".gguf", ".pt", ".pth", ".ckpt", ".pkl"}
 BIG_BIN = 10 * 1024 * 1024
 FORBIDDEN_IMPORTS = {"torch", "transformers", "tokenizers", "safetensors", "accelerate", "llama_cpp", "onnxruntime_genai",
                      "vllm", "sentencepiece", "huggingface_hub"}
-CORE_SOURCES = ["app_gui.py", "doctr_engine.py", "equations.py", "sandbox.py", "tess_train.py", "diag.py", "effort.py",
+CORE_SOURCES = ["app_gui.py", "doctr_engine.py", "equations.py", "sandbox.py", "tess_train.py", "symbolread.py", "picturn.py", "poorpics.py", "practicewords.py", "diag.py", "effort.py",
                 "custdefs.py", "volcheck.py", "compliance.py", "complearn.py", "placelearn.py", "cwords.py", "docxw.py",
                 "workspace.py", "setupdoc.py", "master_db.py", "keywords.py", "offerings.py", "pictures.py",
                 "corrections.py", "acrrules.py", "qacheck.py", "trainerkit.py"]

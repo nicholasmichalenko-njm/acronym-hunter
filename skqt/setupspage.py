@@ -663,8 +663,10 @@ class SetupsPage(QWidget):
         try:
             import ctxdocs as CX
             ctx = CX.section_context(self.host.ws.root) if self.host.ws is not None else None
-            res = TS.make(M, folder, self.host.config_dir, self.host.ws, self.host.effort_name or "", info, context=ctx,
-                          effort_path=self.host.effort_path or "")
+            from . import offthread as OT                   # 4.375.0 (E42)
+            h = self.host
+            res = OT.run(h, "Making the setup", "On your template", lambda: TS.make(M, folder, h.config_dir, h.ws, h.effort_name or "", info,
+                                                                                   context=ctx, effort_path=h.effort_path or ""))
         except PermissionError:
             self.host.status("A file with that name is open in Word: close it, then make again.")
             return None

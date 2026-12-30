@@ -206,9 +206,10 @@ def unpack(pkg_path, dest_folder, data_dir_for, list_name=""):
     return out
 
 
-def repoint(data_dir, customer_dir="", matrix_path="", moved=None):
+def repoint(data_dir, customer_dir="", matrix_path="", moved=None, keep_lock=False):
     """After an import: point the saved work at the new place (the customer document versions' files, the matrix,
-    and any file a deliverable points to: moved maps its old path to where it was unpacked)."""
+    and any file a deliverable points to: moved maps its old path to where it was unpacked). keep_lock (4.374.0): the caller
+    holds the effort."""
     import workspace as W
     idx = os.path.join(data_dir, "documents", "index.json")
     d = W.read_json(idx, None)
@@ -263,7 +264,7 @@ def repoint(data_dir, customer_dir="", matrix_path="", moved=None):
                 n += 1
         W.write_json(rp, rec)
     for p in (os.path.join(data_dir, "lock.json"),):
-        if os.path.exists(p):
+        if os.path.exists(p) and not keep_lock:
             os.remove(p)
     return n
 

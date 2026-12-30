@@ -231,9 +231,13 @@ It never downloads anything, never checks for updates, and never sends usage dat
 As a second lock, the app blocks itself from opening any network connection while it runs.
 It works the same with Wi-Fi off or the network cable unplugged.
 
+One thing to know: for some jobs the app starts the PC's own Microsoft Word in the background. Word is Microsoft's program and
+makes its own connections where the network lets it. SECURITY.md, section 4, says what was seen and how IT can turn most of it off.
+
 ## 11. Why it is safe for sensitive documents
 
-- **Nothing leaves the computer.** No network connections, verified by monitoring.
+- **Stationkeeper sends nothing off the computer.** It makes no network connections, verified by monitoring. Microsoft Word,
+  when the app starts it in the background, makes its own (section 10).
 - **Nothing leaves the folder.** Everything the app creates is written inside its own folder, verified by audit and live monitoring.
   The one exception is the results report you choose to export, saved where you put it.
 - **Your documents are never changed.** They are only read.
@@ -255,8 +259,8 @@ contents. Part 2, section 12 lists them and how IT normally controls them.
 | Attribute | Answer |
 |---|---|
 | Deployment model | Portable folder; no installer, no services, no drivers. One package and one program (v1.7.0+); training features can be switched off per copy (`allow_training`) |
-| Network access | None. No outbound or inbound connections; runtime block on sockets and DNS |
-| Data transmission | None |
+| Network access | None by the app. No outbound or inbound connections; runtime block on sockets and DNS. Microsoft Word, which the app starts for some jobs, makes its own connections (SECURITY.md, section 4) |
+| Data transmission | None by the app |
 | Data storage | Only inside the application folder; user-chosen export location for reports |
 | Privileges | Standard user. Manifest `requestedExecutionLevel level="asInvoker"`; never requests elevation |
 | Persistence | None. No registry writes, scheduled tasks, startup entries, or services |
@@ -288,8 +292,8 @@ contents. Part 2, section 12 lists them and how IT normally controls them.
                      writes only inside the app folder (section 3) + user-chosen export
 ```
 
-- **Trust boundary:** the process boundary of `AcronymHunter.exe`. There is no network boundary because
-  there is no network path.
+- **Trust boundary:** the process boundary of `AcronymHunter.exe`. The app has no network path of
+  its own. Microsoft Word, started for some jobs, is outside this boundary.
 - **Inputs:** files the user selects (PDF, DOCX, PPTX, XLSX, PNG, JPG, TIF, BMP, WEBP, GIF) and files in the app folder.
 - **Outputs:** the results table on screen, an optional CSV export, and the app-folder files in section 3.
 
@@ -315,12 +319,12 @@ contents. Part 2, section 12 lists them and how IT normally controls them.
 | Question | Answer |
 |---|---|
 | Does it require internet? | No |
-| Does it make any connection? | No. Verified: 0 TCP connections, 0 UDP sockets during a full scan and while idle (100 ms polling of the process) |
+| Does it make any connection? | The app: no. Verified: 0 connections (2026-10-20 during a full scan and while idle; again 2026-12-30 on v4.371.0). The Microsoft Word it starts in the background: yes, its own, in every work mode (SECURITY.md, section 4) |
 | Is there network code? | Only the code that blocks networking. `socket.socket.connect` refuses any non-loopback address; `socket.getaddrinfo` refuses all DNS lookups; `urllib.request.urlopen` is replaced. Tested: raw socket, direct IP connect, DNS, urllib HTTPS, http.client HTTPS all refused |
 | Licensing or activation calls? | None |
 | Update checks? | None |
 | Telemetry? | None. `onnxruntime.disable_telemetry_events()` is called at startup |
-| Can IT enforce it? | Yes. Optional Windows Firewall rule (admin): `New-NetFirewallRule -DisplayName "Block Stationkeeper" -Direction Outbound -Program "<folder>\AcronymHunter.exe" -Action Block` |
+| Can IT enforce it? | Yes. Optional Windows Firewall rule (admin): `New-NetFirewallRule -DisplayName "Block Stationkeeper" -Direction Outbound -Program "<folder>\AcronymHunter.exe" -Action Block`. The rule covers Stationkeeper only. For Word, turn off Microsoft's policy "Allow the use of connected experiences in Office"; the licensing check stays on |
 
 ## 5. Installation, privileges, and persistence
 
@@ -331,7 +335,7 @@ contents. Part 2, section 12 lists them and how IT normally controls them.
 | Services, drivers, scheduled tasks? | None |
 | Registry writes by the app? | None. Verified: no registry keys created during a monitored run |
 | Startup/autorun entries? | None |
-| Child processes? | None during scanning (verified). When a picture is read or Improve Reading runs: `tesseract.exe` / `lstmtraining.exe` from `_internal\tesseract`, inside a no-network AppContainer; **Edit Database CSV** and **Open Training Folder** ask Windows to open a file or folder in its default program |
+| Child processes? | The PC's own Microsoft Word, with no window, to read and make some Word files. When a picture is read or Improve Reading runs: `tesseract.exe` / `lstmtraining.exe` from `_internal\tesseract`, inside a no-network AppContainer; **Edit Database CSV** and **Open Training Folder** ask Windows to open a file or folder in its default program |
 | Files outside the folder? | None, except the user-chosen CSV export. Verified by live file-system monitoring |
 | Architecture | x64 Windows PE (machine 0x8664). Bundles its own Visual C++ runtime DLLs |
 | Uninstall | Delete the folder. Verified: no app files remain afterward |
@@ -490,7 +494,7 @@ inherits the endpoint's controls. How it relates to common requirements:
 
 | Area | How the app aligns | Organization still provides |
 |---|---|---|
-| Boundary protection (800-171 3.13) | No external communication of any kind | Network controls for the endpoint |
+| Boundary protection (800-171 3.13) | No external communication by the app | Network controls for the endpoint, and the policy for Microsoft Word's own connections |
 | Media protection (3.8) | Writes only to its folder; deletion removes all app data | Encrypted storage, sanitization of media |
 | Access control (3.1) | Runs as the signed-in user; no elevation; no new access paths | User accounts, folder permissions |
 | Configuration management (3.4) | Fixed, pinned components; no auto-update; checksums per build | Software approval / allowlisting |
@@ -542,7 +546,8 @@ time verified unchanged after a scan). Cloud-only files are downloaded by the On
 organization's Microsoft 365, not by the app. Project files and CSV exports saved in a synced folder upload like
 any file. Keep the app folder itself out of OneDrive. Details: SECURITY.md section 3.
 
-**Does it phone home, check licenses, or send usage data?** No. There is no network path, and networking is blocked in code.
+**Does it phone home, check licenses, or send usage data?** No. The app has no network path, and networking is blocked in its code.
+Microsoft Word, when the app starts it, still does what Microsoft built it to do, its licensing check included.
 
 **Does it need administrator rights?** No. It is built to run as a standard user and never asks for elevation.
 

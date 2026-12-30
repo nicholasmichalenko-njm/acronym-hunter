@@ -217,6 +217,8 @@ def read(path, say=None, keep=False):
                     diag.swallowed(); text, how = "", ""
                 f = {"label": name, "text": text, "how": ("picture" if how == "OCR" else "exact") if text.strip() or how else "unread",
                      "para": _anchor(blip, A, index)}
+                if f["how"] == "picture" and getattr(A._typed_only, "poor", False):
+                    f["poor"] = True
                 if keep and f["how"] == "picture":
                     f.update(data=z.read(target), ext=ext)
                 out.append(f)
@@ -234,6 +236,8 @@ def read(path, say=None, keep=False):
                 if text is None:                                # 4.176.0 (DC1): another read emptied the shared cache while this
                     text = picpool.kept(key) or ""             # draft was read in the background: the words kept with the effort
                 f = {"label": name, "text": text, "how": "unread" if key in r.failed else "picture", "para": para}
+                if key in A._POOR:                              # 4.373.0 (PR-2): named on Decide, its words still used
+                    f["poor"] = True
                 if keep:
                     f.update(data=data, ext=ext)
                 out.append(f)
@@ -252,7 +256,7 @@ def terms(figs, listed, reads=None):
     import acrfix as F
     import app_gui as A
     common = A.common_words()
-    use, unlisted, seen, where, unread, info, sure = {}, [], set(), {}, [], {}, {}
+    use, unlisted, seen, where, unread, info, sure, poor = {}, [], set(), {}, [], {}, {}, []
     rxs = {t: F._term_rx(t) for t in listed}
     pictures = kept = 0
     for f in figs:
@@ -264,6 +268,8 @@ def terms(figs, listed, reads=None):
         if f["how"] == "unread":                               # 4.122.0: said, for Could not read (AC4)
             unread.append(f["label"])
             continue
+        if f.get("poor"):
+            poor.append([f["label"], f.get("para")])
         text = f["text"] or ""
         for t, rx in rxs.items():
             n = len(rx.findall(text))
@@ -287,7 +293,7 @@ def terms(figs, listed, reads=None):
         if sure.get(u["term"]):
             u["read"] = list(sure[u["term"]])
     return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where,
-            "unread": unread, "info": info}
+            "unread": unread, "info": info, "poor": poor}
 
 
 def add_to(report, path, listed, reads=None, say=None):

@@ -31,6 +31,7 @@ LINE_RULES = {
     ("Markings", "CUI banner on every page"): ("C-cui_banner",),
     ("Files", "The PDF as the portal takes it"): ("S-text",),
     ("Files", "The package folder"): ("S-all",),
+    ("Files", "The Word file can be read"): ("placeholders", "file_left"),            # 4.375.0 (E41): they were not checked
 }
 PROPS = "File properties"
 CUI_CHECK = "CUI banner on every page"

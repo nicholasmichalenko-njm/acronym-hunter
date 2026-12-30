@@ -2,6 +2,20 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.375.0": ["Submission Check no longer stops at a Word file that is damaged or cut short. It names the file, says it could not be read, and checks the others.",
+                "A style changed in the app reaches the effort's workbook soon after you save it, so Stationkeeper Macros take the new one in Word.",
+                "Two drafts of one volume are told apart by their file names in the lists and in the checks.",
+                "Making a template, checking a picture and choosing a very large file show their progress and no longer make the window stop answering. A 400-page file is drawn once when you choose it, not twice.",
+                "Installing an update soon after opening the app no longer starts it as a safe start.",
+                "The security document says that Microsoft Word, which the app starts in the background for some jobs, makes its own connections, and names the Office setting IT can turn off. Stationkeeper itself still makes none."],
+    "4.374.0": ["A copy of an effort's folder works in its own files. Until now, a copy opened while the original was still in its place saved its matrix into the original's workbook. When you open a copy that did this, the app says so, gives the copy its own matrix, and leaves the original as it is. Check the original: it may hold work done in the copy.",
+                "Overview shows the stage beside the effort's name. Click it to move the stage. The app asks for your name once if this PC does not have it.",
+                "Copy Review checks captions that have a tab after the number, and finds The government at the start of a sentence. Acronyms offers terms such as Eb/N0 whole.",
+                "A file named Responses to Questions is no longer offered as an amendment. An answer can change a formatting rule or how to submit. A meeting with no end time says No end, and what you add carries your name. Saving... no longer stays on with nothing being saved."],
+    "4.373.0": ["Pictures and scanned pages on their side, or upside down, are turned upright before they are read. The labels that run up the side of a large drawing are read too. Files you already added are read again the next time you scan them.",
+                "Decide names the pictures that could not be read well, on one line after a scan, with a button that shows each one so you can check it by eye.",
+                "Signs on drawings and in tables are read: plus-minus, diameter, micro, ohm, the Greek letters drawings use, and less than or equal to.",
+                "Stationkeeper Training: tick your acronyms, units or part numbers to make practice pictures for the reader. Keep it? shows how the new reader does on each type of picture, and does not offer to keep one that reads any type worse."],
     "4.372.0": ["Acronyms counts a unit once in each place. A unit right after a number, such as 30 kW, was counted twice the first time a file had it, so some counts are lower after the next scan.",
                 "Decide, on a Word file's own pages: the line under the page counts every term left to decide on the page in view, and follows as you scroll. The line beside Scan Again names the files just read, and Pin to the Right goes away once pressed.",
                 "Resumes reads a line that wraps in a PDF as one line. A matrix over the solicitation names a new version only beside the matrix it was made from, and Next to Look At steps back when nothing is left.",
@@ -765,24 +779,9 @@ WHATS_NEW = {
                "Shred: in Submission Formatting Requirements, Compliance and Deliverables, Send to idea tray (K) makes a card from the selected words, with their customer reference. Nothing opens and the shred goes on; press it again to take the card back.",
                "Drag a card between two headings of the outline and it becomes a heading there; drop it on a heading and it is a writing note for that section, printed in the setup and the author's kickoff packet with where it came from. A heading made from a card says \"Inspired by\" in the setup. Select several and right-click > Make one heading from these.",
                "Key points you captured before are in the tray as Theme cards (still in the matrix's Key points column), and pieces sent with Send to Outline wait there as To mark until they are marked. Park keeps a card aside; Back to the tray takes it off the outline. Ctrl+Z now undoes changes on the Outline page."],
-    "4.88.0": ["Shred: in Submission Formatting Requirements, Compliance and Deliverables, the Customer Doc Structure button on the row above the page opens the customer headings marked in the open document as a tree beside the page. It is closed each time Shred opens and stays open while you move between the passes.",
-               "Each heading shows how many pieces under it you captured something from (a requirement, a deliverable, a key date, For the setup or a capture from More). Click one to go to it on the page.",
-               "Fix a heading in place: double-click to rename it; drag it onto another heading to put it one level under that heading, or above or below one to give it that heading's level (its place in the customer's document never changes); right-click for Level, Merge with the heading above and Take it off.",
-               "Every fix is one step for Ctrl+Z, and the status line says how many references it changed. The matrix's Customer reference and a deliverable marked in Shred follow it. Our outline is never changed."],
-    "4.87.0": ["Documents: when the customer cancels a solicitation and issues it again, right-click the package's group line > Cancelled and re-issued..., and name the package it was re-issued as, with its own solicitation number. For the Solicitation, a tick (on) makes that number the effort's, on Customer information and Effort Settings.",
-               "The cancelled package's documents stay in Documents and in their groups. Each says Cancelled with its package, and they stop building the matrix; the rows they built are not touched. The group line says \"Cancelled, re-issued as ...\".",
-               "Add documents no longer offers a cancelled package in Part of; it offers the re-issue, starting at its Final RFP. A re-issued file that is a new version of a cancelled document brings that document back, with the purpose it had, and Compare with works as for any new version.",
-               "Right-click the line > Not cancelled undoes it: every document it marked is back, with its purpose."],
-    "4.86.0": ["Document types: the built-in list now has the rest of a solicitation's usual parts (SF 33 / SF 1449, Sections B, C, H, I and K, Exhibit, Wage determination, Pricing template, Past performance questionnaire, Comment resolution matrix, Industry Day briefing, Evaluation Notice, FPR request, RFI, Sources Sought), each guessed from a file's name. A list your team saved is not changed: Settings > Document types names the new ones with Add them and Leave them out.",
-               "A change notice (an amendment's SF 30, a Q&A set, an Evaluation Notice, an FPR request) is listed first in the window after an add, with the change instructions an amendment holds. It brings the window up by itself, and when no release was said it stands for one, so the documents it did not replace are still listed.",
-               "Section J's list of attachments is read and counted against the package: \"Section J lists 14 attachments; 13 are in this package. Not here: J-7 Wage Determination.\" It is in the window after an add, which a missing one brings up even for the first release, and on Documents' group line.",
-               "Matrix > Assign has Last changed by: the newest version of the customer's document whose changes touched a piece's words (\"Amendment 0002\"), with where and when on hover."],
-    "4.85.0": ["Add documents: a new version of a customer document says Compare with, ticked, and the version it is compared with (\"Final RFP\"). Untick it to leave that one out.",
-               "After an add, one window says what it brought (\"12 files: 7 new versions, 3 new documents, 2 already added.\"), in place of a What changed window for each new version. Each new version says what it changed and what it touches. Review the 7 in What changed opens the first, and What changed names the next one.",
-               "When the files arrived as an amendment or another release of a package, the same window lists the package's documents the release did not replace. They stay in force. Tick one the customer no longer uses: it stays in Documents, says No longer in force, and stops building the matrix. Right-click > Back in force undoes it."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.84.0 (4.357.0, 4.366.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.88.0 (4.357.0, 4.366.0, 4.375.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

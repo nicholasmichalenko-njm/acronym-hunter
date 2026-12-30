@@ -315,7 +315,7 @@ class DocsPage(QWidget):
             if problems:
                 self.host.status("Before adding: " + " ".join(problems))
                 return None
-        made = DI.apply(c.lib, plan, c.customer_dir(), c.log)
+        made = DI.apply(c.lib, plan, c.customer_dir(), c.log, who=__import__("skqt.sharedfacts", fromlist=["x"]).who() or None)
         diag.activity("qt_documents_added", n=len(made))
         import shredeval as SE
         if self.host.review is not None and any(SE.is_amendment(d, v) for d, v in made):   # 3.59.0: acknowledge it

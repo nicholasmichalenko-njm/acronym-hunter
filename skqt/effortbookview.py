@@ -95,8 +95,8 @@ def _putter(w):
 
 def tick(w, force=False):
     """Bring the open effort and its workbook together and say what happened. Returns the said lines."""
-    if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
-        return []
+    if getattr(w, "ws", None) is None or not getattr(w, "effort_path", "") or __import__("skqt.offthread", fromlist=["x"]).busy(w):
+        return []                                        # 4.375.0: not under a job's cover; the next look
     _flush(w)
     first = []
     try:                                                 # 4.185.0 (ER5): the matrix workbook, read when it changed

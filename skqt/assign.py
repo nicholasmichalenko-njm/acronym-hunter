@@ -1166,6 +1166,7 @@ class AssignPage(QWidget):
             self.note.setText("An older version: only its pieces that changed are here, waiting in What changed (Documents: Compare with, on the earlier version's row). "
                               "Shred the latest version, the other file in the list.")
         self.mark_changes()                         # 2.98.0: what this version changed, outlined on the page
+        __import__("skqt.shredpages", fromlist=["x"]).drawn(self)
         __import__("skqt.shredmenu", fromlist=["x"]).refresh(self)      # 4.187.4 (SH4): the count line is this document's
         QTimer.singleShot(0, self.view.fit)
         QTimer.singleShot(0, lambda: self.canvas.ensure() if getattr(self, "canvas", None) is not None else None)
@@ -1352,32 +1353,15 @@ class AssignPage(QWidget):
         self._guard = False
         rows = self.cx.rows if self.cx is not None else self.R.rows_of(self.file)
         self._area_ids = set()
-        try:
-            self.placed = PS.place_all(self.pdf, rows)
-        except Exception:
-            diag.swallowed()
-            self.placed = {}
         heads = [] if self.cx is not None else [x for x in self.M.headings if x.get("file") in ("", None, self.file)]
-        items = [dict(it, place=self.placed[it["id"]][0], lead_place=self.placed[it["id"]][1]) for it in rows if it["id"] in self.placed]
+        self.placed, maps = __import__("skqt.shredpages", fromlist=["x"]).read(self, rows, heads)     # 4.375.0 (E35)
         rects = {}
-        on_page, pd = PS.by_page(items), None                 # 4.30.4: each page gets its own sentences; the file opens once
-        try:
-            pd = __import__("pypdfium2").PdfDocument(self.pdf)
-        except Exception:
-            diag.swallowed()
-        for n in range(1, len(self.tops) + 1):
-            try:
-                m = PS.place_map(self.pdf, n, on_page.get(n, []), heads, pd=pd)
-            except Exception:
-                diag.swallowed()
-                continue
+        for n, m in sorted(maps.items()):                     # 4.30.4: each page gets its own sentences; the file opens once
             y0 = self.tops[n - 1]
             for x in m["items"]:
                 rects.setdefault(x["id"], []).extend((l + MARGIN, t + y0, r + MARGIN, b + y0) for l, t, r, b in x["rects"])
                 self.view.words.setdefault(x["id"], []).extend(QRectF(l + MARGIN, t + y0, r - l, b - t) for l, t, r, b in x["words"])
             HL.draw(self, sc, n, m, y0, MARGIN)             # 4.90.0: each heading line a box that can be marked
-        if pd is not None:
-            pd.close()
         for it in ([] if self.cx is not None else rows):    # 3.19.0: text added from an area its words could not be found
             if not it.get("area"):                           # in (a scanned page, wording fixed, header or footer band):
                 continue                                    # its box is the area it was read from, on top
@@ -3632,17 +3616,17 @@ class AssignPage(QWidget):
         ws = self.host.ws
         self.sg = SR.store(ws)
         rules = SR.all_rules(self.host.config_dir, ws)
-        inh = None
-        n = 0
-        for it in self.M.items:
+        inh, M, rfi = None, self.M, self.rfi
+        todo = []
+        for it in M.items:
             rec = self.sg.get(it["id"])
-            if it.get("decision") or (rec and rec.get("state") != "shown"):
-                continue                                    # decided (by you, or from a suggestion): kept as it is
-            got = SR.suggest(self.M, it, rules, inh, rfi=self.rfi)
-            self.sg[it["id"]] = dict(got, state="shown")
-            n += 1 if got.get("cat") else 0
+            if not (it.get("decision") or (rec and rec.get("state") != "shown")):   # decided: kept as it is
+                todo.append(it)
+        got = __import__("skqt.shredpages", fromlist=["x"]).suggested(    # 4.375.0 (E35): many, off the window's thread
+            self, todo, lambda it: SR.suggest(M, it, rules, inh, rfi=rfi))
+        self.sg.update((iid, dict(g, state="shown")) for iid, g in got)
         SR.save_store(ws, self.sg)
-        return n
+        return sum(1 for _i, g in got if g.get("cat"))
 
     def shown_here(self, clear_only=False):
         """The sentences of this document whose suggestion is still waiting (the clear ones only, when asked)."""

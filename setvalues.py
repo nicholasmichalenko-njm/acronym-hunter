@@ -97,8 +97,8 @@ def _tops(lib, kind):
     return out
 
 
-def _held(config_dir, kind):
-    """{key: {"at", "name", "words", ...}} of the set in use here."""
+def _held(config_dir, kind, lib=None):
+    """{key: {"at", "name", "words", ...}} of the set in use here. lib: its library, when the caller has it open."""
     out = {}
     if kind == FMT:
         std = PRL.load(config_dir)["company"]
@@ -107,7 +107,7 @@ def _held(config_dir, kind):
             out[f"{FMT}:{f[0]}"] = {"at": v, "name": name_of(f[0]), "words": say(f[0], v)}
         return out
     import templatelib as TL
-    lib = TL.Library(config_dir)
+    lib = lib or TL.Library(config_dir)
     for n, it in _tops(lib, "style" if kind == STYLE else "quickpart").items():
         key = f"{STYLE}:{n}" if kind == STYLE else f"{PART}:q:{n}"
         out[key] = {"at": it.get("hash") or "", "name": lib.base_of(it), "words": it.get("summary") or "", "id": it["id"], "item": it}
@@ -190,7 +190,7 @@ def _record_key(key, tid=None):
     return f"{key}@{tid}" if tid else key
 
 
-def rows(place, kind, tid=None, wants=None, others=None):
+def rows(place, kind, tid=None, wants=None, others=None, lib=None):
     """[{"key", "field", "group", "name", "words", "value", "own" (the effort sets it itself), "state", "set",
     "set_name", "now" (what that set holds since, in words), "from" (the words for Comes From), "choices": [{"sid",
     "name", "words", "here" (it is the value in use)}]}]. tid: one volume of the effort. wants: {field: value} the
@@ -198,7 +198,7 @@ def rows(place, kind, tid=None, wants=None, others=None):
     others = _others(place, kind) if others is None else others
     recs, base = place.records(), place.base()
     with place.here():
-        mine = _held(place.config_dir, kind)
+        mine = _held(place.config_dir, kind, lib)
         std = EFM.effort_std(place.config_dir, place.ws, tid) if place.ws is not None and kind == FMT else None
     out = []
     order = [f"{FMT}:{f[0]}" for f in EFM.FIELDS] if kind == FMT else sorted(mine, key=lambda k: mine[k]["name"].casefold())

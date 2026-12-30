@@ -38,7 +38,7 @@ TAIL = " Acronym List.xlsx"
 SOURCE = "Program"                                # acrsuggest's name for a meaning decided elsewhere in the program
 FILES = ("session.json", "choices.json", "excluded_instances.json", "acronym_flags.json", "recovery", "backups")
 KEYS = ("picked_definitions", "acronym_later", "seen_terms", "acronym_timeline", "acronym_volume_use",
-        "acronym_figure_use", "program_not_terms", "acr_held_places", "acr_held_started", "acr_held_count",   # 4.348.0: acrdoubt
+        "acronym_figure_use", "draft_names_list", "program_not_terms", "acr_held_places", "acr_held_started", "acr_held_count",   # 4.348.0: acrdoubt
         "acr_ordinary_kept")                       # 4.365.0: acrordinary
 MARKED = "program_not_terms"                      # the document's rows that are Not a term only because the program says so
 holds = PG.holds
@@ -178,7 +178,7 @@ def open_session(ws, home, efforts, settings=None, doc=None):
         adopt(ws, home[0], s, d)
     elif was.get("name") != name:                 # renamed on Documents: its finds, readings and list go by the new name
         import draftrename as DR
-        DR.rename(s.ws, s, was.get("name") or "", name)
+        DR.rename(s.ws, s, was.get("name") or "", name, home[0])
         if s.effort.rows:
             s.effort.name = name
             s._save_list_now(s.effort, backup=False)

@@ -117,7 +117,9 @@ class TemplateLine(QWidget):
                 word = prodword.update_fields
         self.b_make.setEnabled(False); self.said.setText("Making..."); self.said.repaint()
         try:
-            made = ST.make(pl, self.folder(), self.rows(pl), word=word)
+            from . import offthread as OT                   # 4.375.0 (E42): Word held the window for 6 to 10 s
+            folder, rows = self.folder(), self.rows(pl)
+            made = OT.run(self.host, "Making the Word template", pl.name or "", lambda: ST.make(pl, folder, rows, word=word))
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self.host.status(f"The Word template was not made ({e}).")

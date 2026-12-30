@@ -128,6 +128,11 @@ def native_components(root, internal):
                           "supplier": {"name": "Mindee (docTR), exported to ONNX by this project"},
                           "licenses": [{"expression": "Apache-2.0"}],
                           "hashes": [{"alg": "SHA-256", "content": sha256(f)}] if os.path.isfile(f) else []})
+    f = os.path.join(ddir, "doctr_symbols.onnx")
+    if os.path.isfile(f):
+        comps.append({"type": "machine-learning-model", "name": "Symbol reader (signs on drawings)", "bom-ref": "doctr-symbols",
+                      "supplier": {"name": "This project (tools/teach_symbols.py), started from docTR's top layers"},
+                      "licenses": [{"expression": "Apache-2.0"}], "hashes": [{"alg": "SHA-256", "content": sha256(f)}]})
     try:
         import pypdfium2
         ver = getattr(pypdfium2, "PDFIUM_INFO", None) or getattr(getattr(pypdfium2, "version", None), "PDFIUM_INFO", "")

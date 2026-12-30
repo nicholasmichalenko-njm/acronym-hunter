@@ -9,10 +9,11 @@ Called like the app's other engines:
 Pre- and post-processing follow docTR/OnnxTR (DBNet probability map, box expansion ratio 1.5, CTC best path).
 Extra passes the app adds: tiles for large pictures, an inverted pass for dark pictures, and 90/270 degree passes
 for vertical labels."""
-import json, math, os
+import hashlib, json, math, os
 import diag
 import numpy as np
 import imgops as IO
+import symbolread as SR
 
 DET_SIZE = 1024
 BIN_THRESH, BOX_THRESH, UNCLIP = 0.3, 0.1, 1.5
@@ -21,6 +22,8 @@ SPLIT_RATIO, TARGET_RATIO = 8.4, 6.0     # docTR splits very wide word boxes bef
 
 
 class DocTREngine:
+    symbols, found, signs = None, (), ()                       # 4.373.0 (PR-3): the symbol reader, and what it saw
+
     def __init__(self, folder, threads=None):
         import onnxruntime as ort
         try:
@@ -34,7 +37,12 @@ class DocTREngine:
         so.log_severity_level = 3
         d, r = info["models"]["doctr_det"], info["models"]["doctr_reco"]
         self.det = ort.InferenceSession(os.path.join(folder, d["onnx"]), so, providers=["CPUExecutionProvider"])
-        self.reco = ort.InferenceSession(os.path.join(folder, r["onnx"]), so, providers=["CPUExecutionProvider"])
+        with open(os.path.join(folder, r["onnx"]), "rb") as f:
+            raw = f.read()
+        self.symbols, self.signs = SR.load(folder, hashlib.sha256(raw).hexdigest(), so.intra_op_num_threads), []   # 4.373.0 (PR-3)
+        if self.symbols is not None:
+            raw = SR.with_output(raw, self.symbols.feature)
+        self.reco = ort.InferenceSession(raw, so, providers=["CPUExecutionProvider"])
         self.det_in, self.reco_in = self.det.get_inputs()[0].name, self.reco.get_inputs()[0].name
         self.det_mean, self.det_std = np.array(d["mean"], np.float32), np.array(d["std"], np.float32)
         self.reco_mean, self.reco_std = np.array(r["mean"], np.float32), np.array(r["std"], np.float32)
@@ -87,10 +95,13 @@ class DocTREngine:
     def _read_batch(self, crops):
         if not crops:
             return []
-        out = []
+        out, self.seen = [], []                                     # seen: what the symbol reader makes of each crop
         for i in range(0, len(crops), 64):
             x = np.stack([self._prep_crop(c) for c in crops[i:i + 64]])
-            logits = self.reco.run(None, {self.reco_in: x})[0].astype(np.float32)
+            got = self.reco.run(None, {self.reco_in: x})
+            logits = got[0].astype(np.float32)
+            if self.symbols is not None:
+                self.seen += self.symbols.read(got[1])
             if logits.shape[1] == len(self.vocab) + 1 and logits.shape[2] != len(self.vocab) + 1:
                 logits = logits.transpose(0, 2, 1)                  # (N, C, T) -> (N, T, C)
             e = np.exp(logits - logits.max(axis=-1, keepdims=True))
@@ -121,13 +132,8 @@ class DocTREngine:
             else:
                 crops.append(crop); owners.append((bi, 0))
         reads = self._read_batch(crops)
-        words = {}
-        for (bi, j), (txt, cf) in zip(owners, reads):
-            if bi in words:
-                prev, pc = words[bi]
-                words[bi] = (_merge_overlap(prev, txt), min(pc, cf))
-            else:
-                words[bi] = (txt, cf)
+        self.found = [(boxes[bi][:4], t, c) for bi, (t, c) in _whole(owners, self.seen if crops else []).items() if SR.has(t)]
+        words = _whole(owners, reads)
         return [(boxes[bi][:4], t, c) for bi, (t, c) in words.items() if t.strip()]
 
     # ---------- one pass, lines ----------
@@ -141,30 +147,45 @@ class DocTREngine:
         """All lines in an RGB picture, with the app's extra passes.
         Returns [(box4pts, text, line confidence, [(word, confidence), ...])]."""
         h, w = rgb.shape[:2]
-        lines, vertical = [], False
-        if max(h, w) > 2500:                                     # tiles: small labels stay readable
-            T, O = 1600, 200
-            for y in range(0, h, T - O):
-                for x in range(0, w, T - O):
-                    for box, t, c, wc in self._pass(np.ascontiguousarray(rgb[y:y + T, x:x + T])):
-                        lines.append(([[px + x, py + y] for px, py in box], t, c, wc))
-        else:
-            got = self._pass(rgb)
-            # vertical labels come out of the normal pass as lone characters ("(", "3", "P"): read the page turned
+        lines, self.plain, self.signs, T, O = [], [], [], 1600, 200
+        big = max(h, w) > 2500                                   # tiles: small labels stay readable
+        spots = [(x, y) for y in range(0, h, T - O) for x in range(0, w, T - O)] if big else [(0, 0)]
+        for x, y in spots:
+            part = np.ascontiguousarray(rgb[y:y + T, x:x + T]) if big else rgb
+            got = self._pass(part)
+            self._keep_signs(x, y)
+            self.plain += [wc for ln in got for wc in ln[3]]     # 4.373.0: how sure this way round was (picturn)
+            # vertical labels come out of the normal pass as lone characters ("(", "3", "P"): read the part turned
             lone = [ln for ln in got if len(ln[1].replace(" ", "")) <= 1]
-            vertical = len(lone) >= 3
-            lines += [ln for ln in got if not (vertical and len(ln[1].replace(" ", "")) <= 1)]
-        if extra_passes:
-            if IO.rgb2gray(rgb).mean() < 110:   # light text on a dark background
-                lines += self._pass(255 - rgb)
-            if vertical:
-                wide = lambda b: (b[2] - b[0]) > 1.5 * (b[3] - b[1])   # horizontal in the turned page = vertical originally
-                for k, back in ((1, _unrot90), (3, _unrot270)):
-                    rot = np.ascontiguousarray(np.rot90(rgb, k))
-                    for box, t, c, wc in self._pass(rot, keep=wide):
-                        if len(t.replace(" ", "")) >= 2:
-                            lines.append(([back(px, py, w, h) for px, py in box], t, c, wc))
+            if len(lone) >= 3:
+                got = [ln for ln in got if ln not in lone]
+                if extra_passes:                                 # 4.373.0 (PR-1): in a large picture's tiles too
+                    got += self._sideways(part)
+            lines += [([[px + x, py + y] for px, py in ln[0]],) + tuple(ln[1:]) for ln in got]
+        if extra_passes and IO.rgb2gray(rgb).mean() < 110:       # light text on a dark background
+            lines += self._pass(255 - rgb)
+            self._keep_signs(0, 0)
         return lines
+
+    def _keep_signs(self, x, y):
+        """The words with a sign the last pass found (4.373.0, PR-3), once each where two tiles overlap."""
+        for (x0, y0, x1, y1), t, c in self.found:
+            b = (x0 + x, y0 + y, x1 + x, y1 + y)
+            same = [s for s in self.signs if min(s[0][2], b[2]) - max(s[0][0], b[0]) > .5 * min(s[0][2] - s[0][0], b[2] - b[0])
+                    and min(s[0][3], b[3]) - max(s[0][1], b[1]) > .5 * min(s[0][3] - s[0][1], b[3] - b[1])]
+            if not same or c > max(s[2] for s in same):
+                self.signs = [s for s in self.signs if s not in same] + [(b, t, c)]
+
+    def _sideways(self, rgb):
+        """The labels written sideways, read with the picture turned each way; boxes on rgb as given."""
+        h, w = rgb.shape[:2]
+        wide = lambda b: (b[2] - b[0]) > 1.5 * (b[3] - b[1])     # horizontal in the turned page = vertical originally
+        out = []
+        for k, back in ((1, _unrot90), (3, _unrot270)):
+            for box, t, c, wc in self._pass(np.ascontiguousarray(np.rot90(rgb, k)), keep=wide):
+                if len(t.replace(" ", "")) >= 2:
+                    out.append(([back(px, py, w, h) for px, py in box], t, c, wc))
+        return out
 
     def __call__(self, img, use_det=True, text_score=None, **_ignored):
         rgb = IO.swap_rb(img) if img.ndim == 3 else IO.gray2bgr(img)
@@ -186,6 +207,17 @@ def _merge_overlap(a, b):
         if a.endswith(b[:k]):
             return a + b[k:]
     return a + b
+
+def _whole(owners, reads):
+    """The pieces of each box joined: {box number: (text, confidence)}."""
+    words = {}
+    for (bi, _j), (txt, cf) in zip(owners, reads):
+        if bi in words:
+            prev, pc = words[bi]
+            words[bi] = (_merge_overlap(prev, txt), min(pc, cf))
+        else:
+            words[bi] = (txt, cf)
+    return words
 
 def _to_lines(words):
     """Group word boxes into lines: same row (vertical overlap) and close together."""

@@ -21,7 +21,8 @@ HOW = ((IN, "It Is in the Amendment", "The mark comes off. The answer stays with
        (OTHERWISE, "The Amendment Says Otherwise", "The amendment is what counts. The new direction leaves the Matrix and the author's packet"),
        (NOT_IN, "Not in This One", "The mark stays, and the next amendment asks again"))
 FLAG = "Not in an amendment yet"
-AMENDING = ("Amendment", "Conformed copy", "Final RFP")          # the releases that change the solicitation
+FINAL = "Final RFP"
+AMENDING = ("Amendment", "Conformed copy", FINAL)                # the releases that change the solicitation
 CLOSE = 58                                                       # how alike, of 100, a sentence of the amendment must be to be shown
 
 
@@ -70,10 +71,16 @@ def amendments(lib):
 
 def due(rec, lib):
     """The amendments that came with an open mark's answer or after it, each with the marks nobody checked against it yet."""
+    import docpackages as DP
     open_ = marks(rec)
     if not open_ or lib is None:
         return []
-    out = [{"key": k, "name": n, "marks": [e for e in open_ if (e.get("came") or e.get("at", "")[:10]) <= day and k not in (e.get("checked") or [])]}
+    finals = {r["key"] for r in DP.releases(lib) if DP.kind_of_name(r["name"])[0] == FINAL}
+
+    def after(e, key, day):                    # 4.374.0 (D101): a final RFP of the answers' own day is what they are about
+        came = e.get("came") or e.get("at", "")[:10]
+        return came < day if key in finals else came <= day
+    out = [{"key": k, "name": n, "marks": [e for e in open_ if after(e, k, day) and k not in (e.get("checked") or [])]}
            for k, n, day in amendments(lib)]
     return [a for a in out if a["marks"]]
 

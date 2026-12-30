@@ -29,6 +29,8 @@ def tick(w, ask=True):
     """Run the team library's tick and the open effort's; say what happened. Returns the said lines."""
     import teamlib as T
     said = []
+    if __import__("skqt.offthread", fromlist=["x"]).busy(w):   # 4.375.0: a job under the cover reads the same sets; the next look
+        return said
     try:
         try:                                            # 4.10.0: the suggestion rules' counts, before the workbook is written
             T.sync_scores(w.config_dir, w.ws)

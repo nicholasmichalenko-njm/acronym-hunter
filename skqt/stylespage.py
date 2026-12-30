@@ -302,6 +302,8 @@ class StylesPage(QWidget):
                            if has else "")
         items = rows
         self.fill_notice()
+        if self.strip.rows:                                # 4.375.0 (E40): the box above says what was just saved
+            self.strip.reread()
         self.strip.show_item(self.cur_item())
         return items
 

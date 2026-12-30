@@ -71,16 +71,23 @@ function Test-PublicPackage([string]$dir) {
     # 3. No model files except the public ones bundled with RapidOCR; no working data anywhere
     if ($Edition -eq 'us') {
         # US edition: no Chinese-origin OCR code or models; Google's public English model; and only the two docTR
-        # models this project exported from Mindee's weights, byte for byte as recorded in vendor\doctr\doctr_models.json
+        # models this project exported from Mindee's weights, byte for byte as recorded in vendor\doctr\doctr_models.json,
+        # and the small symbol reader this project taught itself (assets\reader)
         $foreign = $files | Where-Object { $_ -match 'rapidocr|paddle|pyclipper|shapely|\\cv2\\|opencv' }   # 3.47.0: no OpenCV
         if ($foreign) { throw "ORIGIN CHECK FAILED: legacy OCR files in the US edition: $($foreign -join ', ')" }
         $onnx = @($files | Where-Object { $_ -like '*.onnx' } | Sort-Object)
-        $want = if ($Classic) { @() } else { @('_internal\doctr\doctr_det.onnx', '_internal\doctr\doctr_reco.onnx') }
+        $want = if ($Classic) { @() } else { @('_internal\doctr\doctr_det.onnx', '_internal\doctr\doctr_reco.onnx', '_internal\doctr\doctr_symbols.onnx') }
         if (($onnx -join ',') -ne ($want -join ',')) { throw "LEAK CHECK FAILED: unexpected ONNX model file(s): $($onnx -join ', ')" }
         $dinfo = Get-Content "vendor\doctr\doctr_models.json" -Raw | ConvertFrom-Json
         foreach ($m in $(if ($Classic) { @() } else { @('doctr_det', 'doctr_reco') })) {
             $h = (Get-FileHash "$root\_internal\doctr\$m.onnx").Hash
             if ($h -ne $dinfo.models.$m.onnx_sha256) { throw "ORIGIN CHECK FAILED: $m.onnx is not the file this project exported (SHA-256 mismatch)" }
+        }
+        if (-not $Classic) {   # 4.373.0: the signs on drawings, taught on made-up words by tools\teach_symbols.py
+            $sinfo = Get-Content "assets\reader\doctr_symbols.json" -Raw | ConvertFrom-Json
+            $h = (Get-FileHash "$root\_internal\doctr\doctr_symbols.onnx").Hash
+            if ($h -ne $sinfo.onnx_sha256) { throw "ORIGIN CHECK FAILED: doctr_symbols.onnx is not the file this project taught (SHA-256 mismatch)" }
+            if ($dinfo.models.doctr_reco.onnx_sha256 -ne $sinfo.for_reader_sha256) { throw "BUILD CHECK FAILED: doctr_symbols.onnx belongs to another docTR reader; run tools\teach_symbols.py" }
         }
         $tdata = $files | Where-Object { $_ -like '*.traineddata' }
         if (($tdata -join ',') -ne '_internal\tesseract\tessdata\eng.traineddata') { throw "LEAK CHECK FAILED: unexpected model file(s): $($tdata -join ', ')" }
@@ -147,6 +154,8 @@ if (Test-Path "$out\$qtExe.exe") {
     }
     $qt = Get-Content "$out\_local_sandbox\$qtTest" -ErrorAction SilentlyContinue
     if ($q.ExitCode -ne 0 -or -not ($qt -match 'PASS')) { throw "QT SELFTEST FAILED: $qtExe.exe did not start (exit $($q.ExitCode)): $qt" }
+    # 4.373.0 (PR-3): every edition with docTR reads the signs on drawings, SCIF too
+    if ($App -eq 'user' -and $Edition -eq 'us' -and -not $Classic -and -not ($qt -match 'signs: read')) { throw "BUILD CHECK FAILED: the built program does not load the reader of signs: $qt" }
     "Qt selftest: $qtExe.exe starts ($qt)"
     if ($Scif) {
         # 2.97.0: the SCIF build started SCIF-ready, sealed both folders, and wrote no logs, training data or bug reports

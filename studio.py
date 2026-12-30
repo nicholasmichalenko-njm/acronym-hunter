@@ -45,9 +45,10 @@ def load_state(config_dir):
     try:
         with open(_state_path(config_dir), encoding="utf-8") as f:
             d = json.load(f)
-        return {"matrices": [p for p in d.get("matrices", []) if isinstance(p, str)], "left_out": list(d.get("left_out", []))}
+        return {"matrices": [p for p in d.get("matrices", []) if isinstance(p, str)], "left_out": list(d.get("left_out", [])),
+                "practice": [k for k in d.get("practice", []) if isinstance(k, str)]}
     except (OSError, ValueError, AttributeError):
-        return {"matrices": [], "left_out": []}
+        return {"matrices": [], "left_out": [], "practice": []}
 
 
 def save_state(config_dir, st):

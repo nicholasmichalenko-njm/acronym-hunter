@@ -106,7 +106,7 @@ def main(argv=None):
     except Exception:                                # noqa: BLE001
         pass
     import supportfile as SF                         # 2.81.0: two starts in a row that never finished: a safe start
-    safe = SF.begin(A.SANDBOX_DIR) if "--selftest" not in args else False
+    safe = SF.begin(A.SANDBOX_DIR, after_update="--after-update" in args) if "--selftest" not in args else False
     if "--firstuse" in args or "/firstuse" in args:          # 3.50.0: First Use Check alone
         from skqt.firstusetool import open_tool as _open_fu
         _fu = _open_fu(A.CONFIG_DIR, [a for a in args[1:] if a.lower().endswith(".docx") and os.path.isfile(a)])
@@ -140,7 +140,8 @@ def main(argv=None):
             import secure                                # 2.97.0: the SCIF build's check reads the mode here
             f.write("QT SELFTEST " + ("PASS" if ok else "FAIL") + f" (scan: {scan})"
                     + (" mode: SCIF-ready" if secure.ACTIVE else "")
-                    + (" " + SB.report() if secure.build_scif() else "") + "\n")   # 4.256.0 (SR3): what the SCIF build left out
+                    + (" " + SB.report() if secure.build_scif() else "")
+                    + (" signs: read" if "with its reader of signs" in A.doctr_info() else " signs: not read") + "\n")   # 4.256.0 (SR3): what the SCIF build left out
         w.close()
         files = [a for a in args[args.index("--selftest") + 1:] if os.path.isfile(a)]
         if files:                                        # 2.74.0: the release smoke test scans the sample files

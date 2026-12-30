@@ -78,6 +78,14 @@ check("... nor is a release of answers", QC.due(rec, lib) == [])
 add("L 3.txt", ["Volume II may have 30 pages."], "RFP", arrived_as="Amendment 0004", part_of="Solicitation")
 d4 = QC.due(rec, lib)
 check("a release named Amendment is one, and its documents are looked in", [a["name"] for a in d4] == ["Solicitation: Amendment 0004"] and QC.closest(lib, d4[0]["key"], m1["text"]) == "Volume II may have 30 pages.", d4)
+# ---- 4.374.0 (D101): the final RFP added with the answers is what they are about; one that comes later amends
+lib = DV.Library(os.path.join(tmp, "docs3")).load()
+add("L 4.txt", ["Volume II is limited to 20 pages."], "RFP", arrived_as="Final RFP", part_of="Solicitation")
+check("the final RFP of the answers' own day is not checked against them", QC.due(rec, lib) == [], QC.due(rec, lib))
+later = (today + datetime.timedelta(days=3)).isoformat()
+lib = DV.Library(os.path.join(tmp, "docs4")).load()
+add("L 5.txt", ["Volume II is limited to 30 pages."], "RFP", arrived_as="Final RFP", part_of="Solicitation", arrived_on=later)
+check("... one that comes after them is", [a["name"] for a in QC.due(rec, lib)] == ["Solicitation: Final RFP"], QC.due(rec, lib))
 lib = was
 
 # ---- Submission Check

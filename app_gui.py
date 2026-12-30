@@ -689,6 +689,8 @@ VECTOR_TEXT_MIN_CHARS = 3   # vector graphic with less real text than this is dr
 _OCR_CACHE = {}   # sha1(image bytes) -> text; a logo repeated on 50 slides is OCR'd once
 _SKIPPED = []     # (location label, reason) for content that could not be scanned
 
+POOR = "This picture could not be read well. Check it by eye."   # 4.373.0 (PR-2): a skip with these words was read, badly
+
 def note_skip(label, reason):
     if (label, reason) not in (got := getattr(_typed_only, "skips", _SKIPPED)):   # 4.362.0: a reader beside the scan keeps its own
         got.append((label, reason))
@@ -777,7 +779,7 @@ def doctr_info():
         trained = (f"trained here by the Training Kit ({info.get('trained', '?')}), "
                    if info.get("trained_by") else "exported by this project from Mindee's weights, ")
         return (f"docTR (Mindee, Apache 2.0) {m['doctr_det']['arch']} + {m['doctr_reco']['arch']} on ONNX Runtime {_ort.__version__}, "
-                + trained + ("on" if doctr_active() else "off"))
+                + trained + ("on" if doctr_active() else "off") + __import__("symbolread").said(m["doctr_reco"]["onnx_sha256"]))
     except Exception as e:
         diag.swallowed()
         return f"unavailable ({type(e).__name__})"
@@ -815,7 +817,10 @@ def _doctr_extra(image_bytes, tess_lines, clean_shape):
             return ""
         check_cancel()
         with _doctr_read_lock:          # 4.119.0: pictures are read several at a time; docTR reads one at a time
-            lines = get_doctr().read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+            eng = get_doctr()
+            lines = eng.read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+            _DOCTR_BOXES.signs = tuple(getattr(eng, "signs", ()))
+            _DOCTR_BOXES.words = getattr(eng, "plain", None) or [wc for ln in lines for wc in ln[3]]   # 4.373.0: how sure it was
     except ScanCancelled:
         raise
     except Exception as e:
@@ -880,8 +885,41 @@ def scan_readings(image_bytes):
     return _OCR_READINGS[key]
 
 
+def note_poor(label):
+    """4.373.0 (PR-2): names the picture read just now on this thread when neither reader could read it well (poorpics)."""
+    if getattr(_typed_only, "poor", False):
+        note_skip(label, POOR)
+
+
+_POOR = {}   # 4.373.0 (PR-2): sha1(image bytes) of the pictures neither reader could read well, whichever way round
+
+
 def _ocr_detail(image_bytes):
-    """(the text the scan keeps, [(box, text, confidence, how)]) for one picture."""
+    """(the text the scan keeps, [(box, text, confidence, how)]) for one picture. 4.373.0 (PR-1, D98): a picture read
+    badly is turned the way it reads best and read again by both readers; its boxes stay on the picture as stored."""
+    import picturn as PT
+    _DOCTR_BOXES.words = None
+    _POOR.pop(hashlib.sha1(image_bytes).hexdigest(), None)
+    text, readings = _ocr_once(image_bytes)
+    if not PT.poor(_DOCTR_BOXES.words):
+        return text, readings
+    try:
+        rgb = _decode_rgb(image_bytes)
+        with _doctr_read_lock:
+            k = PT.best(get_doctr(), rgb)
+        if k:
+            check_cancel()
+            text, turned = _ocr_once(IO.imencode_png(IO.swap_rb(np.ascontiguousarray(np.rot90(rgb, k)))))
+            readings = [(PT.back(b, k, rgb.shape[1], rgb.shape[0]), t, c, how) for b, t, c, how in turned]
+    except Exception:  # noqa: BLE001  the first reading stands
+        diag.swallowed()
+    if PT.poor(_DOCTR_BOXES.words):
+        _POOR[hashlib.sha1(image_bytes).hexdigest()] = True
+    return text, readings
+
+
+def _ocr_once(image_bytes):
+    """_ocr_detail for the picture the way round it is given."""
     clean_img = enhance_image_for_ocr(image_bytes)
     if clean_img is None:
         return "", []
@@ -905,20 +943,19 @@ def _ocr_detail(image_bytes):
         lines = _merge_lines(lines, tiled)
     lines.sort(key=lambda t: (round(t[1] / 20), t[0]))
     lines = __import__("ocrjoin").join_split_letters(lines)     # 4.26.1: DEFEN, S, E read apart on title type is one word
-    text = "\n".join(t[4] for t in lines)
     readings = [(back(t), t[4], t[5], "read") for t in lines]
-    _DOCTR_BOXES.boxes = []
-    extra = _doctr_extra(image_bytes, lines, clean_img.shape)
+    _DOCTR_BOXES.boxes = _DOCTR_BOXES.signs = ()
+    _doctr_extra(image_bytes, lines, clean_img.shape)
     readings += [(back(b), t, 1.0, "second reader") for b, t in getattr(_DOCTR_BOXES, "boxes", [])]
-    bare_text = ""
     if OCR_CFG.get("line_removal_pass", 1) and max(h, w) <= 4000:
         bare = remove_lines(clean_img)
         if bare is not None:     # kept apart from the first pass so docTR still adds what Tesseract missed there
             got = [t for t in _merge_lines(lines, _ocr_lines(bare))[len(lines):]]
             got = sorted(got, key=lambda t: (round(t[1] / 20), t[0]))
-            bare_text = "\n".join(t[4] for t in got)
             readings += [(back(t), t[4], t[5], "lines removed") for t in got]
-    return text + ("\n" + extra if extra else "") + ("\n" + bare_text if bare_text else ""), readings
+    if _DOCTR_BOXES.signs:                 # 4.373.0 (PR-3): a word with a sign docTR and Tesseract have no letter for
+        readings = __import__("symbolread").place(readings, _DOCTR_BOXES.signs)
+    return "\n".join(r[1] for r in readings), readings
 
 _OCR_CALLS = [0]   # pictures sent to OCR while scanning the current file (a file with 0 does not depend on the reader)
 
@@ -952,6 +989,7 @@ def _count_picture():
     __import__("scansay").picture()    # 4.30.3: each picture read is said, so a long page moves the bar
 
 def read_image_bytes(image_bytes, page=False):
+    _typed_only.poor = False
     if not _reads_pictures(page):
         return ""
     _count_picture()
@@ -976,6 +1014,7 @@ def read_image_bytes(image_bytes, page=False):
             note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. Details are in the logs folder.")
             _OCR_CACHE[key] = ""; return ""
         __import__("picpool").keep(key, _OCR_CACHE[key])
+    _typed_only.poor = key in _POOR
     return _OCR_CACHE[key]
 
 # Hardened XML parsing for untrusted Office files: no entity expansion (XXE / "billion laughs"),
@@ -1307,6 +1346,7 @@ def part_images(z, partpath, root, label_base, chunks, seen, rels=None):
                 text, method = read_vector(z.read(target), ext)
                 if text.strip():
                     chunks.append((label if method == "OCR" else label[:-1] + ", vector text)", text))
+                    if method == "OCR": note_poor(label)
                 elif not method:
                     note_skip(label, "Vector graphic could not be read or drawn.")
                 continue
@@ -1317,6 +1357,7 @@ def part_images(z, partpath, root, label_base, chunks, seen, rels=None):
                     note_skip(label, "Embedded image is over 100 MB uncompressed; skipped as a safety limit.")
                     continue
                 txt = read_image_bytes(z.read(target))
+                note_poor(label)
             except KeyError:
                 note_skip(label, "Picture is referenced but missing from the file.")
                 continue
@@ -1560,12 +1601,14 @@ def _extract_chunks(filepath, status_callback, file_idx, total_files):
             text, method = read_vector(f.read(), ext)
         if text.strip():
             chunks.append((f"{filename} ({'Vector text' if method == 'vector text' else 'Image'})", text))
+            if method == "OCR": note_poor(f"{filename} (Image)")
         else:
             note_skip(f"{filename} (Vector)", "Vector graphic has no readable text and could not be drawn for OCR.")
     elif ext in IMAGE_EXTS:
         status_callback(f"{prefix} - Running OCR on image...")
         with open(filepath, 'rb') as f:
             chunks.append((f"{filename} (Image)", read_image_bytes(f.read())))
+        note_poor(f"{filename} (Image)")
     elif ext == '.pdf':
         extract_pdf(filepath, filename, status_callback, prefix, chunks)
     elif ext in (".pptx", ".docx", ".xlsx"):
@@ -1601,6 +1644,8 @@ def record_file_error(findings, filepath, exc):
     }
 
 def record_skip(findings, label, reason):
+    if reason == POOR:                 # 4.373.0: read, badly; Decide's line names it (poorpics)
+        return
     key = f"[Not scanned] {label}"
     if key not in findings:
         findings[key] = {
@@ -1944,6 +1989,7 @@ def build_matcher():
         "digitlead_re": re.compile(r'(?<![\w.,/-])([1-9][A-Z])(?![\w-])'),                  # 5G, 3D, 4K: a digit before one capital
         "bareunit_re": re.compile(r'(?<![\w.-])(' + '|'.join(BARE_UNITS) + r')(?![\w-])'),  # mA, pH, dBm with no number before
         "hyphen_name_re": re.compile(r'(?<![\w-])([A-Z][a-z]{1,2}-[A-Z][a-z]{1,2})(?![\w-])'),   # Wi-Fi, Hi-Fi, Li-Po
+        "ratio_re": re.compile(r'(?<![\w/&-])([A-Z][a-z]/[A-Z][0-9])(?![\w/&-])'),   # 4.374.0 (D97): Eb/N0, Es/N0, as C/N0 is
         "lowone_re": re.compile(r'(?<![\w-])([a-z][A-Z][a-z]{2,8})(?![\w-])'),               # xApp, iPad: a small letter before one capital
     }
 
@@ -2291,6 +2337,11 @@ def match_chunks(findings, chunks, m):
                 else:
                     record_candidate(findings, tok, kind, loc_label)
 
+        for match in m['ratio_re'].finditer(text):                 # 4.374.0 (D97): Eb/N0 whole, every use of it
+            tok = match.group(1)
+            if not (in_code(match.span(1)) or in_held(match.span(1)) or tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']):
+                record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
+
         for match in m['unit_re'].finditer(text):
             ucand = match.group(1)
             if any(a <= match.start() < b for a, b in digit_spans):
@@ -2470,7 +2521,7 @@ def mark_alt_forms(findings, m):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.372.0"            # keep in step with version_info.txt
+APP_VERSION = "4.375.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}
@@ -2517,7 +2568,7 @@ def ocr_signature():
         except Exception:
             diag.swallowed()
             dsig = "doctr"
-    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE if _OCR_IGNORE_SIG is None else _OCR_IGNORE_SIG), dsig])
+    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE if _OCR_IGNORE_SIG is None else _OCR_IGNORE_SIG), dsig, __import__("symbolread").signature()])   # 4.373.0: pictures kept from before are read once more
 
 def engine_signature(weak=()):
     """Both signatures together (older project files store only this)."""

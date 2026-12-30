@@ -65,6 +65,8 @@ def extract_pdf(filepath, filename, status_callback, prefix, chunks):
                 A.note_skip(f"{filename} (p.{pnum})", f"Page could not be read: {type(e).__name__}: {e}")
         reader.finish()
         for label, parts in pages:
+            if any(isinstance(p, tuple) and p[1] in A._POOR for p in parts):
+                A.note_skip(label, A.POOR)                                              # 4.373.0 (PR-2)
             chunks.append((label, "\n".join(A._OCR_CACHE.get(p[1], "") if isinstance(p, tuple) else p for p in parts)))
     finally:
         reader.close()

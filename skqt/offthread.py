@@ -104,6 +104,8 @@ def run(host, title, detail, fn, safe=SAFE):
     if app is None or host is None or busy(host):         # no window to keep answering (or already inside one): plainly
         return fn()
     if getattr(host, "overlay", None) is None:
+        if not isinstance(host, QWidget):                 # 4.375.0: a page on its own, with no window to cover
+            return fn()
         host.overlay = PR.Overlay(host)
     ov = host.overlay
     was = ov.safe.text()
@@ -220,3 +222,22 @@ def save_matrix(host, M):
     if M is None or len(M.items) <= SAVE_INLINE:
         return write()
     return run(host, "Saving the matrix", f"{len(M.items):,} pieces to the effort's workbook", write)
+
+
+def told(host, title, detail, fn, safe=SAFE):
+    """4.375.0 (E42): run() for work in several steps. fn(say) calls say(text) from its thread; the cover shows the last
+    one, set on the window's own thread."""
+    from PySide6.QtCore import QTimer
+    now = [detail]
+    seen = QTimer(interval=150)
+
+    def show():
+        ov = getattr(host, "overlay", None)
+        if ov is not None and busy(host) and ov.detail.text() != now[0]:
+            ov.detail.setText(now[0])
+    seen.timeout.connect(show)
+    seen.start()
+    try:
+        return run(host, title, detail, lambda: fn(lambda text, *_a: now.__setitem__(0, str(text))), safe)
+    finally:
+        seen.stop()

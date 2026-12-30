@@ -2136,7 +2136,9 @@ class StandardsPage(QWidget):
             std = PRL.engine_ready(PRL.resolved_type(self.data, pid, e["id"]))
             std["name"] = f"{e['name']} - {PRL.type_of(self.data, pid)['name']}"
             try:
-                out.append(PT.make(std, folder, start_from or "", word=word or None, parts_dir=self.parts_dir()))
+                from . import offthread as OT               # 4.375.0 (E42)
+                parts = self.parts_dir()
+                out.append(OT.run(self.host, "Making the templates", std["name"], lambda s=std, p=parts: PT.make(s, folder, start_from or "", word=word or None, parts_dir=p)))
             except Exception:  # noqa: BLE001
                 diag.swallowed()
         clean = sum(1 for j in out if j.check.count() == 0)
@@ -2518,10 +2520,10 @@ class StandardsPage(QWidget):
                 diag.swallowed()
                 self._tres = ("error", f"The template was not made ({type(e).__name__}).")
         import bgwork
-        self._twork = bgwork.start(run, "stationkeeper-template")
         if wait:
-            bgwork.wait(self._twork)
+            __import__("skqt.offthread", fromlist=["x"]).run(self.host, "Making the template", name, run)   # 4.375.0 (E42): the window answers
             return self.template_done()
+        self._twork = bgwork.start(run, "stationkeeper-template")
         from PySide6.QtCore import QTimer
         self._ttimer = QTimer(self, interval=500, timeout=lambda: self.template_done() if not self._twork.is_alive() else None)
         self._ttimer.start()

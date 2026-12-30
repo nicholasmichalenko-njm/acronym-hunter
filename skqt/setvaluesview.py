@@ -246,10 +246,10 @@ class ValueTable(QWidget):
 
 
 # ------------------------------------------------------------------ a style or a Quick Part
-def read(host, kind):
+def read(host, kind, lib=None):
     """{key: its row} for the styles or Quick Parts of the set in view ({} when that cannot be read)."""
     try:
-        return {r["key"]: r for r in SV.rows(place(host), kind)}
+        return {r["key"]: r for r in SV.rows(place(host), kind, lib=lib)}
     except Exception:  # noqa: BLE001  the list itself still shows
         diag.swallowed()
         return {}
@@ -286,7 +286,7 @@ class ItemStrip(QFrame):
         self.hide()
 
     def reread(self):
-        self.rows = read(self.page.host, self.kind)
+        self.rows = read(self.page.host, self.kind, getattr(self.page, "lib", None))
 
     def words(self, pid):
         """For the item's own row in the list."""

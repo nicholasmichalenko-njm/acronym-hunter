@@ -37,7 +37,7 @@ TOPICS = [
   "One person's work in every effort on this PC, soonest first: tasks, questions for them, customer questions, "
   "deliverables and graphic needs they own, the requirements they answer, and the sections they lead with page allocations.",
   "Every morning, and when you work on several efforts at once.",
-  ["Pick a name in Work for (yours shows first once Customize... > I am is set on Overview).",
+  ["Pick a name in Work for (yours shows first once this PC has your name).",
    "Read Soonest first: late items are red and on top; requirements are due when the current stage ends.",
    "Double-click a row to open that effort at the right page. By effort shows each effort's stage, due date and sections.",
    "Export... makes a workbook of the list for a status meeting.",

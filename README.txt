@@ -1,6 +1,32 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+DAMAGED FILES, STYLES IN WORD, AND LARGE FILES (4.375.0)
+  - Checks > Submission Check: a Word file that is damaged or cut short is named as not read, and the other files are still
+    checked. Open that file in Word and save it again, or ask for a new copy.
+  - A style changed in the app is written to the effort's workbook soon after you save it. In Word, Stationkeeper Macros take
+    it from there.
+  - Two drafts of one volume are told apart by their file names.
+  - Making a template, Check Picture and choosing a very large file show their progress while you wait.
+  - SECURITY.md says that Microsoft Word, which the app starts in the background for some jobs, makes its own connections,
+    SCIF-ready or not, and names the Office setting IT can turn off. Stationkeeper itself still makes none.
+
+A COPIED EFFORT, AND THE STAGE ON OVERVIEW (4.374.0)
+  - A copy of an effort's folder opens on its own matrix and saves there, also while the original is still in its place.
+    A copy that had been saving into the original is told once: it gets its own matrix, as you last saw it, and an older one
+    of its own is in its backups. The original is not changed. Check it, since it may hold work done in the copy.
+  - Overview: the stage is beside the effort's name. Click it to move the stage. Only the proposal manager can, when one is
+    named; the app asks for your name once if this PC does not have it.
+  - Meetings: Delete in a time box takes the time away.
+
+PICTURES READ BETTER (4.373.0)
+  - A picture or scanned page on its side, or upside down, is turned upright before it is read. Labels written up the side
+    of a large drawing are read too. A find in a sideways line is outlined on the whole line.
+  - Signs on drawings and in tables are read: plus-minus, diameter, micro, ohm, less than or equal to, squared and others.
+  - Acronyms > Decide: a line after the read names how many pictures could not be read well. Show It opens the picture at its
+    place, so you can check it by eye. One you opened leaves the line until the next read.
+  - The first read after this version reads every picture once more, so it takes longer that one time.
+
 COPY REVIEW READS POWERPOINT DECKS (4.367.0)
   - Technical Editing > Copy Review: pick a deck (.pptx or .pptm) in Draft and press Review. Section says the slide, and
     whether it is hidden or in the speaker notes. Words in charts, SmartArt and pictures are read too.
@@ -5111,6 +5137,7 @@ SECOND READER: docTR (from v2.1.0)
     reading only when it is at least 95% sure (TWTA where Tesseract read WTA). Nothing is counted twice.
   - Extra passes: large pictures are read in tiles, dark pictures also inverted, and pages with vertical labels
     also turned 90 and 270 degrees.
+  - 4.373.0: a small third model from this project reads the signs docTR has no letters for (plus-minus, diameter, ohm).
   - Cost: about 1 second more per picture (several seconds for very large drawings). Typed text is not affected.
   - The models were exported by this project from Mindee's official weights (vendor\doctr\SOURCE.txt has every
     SHA-256). They load from the app's own folder; nothing is downloaded.
@@ -5367,7 +5394,8 @@ WHAT STAYS IN THIS FOLDER
   feedback\              Feedback reports you write (Feedback button, Ctrl+Shift+F).
   config\choices.json    Definition choices made with Apply Choice, reused on every later scan.
 
-  The app makes no network connections and writes no files outside this folder
+  The app itself makes no network connections (Microsoft Word, which it starts for some jobs, makes its own: SECURITY.md,
+  section 4) and writes no files outside this folder
   (except an Export CSV report and project files, saved where you choose). To remove it, delete the folder.
   Windows itself keeps generic records such as recently used file names; details in SECURITY.md.
 

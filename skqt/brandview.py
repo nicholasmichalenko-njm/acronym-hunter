@@ -99,6 +99,7 @@ class EffortBanner(QFrame):
         self.page = page
         self.host = page.host
         self.names_customer = True                       # 4.326.0: the Overview turns it off; its customer card says it
+        self.moves_stage = False                         # 4.374.0 (D100): the Overview turns it on; the pill then moves the stage
         self.setObjectName("banner")
         self.ident = {"pm": "", "sensitivity": "", "fields": []}
         self.due_iso = ""
@@ -330,9 +331,12 @@ class EffortBanner(QFrame):
             for tg in (self.toggles, self.c_toggles):          # 3.71.0: the condensed line's copies too
                 if k in tg:
                     tg[k].setVisible(key not in aside)
+        tip = (gi.get("about") or "") + ("\n" if gi.get("about") else "") + "Click to see this stage's gate goals"
+        if self.moves_stage and "stages" in aside:           # 4.374.0 (D100): the stage alone; the rest stays set aside
+            label, tip = f"Stage: {stage}", "The stage this effort is in. Click to move it"
         for b in (self.stage, self.c_stage):
-            b.setText(label); b.setVisible(bool(stage) and "stages" not in aside)
-            b.setToolTip((gi.get("about") or "") + ("\n" if gi.get("about") else "") + "Click to see this stage's gate goals")
+            b.setText(label.replace("&", "&&")); b.setVisible(bool(stage) and ("stages" not in aside or self.moves_stage))
+            b.setToolTip(tip)
         self.restyle("accent" if getattr(self, "_tone", "head") == "head" else self._tone)
         try:                                                                    # 2.94.0
             import docversions as DV

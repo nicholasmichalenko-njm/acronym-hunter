@@ -978,11 +978,11 @@ class LibraryPage(QWidget):
                 diag.swallowed()
         folder, cd = self.lib.folder, self._customer_dir(); __import__("skqt.usedfor", fromlist=["x"]).split_uses(plan)   # 4.61.0
         self._plan = plan                                 # 4.85.0: the summary after the add reads it
-        lines = []
+        lines, who = [], __import__("skqt.sharedfacts", fromlist=["x"]).who() or None     # 4.374.0 (D103): the name set in the app
 
         def job(prog, stop):
             lib = DV.Library(folder).load()               # the job's own copy; the page reloads when it ends
-            return __import__("skqt.docstatus", fromlist=["x"]).warm(lib, DI.apply(lib, plan, cd, lambda k, t, ref=None: lines.append((k, t, ref)), prog))   # 4.102.5
+            return __import__("skqt.docstatus", fromlist=["x"]).warm(lib, DI.apply(lib, plan, cd, lambda k, t, ref=None: lines.append((k, t, ref)), prog, who))   # 4.102.5
         self.worker = JobWorker(job)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(lambda made, lines=lines: (__import__("skqt.usedfor", fromlist=["x"]).after_added(self, plan, made), self._added(made, lines)))

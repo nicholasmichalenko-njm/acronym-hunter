@@ -586,6 +586,7 @@ class ReadPage(QWidget):
         if isinstance(res, Exception):
             raise res
         items, heads, src, empty = res
+        self.host.assign_page._drawn = None             # 4.375.0 (E35): what is on Shred's page was drawn before this read
         import compliance as _C
         self.aside = sorted(_C.SET_ASIDE.values(), key=lambda e: (e["file"], -e["times"]))   # 3.59.0: what the read set aside
         self.aside_btn.setEnabled(bool(self.aside))

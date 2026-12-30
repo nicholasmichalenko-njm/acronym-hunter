@@ -314,6 +314,7 @@ class MainWindow(QMainWindow):
         self.lock_timer = QTimer(self, interval=60000, timeout=lambda: __import__("skqt.saveask", fromlist=["x"]).by_timer(self, lambda: self.ws.refresh_lock()))
         self.lock_timer.start()
         __import__("skqt.teamlibview", fromlist=["x"]).install(self)    # 4.7.0: the team library's files, both ways
+        __import__("skqt.booksend", fromlist=["x"]).install(self)       # 4.375.0 (E40): what the app changed, soon after
         __import__("skqt.effortbookview", fromlist=["x"]).install(self)  # 4.177.0 (ER1): the effort's own workbook, both ways
         self._rd_seen = self._rd_done = None                   # 2.92.0: the readable copy, kept current
         self._rd_thread = None
@@ -416,7 +417,7 @@ class MainWindow(QMainWindow):
         info = self.efforts.get(name) or {}
         if not info.get("path"):
             return False
-        from .effortfind import ready, mark          # 3.68.0: a moved effort is found again; nothing is made at its old place
+        from .effortfind import not_opened, own_folder, ready, mark          # 3.68.0: a moved effort is found again; nothing is made at its old place
         if not (info := ready(self, name, info)):
             return False
         if hasattr(self, "read_page") and not self.read_page.confirm_stop():   # 2.82.0: a read is running
@@ -435,9 +436,10 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Effort open elsewhere", f"{name} is open in another window"
                                     + (f" ({who.get('user', '')} on {who.get('computer', '')})" if who else "")
                                     + ". Close it there first: both windows would change the same files.")
-            self.fill_efforts()
-            return False
+            return not_opened(self)
         self.ws, self.effort_name, self.effort_path = ws, name, info["path"]
+        if not own_folder(self):                    # 4.374.0 (D99): a copy works in its own files, never the original's
+            return not_opened(self)
         import outline_ops as _O                   # 3.29.1: captures and topics follow their sections
         _O.HOOKS[:] = [lambda m, root=ws.root: _relabel_record(root, m)]
         import pagesent as _PS, verifystate as _VS   # 3.84.0: the reader follows what Verify decided
@@ -448,6 +450,7 @@ class MainWindow(QMainWindow):
             EF.note_app_data(ws.root); __import__("effortset").enter(self.config_dir, ws.root)   # 4.32.0: the effort's own standards
             __import__("globalsets").adopt(self.config_dir, ws, info["path"])   # 4.332.0: the Global set it starts from
             __import__("ruleset").refresh_effort(ws)                 # RU3 (4.245.0): customer limits, page-limited preset
+            __import__("draftnames").carry(ws, info["path"])                       # 4.375.0 (E38): what was kept by a draft's old name
         except Exception:
             diag.swallowed()
         if self.efforts.current != name:          # 2.84.0: the next start (after an update too) reopens this effort
@@ -769,6 +772,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "read_page"):
             self.read_page.abandon()                 # 2.82.0: a read of this effort ends with it, writing nothing
         self.save_now()
+        __import__("skqt.booksend", fromlist=["x"]).send(self)      # 4.375.0 (E40): Word's macros read what the app last saved
         if self.ws is not None and hasattr(self, "safety"):
             self.safety.closing()
         if self.ws is not None:
@@ -1192,6 +1196,8 @@ class MainWindow(QMainWindow):
         if hasattr(self, "saved"):
             self.saved.setText(("Not saved" if getattr(self, "matrix_error", None) else "Saving...") if dirty else ("Saved" if self.review is not None else "No matrix"))
             self.saved.set_tone("warn" if dirty else ("ok" if self.review is not None else "head"))
+        if dirty:                                  # 4.374.0 (D103): "Saving..." is only said while a save is coming
+            __import__("skqt.matrixsave", fromlist=["x"]).promised(self)
 
     def warm_up(self, wait=False):
         """Work out version changes and submission requirements in the background, so Documents, Requirements, Effort

@@ -59,7 +59,8 @@ if US:
         if not os.path.isfile('vendor/doctr/doctr_models.json'):
             raise SystemExit('vendor\\doctr missing: export the docTR models first (see vendor\\doctr\\SOURCE.txt)')
         datas += [('vendor/doctr', 'doctr')]
-        hiddenimports += ['doctr_engine']
+        datas += [('assets/reader/doctr_symbols.onnx', 'doctr'), ('assets/reader/doctr_symbols.json', 'doctr')]   # 4.373.0: tools/teach_symbols.py
+        hiddenimports += ['doctr_engine', 'symbolread', 'picturn']
 # US edition also leaves out standard-library and helper modules the app never uses that link Windows networking:
 # ssl (TLS), asyncio (_overlapped), multiprocessing, psutil. Checked by tools\network_audit.py at build time.
 _edition_excludes = (['rapidocr_onnxruntime', 'pyclipper', 'shapely', 'yaml', 'six', 'tqdm', 'colorama', 'cv2',
@@ -75,7 +76,7 @@ hiddenimports += ['pictures', 'corrections']   # pictures; corrections (2.15.0)
 hiddenimports += ['equations', 'diag', 'effort', 'custdefs', 'volcheck', 'compliance', 'docxw', 'complearn', 'placelearn', 'cwords',
                   'workspace', 'setupdoc', 'master_db', 'keywords', 'offerings', 'acrrules', 'qacheck', 'trainpack']
 if TRAINING:
-    hiddenimports += ['trainerkit']   # the Trainer's rules and Improve Reading: Stationkeeper Training only
+    hiddenimports += ['trainerkit', 'practicewords']   # the Trainer's rules and Improve Reading: Stationkeeper Training only
 hiddenimports += ['effortbook', 'effortbookfile', 'skqt.effortbookview']   # 4.177.0: the effort's workbook
 hiddenimports += ['effortbooktabs']   # 4.182.0: its Tasks, Meetings, Topics and Notes tabs
 hiddenimports += ['effortbookacr', 'skqt.acrcustui']   # 4.183.0: its Acronyms, Decisions and Customer list tabs
@@ -83,7 +84,9 @@ hiddenimports += ['effortbookov']   # 4.187.0: its Customer, Customer people, Te
 hiddenimports += ['matrixlive', 'outlinelive', 'skqt.matrixliveview']   # 4.185.0, 4.186.0: the matrix workbook and its Outline tab, read live
 hiddenimports += ['globalsets', 'setvalues', 'skqt.setplace', 'skqt.tplsetspage', 'skqt.setvaluesview', 'skqt.setformatpage', 'settemplate', 'skqt.settplview']   # 4.332.0 to 4.335.0: template sets
 hiddenimports += ['skqt.fieldnames', 'skqt.gotopages', 'skqt.namewrap', 'whatsnew3']   # 4.357.0: clearer screens
+hiddenimports += ['symbolread', 'picturn', 'poorpics', 'skqt.poorline']         # 4.373.0: picture reading
 hiddenimports += ['skqt.flow']                                                   # 4.364.0: rows that wrap
+hiddenimports += ['draftnames', 'skqt.booksend', 'skqt.shredpages']         # 4.375.0: drafts' names, styles sent to the workbook, large files
 hiddenimports += ['skqt.partvalues']                                             # 4.363.0: one Quick Parts page
 hiddenimports += ['custqaset', 'qaread', 'qaanswers', 'sendto', 'skqt.custqaline', 'skqt.custqaanswers', 'skqt.shredanswers', 'qachanges', 'skqt.custqamarks']   # 4.320.0 to 4.322.0: customer questions and answers
 hiddenimports += ['sktags', 'sectiontags', 'sectionaccept', 'skqt.sectionrows']   # 4.353.0: Stationkeeper's hidden tags

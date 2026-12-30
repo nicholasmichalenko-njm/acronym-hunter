@@ -204,9 +204,12 @@ class AnswersView(QWidget):
         if M is not None:
             import matrixdesign as MD
             import setupdoc as SD
+            import goesto as GT
+            import pagemarks as PM
             inh = SD.inherited_sections(M)
-            for it in M.items:
-                if it.get("decision") == "Keep":
+            rules, forms = PM.load(self.host.ws), SD.setup_of(M).get("comp_marks") or {}
+            for it in M.items:                       # 4.374.0 (D101): a formatting rule and how to submit too, not only what is kept
+                if it.get("decision") == "Keep" or {"format", "submit"} & set(rules.get(it["id"]) or ()) or forms.get(it["id"]) == GT.FORMATTING:
                     got.append((f"{MD._sref(M, it, inh)}: {' '.join(MD._stext(it).split())[:160]}", it["id"]))
         for b in (self.req, self.req_new):
             b.blockSignals(True); b.clear()
