@@ -262,6 +262,8 @@ def relink(list_path, old_list_path="", keep_lock=False):
         if not (copied and p and os.path.isabs(p) and _under(p, old_root)) or \
                 (_under(p, new_root) and not _under(old_root, new_root)):
             return p
+        if not (sure or old_list_path) and os.path.exists(p):
+            return p                                  # the old folder is only a guess: a file still there is left alone
         cand = os.path.join(new_root, os.path.relpath(os.path.abspath(p), os.path.abspath(old_root)))
         return cand if os.path.exists(cand) else p
     moved = {_norm(p): place(p) for p in olds if place(p) != p}
