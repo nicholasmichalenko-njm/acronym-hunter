@@ -36,7 +36,7 @@ class Stage:
         import effortlib as EL
         import effortrec as RR
         import workspace as W
-        self.dir = tempfile.mkdtemp(dir=base)
+        self.dir = os.path.join(base, str(len(os.listdir(base)) + 1))
         root = os.path.join(self.dir, "Effort"); os.makedirs(root)
         path = os.path.join(root, "x.xlsx")
         data = W.data_dir_for(path); os.makedirs(data)
