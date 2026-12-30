@@ -169,7 +169,7 @@ class StartFiles(QDialog):
             keep = self.table.answers() if self.table is not None else {}
             self.got, self.plan, self.key = want, res, None
             self._drop_table(); self._keep = keep
-            self.panel.dismiss()
+            self.panel.done("Read"); self.panel.dismiss()
             self.held = True             # one table for all of it, made by settle below
             if not self.name_by and not self.name.text():
                 self.name.setText(HM.free_name(self.host.efforts, SP.suggest_name(want)))

@@ -118,6 +118,7 @@ check("the Overview has a way to choose files and one to choose a folder", land.
 check("a file no reader takes is refused in a sentence", SF.start(w, [pdf(DL_ + "/x.pdf", ["x"])[:-4] + ".zzz"]) is None and statuses[-1] == DVW.CANNOT_READ, statuses[-1:])
 
 d = opened([H1, H2])
+check("once the files are read, the reading box and its Stop button are gone", d.panel.isHidden() and d.panel.state != "running", d.panel.state)
 check("the name comes from the first file and can be changed", d.name.text() == "Heron RFP" and d.name.isEnabled())
 check("Saved In starts empty for loose files, with no folder to use", d.saved.folder() == "" and not d.here.isVisibleTo(d) and d.saved.isVisibleTo(d))
 check("each file has its own type and folder in the same window", len(d.table.rows) == 2 and d.table.isVisibleTo(d) and not d.table.foot.isVisibleTo(d))
