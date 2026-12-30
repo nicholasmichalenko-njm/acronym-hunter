@@ -108,4 +108,16 @@ check("two files of one name in two folders both keep their name and folder", [x
       == ["Attachments/Form.txt", "Pricing/Form.txt", "Section L.txt"], tree(dst))
 check("... and nothing else was made on the way", tree(dst) == ["Attachments", "Attachments/Form.txt", "Pricing", "Pricing/Form.txt", "Section L.txt"], tree(dst))
 check("... the originals are untouched", all(os.path.isfile(x) for x in (a, b, c)) and len(made) == 3)
+# ---- Windows reads C:\\Work\\Notes and c:\\work\\notes as one folder
+one, two = os.path.join(tmp, "Cased"), os.path.join(tmp, "cased")
+for d in (one, two):
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "Notes.txt"), "w", encoding="utf-8") as f:
+        f.write("x")
+_nc = os.path.normcase; os.path.normcase = lambda p: _nc(p).lower()
+try:
+    got = SP.gather([one, two])
+finally:
+    os.path.normcase = _nc
+check("one folder picked twice in different letter case is one folder with its files", got["tops"] == [one] and len(got["files"]) == 1, got)
 print(f"{sum(checks)} of {len(checks)}"); print("START PLACE OK" if all(checks) else "START PLACE FAILED"); sys.exit(0 if all(checks) else 1)

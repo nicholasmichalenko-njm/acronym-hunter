@@ -32,7 +32,7 @@ def gather(paths):
     """The files in what was picked or dropped: a folder brings every file in it and in the folders inside it."""
     import docintake as DI
     paths = [os.path.abspath(p) for p in paths or [] if p]
-    dirs = list(dict.fromkeys(p for p in paths if os.path.isdir(p)))
+    dirs = list({_key(p): p for p in reversed(paths) if os.path.isdir(p)}.values())[::-1]      # one folder, however it is typed
     tops = [d for d in dirs if not any(d != o and inside(d, o) for o in dirs)]
     files, seen = [], set()
     for d in tops:

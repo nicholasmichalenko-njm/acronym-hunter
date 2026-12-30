@@ -54,6 +54,13 @@ rp.refresh() if hasattr(rp, "refresh") else None
 check("Effort Settings shows Where Files Go... for this effort", not rp.places_btn.isHidden())
 dlg = OP.Places(w); dlg.boxes["exports"].setCurrentIndex(dlg.boxes["exports"].findData("Staffing")); dlg.accept()
 check("... and changes it", EF.own_places(LIST)["exports"] == "Staffing" and os.path.dirname(w.out_path("audit")) == os.path.join(R, "Staffing"))
+import shutil
+shutil.rmtree(os.path.join(R, "Setup Files")); was = dict(EF.own_places(LIST)); wrote = []
+_keep, OP.keep = OP.keep, lambda h, k, p: (wrote.append(k), _keep(h, k, p))[1]
+dlg = OP.Places(w); dlg.boxes["exports"].setCurrentIndex(0); dlg.accept(); OP.keep = _keep
+check("a folder that was moved away stays the answer until it is changed: Save writes only what was changed", wrote == ["exports"]
+      and EF.own_places(LIST)["setup"] == was["setup"] == "Setup Files" and not os.path.isdir(os.path.join(R, "Setup Files")), (wrote, EF.own_places(LIST)))
+dlg = OP.Places(w); check("... and the window shows it, not the effort's folder", dlg.boxes["setup"].currentData() == "Setup Files"); dlg.reject()
 
 # ---- the package
 a = rp._package_args() if hasattr(rp, "_package_args") else {}

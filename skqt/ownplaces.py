@@ -62,16 +62,18 @@ class Places(QDialog):
         v = QVBoxLayout(self); v.addWidget(D.label("The folder each kind of file the app saves goes to. Files saved before stay where they are.", "muted"))
         form = QFormLayout(); v.addLayout(form)
         now, places = EF.own_places(host.effort_path), folders(host)
+        self.now = now
         for k, name in KINDS:
             b = self.boxes[k] = QComboBox(); b.setAccessibleName(name)
-            for p in places:
+            for p in places + [x for x in (now.get(k, ""),) if x not in places]:      # a folder moved away is still the answer
                 b.addItem(p.replace("/", " / ") or HOME, p)
-            b.setCurrentIndex(max(0, b.findData(now.get(k, ""))))
+            b.setCurrentIndex(b.findData(now.get(k, "")))
             form.addRow(name, b)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         v.addWidget(bb)
 
     def accept(self):
         for k, b in self.boxes.items():
-            keep(self.host, k, b.currentData())
+            if self.now.get(k) != b.currentData():
+                keep(self.host, k, b.currentData())
         super().accept()

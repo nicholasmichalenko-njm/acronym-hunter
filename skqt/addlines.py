@@ -36,7 +36,7 @@ class Lines:
         at, heads, now = [], {}, ""
         for r, e in enumerate(self.plan):
             f = (e.get("folder") or "").strip("/")
-            if f != now or (r == 0 and f):
+            if f != now:
                 heads[len(at) + len(heads)] = []
                 now = f
             if heads:
