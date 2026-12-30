@@ -136,6 +136,26 @@ def _unmatched(t, gaps):
     return t.count("(") != t.count(")") or t.count("\u201c") != t.count("\u201d") - size.count("\u201d") or (t.count('"') - size.count('"')) % 2
 
 
+_CAPTION_NO = r"\s*(?:Figure|Table|Exhibit)\s+[A-Z]?\d+(?:[.-]\d+)?[.:]?"
+
+
+def _caption_words(t, gaps, style=""):
+    """Where a caption's words start, after its number and a space or a tab (4.374.0, D97: our own captions have the tab,
+    which the text leaves out, so none was checked); None when the paragraph is not a caption. A line of a list of
+    figures or tables is not one."""
+    if style.lower().startswith(("toc", "tableoffigures")):
+        return None
+    if gaps and re.fullmatch(_CAPTION_NO + r"\s*", t[:gaps[0]]):
+        at = gaps[0]
+    else:
+        m = re.match(_CAPTION_NO + r"\s", t)
+        if m is None:
+            return None
+        at = m.end()
+    at += len(t[at:]) - len(t[at:].lstrip())
+    return at if at < len(t) else None
+
+
 def _ptext(p):
     """A paragraph's text as its w:t pieces, a run set Superscript right after a unit read raised (in³, same length)."""
     import unitpower as UP
@@ -422,7 +442,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                 if re.search(r"\b" + closed + r"\b", low_all) and m.group(0).lower() not in ("e-mail", "on-line", "start-up"):
                     _f(out, "hyphen_forms", p, m.start(), m.end(), closed, "The draft also writes it closed.", section=sec)
         if on("government") and gov_cap:
-            for m in re.finditer(r"\bthe government\b", t):
+            for m in re.finditer(r"\b[Tt]he government\b", t):       # 4.374.0 (D97): at the start of a sentence too
                 _f(out, "government", p, m.start() + 4, m.end(), "Government", "Capitalized elsewhere for the customer.", section=sec)
         if on("unit_space"):
             for m in re.finditer(r"\b(?!(?:\d0|[12]\d\d0)s\b)(\d+(?:\.\d+)?)(" + UNITS + r")\b", t):   # 4.341.0: not the 1990s or the '90s
@@ -498,9 +518,9 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                     if not re.search(r"\d", _sentence_at(t, m.start())):
                         _f(out, "claims", p, m.start(), m.end(), "Say what is better, with a number", "A claim needs proof.", section=sec)
         if on("captions"):
-            m = re.match(r"^\s*(Figure|Table|Exhibit)\s+[A-Z]?\d+(?:[.-]\d+)?[.:]?\s+(.*)$", t)
-            if m and len(m.group(2).split()) <= 4:
-                _f(out, "captions", p, m.start(2), len(t), "Say what the reader gets from it", "An action caption states the benefit.", section=sec)
+            at = _caption_words(t, p.get("gaps") or (), p.get("style") or "")
+            if at is not None and len(t[at:].split()) <= 4:
+                _f(out, "captions", p, at, len(t), "Say what the reader gets from it", "An action caption states the benefit.", section=sec)
         # leftovers
         if on("placeholders"):
             for m in PLACEHOLDER.finditer(t):

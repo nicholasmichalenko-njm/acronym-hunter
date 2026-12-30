@@ -1989,6 +1989,7 @@ def build_matcher():
         "digitlead_re": re.compile(r'(?<![\w.,/-])([1-9][A-Z])(?![\w-])'),                  # 5G, 3D, 4K: a digit before one capital
         "bareunit_re": re.compile(r'(?<![\w.-])(' + '|'.join(BARE_UNITS) + r')(?![\w-])'),  # mA, pH, dBm with no number before
         "hyphen_name_re": re.compile(r'(?<![\w-])([A-Z][a-z]{1,2}-[A-Z][a-z]{1,2})(?![\w-])'),   # Wi-Fi, Hi-Fi, Li-Po
+        "ratio_re": re.compile(r'(?<![\w/&-])([A-Z][a-z]/[A-Z][0-9])(?![\w/&-])'),   # 4.374.0 (D97): Eb/N0, Es/N0, as C/N0 is
         "lowone_re": re.compile(r'(?<![\w-])([a-z][A-Z][a-z]{2,8})(?![\w-])'),               # xApp, iPad: a small letter before one capital
     }
 
@@ -2335,6 +2336,11 @@ def match_chunks(findings, chunks, m):
                     record_included(findings, tok, loc_label, m['include_db'])
                 else:
                     record_candidate(findings, tok, kind, loc_label)
+
+        for match in m['ratio_re'].finditer(text):                 # 4.374.0 (D97): Eb/N0 whole, every use of it
+            tok = match.group(1)
+            if not (in_code(match.span(1)) or in_held(match.span(1)) or tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']):
+                record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
 
         for match in m['unit_re'].finditer(text):
             ucand = match.group(1)
