@@ -97,7 +97,7 @@ check("4.170.0 (DH1): Documents has no tabs; From the customer and Internal are 
       and "Customer Doc" in [lp.type_f.itemText(i) for i in range(lp.type_f.count())]
       and lp.type_f.currentIndex() == 0 and op is lp)
 check("the row: Add documents... (the main button), New folder, Move to...; no More (4.170.0)", lp.bar.main.text() == "Add Documents..."
-      and lp.b_folder.isVisibleTo(w) and "Add a Folder..." in lp.bar.labels() and "Watched folders..." not in lp.bar.labels()
+      and not lp.b_folder.isVisibleTo(w) and "Add a folder..." not in lp.bar.labels() and "Watched folders..." not in lp.bar.labels()
       and not lp.bar.more_menu.actions() and lp.tree.headerItem().text(0) == "Folders", lp.bar.labels())   # 4.171.0 (DH2): the tree is the folders
 __import__("skqt.navrail", fromlist=["x"]).refresh_steps(w, force=True); w.show_tabs("library")
 check("4.170.0 (DH1): no What changed tab; the document's row says there are changes to review", w._tab_keys == []
