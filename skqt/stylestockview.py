@@ -236,6 +236,7 @@ def join(page, say=False):
         page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
     if any(bits):
         diag.activity("styles_joined", n=n["write"] + n["read"] + n["add"] + n["remove"], rows=n["clash"])
+        __import__("skqt.booksend", fromlist=["x"]).soon(page.host)      # 4.375.0 (E40): Word's macros read the workbook
     read_tab(page)
     page.lib.fresh()
     try:

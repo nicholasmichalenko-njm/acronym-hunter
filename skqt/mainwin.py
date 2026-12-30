@@ -314,6 +314,7 @@ class MainWindow(QMainWindow):
         self.lock_timer = QTimer(self, interval=60000, timeout=lambda: __import__("skqt.saveask", fromlist=["x"]).by_timer(self, lambda: self.ws.refresh_lock()))
         self.lock_timer.start()
         __import__("skqt.teamlibview", fromlist=["x"]).install(self)    # 4.7.0: the team library's files, both ways
+        __import__("skqt.booksend", fromlist=["x"]).install(self)       # 4.375.0 (E40): what the app changed, soon after
         __import__("skqt.effortbookview", fromlist=["x"]).install(self)  # 4.177.0 (ER1): the effort's own workbook, both ways
         self._rd_seen = self._rd_done = None                   # 2.92.0: the readable copy, kept current
         self._rd_thread = None
@@ -772,6 +773,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "read_page"):
             self.read_page.abandon()                 # 2.82.0: a read of this effort ends with it, writing nothing
         self.save_now()
+        __import__("skqt.booksend", fromlist=["x"]).send(self)      # 4.375.0 (E40): Word's macros read what the app last saved
         if self.ws is not None and hasattr(self, "safety"):
             self.safety.closing()
         if self.ws is not None:
