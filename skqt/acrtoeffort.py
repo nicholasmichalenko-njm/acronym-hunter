@@ -301,6 +301,7 @@ def move(tool, main, reg, answer):
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     backups = os.path.join(ddata, "backups")
     try:
+        __import__("effortrelink").settle(info["path"], lambda p: ws.backup(p, "matrix", force=True))   # 4.374.0 (D99): its own matrix
         mpath = (W.read_json(os.path.join(ddata, "settings.json"), {}) or {}).get("compliance_path") or ""
         QC.keep_copy(info, mpath, os.path.join(backups, f"{programs_safe(target)} before an Acronym Finder list moved in {stamp}.zip"))
         ours = what == "ours"

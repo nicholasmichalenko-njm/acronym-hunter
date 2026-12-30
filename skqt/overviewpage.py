@@ -50,6 +50,7 @@ class OverviewPage(QWidget):
         from .brandview import EffortBanner
         self.banner = EffortBanner(self)
         self.banner.names_customer = False                       # 4.326.0 (OS-1, call b)
+        self.banner.moves_stage = True                           # 4.374.0 (D100): the stage is seen and moved here
         for b in list(self.banner.toggles.values()) + list(self.banner.c_toggles.values()):
             b.setVisible(False)                              # Win themes and Wall of Truth strips are All cards' own
         v.addWidget(self.banner)
@@ -279,9 +280,23 @@ class OverviewPage(QWidget):
 
     # ------------------------------------------------------------------ what it does
     def show_gate_goals(self):
-        """The banner's stage pill: the gate's goals, on All cards where they live."""
+        """The banner's stage pill: it moves the stage (4.374.0, D100); with the set-aside pages shown, the gate's goals, on
+        All cards where they live."""
+        import menufocus as MF
+        from .modes import settings
+        if "stages" in MF.hidden(settings()):
+            return self.move_stage()
         self.host.go("home")
         return self.host.home_page.show_gate_goals()
+
+    def move_stage(self, run=True):
+        """4.374.0 (D100): Move stage, from the stage beside the effort's name. run=False (tests): the dialog."""
+        hp = self.host.home_page
+        hp.refresh()                                         # the effort as it is now: that page may not have been open
+        got = hp.move_dialog(run=run)
+        if run and got:
+            self.refresh()
+        return got
 
     def set_strip(self, key, on):
         return None                                          # the strips are All cards' own; their toggles are hidden here

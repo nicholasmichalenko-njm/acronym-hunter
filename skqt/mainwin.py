@@ -416,7 +416,7 @@ class MainWindow(QMainWindow):
         info = self.efforts.get(name) or {}
         if not info.get("path"):
             return False
-        from .effortfind import ready, mark          # 3.68.0: a moved effort is found again; nothing is made at its old place
+        from .effortfind import own_folder, ready, mark          # 3.68.0: a moved effort is found again; nothing is made at its old place
         if not (info := ready(self, name, info)):
             return False
         if hasattr(self, "read_page") and not self.read_page.confirm_stop():   # 2.82.0: a read is running
@@ -438,6 +438,7 @@ class MainWindow(QMainWindow):
             self.fill_efforts()
             return False
         self.ws, self.effort_name, self.effort_path = ws, name, info["path"]
+        own_folder(self)                            # 4.374.0 (D99): a copy works in its own files, never the original's
         import outline_ops as _O                   # 3.29.1: captures and topics follow their sections
         _O.HOOKS[:] = [lambda m, root=ws.root: _relabel_record(root, m)]
         import pagesent as _PS, verifystate as _VS   # 3.84.0: the reader follows what Verify decided
