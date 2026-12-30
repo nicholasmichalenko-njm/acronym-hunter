@@ -220,6 +220,12 @@ for ver in sets:                                            # DF1: the folder pl
         if old:
             check(f"{ver}: an older effort's Drafts, To redline, Forms and files to submit and Reference keep their types",
                   all(TMG.folder_type(glib, n) == k for n, k in TMG.OLD_STARTERS.items()), glib.extra.get("folder_types"))
+        oc = ex.get("our_copy")                             # 4.377.0 (CD-1)
+        if oc:
+            import ourcopy as OCG
+            od = OCG.copy_of(glib, oc["theirs"])
+            check(f"{ver}: our copy of a customer's file is linked to it and to its version, and is still its type", od is not None and od["id"] == oc["ours"]
+                  and OCG.link(od)["version"] == oc["version"] and OCG.how_of(glib, od) == oc["how"] and OCG.source(glib, od)["id"] == oc["theirs"], od)
         f = ex.get("folders")
         if f:
             check(f"{ver}: a folder's type and color are kept with the documents", TMG.folder_type(glib, f["type"][0]) == f["type"][1]

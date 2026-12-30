@@ -87,6 +87,7 @@ hiddenimports += ['skqt.fieldnames', 'skqt.gotopages', 'skqt.namewrap', 'whatsne
 hiddenimports += ['symbolread', 'picturn', 'poorpics', 'skqt.poorline']         # 4.373.0: picture reading
 hiddenimports += ['skqt.flow']                                                   # 4.364.0: rows that wrap
 hiddenimports += ['startplace', 'skqt.docfolderpick', 'skqt.addplan', 'skqt.addlines', 'skqt.startfiles', 'skqt.ownplaces', 'skqt.splitbutton']   # 4.376.0: an effort from its files
+hiddenimports += ['ourcopy', 'skqt.returnit']   # 4.377.0: a customer's file that is also our deliverable
 hiddenimports += ['draftnames', 'skqt.booksend', 'skqt.shredpages']         # 4.375.0: drafts' names, styles sent to the workbook, large files
 hiddenimports += ['skqt.partvalues']                                             # 4.363.0: one Quick Parts page
 hiddenimports += ['custqaset', 'qaread', 'qaanswers', 'sendto', 'skqt.custqaline', 'skqt.custqaanswers', 'skqt.shredanswers', 'qachanges', 'skqt.custqamarks']   # 4.320.0 to 4.322.0: customer questions and answers

@@ -207,6 +207,17 @@ def make(version, out_root=None):
             extra["folders"] = {"type": ["01_Proposal/Pink Team", "draft"], "color": ["01_Proposal", "blue"]}
         except ImportError:
             pass
+        try:                                                 # 4.377.0 (CD-1): our copy of a customer's form (format 5)
+            import ourcopy as OCP
+            f = os.path.join(tmp, "Kestrel Pricing Form.docx"); open(f, "w", encoding="utf-8").write("blank")
+            fd, fv = lib.add(f, [{"x": "Price of each line item:"}], doc_name="Kestrel Pricing Form", sha="%064x" % 40, when="2026-12-07T09:00", who="golden", save=False)
+            od, ov = lib.add(f, [{"x": "Price of each line item:"}], doc_name=OCP.OURS + "Kestrel Pricing Form", sha="%064x" % 40, when="2026-12-07T09:01", who="golden",
+                             category="ours", role="reference", save=False)
+            fv.pop("path", None); ov.pop("path", None)
+            od["returns"], od[OCP.KEY] = ["fill"], OCP._made_from(fd, fv)
+            extra["our_copy"] = {"theirs": fd["id"], "ours": od["id"], "version": fv["id"], "how": "fill"}
+        except ImportError:
+            pass
         lib.save()
         ws = W.Workspace(dw, "Kestrel")
 

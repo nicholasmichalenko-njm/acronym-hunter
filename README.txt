@@ -1,6 +1,18 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+A CUSTOMER'S FILE THAT YOU ALSO SEND BACK (4.377.0)
+  - We Return It, on a Customer Doc, says how it goes back: Fill It In, Write from It, Redline It or Send As Is. It is in Add
+    Documents and Start an Effort, on the file's row and on the line above the list, and on the right-click in Documents.
+  - Every answer but No and Redline It makes a copy that is yours, under the customer's file on Documents. It keeps the
+    customer's file name, with (Ours) at its end when it is in the same folder. The customer's file is never changed.
+  - Your copy says Same as Received until you change it, then In Work. Open the Form, on its deliverable, opens your copy.
+  - A newer version from the customer is said on your copy, which stays as it is. Click its status to see what changed, or to
+    start a fresh copy as a new version of yours.
+  - Set We Return It back to No and the app asks whether your copy stays or goes to the Trash. Move To takes both files.
+  - An effort from before: a customer's file marked as a form or a file to submit offers Make Our Copy. If it was filled in
+    already, the app asks for the blank again.
+
 START AN EFFORT FROM ITS FILES (4.376.0)
   - With nothing open, drop files or a folder on Overview, or press Choose Files... or Choose a Folder.... The Start an Effort
     window names the effort from them; change the name if you like. Add To, at the top, sends them to an effort you have.
@@ -4761,7 +4773,7 @@ DELIVERABLES THAT ACT (4.81.0)
     yet, the customer's reference and the due date (its own, else the proposal's), and has one button for the next
     thing to do, worked out from the kind and the file: Redline We Return: Redline it, which opens Redlining on the
     document (4.354.0). Form We Fill In with a PDF: Make a Word file, in the Redlines folder, then Open the form, on that
-    Word file; with a Word or Excel file: Open the form, on the file itself (no copy). File We Submit: File is here, or
+    Word file; with a Word or Excel file: Open the form, on our copy of it (4.377.0). File We Submit: File is here, or
     Attach a file.... Document We Write: Open in Outline. No file: Attach a file..., which picks from Documents.
   - Its state is worked out too: Nothing yet, or In work (it has our file, a Word copy was made, or its status moved on).
   - Shred > Deliverables: once a mark puts a new row on the list, the bar asks Its file: the document in Documents

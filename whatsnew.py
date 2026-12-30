@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.377.0": ["A customer's file that you also send back can be both. On a Customer Doc, We Return It says how: Fill It In, Write from It, Redline It or Send As Is. It is in Add Documents, in Start an Effort, and on the right-click in Documents, for one file or several.",
+                "Fill It In, Write from It and Send As Is make a copy that is yours. It sits under the customer's file on Documents, with its own type, folder and versions. The customer's file is never changed and stays a Customer Doc, so Shred and Changes read it as before.",
+                "Your copy says where it stands: Same as Received until you change it, then In Work. Its deliverable says the same, and Open the Form opens your copy. Submission Check reads your copy.",
+                "When the customer sends a newer version, your copy says so, and nothing in it changes. Click its status to see what changed between the customer's two versions, or to start a fresh copy as a new version of yours.",
+                "In an effort from before, a customer's file you marked as a form or a file to submit stays as it is and offers Make Our Copy. If it was already filled in, the app asks for the blank again, and your filled-in file becomes your copy."],
     "4.376.0": ["Start an effort from its files. With nothing open, drop files or a folder on Overview, or press Choose Files or Choose a Folder. One window names the effort from them, asks where it is saved, and lists every document with its type. The list at its top adds them to an effort you already have.",
                 "Point to a folder that is already set up, and Use This Folder makes it the effort: nothing is copied, moved or renamed. Save Somewhere Else copies the files with their folders and leaves the originals as they are. Files already in the place you save to are not copied again.",
                 "Add Documents takes folders: the arrow on the button, or Add a Folder in its window. Documents in the folders inside it come too, listed under their folder, and keep those folders when they are copied in.",
