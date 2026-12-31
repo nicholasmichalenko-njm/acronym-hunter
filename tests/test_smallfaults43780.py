@@ -122,9 +122,9 @@ rec = R.Record(os.path.join(tmp, "qa")); row = lambda no, a: {"no": no, "questio
 QA.take(rec, [row("1", "Yes."), row("2", "Yes."), row("3", "No, 30 pages.")], "Set 1.xlsx", version="v1")
 check("D42 e: the same question and answer twice in a file is kept once, another answer is kept", [x["answer"] for x in QA.items(rec)] == ["Yes.", "No, 30 pages."], QA.items(rec))
 for due, words, same in (("2027-01-15", "January 15, 2027, 2:00 p.m.", True), ("2027-01-15T14:00", "January 15, 2027", True), ("2027-01-15", "January 16, 2027", False)):
-    lib = DV.Library(os.path.join(tmp, f"due{due}{len(words)}{same}", "documents")).load(); f = os.path.join(tmp, "rfp.txt"); open(f, "w").write(words)
+    lib = DV.Library(os.path.join(tmp, f"due{due.replace(':', '')}{len(words)}{same}", "documents")).load(); f = os.path.join(tmp, "rfp.txt"); open(f, "w").write(words)
     lib.add(f, [{"s": "", "t": "", "x": f"Proposals are due no later than {words}.", "l": "para 1"}], doc_name="Kestrel RFP")
-    x = DD.pick(os.path.join(tmp, f"due{due}{len(words)}{same}"), due, "")
+    x = DD.pick(os.path.join(tmp, f"due{due.replace(':', '')}{len(words)}{same}"), due, "")
     check(f"D42 h: {due} set and {words} read " + ("agree" if same else "differ"), bool(x.now_iso) != same, x)
 tx = "Crews of the U.S. Navy fly the GCS in every season. They rest."
 at = OPU._places([tx], "GCS", "Ground Control Station")
