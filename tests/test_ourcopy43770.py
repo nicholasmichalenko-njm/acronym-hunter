@@ -231,13 +231,39 @@ check("an untouched draft is found as ours by its bytes when ours is asked for",
 # a blank that cannot be put back leaves nothing behind
 bl = docx(IN + "/tern/Bio.docx", ["Bio form", "The offeror shall name the manager."]); bd = add(l3, bl, CUST); bp = l3.path_of(bd["versions"][0]); docx(bp, ["Bio form", "The offeror shall name the manager.", "Lee"])
 files = sorted(os.listdir(F.path(l3, VOLS))); _cf = shutil.copyfile
+_rp = os.replace
 def _held_open(a, b, **k):
     if os.path.abspath(b) == os.path.abspath(bp):
         raise PermissionError(13, "in use")
-    return _cf(a, b, **k)
-shutil.copyfile = _held_open
-said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); shutil.copyfile = _cf
+    return _rp(a, b, **k)
+os.replace = _held_open
+said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); os.replace = _rp
 check("the customer's file open in Word: said, and no copy is left in the folder", "Close it" in said and sorted(os.listdir(F.path(l3, VOLS))) == files and OC.copy_of(l3, bd["id"]) is None, (said, os.listdir(F.path(l3, VOLS))))
+# the disk fills while the blank is written back: what was filled in is still there, whole
+was_ = open(bp, "rb").read(); beside_ = sorted(os.listdir(os.path.dirname(bp)))
+def _full(a, b, **k):
+    if os.path.abspath(a) == os.path.abspath(bl):
+        open(b, "wb").write(b"half")
+        raise OSError(28, "No space left on device")
+    return _cf(a, b, **k)
+shutil.copyfile = _full
+said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); shutil.copyfile = _cf
+check("the disk fills while the blank goes back: the filled-in file is as it was, and nothing half-written is left", said and open(bp, "rb").read() == was_
+      and sorted(os.listdir(os.path.dirname(bp))) == beside_ and sorted(os.listdir(F.path(l3, VOLS))) == files, (said, os.listdir(os.path.dirname(bp))))
+def _full2(a, b, **k):
+    open(b, "wb").write(b"half"); raise OSError(28, "No space left on device")
+nb = add(l3, docx(IN + "/tern/Tax.docx", ["Tax form", "The offeror shall state its number."]), CUST)
+shutil.copyfile = _full2; said = cannot(lambda: OC.make(l3, nb["id"], "fill")); shutil.copyfile = _cf
+check("... and while our copy is made: no half copy is left", "could not be copied" in said and sorted(os.listdir(F.path(l3, VOLS))) == files, (said, os.listdir(F.path(l3, VOLS))))
+# a deliverable takes off, and gives back, only its own mark
+l3.set_returns(qo["id"], ["fill", "submit"])
+DR.unmark(l3, {"kind": "Attachment", "our_doc": qo["id"]})
+check("a File We Submit deleted leaves the document's other mark", l3.returns_of(qo) == ["fill"], l3.returns_of(qo))
+l3.set_returns(qo["id"], ["fill", "submit"]); DR.unmark(l3, {"kind": "Customer file", "returns": "fill", "our_doc": qo["id"], "doc_id": qd["id"]})
+check("... and a form deleted leaves File to Submit", l3.returns_of(qo) == ["submit"], l3.returns_of(qo))
+DR.sync(r3, l3)
+check("what our copy says of itself is never overwritten by its deliverable", l3.returns_of(qo) == ["submit"], l3.returns_of(qo))
+l3.set_returns(qo["id"], ["fill"])
 _s = DV.sha256; DV.sha256 = lambda p: (_ for _ in ()).throw(PermissionError(13, "in use"))
 said = cannot(lambda: OC.make(l3, bd["id"], "fill")); DV.sha256 = _s
 check("a file that cannot be read is said", "could not be read" in said, said)

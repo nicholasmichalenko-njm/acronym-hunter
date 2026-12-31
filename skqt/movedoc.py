@@ -368,17 +368,21 @@ def run(page, ids=None, answer=None, open_it=True):
     outs, ends, asked = [], {}, set(ids)
     if T.side(lib) == "effort":
         ids = OC.together(lib, ids)                          # 4.377.0 (call i): the customer's file and our copy
-    for i in ids:
+    stopped = None
+    for i in ids:                                           # one that comes along keeps to a folder of its own type
         out = _one(host, i, target, answer if i in asked else {k: v for k, v in answer.items() if k == "terms"}, source)
         if not out.get("ok"):
-            host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + out.get("why", "Nothing moved."))
-            return len(outs)
+            stopped = out
+            break
         outs.append(out); ends[i] = out["doc"]
-    if len(ends) > 1:
+    if len(ends) > 1:                                       # what went is linked there, also when a later one could not go
         try:
             OC.moved(_lib_at(host, target), ends)
         except Exception:  # noqa: BLE001
             diag.swallowed()
+    if stopped is not None:
+        host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + stopped.get("why", "Nothing moved."))
+        return len(outs)
     texts = [MV.moved_text(o["name"], target, o) for o in outs]
     more = " ".join(m for _s, m in texts if m)
     short = texts[0][0] if len(texts) == 1 else f"Moved {len(texts)} documents to {target}. They are in the Trash here until emptied."

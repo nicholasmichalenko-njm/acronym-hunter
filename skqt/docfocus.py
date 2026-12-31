@@ -234,16 +234,19 @@ def needs(page, d):
     if d.get("withdrawn") or page.lib.role_of(d) == "not_needed":
         return "", ""
     lost = __import__("incoming").row_words(page.host.ws, d) if d.get("draft") and page.host.ws is not None else ""
-    if not lost and OC.link(d):                              # 4.377.0: our copy of the customer's file, against that file
-        return OC.line(page.lib, d)
+    ours = OC.line(page.lib, d) if OC.link(d) else ("", "")     # 4.377.0: our copy of the customer's file, against that file
+    if not lost and ours[1] == "warn":
+        return ours
     if lost:                                                 # 4.358.0 (ID-1): what its newest version is missing, until settled
         return lost, "warn"
     ch = DS._changes(page, d)
     if ch is not None and (not ch[0] or ch[1]):
         return ("Changes to review" + (f" ({ch[1]})" if ch[0] and ch[1] else ""), "warn")
     v = DS._verify(page, d)
-    if v is not None and v[2]:
+    if v is not None and v[2] and not ours[0].startswith(OC.STATE["same"]):      # an untouched copy's pages are the customer's, said there
         return (f"{v[2]} page" + ("" if v[2] == 1 else "s") + " to look at", "warn")
+    if ours[0]:
+        return ours
     if OC.both(page.lib, d):                                 # 4.377.0: marked as returned before there were copies
         return OFFER, "warn"
     if DS._edited(page, d):
@@ -269,7 +272,7 @@ def fill_row(page, r, d, st, terms, item):
     from . import design as D
     vs = d.get("versions") or []
     name = d["name"] + (f" ({d['initial']})" if d.get("initial") else "")
-    if d.get("under") and page.lib.doc(d["under"]) or OC.source(page.lib, d) is not None:       # 4.377.0: ours, under the customer's
+    if (d.get("under") and page.lib.doc(d["under"])) or OC.source(page.lib, d) is not None:       # 4.377.0: ours, under the customer's
         name = "↳ " + name
     it = item(name + (f"   {len(vs)} versions" if len(vs) > 1 else ""), d["id"], vs[-1].get("file", "") if vs else "")
     if d.get("withdrawn"):

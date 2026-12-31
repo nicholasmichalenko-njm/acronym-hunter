@@ -289,9 +289,10 @@ def state(d, rows=(), lib=None, volumes=(), rec=None):
                            "working": working["label"] if working else "", "newer": bool(working) and working["id"] != latest["id"],
                            "versions": [(v["id"], v["label"], v["added"][:10], v.get("sha256", "")) for v in doc["versions"]]}
             if ours:
-                out["form"]["newer"] = bool(OC.newer(lib, ours))
-                if out["form"]["newer"]:
-                    out["changed"].append(f"{latest['label']} is newer than {OC.newer(lib, ours)[0]}, which our copy was made from")
+                got = OC.newer(lib, ours)
+                out["form"]["newer"] = bool(got)
+                if got:
+                    out["changed"].append(f"{latest['label']} is newer than {got[0]}, which our copy was made from")
             elif out["form"]["newer"] and d.get("returns") == "redline":     # 4.25.3 (answer 32)
                 out["changed"].append(f"the source changed: {latest['label']} (the redline made on {working['label']} is kept; "
                                       "prepare a new one)")

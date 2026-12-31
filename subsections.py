@@ -100,7 +100,7 @@ def _one(d, lib, folder, vols, effort_folder, sent=None):
         if st == "same" and not word:
             return out(HUMAN, f"{os.path.basename(opath)} is as it arrived: nothing is filled in yet." + newer + away(opath))
         if st == "work":
-            return out(HUMAN if newer else PASS, f"{os.path.basename(opath)} has changed since the blank arrived." + newer + away(opath))
+            return out(HUMAN if newer or away(opath) else PASS, f"{os.path.basename(opath)} has changed since the blank arrived." + newer + away(opath))
         return out(HUMAN, f"Whether {os.path.basename(word or opath)} is filled in cannot be told from the file. Open the form and look." + newer + away(opath))
     if k in ("form", "redline"):
         what = "form" if k == "form" else "document to redline"

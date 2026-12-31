@@ -134,13 +134,36 @@ def _free(folder, name, beside=""):
 
 def _copy(src, folder, beside=""):
     """A copy that can be written, whatever the customer's file allows. Returns its path."""
+    dest = ""
     try:
         os.makedirs(folder, exist_ok=True)
         dest = _free(folder, os.path.basename(src), beside)
         shutil.copyfile(src, dest)
     except OSError as e:
+        _gone(dest)
         raise Cannot(f"{os.path.basename(src)} could not be copied ({e.strerror or type(e).__name__}).") from e
     return dest
+
+
+def _gone(p):
+    """A file only half made here is taken away again."""
+    try:
+        if p and os.path.isfile(p):
+            os.remove(p)
+    except OSError:
+        pass
+
+
+def _put(src, dest):
+    """src's bytes as the file dest, all or nothing: written beside it, then put in its place, so dest is never half written."""
+    part = dest + ".part"
+    try:
+        shutil.copyfile(src, part)
+        os.chmod(dest, 0o666)
+        os.replace(part, dest)
+    except OSError:
+        _gone(part)
+        raise
 
 
 def _file(lib, d, v):
@@ -205,13 +228,12 @@ def _new(lib, d, v, how, place, who, blank):
     sha = DV.sha256(dest)
     if theirs:                                     # what was filled in is ours now; the customer's file is itself again
         if sha != DV.sha256(theirs):
-            os.remove(dest)
+            _gone(dest)
             raise Cannot(f"{os.path.basename(src)} changed while it was copied. Close it and try again.")
         try:
-            os.chmod(theirs, 0o666)
-            shutil.copyfile(blank, theirs)
+            _put(blank, theirs)
         except OSError as e:
-            os.remove(dest)                        # the filled-in file is still where it was: no second one is left
+            _gone(dest)                            # the filled-in file is still where it was, whole: no second one is left
             raise Cannot(f"{os.path.basename(theirs)} could not be replaced ({e.strerror or type(e).__name__}). Close it and try again.") from e
         v["sha256"] = DV.sha256(theirs)
         import docintake as DI

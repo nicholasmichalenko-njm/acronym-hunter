@@ -208,5 +208,22 @@ check("Move To says our copy goes too", "Ours: Heron Certificate goes too" in mv
 check("both are moved", MD.run(pg, [cert["id"]], {"into": "Osprey", "place": CUST, "terms": False}) == 2)
 l2 = MD._lib_at(w, "Osprey"); a = next(d for d in l2.all if d["name"] == "Heron Certificate"); b = OC.copy_of(l2, a["id"])
 check("... and linked there, each in a folder of its side", b is not None and F.place_of(l2, a) == CUST and F.place_of(l2, b) != CUST, [(d["name"], F.place_of(l2, d)) for d in l2.all])
+# a move that stops partway: what went is still linked there
+w.open_effort("Osprey"); app.processEvents(); w.go("library"); pg.refresh(); app.processEvents()
+a, b = pg.lib.doc(a["id"]), OC.copy_of(pg.lib, a["id"])
+from skqt import docfocus as DF2, docstatus as DS2
+_c = DS2._changes; DS2._changes = lambda _p, d_: (3, 2) if d_["id"] == b["id"] else None
+got = DF2.needs(pg, b); DS2._changes = _c
+check("our copy with changes to review says so", got[0].startswith("Changes to review"), got)
+extra = next((d_ for d_ in pg.lib.all if d_["id"] not in (a["id"], b["id"])), None)
+real = MD._one
+if extra is None:
+    ids_ = [a["id"], b["id"], "gone"]; tog = OC.together; OC.together = lambda _l, i: ids_
+MD._one = lambda h, i, *k: real(h, i, *k) if i in (a["id"], b["id"]) else {"ok": False, "why": "It could not be read."}
+n_ = MD.run(pg, [a["id"], b["id"]] + ([extra["id"]] if extra else []), {"into": "Heron", "place": CUST, "terms": False}); MD._one = real
+if extra is None:
+    OC.together = tog
+lh = MD._lib_at(w, "Heron"); a2 = next(d_ for d_ in lh.all if d_["name"] == "Heron Certificate" and not OC.link(d_))
+check("a move that stops partway leaves the two that went linked", n_ == 2 and OC.copy_of(lh, a2["id"]) is not None, (n_, [(d_["name"], OC.link(d_).get("doc")) for d_ in lh.all]))
 print(f"RETURN IT {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 __import__("hangguard").end(0 if all(checks) else 1)

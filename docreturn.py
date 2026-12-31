@@ -91,7 +91,7 @@ def sync(rec, lib):
         o = lib.doc(x.get("our_doc")) if x.get("our_doc") else None
         if d is not None and o is not None and (o.get("made_from") or {}).get("doc") == d["id"]:     # 4.377.0: ours goes back, not the customer's
             how = {"form": "fill", "file": "submit"}.get(_kind(x))
-            if how and not o.get("draft") and how not in lib.returns_of(o):
+            if how and not o.get("draft") and not lib.returns_of(o):          # Undo there; an answer it has is never changed
                 lib.set_returns(o["id"], [how])
                 marked += 1
             continue
@@ -152,7 +152,7 @@ def unmark(lib, deliverable):
     Returns the document's name, or ""."""
     if lib is None:
         return ""
-    for slot, marks in (("doc_id", CUSTOMER_MARKS), ("our_doc", ("submit", "fill"))):
+    for slot, marks in (("doc_id", CUSTOMER_MARKS), ("our_doc", ("fill",) if _kind(deliverable) == "form" else ("submit",))):
         d = lib.doc(deliverable.get(slot)) if deliverable.get(slot) else None
         if d is None or (slot == "our_doc" and _kind(deliverable) not in ("file", "form")):
             continue
