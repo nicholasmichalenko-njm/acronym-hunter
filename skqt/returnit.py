@@ -119,6 +119,7 @@ def _copy(page, lib, rec, d, how, volume, deliverable, blank):
         if b is None:
             return None
         go(b)
+        page.host.watch_start()                            # its changed file is no longer one: the notice goes
     ours = got["ours"]
     if "redline" in was:                                   # it was Redline It: that deliverable goes, or lets go of the file
         import docreturn as DR

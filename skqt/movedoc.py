@@ -368,9 +368,12 @@ def run(page, ids=None, answer=None, open_it=True):
     outs, ends, asked = [], {}, set(ids)
     if T.side(lib) == "effort":
         ids = OC.together(lib, ids)                          # 4.377.0 (call i): the customer's file and our copy
-    stopped = None
-    for i in ids:                                           # one that comes along keeps to a folder of its own type
-        out = _one(host, i, target, answer if i in asked else {k: v for k, v in answer.items() if k == "terms"}, source)
+    stopped, own = None, {}
+    if len(ids) > len(asked) and host.efforts.get(target):   # one that comes along keeps its folder, where that effort has it
+        there = F.places(_lib_at(host, target))
+        own = {i: {"place": p} for i in ids if i not in asked and lib.doc(i) is not None for p in [F.place_of(lib, lib.doc(i))] if p in there}
+    for i in ids:
+        out = _one(host, i, target, answer if i in asked else dict(own.get(i, {}), terms=answer.get("terms", True)), source)
         if not out.get("ok"):
             stopped = out
             break

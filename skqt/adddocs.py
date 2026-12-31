@@ -49,7 +49,7 @@ import owntypes as OT
 import programs as PG
 import typemarks as T
 from . import design as D
-from .addlines import Lines, Row, fill, shared
+from .addlines import Details, Lines, Row, fill, shared
 from .releasestrip import Number
 
 COLS = ["File", "Type", "Folder", "Details", ""]
@@ -217,6 +217,7 @@ class AddDialog(Lines, QDialog):
         self.held = 0
         self._show_heads()
         self.table.itemChanged.connect(self._checked)
+        hh.sectionResized.connect(lambda c, _was, _now: self.fit() if c == C_ASK else None)
         self.show_all()
 
     def set_home(self, home):
@@ -297,10 +298,11 @@ class AddDialog(Lines, QDialog):
         what.setToolTip("A version is kept with its document, and what was decided there stays")
         what.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); what.setMinimumContentsLength(16)
         what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMaximumWidth(340)
-        ask = QWidget(); ah = QHBoxLayout(ask); ah.setContentsMargins(4, 0, 4, 0); ah.setSpacing(6)
-        ah.addWidget(what, 10); ah.addStretch(1)
+        ask = QWidget(); ah = Details(ask); ah.addWidget(what)
         out = D.button("Remove", "ghost", lambda _c=False, r=i: self.take_out(r), "This file is not added")
         for c, wdg in ((C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
+            if wdg is not ask:                                   # a row with a second line of boxes (fit) leaves these as they are
+                wdg.setMaximumHeight(self.table.verticalHeader().defaultSectionSize() - 1)
             self.table.setCellWidget(line, c, wdg)
         w = Row(lambda k, r=i: self._make(r, k), what=what, typ=typ, fol=fol, out=False, here=None, ask=ah,
                 deliv_for=None, doc_for=None, as_new=None, fol_by=False)
@@ -352,6 +354,7 @@ class AddDialog(Lines, QDialog):
         elif k in ("deliv", "vol"):
             b = w[k] = QComboBox()
             b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
+            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); b.setMaximumWidth(340)
             b.setAccessibleName("Deliverable" if k == "deliv" else "Draft Of")
             b.setToolTip("The deliverable this is the file of" if k == "deliv" else "The volume this draft is of")
             if k == "vol":                                       # 4.193.0 (DV2): with several volumes nothing is picked yet
@@ -437,6 +440,8 @@ class AddDialog(Lines, QDialog):
             w["num"].setValue(int(n or DP.next_number(self.lib, self.part(), k)))
         w["num"].lineEdit().setText(w["num"].textFromValue(w["num"].value()))
         w["num"].setVisible(k in DP.NUMBERED and not w["stage"].isHidden())
+        if not self.held:
+            self.fit([r])
 
     def kind(self, r):
         return (self.rows[r]["what"].currentData() or ("",))[0]
@@ -605,6 +610,8 @@ class AddDialog(Lines, QDialog):
             w["says"].setText(why)
             w["says"].setProperty("role", "crit" if why else "muted")
             w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
+        if not self.held:
+            self.fit([r])
         self.show_top()
 
     def show_all(self):

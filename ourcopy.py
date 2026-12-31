@@ -314,7 +314,7 @@ def newer(lib, d):
 
 def newer_words(lib, d):
     got = newer(lib, d)
-    return f"Made from {got[0]}; {got[1]} is newer" if got else ""
+    return f"{got[1]} is newer; made from {got[0]}" if got else ""      # what to do first: the column cuts the end
 
 
 def line(lib, d):

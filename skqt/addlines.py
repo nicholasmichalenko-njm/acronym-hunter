@@ -5,13 +5,15 @@ AddDialog and Start an Effort (startfiles) use it. Nothing here copies or change
 import contextlib
 import os
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QStandardItem, QStandardItemModel
-from PySide6.QtWidgets import QDialog, QTableWidgetItem
+from PySide6.QtWidgets import QDialog, QLabel, QSizePolicy, QTableWidgetItem
 
 import docintake as DI
 
-FILE = 0                                                     # the column a file's name and box are in
+from .flow import FlowLayout
+
+FILE, ASK = 0, 3                                             # the columns of a file's name and box, and of its Details
 
 
 def shared(owner, items):
@@ -51,8 +53,47 @@ class Row(dict):
             self[k].setVisible(on)
 
 
+class Details(FlowLayout):
+    """A row's boxes in Details: what has no room goes on a second line (4.377.0: at Size 150% they came over each other).
+    The boxes that can be wide share what a line has left."""
+    SIDE = 4
+
+    def __init__(self, parent):
+        super().__init__(parent, spacing=6)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect.adjusted(self.SIDE, 2, -self.SIDE, 0))
+
+    def tall(self, width):
+        """The height the boxes need in a cell this wide."""
+        return self.heightForWidth(width - 2 * self.SIDE) + 4
+
+    def _level(self, row, rect, tall):
+        super()._level(row, rect, tall)
+        wide = [it for it in row if it.widget().sizePolicy().horizontalPolicy() == QSizePolicy.Expanding]
+        spare = rect.right() - row[-1].geometry().right() if row else 0
+        for it in row:
+            g = it.geometry()
+            if g.height() < tall and not isinstance(it.widget(), QLabel):      # the number, level with the choosers (words are already)
+                g.translate(0, (tall - g.height()) // 2); it.setGeometry(g)
+            if it in wide and spare > 0:
+                more = min(spare // len(wide), it.widget().maximumWidth() - g.width())
+                wide.remove(it); spare -= more
+                it.setGeometry(QRect(g.x(), g.y(), g.width() + more, g.height()))
+                for other in row[row.index(it) + 1:]:
+                    other.setGeometry(other.geometry().translated(more, 0))
+
+
 class Lines:
     """What AddDialog's table does with folders and boxes."""
+
+    def fit(self, rows=None):
+        """Each row as tall as its Details needs in the column as it is now."""
+        width, one = self.table.columnWidth(ASK), self.table.verticalHeader().defaultSectionSize()
+        for r in range(len(self.rows)) if rows is None else rows:
+            tall = one if self.table.isColumnHidden(ASK) else max(one, self.rows[r]["ask"].tall(width))
+            if self.table.rowHeight(self.at[r]) != tall:
+                self.table.setRowHeight(self.at[r], tall)
 
     @staticmethod
     def words(folder):
@@ -102,7 +143,7 @@ class Lines:
         finally:
             self.held -= 1
             if not self.held:
-                self.show_top()
+                self.fit(); self.show_top()
 
     def left(self):
         """The files still in the list."""

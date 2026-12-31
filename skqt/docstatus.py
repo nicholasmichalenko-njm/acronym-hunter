@@ -304,4 +304,5 @@ def newer_version(page, d, path=None):
         path, _f = QFileDialog.getOpenFileName(page, f"A newer version of {d['name']}", "")
         if not path:
             return None
-    return page.add([path], category=d.get("category", "customer"), edited="version")   # 4.17.0: a newer version, as asked
+    return page.add([path], category=d.get("category", "customer"), edited="version",   # 4.17.0: a newer version, as asked
+                    preset={os.path.basename(path): {"choice": "version", "doc": d["id"]}})      # 4.377.0: of this one, never of our copy

@@ -159,7 +159,7 @@ f2 = docx(IN + "/v2/Past Performance Form.docx", FORM + ["The offeror shall stat
 ohash = sha(opath)
 d2 = os.path.join(F.path(lib, CUST), "Past Performance Form Amd 1.docx"); shutil.copy2(f2, d2)
 v2 = lib.add(d2, DI.read(d2), doc_id=form["id"])[1]
-check("a newer form: our copy says so, and nothing in it changed", OC.line(lib, ours) == ("Made from the first issue; Amendment 1 is newer", "warn") and sha(opath) == ohash, OC.line(lib, ours))
+check("a newer form: our copy says so, and nothing in it changed", OC.line(lib, ours) == ("Amendment 1 is newer; made from the first issue", "warn") and sha(opath) == ohash, OC.line(lib, ours))
 st = DL.state(t, (), lib, (), rec)
 check("... and so does the deliverable", any("Amendment 1" in x and "our copy" in x for x in st["changed"]) and st["form"]["newer"], st["changed"])
 why = [x["why"] for x in IM.deliverables(rec, (), lib, form, v2)[0]]

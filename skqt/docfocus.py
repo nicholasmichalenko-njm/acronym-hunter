@@ -218,7 +218,7 @@ def shown(page, docs):
 
 
 # ------------------------------------------------------------------ a status, only when the document needs you
-OFFER = "Goes back to the customer: Make Our Copy"            # 4.377.0
+OFFER = "Make Our Copy: goes back to the customer"            # 4.377.0
 
 
 def needs(page, d):

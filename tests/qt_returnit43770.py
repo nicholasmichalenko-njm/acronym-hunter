@@ -145,7 +145,7 @@ sents = DI.read(v2); dest = os.path.join(F.path(pg.lib, CUST), "Heron Past Perfo
 pg.lib.add(dest, sents, doc_id=form["id"], label="Amendment 1"); pg.refresh(); app.processEvents()
 form, o1 = pg.lib.doc(form["id"]), pg.lib.doc(o1["id"]); mine = sha(pg.lib.path_of(o1["versions"][-1]))
 line = next(s for n, s in cells() if n.startswith("\u21b3 Ours: Heron Past"))
-check("our copy says a newer one came, and nothing in it has changed", line == "Made from Final RFP; Amendment 1 is newer" and sha(pg.lib.path_of(o1["versions"][-1])) == mine, line)
+check("our copy says a newer one came, and nothing in it has changed", line == "Amendment 1 is newer; made from Final RFP" and sha(pg.lib.path_of(o1["versions"][-1])) == mine, line)
 done = docx(os.path.join(IN, "back", "Heron Past Performance.docx"), FORM + ["Contract name: Kestrel relay", "Period: five years"])
 dlg, plan = window([done], put_in=""); words = [dlg.rows[0]["what"].itemText(i) for i in range(dlg.rows[0]["what"].count())]; dlg.close()
 check("a completed form from outside is offered first as a version of ours", next(s for s in words if s.startswith("Version of")) == "Version of Ours: Heron Past Performance", words)
@@ -199,15 +199,42 @@ check("the type Form to Fill In, ticked on a Customer Doc, is given to our copy"
       and T.of(pg.lib, pg.lib.doc(cert["id"])) == ["customer"] and T.of(pg.lib, OC.copy_of(pg.lib, cert["id"])) == ["fill"])
 
 # ---- to another effort: both go, and are linked there
+# Add New Version on the customer's file: the row starts as that document's version, never as one of our copy
+from skqt import docstatus as DS3
+seen, _win = [], AD.window
+
+
+class _Shut:
+    more = None
+
+    def exec(self):
+        return QDialog.Rejected
+
+
+def _look(page, plan):
+    d_ = AD.AddDialog(page, plan, page.lib, page.effort_rec(), None, ("Volume I Technical",), True)
+    seen.append((d_.kind(0), (d_.doc_of(0) or {}).get("id"), d_.is_customer(0))); d_.deleteLater()
+    return _Shut()
+
+
+AD.window = _look
+P_TPL2 = docx(os.path.join(IN, "v2", "Heron Volume Template.docx"), ["Volume template", "The offeror shall write the approach here.", "The offeror shall number each page."])
+for d_ in [x for x in pg.lib.all if x["name"] == "Heron Volume Template" and not OC.link(x)][:1]:
+    tpl_, was_ours = d_["id"], OC.copy_of(pg.lib, d_["id"]) is not None
+    DS3.newer_version(pg, d_, P_TPL2); wait(lambda: bool(seen) and not pg.running())
+AD.window = _win
+check("Add New Version on the customer's file starts as its next version", was_ours and seen == [("version", tpl_, True)], (was_ours, seen))
 from skqt import movedoc as MD
 L2 = os.path.join(tmp, "Efforts", "Osprey", "Osprey_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Osprey", "path": L2, "first_use": "volume"}); app.processEvents()
 w.open_effort("Heron"); app.processEvents(); w.go("library"); pg.refresh(); app.processEvents()
 mv = MD.MoveTo(pg, [pg.lib.doc(cert["id"])]); mv.to.setCurrentIndex(mv.to.findData("Osprey"))
 check("Move To says our copy goes too", "Ours: Heron Certificate goes too" in mv.what.text(), mv.what.text())
+own_at = F.place_of(pg.lib, OC.copy_of(pg.lib, cert["id"]))
 check("both are moved", MD.run(pg, [cert["id"]], {"into": "Osprey", "place": CUST, "terms": False}) == 2)
 l2 = MD._lib_at(w, "Osprey"); a = next(d for d in l2.all if d["name"] == "Heron Certificate"); b = OC.copy_of(l2, a["id"])
 check("... and linked there, each in a folder of its side", b is not None and F.place_of(l2, a) == CUST and F.place_of(l2, b) != CUST, [(d["name"], F.place_of(l2, d)) for d in l2.all])
+check("... and ours is in the folder it had here", F.place_of(l2, b) == own_at, (F.place_of(l2, b), own_at))
 # a move that stops partway: what went is still linked there
 w.open_effort("Osprey"); app.processEvents(); w.go("library"); pg.refresh(); app.processEvents()
 a, b = pg.lib.doc(a["id"]), OC.copy_of(pg.lib, a["id"])
