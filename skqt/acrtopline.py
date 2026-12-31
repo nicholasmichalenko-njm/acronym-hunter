@@ -139,11 +139,24 @@ class _Fit(QObject):
         return False
 
 
+def _closer(tabs, on):
+    """4.378.0 (D95, 3; his card pick 2026-12-31 "Tighten the tabs so all show"): the tabs nearer each other, or as they are."""
+    if bool(tabs.property("closer")) != on:
+        tabs.setProperty("closer", on)
+        tabs.style().unpolish(tabs); tabs.style().polish(tabs)
+        for i in range(tabs.count()):
+            tabs.setTabText(i, tabs.tabText(i))          # the bar measures its tabs again
+        tabs.updateGeometry()
+
+
 def fit(main):
     """The long words when the row has room for the tabs and the line, else the short ones (where each applies is in
-    its tip). Returns True when the short ones show."""
+    its tip), and then the tabs closer together. Returns True when the short ones show."""
     box = getattr(main, "acr_topline", None)
-    if box is None or not box.isVisible():
+    if box is None:
+        return None
+    _closer(main.page_tabs, False)
+    if not box.isVisible():
         return None
     n_lists, n_db = getattr(box, "nums", (None, 0))
     row = main.page_tabs_box
@@ -161,9 +174,12 @@ def fit(main):
     others = sum(lay.itemAt(i).widget().sizeHint().width() + lay.spacing() for i in range(lay.count())
                  if lay.itemAt(i).widget() is not None and lay.itemAt(i).widget().isVisible()
                  and lay.itemAt(i).widget() not in (main.page_tabs, box))
-    short = main.page_tabs.sizeHint().width() + box.sizeHint().width() + others + m.left() + m.right() + lay.spacing() > row.width()
+    over = lambda: main.page_tabs.sizeHint().width() + box.sizeHint().width() + others + m.left() + m.right() + lay.spacing() > row.width()      # noqa: E731
+    short = over()
     if short:
         say(True)
+        if over():
+            _closer(main.page_tabs, True)
     return short
 
 
@@ -205,6 +221,8 @@ def show(main, head):
     DRD.show_line(main, on)
     if on:
         DRD.notice(main)
+    else:
+        _closer(main.page_tabs, False)
     box = getattr(main, "acr_topline", None)
     if box is None:
         if not on:

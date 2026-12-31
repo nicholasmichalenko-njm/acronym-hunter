@@ -107,6 +107,25 @@ check("D103 (4): ... and picking one puts the name on the author list, once", w.
 r = rec(); r.add_member("Kim Sato", "Author"); r.save()
 check("D103 (4): Choose Names offers them the same way", PE.pick_names(w, [], answer=["Kim Sato"]) == ["Kim Sato"] and w.authors.on_list("Kim Sato"))
 
+# ---------------------------------------------------------------- D95 (3): the Acronyms tabs in a narrow window
+w.go("acronyms"); w.acr_topline  # noqa: B018
+bar = w.page_tabs
+
+
+def tabs_at(wide, words=("Decide (128)", "Lists (3)", "First Use (12)")):
+    w.resize(wide, 720); pump(6)
+    for i, t in enumerate(words):
+        bar.setTabText(i, t)
+    TL.fit(w); pump(4)
+    return bar.width() >= bar.sizeHint().width(), bool(bar.property("closer"))
+
+
+from skqt import acrtopline as TL
+check("D95 (3): at 1,024 wide with counts every tab is in sight, the tabs closer", tabs_at(1024) == (True, True), (bar.width(), bar.sizeHint().width()))
+check("D95 (3): a wider window looks the same as before", tabs_at(1440) == (True, False))
+tabs_at(1024); w.go("record"); pump()
+check("D95 (3): other pages' tabs are never closer", not bar.property("closer"))
+
 print(("ANSWERS QT 43780 PASS" if all(checks) else "ANSWERS QT 43780 FAIL"), f"({sum(checks)}/{len(checks)})", flush=True)
 from hangguard import end
 end(0 if all(checks) else 1)

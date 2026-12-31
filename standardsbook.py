@@ -220,6 +220,18 @@ def _columns(rows, known=()):
     return sorted(seen, key=lambda k: (GROUPS.index(group_of(k)), seen.index(k)))
 
 
+def _own_id(sheet, name, used):
+    """4.378.0 (D72, 3): the ID of a row that has none saved: made from its sheet and name, so every save writes the same one (it was a new
+    one each time, and the workbook looked changed)."""
+    n = 0
+    while True:
+        got = uuid.uuid5(uuid.NAMESPACE_OID, f"{sheet}|{name}|{n}").hex[:10]
+        if got not in used:
+            used.add(got)
+            return got
+        n += 1
+
+
 def book_rows(company, recipes=None):
     """{sheet: [row dict by column]} and {sheet: [property keys]}: what the workbook holds for this standard."""
     sheets, cols = {}, {}
@@ -232,9 +244,10 @@ def book_rows(company, recipes=None):
         keys = _columns(allrows + [(x["name"], x.get("props") or {}) for x in extra])
         cols[sheet] = keys
         out = []
+        used = {m["id"] for m in meta.values() if isinstance(m, dict) and m.get("id")}
         for name, props in allrows:
             m = meta.get(name) or {}
-            r = {"ID": m.get("id") or uuid.uuid4().hex[:10], "Name": name, "Category": m.get("category", ""),
+            r = {"ID": m.get("id") or _own_id(sheet, name, used), "Name": name, "Category": m.get("category", ""),
                  "Status": m.get("status") or ("Approved" if name not in dict(held) else "Draft"),
                  "Changed": m.get("changed", ""), "Used on": props.get("used_on") or m.get("used_on", ""),
                  "Set": m.get("set", ""), "Menu group": m.get("menu_group", ""), "Show in menu": m.get("show_in_menu", ""),

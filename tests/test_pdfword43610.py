@@ -311,6 +311,11 @@ import pdfword as PDW   # noqa: E402
 check("the made-up printed PDF holds the wrong letters", "o\u01aficer" in PDW.read(lp)["pages"][4]["text"], PDW.read(lp)["pages"][4]["text"][-300:])
 rows = report(ldoc, lp)
 check("joined letters in a printed PDF are the letters they stand for", rows and not words(rows), said(rows))
+find = [x for x in rows if x["check"] == "Searching in the PDF"]
+check("... and the report warns that searching may miss them, by page, with what to do (4.378.0, D81)", len(find) == 1 and find[0]["status"] == FC.HUMAN
+      and "on page 5, such as officer" in find[0]["detail"] and "Save the PDF from Word instead of Microsoft Print to PDF" in find[0]["detail"]
+      and [q["page"] for q in find[0]["places"]] == [5] and len(find[0]["places"][0]["spans"]) > 3, find)
+check("... and not for a PDF whose letters are right", not [x for x in report(ldoc, make_pdf(os.path.join(tmp, "okwords.pdf"), put(4, *LIG))) if x["check"] == "Searching in the PDF"])
 rows = report(ldoc, printed("lig2.pdf", (LIG[0].replace("offers", "loses"), LIG[1])))
 check("... a word that differs there is still named", "Different words in 1 place: page 5." in said(rows), said(rows))
 rows = report(ldoc, printed("lig3.pdf", (LIG[0].replace("shift", "shaft"), LIG[1])))

@@ -200,5 +200,15 @@ st = TL.Library(os.path.join(tmp, "lib")); look = {"type": "paragraph", "font": 
 check("D106: the Styles gallery mark alone does not make another version of a style; another size does",
       [st.match("style", "Kestrel Note", dict(look, **x))[0] for x in ({"qformat": True}, {"qformat": True, "size": 11})] == ["same", "variant"])
 
+# ---------------------------------------------------------------- D72 (3): a style with no saved ID keeps one ID in the workbook
+import standardsbook as SB
+own = {"styles": [{"name": "Kestrel Note", "size": 10}, {"name": "Kestrel Body", "size": 11}]}
+rows = SB.rows_of(own, "Styles")
+own = own if rows else SB.put_rows({}, "Styles", [("Kestrel Note", {"size": 10}), ("Kestrel Body", {"size": 11})])
+ids = lambda c: [r["ID"] for r in SB.book_rows(c)[0]["Styles"]]      # noqa: E731
+check("D72: the same IDs at every save, and no two alike", ids(own) == ids(own) and len(set(ids(own))) == 2, ids(own))
+taken = dict(own, book_meta={"Styles": {"Kestrel Body": {"id": ids(own)[0]}}})
+check("D72: ... never one another row has", len(set(ids(taken))) == 2 and ids(taken)[1] == ids(own)[0], ids(taken))
+
 print(("SMALL FAULTS 43780 PASS" if all(checks) else "SMALL FAULTS 43780 FAIL"), f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

@@ -230,6 +230,7 @@ QLabel#stdchanges {{ background: {t['surface']}; border: 1px solid {t['border_so
 QFrame#pagetabsbox, QFrame#navband {{ background: {t['accent_soft']}; border: none; border-bottom: 1px solid {t['accent_line']}; }}
 QTabBar#pagetabs::tab, QTabBar#groupbar::tab {{ background: {t['surface']}; color: {t['accent']}; border: 1px solid {t['accent_line']};
                         border-radius: 13px; padding: 4px 16px; margin: 6px 6px 6px 0; font-weight: 600; }}
+QTabBar#pagetabs[closer="true"]::tab {{ padding: 4px 6px; margin: 6px 2px 6px 0; }}
 QTabBar#pagetabs::tab:selected, QTabBar#groupbar::tab:selected {{ background: {t['accent']}; color: {t['accent_fg']};
                         border: 1px solid {t['accent']}; }}
 QTabBar#pagetabs::tab:hover:!selected, QTabBar#groupbar::tab:hover:!selected {{ border: 1px solid {t['accent']}; color: {t['text']}; }}
