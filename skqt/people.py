@@ -314,7 +314,7 @@ class AuthorListCard(D.Card):
         self.table.setMinimumHeight(220)
         self.table.doubleClicked.connect(lambda _i: self.choose_efforts())
         self.add(self.table)
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row = __import__("skqt.flow", fromlist=["x"]).FlowLayout(spacing=D.SPACE["s"])      # 4.378.0: a second line where there is no room
         self.edit_btn = D.button("Edit which efforts...", None, lambda: self.choose_efforts(),
                                  "Choose the efforts the selected names show in: all efforts, or only the ones you tick")
         row.addWidget(self.edit_btn)

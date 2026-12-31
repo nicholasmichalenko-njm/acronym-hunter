@@ -33,14 +33,15 @@ def add_card(page, v):
 def add_link(page, v):
     """Settings > Where the Global Standards come from (ST21): the shared folder, or a file taken and a file to send.
     Setup of this PC, done once; changing the standards is the Global Standards page."""
-    from PySide6.QtWidgets import QHBoxLayout, QWidget
+    from PySide6.QtWidgets import QWidget
+    from .flow import FlowLayout
     page.gsl_card = D.Card("Where Global comes from", "Global is the template sets, the rules, and the words and terms every effort "
                            "shares, with one version number. Connect to the folder it is kept in (OneDrive, SharePoint or a "
                            "network drive) and this PC stays current by itself. With no folder, it travels as a file.",
                            actions=[D.button("Open Template Sets", None, lambda: page.host.go("tplsets"))])
     page.gsl_text = page.gsl_card.add(D.label("", None)); page.gsl_text.setWordWrap(True)
     page.gsl_folder = page.gsl_card.add(D.label("", "muted")); page.gsl_folder.setWordWrap(True)
-    row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])
+    row = QWidget(); h = FlowLayout(row, D.SPACE["s"])                 # 4.378.0: a second line where there is no room
     page.gs_link = D.button("Connect to a folder...", None, lambda: __import__("skqt.datummark", fromlist=["x"]).connect_folder(page.host),
                             "The folder Global is kept in. This PC reads it from there each time Stationkeeper opens.")
     page.gs_install = D.button("Connect from a file...", None, lambda: install(page),

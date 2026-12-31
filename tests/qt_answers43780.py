@@ -127,8 +127,45 @@ def tabs_at(wide, words=("Decide (128)", "Lists (3)", "First Use (12)")):
 from skqt import acrtopline as TL
 check("D95 (3): at 1,024 wide with counts every tab is in sight, the tabs closer", tabs_at(1024) == (True, True), (bar.width(), bar.sizeHint().width()))
 check("D95 (3): a wider window looks the same as before", tabs_at(1440) == (True, False))
+for wide in (0, 900, 960, 1080):                             # Size 150% and 125% on his screen: 843 to 960 wide, as the app counts
+    got = tabs_at(wide)
+    check(f"D95 (3): every tab in sight at {w.width()} wide, and the lists still named", got[0] and w.acr_topline.cust.text().startswith("Customer's")
+          and w.acr_topline.db.text().startswith("Databases"), (bar.width(), bar.sizeHint().width(), w.width()))
+was = w.effort_name; w.effort_name = "A Very Long Name of an Effort for Ground Stations"
+check("D95 (3): ... a long effort name gives way, whole in its tip", tabs_at(960)[0] and w.effort_tag.toolTip() == w.effort_name, w.effort_tag.text())
+w.effort_name = was
+check("D95 (3): with room again the numbers and the name are back", tabs_at(1440) == (True, False) and " of " in w.acr_topline.db.text() and w.effort_tag.text() == "In: Kestrel", w.effort_tag.text())
 tabs_at(1024); w.go("record"); pump()
 check("D95 (3): other pages' tabs are never closer", not bar.property("closer"))
+
+# ---------------------------------------------------------------- Settings in a narrow window (found on his PC at Size 150%)
+S = w.settings_page; w.go("settings"); pump(4)
+for wide in (860, 960, 1440, 960):
+    w.resize(wide, 620); pump(4); past = []
+    for i, sc in enumerate(S.scrolls):
+        S.section_list.setCurrentRow(i); pump(4)
+        if sc.horizontalScrollBar().maximum():
+            past.append((S.section_list.item(i).text(), sc.horizontalScrollBar().maximum()))
+    check(f"Settings at {wide} wide: no section goes past the right edge", not past, past)
+    under = [c.property("under") for sc in S.scrolls for c in sc.widget().findChildren(D.Card)]
+    if wide == 1440:
+        check("Settings: with room, every card's buttons are beside its title", not any(under))
+
+# ---------------------------------------------------------------- D107 (1): the real close, which writes today's backup again (found on his PC)
+from skqt import winfit as WF
+cfg_, st_ = SV._places(); os.makedirs(cfg_, exist_ok=True); banned = os.path.join(cfg_, "banned_words.csv"); d2 = os.path.join(tmp, "Backups 2"); os.makedirs(d2)
+w.safety.test_dir = d2
+put(banned, "then"); w.safety.backup_now(wait=True, force=True); today = SB.backups(d2)[0][0]
+put(banned, "now"); r = rec(); r.log("task", "Kestrel work since the backup"); r.save(); dlg = SV.SettingsBackDialog(w.settings_page, d2)
+gone, WF.go_again = [], lambda: gone.append(1)
+SV.SettingsBackDialog, real = (lambda *_a: dlg), SV.SettingsBackDialog
+dlg.exec = lambda: 1
+got = SV.run(w.settings_page)
+import zipfile
+check("D107 (1): put back from today's backup, which closing the app writes again: the words of the backup are here", gone == [1] and not w.isVisible() and read(banned) == "then", (gone, w.isVisible(), read(banned)))
+check("D107 (1): ... and what was here is kept", bool(got) and zipfile.ZipFile(got["kept"]).read("banned_words.csv") == b"now", got)
+rewritten = zipfile.ZipFile(today).read("banned_words.csv")
+check("(the close did write today's backup again)", rewritten == b"now", rewritten)
 
 print(("ANSWERS QT 43780 PASS" if all(checks) else "ANSWERS QT 43780 FAIL"), f"({sum(checks)}/{len(checks)})", flush=True)
 from hangguard import end

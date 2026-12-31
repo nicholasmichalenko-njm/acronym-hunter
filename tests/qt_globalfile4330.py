@@ -62,6 +62,8 @@ nw = w.global_notice                                            # 4.378.0 (D107,
 rows = [[nw.tree.topLevelItem(i).text(c) for c in range(4)] for i in range(nw.tree.topLevelItemCount())]
 check("a new version says what it changed on this PC, in words, before and now", nw.isVisible() and not nw.isModal() and rows and not any("_" in r[1] or r[2] == r[3] for r in rows), rows)
 nw.close(); app.processEvents()
+check("... a rule is named in words, not by its code", __import__("skqt.globalnotice", fromlist=["x"]).words({"part": "Rules", "what": "RU1.on", "was": "True", "now": "False"})
+      == ["Rules", "Style a header reads sits in a text box > On or off", "On", "Off"])
 check("... once: closed, it is read", GX.notice(cfg) is None and __import__("skqt.globalnotice", fromlist=["x"]).show(w) is None)
 GV.link(sp, F); app.processEvents()
 check("with the shared folder chosen, the file buttons leave: the folder carries it", not vis(sp.gs_install) and not vis(sp.gs_save) and "Shared folder: " in sp.gsl_folder.text(), sp.gsl_folder.text())

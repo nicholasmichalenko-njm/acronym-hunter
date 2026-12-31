@@ -226,7 +226,7 @@ class SettingsPage(QWidget):
                 v.addWidget(wdg)
                 self.section_of[id(wdg)] = len(self.scrolls)
             v.addStretch(1)
-            self.stack.addWidget(sc); self.scrolls.append(sc)
+            self.stack.addWidget(sc); self.scrolls.append(sc); __import__("skqt.settingsfit", fromlist=["x"]).keep(sc)      # 4.378.0: nothing past the right edge
             self.section_list.addItem(name)
         for k in self.SET_ASIDE + self.MOVED:
             c = getattr(self, k)

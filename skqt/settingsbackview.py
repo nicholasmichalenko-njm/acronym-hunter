@@ -2,6 +2,7 @@
 before anything does, the parts to put back ticked. What is here now is kept as a backup of its own first. Stationkeeper
 closes, puts them back and opens again, so nothing it holds in memory is written over them. Rules only (No AI); nothing
 leaves the PC."""
+import io
 import os
 
 from PySide6.QtCore import Qt
@@ -95,10 +96,16 @@ def run(page, dialog=None, restart=None):
     if not path or not keys:
         return None
     from . import winfit as W
+    try:
+        with open(path, "rb") as f:                                # before the window closes: closing writes today's backup
+            blob = io.BytesIO(f.read())                            # again, over the one picked
+    except OSError:
+        host.status("The backup could not be opened, so nothing was changed.")
+        return None
     if restart is None and not host.window().close():             # closing saves the work; it may say no
         return None
     try:
-        got = SB.put_back(path, d.cfg, d.st, keys, where, d.linked)
+        got = SB.put_back(blob, d.cfg, d.st, keys, where, d.linked)
         diag.activity("settings_put_back", n=len(keys))
     except (OSError, ValueError) as e:
         diag.swallowed(); got = None

@@ -17,7 +17,7 @@ show(main, head) -> the line, shown on the tab row, right of the tabs, while an 
 counts(main) -> (customer's lists or None for a program, database terms)
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QEvent, QObject
-from PySide6.QtWidgets import QFrame, QHBoxLayout
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QSizePolicy, QSpacerItem
 
 import diag
 from . import design as D
@@ -149,9 +149,25 @@ def _closer(tabs, on):
         tabs.updateGeometry()
 
 
+def _name_room(main, room):
+    """The effort's name at the end of the row (In: Kestrel) in the room it has: whole, cut with its tip whole, or not shown."""
+    from PySide6.QtCore import Qt
+    tag = getattr(main, "effort_tag", None)
+    if tag is None or not getattr(main, "effort_name", None):
+        return
+    whole = f"In: {main.effort_name}"
+    fm = tag.fontMetrics()
+    cut = whole if room is None or fm.horizontalAdvance(whole) <= room else fm.elidedText(whole, Qt.ElideRight, room) if room >= 56 else ""
+    if tag.text() != cut:
+        tag.setText(cut)
+    tag.setToolTip("" if cut == whole else main.effort_name)
+    tag.setMinimumWidth(0 if cut == whole else 1)
+
+
 def fit(main):
     """The long words when the row has room for the tabs and the line, else the short ones (where each applies is in
-    its tip), and then the tabs closer together. Returns True when the short ones show."""
+    its tip), then the tabs closer together, then the line without its numbers (they are in its tips), and last the effort's
+    name cut (4.378.0: at Size 125% and 150% First Use still sat behind the arrows). Returns True when the short ones show."""
     box = getattr(main, "acr_topline", None)
     if box is None:
         return None
@@ -162,24 +178,44 @@ def fit(main):
     row = main.page_tabs_box
     lay = row.layout()
 
-    def say(short):
+    def say(how):                                        # 0 the long words, 1 the short ones, 2 the names alone
+        tail = lambda n, where: "" if how == 2 else f": {n[0]} of {n[1]}" + ("" if how else f" in use ({where})")      # noqa: E731
         if n_lists is not None:
-            box.cust.setText(f"{CUST}: {n_lists[0]} of {n_lists[1]}" + ("" if short else " in use (this effort)"))
-        box.db.setText(f"{DB}: {n_db[0]} of {n_db[1]}" + ("" if short else " in use (this PC)"))
+            box.cust.setText(CUST + tail(n_lists, "this effort"))
+            box.cust.setToolTip((f"{n_lists[0]} of {n_lists[1]} in use. " if how == 2 else "") + box.tips[0])
+        box.db.setText(DB + tail(n_db, "this PC"))
+        box.db.setToolTip((f"{n_db[0]} of {n_db[1]} in use. " if how == 2 else "") + box.tips[1])
+        box.gap(D.SPACE["s"] if how == 2 else D.SPACE["xl"])
 
-    say(True)                                            # 4.324.0: the short words are the least the row asks of the window
-    box.setMinimumWidth(box.sizeHint().width())
-    say(False)
     m = lay.contentsMargins()
-    others = sum(lay.itemAt(i).widget().sizeHint().width() + lay.spacing() for i in range(lay.count())
-                 if lay.itemAt(i).widget() is not None and lay.itemAt(i).widget().isVisible()
-                 and lay.itemAt(i).widget() not in (main.page_tabs, box))
-    over = lambda: main.page_tabs.sizeHint().width() + box.sizeHint().width() + others + m.left() + m.right() + lay.spacing() > row.width()      # noqa: E731
-    short = over()
+    tag = getattr(main, "effort_tag", None)
+
+    def need(but=()):
+        """What the row asks for, without the widgets in but."""
+        ws = [lay.itemAt(i).widget() for i in range(lay.count()) if lay.itemAt(i).widget() is not None]
+        return m.left() + m.right() + sum(x.sizeHint().width() + lay.spacing() for x in ws if x not in but and (x in (main.page_tabs, box) or x.isVisible()))
+
+    box.setMinimumWidth(0); row.setMinimumWidth(0)
+    _name_room(main, None)
+    tabs = main.page_tabs
+    if getattr(box, "saves", None) is None and tabs.count():      # what the tabs save when they are closer, each
+        far = tabs.sizeHint().width(); _closer(tabs, True)
+        box.saves = (far - tabs.sizeHint().width()) / tabs.count(); _closer(tabs, False)
+    say(2)
+    least = box.sizeHint().width()
+    floor = need((tag,)) - int((getattr(box, "saves", None) or 0) * tabs.count()) + 4
+    say(0)
+    short = need() > row.width()
     if short:
-        say(True)
-        if over():
+        say(1)
+        if need() > row.width():
             _closer(main.page_tabs, True)
+        if need() > row.width():
+            say(2)
+        if need() > row.width():
+            _name_room(main, row.width() - need((tag,)) - lay.spacing())
+    box.setMinimumWidth(least)                           # 4.324.0: the least the row asks of the window: every tab, and the names
+    row.setMinimumWidth(floor)
     return short
 
 
@@ -193,8 +229,14 @@ def _build(main):
     box.db = D.button(DB, "ghost", None, "The acronym databases on this PC. Tick the ones the scan runs against; add or "
                       "remove them in Settings")
     h.addWidget(box.cust)
-    h.addSpacing(D.SPACE["xl"])
+    between = QSpacerItem(D.SPACE["xl"], 0, QSizePolicy.Fixed, QSizePolicy.Minimum); h.addItem(between)
     h.addWidget(box.db)
+    box.tips = (box.cust.toolTip(), box.db.toolTip())
+
+    def gap(wide):
+        between.changeSize(wide, 0, QSizePolicy.Fixed, QSizePolicy.Minimum); h.invalidate(); h.activate()
+
+    box.gap = gap
     # on the tab row itself, right of the tabs: a row of its own took 30 px from every tab, and the card on Decide's
     # page then folded its meanings at a usual window height (found by the PC build, 2026-12-09)
     lay = main.page_tabs_box.layout()

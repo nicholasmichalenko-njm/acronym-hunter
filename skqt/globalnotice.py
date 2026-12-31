@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QHeaderView, QTreeWidget, QTreeWidgetItem, QVBoxLayout
 
 import globalfile as GX
+import prodfix as PF
 from counted import s as _pl
 from saydate import day as say_day
 from . import design as D
@@ -21,7 +22,8 @@ def words(r):
     if "." in what and " " not in what and what.rsplit(".", 1)[1] in ("json", "csv", "docx", "dotx", "png", "txt", "xlsx"):
         what = what.rsplit("/", 1)[-1].rsplit(".", 1)[0]
         what = "All of it" if r.get("part", "").casefold().startswith(what.replace("_", " ").casefold()[:8]) else what
-    what = " > ".join(x.replace("_", " ").strip() for x in what.split(".") if x.strip())
+    said = lambda x: "On or off" if x == "on" else PF.RULE_TEXT.get(x) or x.replace("_", " ").strip()      # noqa: E731
+    what = " > ".join(said(x) for x in what.split(".") if x.strip())
     say = lambda v: SAY.get(str(v if v is not None else ""), str(v if v is not None else ""))      # noqa: E731
     return [str(r.get("part") or ""), what[:1].upper() + what[1:], say(r.get("was")), say(r.get("now"))]
 

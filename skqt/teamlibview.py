@@ -104,7 +104,7 @@ def ask_removed(w, cols, run=True, answer=None):
 # ------------------------------------------------------------------ Settings > The team > Team library
 def card(page):
     """The Settings card. Returns it."""
-    from PySide6.QtWidgets import QHBoxLayout
+    from .flow import FlowLayout
     import teamlib as T
     c = D.Card("Global Standards folder", "The Global Standards as files: the values in one Excel workbook (Global "
                "Standards.xlsx) and the Word files beside it (covers, title pages, Quick Parts). Edit them in Excel and Word "
@@ -112,7 +112,7 @@ def card(page):
                "to each PC so the team shares one.")
     page.tl_where = D.label("", "muted")
     c.body.addWidget(page.tl_where)
-    row = QHBoxLayout(); c.body.addLayout(row)
+    row = FlowLayout(spacing=D.SPACE["s"]); c.body.addLayout(row)      # 4.378.0: a second line where there is no room
     row.addWidget(D.button("Change...", None, lambda: change(page), "Another folder, such as a synced SharePoint library"))
     row.addWidget(D.button("Read it now", None, lambda: read_now(page),
                            "Read what changed in the workbook and the files now, without waiting for the two-minute check"))
