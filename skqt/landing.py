@@ -79,12 +79,15 @@ class Landing(QWidget):
         for b in (self.start_effort, self.start_program):
             b.setMinimumHeight(36); starts.addWidget(b)
         starts.addStretch(1)
-        self.drop = DropZone(lambda paths: _views().ask(host, paths), "Drop a document here: Word, PDF, PowerPoint, Excel or a picture.")
+        self.drop = DropZone(lambda paths: _views().ask(host, paths), 
+                             "Drop files or a folder here to start an effort with them.", folders=True)
         self.drop.setMinimumHeight(150)
         v.addWidget(self.drop)
         row = QHBoxLayout(); v.addLayout(row)
-        self.choose_btn = D.button("Choose a file...", "primary", lambda: _views().choose(host))
-        row.addWidget(self.choose_btn); row.addStretch(1)
+        self.choose_btn = D.button("Choose Files...", "primary", lambda: _views().choose(host), "Start an effort with files")
+        self.folder_btn = D.button("Choose a Folder...", None, lambda: __import__("skqt.startfiles", fromlist=["x"]).choose_folder(host),
+                                   "Start an effort with everything in a folder and in the folders inside it")
+        row.addWidget(self.choose_btn); row.addWidget(self.folder_btn); row.addStretch(1)
         self.cards_w = QWidget(); self.flow = FlowLayout(self.cards_w, D.SPACE["m"])
         self.cards = {}
         for k in DR.for_home("none"):

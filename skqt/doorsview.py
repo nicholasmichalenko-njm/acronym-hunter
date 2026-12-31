@@ -157,6 +157,9 @@ def ask(host, paths, door=None, answer=None):
     paths = [p for p in (paths or []) if p]
     if not paths:
         return None
+    if answer is None and door is None and host.ws is None:         # 4.376.0 (SF-1; his card 2026-12-30, "Straight to the
+        from .startfiles import start                                # Start an Effort window"): no question about a tool
+        return start(host, paths)
     if answer is None and door == "acronyms" and host.ws is None:   # 4.313.0 (G14): the Acronyms card: nothing left to ask
         answer = (door, None)
     if answer is None:

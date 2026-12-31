@@ -144,6 +144,9 @@ class RecordPage(StageTableMixin, QWidget):
         self.saved_in = D.label("", None); self.saved_in.setTextInteractionFlags(Qt.TextSelectableByMouse)
         frow.addWidget(self.saved_in, 1)
         frow.addWidget(D.button("Open folder", "ghost", lambda: self.open_folder(), "Open the effort's folder"))
+        self.places_btn = D.button("Where Files Go...", "ghost", lambda: __import__("skqt.ownplaces", fromlist=["x"]).Places(self.host).exec(),
+                                   "The folders the app saves exports, setup files and redline copies in")     # 4.376.0
+        self.places_btn.hide(); frow.addWidget(self.places_btn)
         form4.addRow("Saved in", frow)
         srow2 = QHBoxLayout(); srow2.setSpacing(D.SPACE["s"])
         srow2.addWidget(D.label("Effort Standards, over Global Standards", None), 1)
@@ -219,6 +222,7 @@ class RecordPage(StageTableMixin, QWidget):
         self.use_found.setVisible(differs); self.found_box.setVisible(differs)
         try:
             self.saved_in.setText(EF.root(h.effort_path) or "Not set")
+            self.places_btn.setVisible(EF.own_layout(h.effort_path))
         except Exception:  # noqa: BLE001
             diag.swallowed(); self.saved_in.setText("Not set")
         self.types.fill()

@@ -254,7 +254,7 @@ def start_effort(host, v):
     """Make the effort (folders, list, registry), open it, then put in what was given: picture, proposal manager, due
     date. Returns the name, or None."""
     name = host.settings_page.new_effort({k: v.get(k, "") for k in ("name", "path", "first_use", "customer_dir",
-                                                                     "volumes_dir", "client", "solicitation", "internal_no", "starts_from")})
+                                                                     "volumes_dir", "client", "solicitation", "internal_no", "starts_from", "own_layout")})
     if not name:
         return None
     try:
@@ -280,6 +280,8 @@ def start_effort(host, v):
         diag.activity("qt_effort_started", n=sum(1 for k in ("picture", "pm", "due", "client", "solicitation") if v.get(k)))
     except Exception:
         diag.swallowed()
+    if v.get("files"):                               # 4.376.0: the files come in with it (startfiles opens Documents)
+        return name
     host.go("overview")
     try:
         getattr(host, "next_status", host.toast)(f"{name} is ready. Next: add the customer's documents in Documents.")

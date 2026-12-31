@@ -1,6 +1,22 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+START AN EFFORT FROM ITS FILES (4.376.0)
+  - With nothing open, drop files or a folder on Overview, or press Choose Files... or Choose a Folder.... The Start an Effort
+    window names the effort from them; change the name if you like. Add To, at the top, sends them to an effort you have.
+  - Use This Folder makes the folder you point to the effort. Nothing in it is copied, moved or renamed, and the default
+    folders are not made. The app adds only its own data and the effort's workbook.
+  - Save Somewhere Else copies the documents there with the folders they were in. The originals stay as they are. Files that
+    are already in the place you save to are not copied a second time.
+  - Documents > Add Documents: the arrow on the button has Add a Folder..., which takes every document in a folder and in
+    the folders inside it. The window has it too.
+  - Check one or more files to set their Type or Folder together, on the line above the list. A folder's checkbox checks
+    everything in it. With none checked, the line sets every file.
+  - In an effort that uses your own folder, the app asks once where setup files, exports and redlines go. Where Files Go...,
+    beside Saved In on the effort's details, changes it.
+  - When a volume has two drafts and one is removed or moved to another volume, the other keeps its acronym checks, first use
+    answers and flags. A draft put back from the Trash gets its own back.
+
 DAMAGED FILES, STYLES IN WORD, AND LARGE FILES (4.375.0)
   - Checks > Submission Check: a Word file that is damaged or cut short is named as not read, and the other files are still
     checked. Open that file in Word and save it again, or ask for a new copy.

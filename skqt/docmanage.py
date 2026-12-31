@@ -206,6 +206,9 @@ def delete(page, d, vid=None, answer=None, moved=""):
             if not moved:                            # 4.222.0: a decided term only it gave leaves the list too
                 P.drop_list(ap.session, part)
             T.note(host.ws, eid, "acronyms", part)
+        from .draftofask import names_follow
+        names_follow(host, lib)                      # D109: the volume's next draft may have its name now
+        if part is not None:
             ap.refresh() if prog else ap.fill()
         if moved:
             T.note(host.ws, eid, "moved_to", moved, name=f"{info['name']} (moved to {moved})")
@@ -336,12 +339,17 @@ def restore(page, eid):
     if got is not None and M is not None:
         host.changed()
     try:                                             # 4.181.0 (DC5): its finds, decisions and readings come back
+        from .draftofask import names_follow
+        names_follow(host, lib)
         part = (got or {}).get("payload", {}).get("acronyms")
         import programdocs as PD
         prog = PD.holds(host.ws)                      # 4.295.0 (PB-B): a version's finds go back into its document's own list
         ap = acr_page(host, {"id": part["doc"]} if prog and not part.get("whole") else None) if part else None
         if part and ap is not None and ap.session is not None:
             import acrdocpart as P
+            if not prog and part.get("doc") and part.get("volume"):    # D109: by the name its other work is kept by
+                import docmove as MV, draftnames as DN
+                MV._retie(part, (host.ws.get(DN.KEPT, {}) or {}).get(part["doc"]) or P.volume(host.ws, lib.doc(part["doc"])) or part["volume"], "")
             P.put(ap.session, host.ws, part)
             P.put_list(ap.session, part)             # 4.222.0: and its terms on the list
             ap.refresh() if prog else ap.fill()

@@ -574,7 +574,7 @@ class MainWindow(QMainWindow):
     def out_path(self, key, ext=None, **fields):
         """Where a save dialog starts for an output: its folder and name by Settings > Folders and file names."""
         import effortfolders as EF
-        self.remember_fields()
+        self.remember_fields(); __import__("skqt.ownplaces", fromlist=["x"]).once(self, __import__("folderplan").kind_of(key))   # 4.376.0
         return EF.place(self.effort_path, key, fields, ext)
 
     # ------------------------------------------------------------ 2.94.0 watched folders

@@ -79,7 +79,7 @@ class LibraryPage(QWidget):
         from .commandbar import CommandBar                   # 3.78.0: the Effort Library's one bar (Rule 8)
         self.bar = CommandBar()
         self._b_folder_old = self.b_folder
-        self.b_folder = self.bar.add("Add a folder...", lambda: self.add_folder(), self._b_folder_old.toolTip())
+        self.b_folder = self.bar.add("Add a Folder...", lambda: self.add_folder(watch=False), "Everything in a folder and in the folders inside it")
         self.b_watch = self.bar.add("Watched folders...", lambda: self.host.watch_folders(),     # 2.94.0
                                     "The folders checked for new, changed and missing files (Customer Documents always)")
         self.bar.add("New folder...", lambda: self.new_folder(), "A folder in the selected category's folder on disk")
@@ -860,7 +860,7 @@ class LibraryPage(QWidget):
         if self.lib is None:
             return None
         if folder is None:
-            folder = QFileDialog.getExistingDirectory(self, "Add every document in a folder (and its subfolders)")
+            folder = (__import__("skqt.docfolderpick", fromlist=["x"]).ask(self) or [""])[0]
             if not folder:
                 return None
         if watch is None:
@@ -956,7 +956,11 @@ class LibraryPage(QWidget):
             self.panel.done("Read", f"{len(plan)} file{_pl(len(plan))} read. Check them in the table.")
             dlg = (__import__("skqt.adddocs", fromlist=["x"]).window(self, plan) if getattr(self, "focus", False)   # 4.173.0 (DH4)
                    else IntakeDialog(self, plan, self.lib, self.effort_rec()))
-            if dlg.exec() != QDialog.Accepted:
+            got = dlg.exec()
+            if getattr(dlg, "more", None):               # 4.376.0 (SF-2): Add Files... or Add a Folder... in the window
+                self.lock(False)
+                return __import__("skqt.addplan", fromlist=["x"]).again(self, dlg)
+            if got != QDialog.Accepted:
                 self.lock(False)
                 self.panel.stopped("Nothing added", "You closed the table without adding.", "")
                 return
@@ -969,25 +973,7 @@ class LibraryPage(QWidget):
                 self.lock(False)
                 self.panel.failed("Not added", " ".join(problems[:4]), "Fix them in the table and Add again.")
                 return
-        dups = [e["path"] for e in plan if e.get("dup")]
-        if dups and self.host.ws is not None:          # 3.15.1: already here: the watched folders stop offering them
-            try:
-                import watch as WA
-                WA.set_aside(self.host.ws.root, dups)
-            except Exception:
-                diag.swallowed()
-        folder, cd = self.lib.folder, self._customer_dir(); __import__("skqt.usedfor", fromlist=["x"]).split_uses(plan)   # 4.61.0
-        self._plan = plan                                 # 4.85.0: the summary after the add reads it
-        lines, who = [], __import__("skqt.sharedfacts", fromlist=["x"]).who() or None     # 4.374.0 (D103): the name set in the app
-
-        def job(prog, stop):
-            lib = DV.Library(folder).load()               # the job's own copy; the page reloads when it ends
-            return __import__("skqt.docstatus", fromlist=["x"]).warm(lib, DI.apply(lib, plan, cd, lambda k, t, ref=None: lines.append((k, t, ref)), prog, who))   # 4.102.5
-        self.worker = JobWorker(job)
-        self.worker.progress.connect(self.panel.step)
-        self.worker.done.connect(lambda made, lines=lines: (__import__("skqt.usedfor", fromlist=["x"]).after_added(self, plan, made), self._added(made, lines)))
-        self.panel.start(f"Adding {sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip'))} document{_pl(sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip')))}", "Copying into the effort")
-        self.worker.start()
+        __import__("skqt.addplan", fromlist=["x"]).run(self, plan)
 
     def _added(self, made, lines):
         self.worker = PR.let_go(self.worker)

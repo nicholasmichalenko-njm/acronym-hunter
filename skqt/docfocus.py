@@ -52,6 +52,13 @@ def set_side(page, side):
     return page.doc_side
 
 
+def ways(page, button):
+    """4.376.0 (SF-2): Add Documents... picks files; its arrow also has Add a Folder..."""
+    from .splitbutton import split
+    split(button, [("Add Files...", lambda: page.add(), "Pick one file or several"),
+                   ("Add a Folder...", lambda: page.add_folder(watch=False), "Everything in a folder and in the folders inside it")])
+
+
 def install(page, side="all"):
     """Called at the end of LibraryPage.__init__. Leaves the page as it was under SK_DOCS_CLASSIC."""
     page.doc_side = side
@@ -59,7 +66,7 @@ def install(page, side="all"):
     if not page.focus:
         return
     from PySide6.QtWidgets import QComboBox
-    # the header: Find, More, Add documents...
+    # the header: Find, More, Add Documents..., whose arrow has Add a Folder... (4.376.0, SF-2: five buttons, Rule 8)
     for b in (page.b_folder, page.b_watch):
         b.setVisible(False)
     for b in list(page.bar.commands):
@@ -71,6 +78,7 @@ def install(page, side="all"):
             a.setVisible(False)
     page.bar.main.setText("Add Documents...")
     page.bar.main.setToolTip("Pick documents or drop them on the page: each one is extracted as it arrives")
+    ways(page, page.bar.main)
     # the tree becomes the two tabs; a type filter beside Find instead of the role filter
     page.role_f.setVisible(False)
     from . import design as D0
@@ -109,6 +117,7 @@ def install(page, side="all"):
     new = D.EmptyState("No documents yet",
                        "Add the customer's files and your own, or drop files or a folder on this page.",
                        "Add Documents...", lambda: page.add())
+    ways(page, new.findChild(__import__("PySide6.QtWidgets", fromlist=["QPushButton"]).QPushButton))      # one way in (Rule 8), the same button
     lay.insertWidget(lay.indexOf(page.table), new, 1)      # 4.357.0 (I11): in the table's place, not under it
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new

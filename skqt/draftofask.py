@@ -25,6 +25,26 @@ def _session(page):
     return getattr(ap, "session", None) if ap is not None else None
 
 
+def names_follow(host, lib, change=None):
+    """D109: change() Documents, and every draft whose name that changed keeps its acronym work (draftnames.follow). The
+    names are looked at before it too, so the work's name is known. Names that can't be moved now (a full disk) stop
+    nothing else: the next look at Documents goes on from there. Returns {document id: what moved}."""
+    import draftnames as DN
+    ap = getattr(host, "acronym_page", None)
+    s, path = getattr(ap, "session", None), getattr(host, "effort_path", "") or ""
+
+    def follow():
+        try:
+            return DN.follow(host.ws, s, lib, path)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return {}
+    if change is not None:
+        follow()
+        change()
+    return follow()
+
+
 class DraftOf(QDialog):
     """One question: the volume a draft is of."""
 
@@ -105,12 +125,13 @@ def tick(page, d, answer=None, taken=None):
     if other is not None:
         if _taken(page, d, other, value, taken) != AS_VERSION:
             return False
+        names_follow(page.host, lib)
         d["draft"] = True
         DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
         _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}.")
         return True
     DO.set_volume(lib, d, value, save=False)
-    DVL.set_draft(lib, d, True)
+    names_follow(page.host, lib, lambda: DVL.set_draft(lib, d, True))
     return True
 
 
@@ -128,12 +149,13 @@ def change(page, d, answer=None, taken=None, run=True):
         if other is not None:
             if _taken(page, d, other, value, taken) != AS_VERSION:
                 return None
+            names_follow(page.host, lib)
             n = DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
             _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}."
                   + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))
             return DO.name_of(lib, other)
-        was, now = DO.set_volume(lib, d, value)
-        n = DR.rename(page.host.ws, _session(page), was, now, page.host.effort_path)
+        n = names_follow(page.host, lib, lambda: DO.set_volume(lib, d, value)).get(d["id"]) or {"checks": 0}
+        now = DO.name_of(lib, d)
     except Exception:  # noqa: BLE001
         diag.swallowed()
         page.host.toast("Draft of could not be changed. Nothing was lost.")
