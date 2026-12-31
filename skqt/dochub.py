@@ -245,14 +245,14 @@ def activate(page, r, c=0):
     return open_path(page, page.lib.path_of(v) if v else "")
 
 
-def compare(page, r=None, d=None, v=None):
-    """Compare a version with the one after it (r: its row; or the document and the older version). A customer
+def compare(page, r=None, d=None, v=None, to=None):
+    """Compare a version with the one after it, or with to (r: its row; or the document and the older version). A customer
     document opens What changed on the two; any other document compares the two files. Returns which, or ''."""
     if d is None:
         d, v = row_info(page, r)
     if d is not None and v is None and len(d.get("versions") or []) > 1:
         v = d["versions"][-2]                                    # the newest with the one before it
-    nxt = after(d, v) if d is not None and v is not None else None
+    nxt = to or (after(d, v) if d is not None and v is not None else None)
     if nxt is None:
         return ""
     h = page.host
@@ -293,6 +293,8 @@ def _clicked(page, r, c):
         return toggle(page, d["id"])
     if v is None and c == STATUS and d.get("draft") and __import__("incoming").row_words(page.host.ws, d):
         return __import__("skqt.incomingwin", fromlist=["x"]).see(page, d["id"])      # 4.358.0 (ID-1): what the draft is missing
+    if v is None and c == STATUS and __import__("skqt.returnit", fromlist=["x"]).says(page, d, page.table.item(r, c).text()):     # 4.377.0
+        return __import__("skqt.returnit", fromlist=["x"]).status_clicked(page, d)
     return None
 
 

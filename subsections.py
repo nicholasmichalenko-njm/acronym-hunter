@@ -90,6 +90,18 @@ def _one(d, lib, folder, vols, effort_folder, sent=None):
         if not os.path.isfile(got["docx"]):
             return out(FAIL, f"{os.path.basename(got['docx'])} is not where it was added from.")
         return out(PASS, f"Checked below as {got['name']}.")
+    import ourcopy as OC
+    st = OC.state(lib, ours) if OC.link(ours) else ""                # 4.377.0: our copy of the customer's file is what goes back
+    newer = " " + OC.newer_words(lib, ours) + "." if st and OC.newer_words(lib, ours) else ""
+    if k == "form" and ours is not None:
+        if not opath or not os.path.isfile(opath):
+            return out(FAIL, f"{ours.get('name', 'Its file')} is not where Documents keeps it.")
+        word = DN.copy_of(opath, folder) if os.path.splitext(opath)[1].lower() in DN.PDFISH else ""
+        if st == "same" and not word:
+            return out(HUMAN, f"{os.path.basename(opath)} is as it arrived: nothing is filled in yet." + newer + away(opath))
+        if st == "work":
+            return out(HUMAN if newer or away(opath) else PASS, f"{os.path.basename(opath)} has changed since the blank arrived." + newer + away(opath))
+        return out(HUMAN, f"Whether {os.path.basename(word or opath)} is filled in cannot be told from the file. Open the form and look." + newer + away(opath))
     if k in ("form", "redline"):
         what = "form" if k == "form" else "document to redline"
         if cust is None:
@@ -141,6 +153,10 @@ def _one(d, lib, folder, vols, effort_folder, sent=None):
     path = opath or cpath
     if not path or not os.path.isfile(path):
         return out(FAIL, f"{os.path.basename(path) if path else 'Its file'} is not where Documents keeps it.")
+    if st == "same":                                                 # Send As Is: as the customer sent it is what is meant
+        return out(HUMAN if newer or away(path) else PASS, f"{os.path.basename(path)} is the same as the customer sent it, to send as is." + newer + away(path))
+    if newer:
+        return out(HUMAN, f"File is here: {os.path.basename(path)}." + newer + away(path))
     return out(HUMAN if away(path) else PASS, f"File is here: {os.path.basename(path)}." + away(path))
 
 

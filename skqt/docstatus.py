@@ -237,6 +237,7 @@ def row_menu(page, at=None, run=True):
     m.addAction("Show in Folder", lambda: show_in_folder(page, d))
     m.addSeparator()
     DTY.menu(page, m, d)
+    __import__("skqt.returnit", fromlist=["x"]).menu(page, m, ids)        # 4.377.0 (CD-2): on Customer Docs
     m.addAction("Rename...", lambda: page.rename())
     m.addAction("Move To...", lambda: MD.run(page))
     m.addSeparator()
@@ -303,4 +304,5 @@ def newer_version(page, d, path=None):
         path, _f = QFileDialog.getOpenFileName(page, f"A newer version of {d['name']}", "")
         if not path:
             return None
-    return page.add([path], category=d.get("category", "customer"), edited="version")   # 4.17.0: a newer version, as asked
+    return page.add([path], category=d.get("category", "customer"), edited="version",   # 4.17.0: a newer version, as asked
+                    preset={os.path.basename(path): {"choice": "version", "doc": d["id"]}})      # 4.377.0: of this one, never of our copy

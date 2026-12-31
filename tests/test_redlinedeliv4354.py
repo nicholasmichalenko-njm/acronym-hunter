@@ -47,7 +47,7 @@ check("the tracked copy is not taken as the deliverable's file", RV.take(RR.Reco
 a = K.export("plain")
 check("the copy to send is", RV.take(RR.Record(ws.root), did, a) == ["Redlined Terms"] and item()["file"] == a["path"] and item()["doc_id"] == did, item())
 nx = DN.next_of(item(), lib, F)
-check("the customer's document stays named as its source, ours beside it", nx["file"] == f"Terms; ours: {os.path.basename(a['path'])}" and nx["state"] == "In work" and nx["action"] == "redline", nx)
+check("the customer's document stays named as its source, ours beside it", nx["file"] == f"Terms; ours: {os.path.basename(a['path'])}" and nx["state"] == "In Work" and nx["action"] == "redline", nx)
 check("a clean copy passes", line()[0] == FC.PASS and os.path.basename(a["path"]) in line()[1], line())
 K.add("Strike", [(1, 4, 8)])
 check("redlines changed after it: say so", line()[0] == FC.HUMAN and "changed after" in line()[1], line())

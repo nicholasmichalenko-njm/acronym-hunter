@@ -228,7 +228,7 @@ check("Enter opens the selected document's file", os.path.basename(pg.opened or 
 pg.select(dL["id"])
 m = DS.row_menu(pg, run=False)
 words = [a.text() for a in m.actions() if a.text()]
-check("right-click a document: the short list (4.338.0)", words == ["Open", "Show in Folder", "Type", "Rename...", "Move To...",
+check("right-click a document: the short list (4.338.0)", words == ["Open", "Show in Folder", "Type", "We Return It", "Rename...", "Move To...",
       "Add New Version...", "Compare with Last Version", "Details...", "Delete..."], words)
 pg.select(dS["id"])
 words = [a.text() for a in DS.row_menu(pg, run=False).actions() if a.text()]

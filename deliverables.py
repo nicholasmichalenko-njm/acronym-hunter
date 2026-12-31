@@ -279,13 +279,21 @@ def state(d, rows=(), lib=None, volumes=(), rec=None):
             out["over"] = out["pages"] > n
     if d.get("doc_id") and lib is not None:
         doc = lib.doc(d["doc_id"])
+        import ourcopy as OC
+        ours = lib.doc(d["our_doc"]) if d.get("our_doc") else None
+        ours = ours if OC.link(ours).get("doc") == d["doc_id"] else None          # 4.377.0: our copy, and the version it was made from
         if doc and doc["versions"]:
             latest = doc["versions"][-1]
-            working = next((v for v in doc["versions"] if v["id"] == d.get("form_version")), None)
+            working = next((v for v in doc["versions"] if v["id"] == (OC.link(ours).get("version") if ours else d.get("form_version"))), None)
             out["form"] = {"doc": doc["name"], "latest": latest["label"], "latest_id": latest["id"],
                            "working": working["label"] if working else "", "newer": bool(working) and working["id"] != latest["id"],
                            "versions": [(v["id"], v["label"], v["added"][:10], v.get("sha256", "")) for v in doc["versions"]]}
-            if out["form"]["newer"] and d.get("returns") == "redline":     # 4.25.3 (answer 32)
+            if ours:
+                got = OC.newer(lib, ours)
+                out["form"]["newer"] = bool(got)
+                if got:
+                    out["changed"].append(f"{latest['label']} is newer than {got[0]}, which our copy was made from")
+            elif out["form"]["newer"] and d.get("returns") == "redline":     # 4.25.3 (answer 32)
                 out["changed"].append(f"the source changed: {latest['label']} (the redline made on {working['label']} is kept; "
                                       "prepare a new one)")
             elif out["form"]["newer"]:

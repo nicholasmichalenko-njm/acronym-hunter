@@ -109,7 +109,12 @@ def deliverables(rec, rows, lib, doc, version, volumes=()):
         src = byk.get(d.get("req_key", ""))
         if changed_here(src):
             why.append(f"Its requirement changed: {src['value'] or 'no longer in the document'}")
-        if d.get("doc_id") == doc["id"] and latest and d.get("form_version") != vid:
+        ours = lib.doc(d["our_doc"]) if lib is not None and d.get("our_doc") else None
+        if (ours or {}).get("made_from", {}).get("doc") == doc["id"]:                  # 4.377.0: our copy of it
+            import ourcopy as OC
+            if latest and OC.newer(lib, ours):
+                why.append(f"{version['label']} is newer than {OC.newer(lib, ours)[0]}, which our copy was made from. Nothing in our copy has changed")
+        elif d.get("doc_id") == doc["id"] and latest and d.get("form_version") != vid:
             why.append(f"New form version {version['label']}: fill it; the one you have stays for the record")
         if why:
             hits.append({"id": d["id"], "name": d["name"], "owner": d.get("owner", ""), "why": why, "over": st["over"]})

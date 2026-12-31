@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 import diag
 import docfolders as F
 import docmove as MV
+import ourcopy as OC
 import owntypes as OT
 import typemarks as T
 from . import design as D
@@ -207,7 +208,13 @@ class MoveTo(QDialog):
         to = {NEW: "the new effort", NEW_PROGRAM: "the new program"}.get(t, t)
         self.what.setText(what + f"All of it goes into {to} and leaves {src}. The acronym scan is not run again."
                           + (f" A term {to} has already decided keeps its decision." if t in MV.targets(self.host.efforts) else "")
-                          + MV.pieces_text(self.pieces, src, to))
+                          + MV.pieces_text(self.pieces, src, to) + self.pair())
+
+    def pair(self):
+        """4.377.0 (call i): a customer's file and our copy of it go together, whichever was picked."""
+        ids = [d["id"] for d in self.docs]
+        more = [self.lib.doc(i)["name"] for i in OC.together(self.lib, ids) if i not in ids] if self.side == "effort" else []
+        return f" {', '.join(more)} goes too: a customer's file and our copy of it stay together." if more else ""
 
     def why(self):
         t = self.target()
@@ -358,13 +365,28 @@ def run(page, ids=None, answer=None, open_it=True):
         target = _new_program(host, answer, source) if "program" in answer else _new_effort(host, answer, source)
         if not target:
             return 0
-    outs = []
+    outs, ends, asked = [], {}, set(ids)
+    if T.side(lib) == "effort":
+        ids = OC.together(lib, ids)                          # 4.377.0 (call i): the customer's file and our copy
+    stopped, own = None, {}
+    if len(ids) > len(asked) and host.efforts.get(target):   # one that comes along keeps its folder, where that effort has it
+        there = F.places(_lib_at(host, target))
+        own = {i: {"place": p} for i in ids if i not in asked and lib.doc(i) is not None for p in [F.place_of(lib, lib.doc(i))] if p in there}
     for i in ids:
-        out = _one(host, i, target, answer, source)
+        out = _one(host, i, target, answer if i in asked else dict(own.get(i, {}), terms=answer.get("terms", True)), source)
         if not out.get("ok"):
-            host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + out.get("why", "Nothing moved."))
-            return len(outs)
-        outs.append(out)
+            stopped = out
+            break
+        outs.append(out); ends[i] = out["doc"]
+    if len(ends) > 1:                                       # what went is linked there, also when a later one could not go
+        try:
+            OC.moved(_lib_at(host, target), ends)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            stopped = stopped or {"why": "The customer's file and our copy of it could not be linked there."}
+    if stopped is not None:
+        host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + stopped.get("why", "Nothing moved."))
+        return len(outs)
     texts = [MV.moved_text(o["name"], target, o) for o in outs]
     more = " ".join(m for _s, m in texts if m)
     short = texts[0][0] if len(texts) == 1 else f"Moved {len(texts)} documents to {target}. They are in the Trash here until emptied."

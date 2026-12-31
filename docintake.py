@@ -7,6 +7,7 @@ the PC.
 import datetime, os, re, shutil
 import diag
 import docversions as DV
+import ourcopy as OC
 import filecheck
 import versionlabel as VL
 import sensitivity as S
@@ -106,6 +107,8 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
         rel = folders.get(p, "")
         cat = category or DV.guess_category(rel + "/" + os.path.basename(p), "customer")
         got = lib.find_sha(h)
+        if got and OC.is_blank(*got):                    # 4.377.0: only our copy has these bytes: the customer's file is not here
+            got = None
         if got:
             out.append({"path": p, "sha": h, "dup": got, "sents": [], "choice": "skip", "cands": [], "best": None, "doc": None,
                         "name": DV.display_name(p, getattr(lib, "numbers", ()) or ()), "label": "", "category": got[0].get("category", "customer"),
@@ -116,6 +119,7 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
         level = S.guard_lines(os.path.basename(p), [x["x"] for x in sents], level)
         tp = DV.text_print(sents)                       # 3.15.1: the same words as a document here: not added twice
         same = lib.find_text(tp)
+        same = None if same and OC.is_blank(*same) else same
         twin = None if same else next((e for e in out if tp and e.get("text_print") == tp), None)
         if same or twin:
             d0 = same[0] if same else {"id": "", "name": twin["name"]}

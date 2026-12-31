@@ -23,6 +23,7 @@ from PySide6.QtGui import QFont
 
 import diag
 import docpackages as DP
+import ourcopy as OC
 
 
 def rows(page, docs):
@@ -31,11 +32,12 @@ def rows(page, docs):
     lib = page.lib
     out = []
     grouping = DP.has_groups(lib) and not page.search.text().strip()
-    groups = DP.grouped(lib, docs) if grouping else [("", "", docs)]
+    top, ours = OC.split(docs)                                 # 4.377.0: our copy goes right under the customer's file, in its group
+    groups = DP.grouped(lib, top) if grouping else [("", "", top)]
     for k, n, mine in groups:
         if grouping:
             out.append(("group", k, n, len(mine)))
-        for d in mine:
+        for d in (x for own in mine for x in (own, ours.get(own["id"])) if x is not None):
             out.append(("doc", d))
             vs = d.get("versions") or []
             for v in reversed(vs[:-1]) if DH.is_open(page, d) else ():   # 4.170.0 (DH1): behind the row's arrow

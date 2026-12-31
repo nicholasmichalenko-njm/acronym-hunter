@@ -5,13 +5,17 @@ AddDialog and Start an Effort (startfiles) use it. Nothing here copies or change
 import contextlib
 import os
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QStandardItem, QStandardItemModel
-from PySide6.QtWidgets import QDialog, QTableWidgetItem
+from PySide6.QtWidgets import QDialog, QLabel, QSizePolicy, QTableWidgetItem
 
 import docintake as DI
 
-FILE = 0                                                     # the column a file's name and box are in
+from .flow import FlowLayout
+
+FILE, ASK = 0, 3                                             # the columns of a file's name and box, and of its Details
+WIDE = (250, 170, 210, 330, 84)                              # each column's width
+LEAST = (140, 120, 120, 240, 84)                             # and what it keeps in a window with little room
 
 
 def shared(owner, items):
@@ -29,7 +33,7 @@ def fill(m, items):
 class Row(dict):
     """A row's boxes and marks. A box that only some types ask for (LATER) is made the first time it is needed: with 200
     files, making all of them held the window for seconds."""
-    LATER = ("stage", "num", "deliv", "vol", "what", "says")     # as they stand in Details; "what" is always there
+    LATER = ("stage", "num", "ret", "deliv", "vol", "what", "says")     # as they stand in Details; "what" is always there
 
     def __init__(self, make, **marks):
         super().__init__(marks)
@@ -51,8 +55,72 @@ class Row(dict):
             self[k].setVisible(on)
 
 
+class Details(FlowLayout):
+    """A row's boxes in Details: what has no room goes on a second line (4.377.0: at Size 150% they came over each other).
+    The boxes that can be wide share what a line has left."""
+    SIDE = 4
+
+    def __init__(self, parent):
+        super().__init__(parent, spacing=6)
+
+    def setGeometry(self, rect):
+        inner = rect.adjusted(self.SIDE, 0, -self.SIDE, 0)
+        top = (rect.height() - self.heightForWidth(inner.width())) // 2
+        super().setGeometry(inner.adjusted(0, max(0, min(2, top)), 0, 0))
+
+    def tall(self, width, one):
+        """The height of a row this wide: one line's when the boxes fit in it (less the line under the row), else what they need."""
+        need = self.heightForWidth(width - 2 * self.SIDE)
+        return one if need < one else need + 4
+
+    def _level(self, row, rect, tall):
+        super()._level(row, rect, tall)
+        wide = [it for it in row if it.widget().sizePolicy().horizontalPolicy() == QSizePolicy.Expanding]
+        spare = rect.right() - row[-1].geometry().right() if row else 0
+        for it in row:
+            g = it.geometry()
+            if g.height() < tall and not isinstance(it.widget(), QLabel):      # the number, level with the choosers (words are already)
+                g.translate(0, (tall - g.height()) // 2); it.setGeometry(g)
+            if it in wide and spare > 0:
+                more = min(spare // len(wide), it.widget().maximumWidth() - g.width())
+                wide.remove(it); spare -= more
+                it.setGeometry(QRect(g.x(), g.y(), g.width() + more, g.height()))
+                for other in row[row.index(it) + 1:]:
+                    other.setGeometry(other.geometry().translated(more, 0))
+
+
 class Lines:
     """What AddDialog's table does with folders and boxes."""
+
+    def share(self):
+        """In a narrow window File, Type and Folder give Details the room its boxes need, and take it back in a wider one. A
+        column the person dragged stays as it is while the room does not change."""
+        if self.program:
+            return
+        short = max(0, LEAST[ASK] + sum(WIDE) - WIDE[ASK] - self.table.viewport().width())
+        if short == self.short:
+            return
+        self.short = short
+        can = sum(WIDE) - sum(LEAST) - (WIDE[ASK] - LEAST[ASK])
+        for c in (0, 1, 2):
+            self.table.setColumnWidth(c, WIDE[c] - (WIDE[c] - LEAST[c]) * min(short, can) // can)
+
+    def details_resized(self, c):
+        """The Details column is wider or narrower (the window was)."""
+        if c == ASK:
+            self.share(); self.fit()
+
+    def showEvent(self, e):                                  # only now are the boxes as wide as they will be
+        super().showEvent(e)
+        self.share(); self.fit()
+
+    def fit(self, rows=None):
+        """Each row as tall as its Details needs in the column as it is now."""
+        width, one = self.table.columnWidth(ASK), self.table.verticalHeader().defaultSectionSize()
+        for r in range(len(self.rows)) if rows is None else rows:
+            tall = one if self.table.isColumnHidden(ASK) else self.rows[r]["ask"].tall(width, one)
+            if self.table.rowHeight(self.at[r]) != tall:
+                self.table.setRowHeight(self.at[r], tall)
 
     @staticmethod
     def words(folder):
@@ -102,7 +170,7 @@ class Lines:
         finally:
             self.held -= 1
             if not self.held:
-                self.show_top()
+                self.fit(); self.show_top()
 
     def left(self):
         """The files still in the list."""
@@ -169,7 +237,7 @@ class Lines:
             out[self.plan[r]["path"]] = {
                 "out": w["out"], "on": r in on, "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
                 "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value() if "stage" in w else None,
-                "num": w["num"].value() if "num" in w else None, "deliv": w["deliv"].currentData() if "deliv" in w else None,
+                "num": w["num"].value() if "num" in w else None, "ret": w["ret"].value() if "ret" in w else None, "deliv": w["deliv"].currentData() if "deliv" in w else None,
                 "vol": w["vol"].currentData() if "vol" in w else None}
         return out
 
@@ -187,6 +255,8 @@ class Lines:
                     w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
                 if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
                     w["fol"].by_hand = w["fol_by"] = True
+                if a.get("ret"):
+                    w["ret"].set_to(a["ret"])
                 self.show_row(r)
                 if a["stage"] is not None:
                     w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])

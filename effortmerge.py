@@ -79,13 +79,16 @@ def merge_documents(src, dst_info, who=None):
     dl = DV.Library(os.path.join(W.data_dir_for(dst_info["path"]), "documents")).load()
     cust = dst_info.get("customer_dir") or EF.folder(dst_info["path"], "customer")
     n = {"documents": 0, "versions": 0, "same": 0}
+    import ourcopy as OC
+    ends = {}
     for d in sl.all:
+        mine = bool(OC.link(d))                             # 4.377.0: our copy and the customer's file have the same bytes at first
         made = next((x for x in dl.all if x.get("name") == d.get("name") and x.get("category", "customer") == d.get("category", "customer")), None)
         for v in d["versions"]:
             p = sl.path_of(v)
             if not p or not os.path.isfile(p):
                 continue
-            have = next((x for x in dl.all for y in x["versions"] if y.get("sha256") == v.get("sha256")), None)
+            have = next((x for x in dl.all for y in x["versions"] if y.get("sha256") == v.get("sha256") and bool(OC.link(x)) == mine), None)
             if have is not None:
                 made = made or have
                 n["same"] += 1
@@ -94,7 +97,7 @@ def merge_documents(src, dst_info, who=None):
             folder = cust if cat == "customer" else DI.library_dir(dl, cat, d.get("folder", ""))
             os.makedirs(folder, exist_ok=True)
             tp = os.path.join(folder, v.get("file") or os.path.basename(p))
-            if os.path.exists(tp) and _sha(tp) != v.get("sha256"):
+            if os.path.exists(tp) and (mine or _sha(tp) != v.get("sha256")):
                 stem, ext = os.path.splitext(tp)
                 tp = f"{stem} ({v.get('label') or 'v'}, from {src['name']}){ext}"
             if not os.path.exists(tp):
@@ -105,8 +108,12 @@ def merge_documents(src, dst_info, who=None):
                                role_confirmed=not (d.get("role_by") or {}).get("suggested"))
             if made is None:
                 n["documents"] += 1
+                if mine:
+                    doc[OC.KEY] = dict(OC.link(d))
+            ends.setdefault(d["id"], (doc["id"], {}))[1][v["id"]] = _ver["id"]
             made = doc
             n["versions"] += 1
+    OC.moved(dl, ends)
     dl.save()
     return n
 

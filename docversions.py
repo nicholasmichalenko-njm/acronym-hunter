@@ -254,7 +254,7 @@ def clean_tags(tags):
 # 4.193.0 (DV2): 3, a draft's "volume" may be draftof.WHOLE ("*whole", the whole response, its own answer); a format 2
 # index's empty or missing volume is read as before (never asked: the draft goes by its first Word file), so the step
 # that reads the old one is draftof.label itself, which leaves "" as it is
-INDEX_FORMAT = 4                                    # DF1: 4, folder types only by folder_types (typemarks.upgrade reads a 3)
+INDEX_FORMAT = 5                                    # DF1: 4, folder types only by folder_types (typemarks.upgrade reads a 3); 5 in 4.377.0 (ourcopy)
 
 class Library(PathsMixin, MarksMixin):
     def __init__(self, folder):
@@ -343,19 +343,19 @@ class Library(PathsMixin, MarksMixin):
                 except Exception:
                     pass
 
-    def find_sha(self, h):
-        for d in self.all:
-            for v in d["versions"]:
-                if v.get("sha256") == h:
-                    return d, v
-        return None
+    def _theirs_first(self, ours=False):
+        """4.377.0: our copies of the customer's files last (ours: first): an untouched one has the customer's own bytes."""
+        return sorted(self.all, key=lambda d: bool(d.get("made_from")) != ours)
+
+    def find_sha(self, h, ours=False):
+        return next(((d, v) for d in self._theirs_first(ours) for v in d["versions"] if v.get("sha256") == h), None)
 
     def find_text(self, tp):
         """3.15.1: (doc, version) whose words are the same as tp (a text_print), or None. Versions added before 3.15.1
         get their fingerprint worked out once, from their kept text."""
         if not tp:
             return None
-        for d in self.all:
+        for d in self._theirs_first():
             for v in d["versions"]:
                 if "text_sha" not in v:
                     v["text_sha"] = text_print(self.text(v))
@@ -391,6 +391,7 @@ class Library(PathsMixin, MarksMixin):
             how = f"{int(round(ts * 100))}% of the text is the same" + ("; the name matches" if ns >= 0.9 else "")
             out.append((d, round(score, 3), how))
         out.sort(key=lambda x: -x[1])
+        __import__("ourcopy").first(out, self.band)           # 4.377.0: our copy before the blank it was made from
         return out
 
     @staticmethod

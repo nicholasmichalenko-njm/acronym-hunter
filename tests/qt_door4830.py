@@ -142,7 +142,9 @@ check("... while one made by the purpose leaves with it, as before", DR.tile_of(
 lib = DV.Library(ws.p("documents")).load(); rec = RR.Record(ws.root)
 d_other = DL.add(rec, "Past Performance Volume", kind="Attachment")
 DN.attach(rec, lib, d_other, dsec["id"])
-check("attaching a document to a File We Submit gives it File to submit", "submit" in DV.Library(ws.p("documents")).load().returns_of(lib.doc(dsec["id"])))
+l2 = DV.Library(ws.p("documents")).load(); cp = __import__("ourcopy").copy_of(l2, dsec["id"])
+check("attaching a Customer Doc to a File We Submit attaches our copy of it, a File to Submit (4.377.0)", cp is not None and l2.returns_of(cp) == ["submit"]
+      and not l2.returns_of(l2.doc(dsec["id"])) and DL.get(rec, d_other)["our_doc"] == cp["id"], cp)
 check("the older saved marks read in the new words", DV.RETURN_NAMES["redline"] == "Redline" and DV.RETURN_NAMES["fill"] == "Form to Fill In"
       and DV.ROLE_NAMES["matrix"] == "Customer Doc")
 check("Amendment 0002 names match their document", DV.stem("Heron RFP Amendment 0002.pdf") == DV.stem("Heron_RFP.pdf"))

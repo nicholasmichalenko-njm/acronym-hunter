@@ -134,7 +134,7 @@ dp.refresh(); app.processEvents()
 c = next(x for x in dp.cards if x["name"] == "Signed Certification")
 check("the waiting file is attached once it is in Documents: ours, and the row says File is here, with no button", by_name("Signed Certification").get("our_doc")
       and not by_name("Signed Certification").get("file_wanted") and c["next"]["action"] == "" and c["next"]["file_line"].endswith("File is here")
-      and c["next"]["state"] == "In work" and dp.board.cards[c["id"]].act is None, c["next"])
+      and c["next"]["state"] == "In Work" and dp.board.cards[c["id"]].act is None, c["next"])
 did = by_name("Pricing Form")["id"]
 check("Attach a file... picks from Documents: a form takes it as the customer's form", dp.act(did, choose=secl) == "attach"
       and by_name("Pricing Form")["doc_id"] == secl and by_name("Pricing Form")["returns"] == "fill")
@@ -145,7 +145,7 @@ out = dp.act(did)
 c = next(x for x in dp.cards if x["id"] == did)
 check("Make a Word file makes it in the Redlines folder, and the row then says Open the form, on that Word file", out == "word"
       and c["next"]["label"] == "Open the form" and c["next"]["path"].lower().endswith(".docx") and "Redlines" in c["next"]["path"]
-      and c["next"]["state"] == "In work", c["next"])
+      and c["next"]["state"] == "In Work", c["next"])
 check("Open the form opens it (no copy)", dp.act(did) == "form")
 sid = by_name("SOW")["id"]
 check("Redline it opens Redlining on that document, prepared on the way (4.354.0)", dp.act(sid) == "redline" and w.stack.currentWidget() is w.redline_page

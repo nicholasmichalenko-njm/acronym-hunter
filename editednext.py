@@ -57,7 +57,7 @@ def waiting(ws, path):
         return None
     import docversions as DVS
     try:
-        held = lib.find_sha(DVS.sha256_cached(path))
+        held = lib.find_sha(DVS.sha256_cached(path), ours=True)
     except OSError:
         held = None
     d = held[0] if held and (held[0].get("draft") or held[0].get("category") == "ours") else None

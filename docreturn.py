@@ -35,6 +35,8 @@ def tile_of(rec, doc_id, mark=None):
                 return x
         if mark in (None, "submit") and x.get("our_doc") == doc_id and _kind(x) == "file":
             return x
+        if mark in (None, "fill") and x.get("our_doc") == doc_id and _kind(x) == "form":     # 4.377.0: our copy of the form
+            return x
     return None
 
 
@@ -42,6 +44,11 @@ def ensure_tile(rec, lib, d, mark, who=None, did=None):
     """The document's deliverable for this mark, made when it has none. did: link to that deliverable (4.83.0, the
     Documents door); "new" or None: a new one when the document has none. Returns (deliverable, made)."""
     import delivnext as DN
+    import ourcopy as OC
+    if OC.link(d) and mark == OC.how_of(lib, d) and OC.source(lib, d) is not None:           # 4.377.0: with the customer's file beside it
+        had = OC.held(rec, d)
+        t = OC.tile(rec, lib, d, did, who)
+        return t, t is not None and had is None
     if did and did != "new" and DL.get(rec, did) is not None:
         DN.attach(rec, lib, did, d["id"], who=who)
         return DL.get(rec, did), False
@@ -81,6 +88,13 @@ def sync(rec, lib):
             made += 1
     for x in DL.items(rec):
         d = lib.doc(x.get("doc_id")) if x.get("doc_id") else None
+        o = lib.doc(x.get("our_doc")) if x.get("our_doc") else None
+        if d is not None and o is not None and (o.get("made_from") or {}).get("doc") == d["id"]:     # 4.377.0: ours goes back, not the customer's
+            how = {"form": "fill", "file": "submit"}.get(_kind(x))
+            if how and not o.get("draft") and not lib.returns_of(o):          # Undo there; an answer it has is never changed
+                lib.set_returns(o["id"], [how])
+                marked += 1
+            continue
         if d is not None and not [m for m in lib.returns_of(d) if m in CUSTOMER_MARKS]:
             lib.set_returns(d["id"], lib.returns_of(d) + [x.get("returns") if x.get("returns") in CUSTOMER_MARKS else "fill"])
             marked += 1
@@ -115,6 +129,10 @@ def drop_tile(rec, lib, doc_id, who=None, mark=None):
             return False
         return bool(DL.remove(rec, t["id"], who=who))
     t = tile_of(rec, doc_id, mark if mark in CUSTOMER_MARKS else None)
+    if t is not None and t.get("our_doc") == doc_id and mark == "fill" and "fill" not in left:       # 4.377.0: our copy of a form
+        import ourcopy as OC
+        OC.drop(rec, d if d is not None else {"id": doc_id}, who)
+        return True
     if t is None or t.get("our_doc") == doc_id and t.get("doc_id") != doc_id:
         return False
     cust = [m for m in left if m in CUSTOMER_MARKS]
@@ -134,9 +152,9 @@ def unmark(lib, deliverable):
     Returns the document's name, or ""."""
     if lib is None:
         return ""
-    for slot, marks in (("doc_id", CUSTOMER_MARKS), ("our_doc", ("submit",))):
+    for slot, marks in (("doc_id", CUSTOMER_MARKS), ("our_doc", ("fill",) if _kind(deliverable) == "form" else ("submit",))):
         d = lib.doc(deliverable.get(slot)) if deliverable.get(slot) else None
-        if d is None or (slot == "our_doc" and _kind(deliverable) != "file"):
+        if d is None or (slot == "our_doc" and _kind(deliverable) not in ("file", "form")):
             continue
         have = lib.returns_of(d)
         if any(m in have for m in marks):

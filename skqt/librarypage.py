@@ -951,6 +951,8 @@ class LibraryPage(QWidget):
             pre = getattr(self, "_preset", {}).get(os.path.basename(e["path"]))
             if pre and e["choice"] == "new" and not e.get("dup"):
                 e.update(pre)
+                if pre.get("doc") and pre["doc"] not in [c[0]["id"] for c in e["cands"]]:      # Add New Version: this document is offered
+                    e["cands"].insert(0, (self.lib.doc(pre["doc"]), 1.0, "asked for"))
         choices = getattr(self, "_choices", None)
         if choices is None:
             self.panel.done("Read", f"{len(plan)} file{_pl(len(plan))} read. Check them in the table.")

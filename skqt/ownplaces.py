@@ -2,7 +2,7 @@
 own layout nothing is made but the app's data, and it "asks once where a kind of file it saves goes").
 
 once(host, kind)   before a file of that kind is saved: asks the first time, keeps the answer (effortfolders.own_places)
-Places(host)       Effort Settings > Where Files Go...: the three answers, to change
+Places(host)       Effort Settings > Where Files Go...: the answers, to change
 An effort with the default folders is never asked. Closing the question keeps the effort's folder."""
 import os
 
@@ -14,7 +14,7 @@ import docfolders as F
 import effortfolders as EF
 from . import design as D
 
-KINDS = (("setup", "Response Setup Files"), ("exports", "Exports"), ("redlines", "Redline Copies"))
+KINDS = (("setup", "Response Setup Files"), ("exports", "Exports"), ("redlines", "Redline Copies"), ("copies", "Our Copies of Customer Files"))
 HOME = "The Effort's Folder"
 ON = not os.environ.get("AH_TEST")                          # a test run is never held by a question (its own test turns it on)
 
