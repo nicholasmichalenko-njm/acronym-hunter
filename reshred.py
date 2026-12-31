@@ -6,7 +6,7 @@ and the flag off the requirement. Shred never waits on Changes.
 
 Stored in <effort data>\\changes\\reshred.json (format 1). Rules only (No AI); nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 import os
 import uuid
 
@@ -40,7 +40,7 @@ class Queue:
             if x["pk"] == pk and x["key"] == key and not x.get("done"):
                 return x
         e = {"id": uuid.uuid4().hex[:10], "pk": pk, "key": key, "doc": doc, "label": label, "old": old or "", "new": new or "",
-             "section": section or "", "target": target or "", "who": who or getpass.getuser(), "when": _now(), "done": ""}
+             "section": section or "", "target": target or "", "who": who or myname.who(), "when": _now(), "done": ""}
         self.items.append(e)
         self.save()
         return e
@@ -55,7 +55,7 @@ class Queue:
         x = self.get(qid)
         if x is None or x.get("done"):
             return None
-        x["done"] = f"{_now()} {who or getpass.getuser()}"
+        x["done"] = f"{_now()} {who or myname.who()}"
         self.save()
         return x
 

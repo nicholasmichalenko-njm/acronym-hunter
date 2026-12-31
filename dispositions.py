@@ -8,7 +8,7 @@ comment dispositioned.
 
 Kept in the effort record (record.json, "review_comments"). A comment read twice (the same stage, file, place and
 words) is kept once. Rules only (No AI); files are only read; nothing leaves the PC."""
-import datetime, getpass, os, uuid, zipfile
+import datetime, myname, os, uuid, zipfile
 
 KEY = "review_comments"
 DISPOSITIONS = ("Accept", "Reject", "Done")
@@ -72,7 +72,7 @@ def set_disposition(rec, cid, disposition="", reason=None, owner=None, due=None,
     if disposition == "Reject" and not reason and c.get("source") != MARKUP:
         return "Say why it is rejected."
     if disposition != c.get("disposition"):
-        c.setdefault("history", []).append({"disposition": disposition, "was": c.get("disposition", ""), "who": who or getpass.getuser(),
+        c.setdefault("history", []).append({"disposition": disposition, "was": c.get("disposition", ""), "who": who or myname.who(),
                                             "at": _now()})
         rec.log("review", f"{c['stage']} comment " + (disposition.lower() if disposition else "reopened"), who=who)
     c["disposition"], c["reason"] = disposition, reason

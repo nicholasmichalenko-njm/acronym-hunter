@@ -12,7 +12,7 @@ An answer, ours or not, is one item here:
 settle(rec, key, our id or "")   it is ours, or it is not            review(rec, key, pick, ...)      again(rec, key): review it anew
 A question answered before 4.321.0 asks for nothing. Rules only (No AI); no Qt; nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 import re
 import uuid
 
@@ -226,7 +226,7 @@ def review(rec, key, pick, place="", label="", value="", who=None):
         where = f"{label}: {value}"
     raw = _raw(rec, key)
     raw["to_review"] = False
-    raw["reviewed"] = {"pick": pick, "where": where, "place": place, "who": who or getpass.getuser(), "at": _now()}
+    raw["reviewed"] = {"pick": pick, "where": where, "place": place, "who": who or myname.who(), "at": _now()}
     rec.log("qa", f"Answer reviewed ({words}): {NAME[pick]}" + (f", {where}" if where else ""), who=who)
     rec.save()
     return True

@@ -18,7 +18,7 @@ FIX = "Fix"
 LEVEL_KEYS = ("heading_case_1", "heading_case_2", "heading_case_3", "heading_case_4")
 DEFAULTS = ("Title case", "Title case", "Title case", "Sentence case")
 SMALL = {"a", "an", "the", "and", "but", "for", "or", "nor", "as", "at", "by", "in", "of", "off", "on", "to", "up", "via", "per",
-         "from", "into", "onto", "over", "upon", "with", "down", "near", "past", "like", "than", "out", "vs", "vs."}
+         "from", "into", "onto", "over", "upon", "with", "down", "near", "past", "like", "than", "vs", "vs."}          # 4.378.0 (239): out is an adverb in what we write (Write It Out Here), so it takes a capital
 PARTS = {"section", "volume", "vol", "figure", "table", "attachment", "appendix", "exhibit", "chapter", "part", "annex", "clin"}
 NUMBERING = re.compile(r"^\s*(?:(?:[A-Z]\.)?\d+(?:\.\d+)*\.?|[A-Z]\.|[IVXLC]+\.|\(?[a-z0-9]{1,2}\))[ \t\u00a0]+")
 TOKEN = re.compile(r"[A-Za-z][A-Za-z'’.]*(?:-[A-Za-z0-9][A-Za-z'’]*)*|[^A-Za-z]+")

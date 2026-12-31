@@ -14,7 +14,7 @@ A row with less is kept as typed and listed with what it lacks; nothing is made 
 A Tab says how its rows are read from the effort's record (items), read from a typed row (parse), written as cells
 (cells) and put back into the record (into). scan_tab() and write_tab() read and write one tab of the workbook;
 effortbook merges the rows as it does the Calendar's. openpyxl only. Rules only (No AI); nothing leaves the PC; no Qt."""
-import datetime, getpass, re
+import datetime, myname, re
 
 import effortcal as EC
 
@@ -224,7 +224,7 @@ class _Tasks(Tab):
     def add(self, rec, x, who, ctx):
         t = {"id": x["id"], "title": x["title"], "owner": x["owner"], "due": x["due"],
              "stage": self._stage(rec, x["stage"], ctx) or rec.data.get("stage", ""), "about": x["about"], "notes": x["notes"],
-             "status": x["status"], "created": _now(), "by": ctx.get("by") or who or getpass.getuser(),
+             "status": x["status"], "created": _now(), "by": ctx.get("by") or who or myname.who(),
              "done": _now() if x["status"] == "Done" else ""}
         rec.data.setdefault("tasks", []).append(t)
         return True
@@ -320,7 +320,7 @@ class _Meetings(Tab):
         rec.data.setdefault("meetings", []).append(
             {"id": x["id"], "title": x["title"], "date": x["date"], "start": x["start"], "end": x["end"], "zone": x["zone"],
              "participants": MT._names(x["participants"]), "notes": x["notes"], "topics": [], "created": _now(),
-             "by": ctx.get("by") or who or getpass.getuser(), "event": e["id"]})
+             "by": ctx.get("by") or who or myname.who(), "event": e["id"]})
         return True
 
     def change(self, rec, x, fields, who, ctx):
@@ -426,7 +426,7 @@ class _Topics(Tab):
 
     def _status(self, t, name, who, ctx):
         t["status"] = self._code(name)
-        t["by"], t["at"] = ("", "") if t["status"] == "open" else (ctx.get("by") or who or getpass.getuser(), _now())
+        t["by"], t["at"] = ("", "") if t["status"] == "open" else (ctx.get("by") or who or myname.who(), _now())
         if t["status"] == "open":
             t["why"] = ""
 
@@ -436,7 +436,7 @@ class _Topics(Tab):
         if m is None:
             return False
         t = {"id": x["id"], "text": x["text"], "owner": x["owner"], "target": x["target"], "kind": x["kind"], "status": "open",
-             "by": "", "at": "", "why": "", "added": _now(), "added_by": ctx.get("by") or who or getpass.getuser()}
+             "by": "", "at": "", "why": "", "added": _now(), "added_by": ctx.get("by") or who or myname.who()}
         self._status(t, x["status"], who, ctx)
         m.setdefault("topics", []).append(t)
         return True
@@ -575,7 +575,7 @@ class _Notes(Tab):
     @staticmethod
     def _resolved(n, status, who, ctx):
         if status == "Resolved" and not n.get("resolved"):
-            n["resolved"] = f"{datetime.date.today().isoformat()} {ctx.get('by') or who or getpass.getuser()}"
+            n["resolved"] = f"{datetime.date.today().isoformat()} {ctx.get('by') or who or myname.who()}"
         elif status != "Resolved":
             n["resolved"] = ""
 
@@ -587,7 +587,7 @@ class _Notes(Tab):
         NT.remember(rec, n["topics"], NT.book(rec, None))
 
     def add(self, rec, x, who, ctx):
-        n = {"id": x["id"], "at": x["at"] or _now(), "who": x["who"] or ctx.get("by") or who or getpass.getuser(), "on": "effort",
+        n = {"id": x["id"], "at": x["at"] or _now(), "who": x["who"] or ctx.get("by") or who or myname.who(), "on": "effort",
              "on_id": "", "label": x["label"], "text": x["text"], "question": x["kind"] == NOTE_KINDS[1], "resolved": "",
              "stage": rec.data.get("stage", "")}
         if x["answer"]:

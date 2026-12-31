@@ -122,8 +122,8 @@ or an effort's folder is deleted or damaged. One folder per effort:
   <effort> - latest.skpkg     The whole effort as it was at the last backup: stages, gate goals, notes, tasks,
                               deliverables, the timeline, customer documents and their versions, submission
                               requirements, the compliance matrix and every decision, acronyms, keywords, our volumes
-                              and the readable copy. To restore: Stationkeeper > File > Restore from a backup
-                              folder... (every effort and the settings at once), or File > Import effort package.
+                              and the readable copy. To restore: Stationkeeper > Settings > Efforts > Import effort
+                              package.
                               Without the app: copy it, rename .skpkg to .zip, unzip, open the readable folder.
   <effort> <date>.skpkg       One package per day, kept {days} days.
   Readable copy\\              The effort's readable copy (CSV and text files; READ ME FIRST.txt explains them).
@@ -132,12 +132,41 @@ or an effort's folder is deleted or damaged. One folder per effort:
 Beside the effort folders:
   Stationkeeper settings and Global lists <date>.zip
                               The app's config folder: the acronym database (acronyms, abbreviations, units and symbols),
-                              banned words, keyword knowledge and settings. To restore, unzip it into the app's config
-                              folder (next to Stationkeeper.exe) while the app is closed, or use File > Restore from a backup folder...
+                              banned words, keyword knowledge and settings. To restore: Stationkeeper > Settings > General >
+                              Put Settings Back.
 
 Nothing here leaves this PC unless the folder itself is synced (for example by OneDrive). Keep proposal data only in
 folders your company allows for it.
 """
+
+
+APP_DATA = "app data/"                    # 4.378.0: the acronym database sits beside the config folder, and is in the zip too
+
+
+def zip_settings(path, config_dir, settings_file=""):
+    """The app's config folder, its settings file and its acronym database in one zip. Returns the path."""
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
+        for dp, dns, fns in os.walk(config_dir):
+            dns[:] = [x for x in dns if x not in ("logs", "__pycache__", "temp")]
+            for f in fns:
+                if not f.endswith(".tmp"):
+                    p = os.path.join(dp, f)
+                    zf.write(p, os.path.relpath(p, config_dir))
+        if settings_file and os.path.isfile(settings_file):
+            zf.write(settings_file, "app settings/" + os.path.basename(settings_file))
+        for f in beside(config_dir):
+            zf.write(f, APP_DATA + os.path.basename(f))
+    os.replace(tmp, path)
+    return path
+
+
+def beside(config_dir, there=True):
+    """The team's files kept beside the config folder (the acronym database). there: only those that exist."""
+    import teamdata as TD
+    root = os.path.dirname(os.path.abspath(config_dir))
+    got = [os.path.join(root, f) for spec in TD.all_parts().values() for f in spec[4]]
+    return [p for p in got if os.path.isfile(p) or not there]
 
 
 def backup_effort(backup_dir, effort_name, list_path, data_dir, matrix_path="", customer_dir="", volumes_dir="",
@@ -163,18 +192,7 @@ def backup_effort(backup_dir, effort_name, list_path, data_dir, matrix_path="", 
     out["readable"] = _mirror(readable_dir, os.path.join(root, "Readable copy")) if readable_dir else 0
     out["exports"] = _mirror(exports_dir, os.path.join(root, "Exports")) if exports_dir else 0
     if config_dir and os.path.isdir(config_dir):
-        z = os.path.join(backup_dir, f"{SETTINGS_ZIP} {when:%Y-%m-%d}.zip")
-        tmp = z + ".tmp"
-        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
-            for dp, dns, fns in os.walk(config_dir):
-                dns[:] = [x for x in dns if x not in ("logs", "__pycache__", "temp")]
-                for f in fns:
-                    if not f.endswith(".tmp"):
-                        p = os.path.join(dp, f)
-                        zf.write(p, os.path.relpath(p, config_dir))
-            if settings_file and os.path.isfile(settings_file):
-                zf.write(settings_file, "app settings/" + os.path.basename(settings_file))
-        os.replace(tmp, z)
+        z = zip_settings(os.path.join(backup_dir, f"{SETTINGS_ZIP} {when:%Y-%m-%d}.zip"), config_dir, settings_file)
         for stem in (SETTINGS_ZIP, OLD_SETTINGS_ZIP):     # 4.257.0: the old name's dated copies age out the same way
             _prune(backup_dir, stem, ".zip", when.date())
         out["settings"] = z
@@ -219,20 +237,25 @@ def latest_settings(backup_dir):
     return os.path.join(backup_dir, z[-1][1]) if z else ""
 
 
-def restore_settings(zip_path, config_dir, settings_file=""):
-    """Put the app's config folder (and the settings file) back from a settings zip. Nothing outside those two is
-    written; files already there are replaced. Returns the number of files restored."""
+def restore_settings(zip_path, config_dir, settings_file="", only=None):
+    """Put the app's config folder (the settings file and the acronym database too) back from a settings zip. Nothing else
+    is written; files already there are replaced. only: the names in the zip to put back. Returns the number restored."""
     n = 0
+    near = {os.path.basename(p).lower(): p for p in beside(config_dir, there=False)}
     croot = os.path.abspath(config_dir)
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
-            if info.is_dir():
+            if info.is_dir() or only is not None and info.filename not in only:
                 continue
             name = info.filename.replace("\\", "/")
             if name.startswith("app settings/"):
                 if not settings_file:
                     continue
                 target = os.path.abspath(settings_file)
+            elif name.startswith(APP_DATA):
+                target = near.get(name[len(APP_DATA):].lower())
+                if target is None:
+                    continue
             else:
                 target = os.path.abspath(os.path.join(croot, *[p for p in name.split("/") if p not in ("", ".", "..")]))
                 if not (target == croot or target.startswith(croot + os.sep)):

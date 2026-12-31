@@ -58,7 +58,11 @@ check("Connect from a file... takes the version, and says who changed it", "Glob
 check("the PC is then on what it was given, not connected to a folder", "not connected to a folder" in sp.gsl_folder.text() and "no Global version yet" not in sp.gsl_folder.text(), sp.gsl_folder.text())
 GV.install(sp, os.path.join(F, GX.file_name(2))); app.processEvents()
 check("a later file is taken the same way; the number is in the title", GS.state(cfg)["version"] == 2 and "Global version 2" in (w.title(), w.windowTitle())[1], w.windowTitle())
-check("there is no What changed... and no notice on screen (ST22)", not hasattr(GV, "changed_dialog") and not hasattr(sp, "gs_changed") and not hasattr(gp, "gs_notice"))
+nw = w.global_notice                                            # 4.378.0 (D107, 3; his card 2026-12-31): the notice is back, as a window beside the work
+rows = [[nw.tree.topLevelItem(i).text(c) for c in range(4)] for i in range(nw.tree.topLevelItemCount())]
+check("a new version says what it changed on this PC, in words, before and now", nw.isVisible() and not nw.isModal() and rows and not any("_" in r[1] or r[2] == r[3] for r in rows), rows)
+nw.close(); app.processEvents()
+check("... once: closed, it is read", GX.notice(cfg) is None and __import__("skqt.globalnotice", fromlist=["x"]).show(w) is None)
 GV.link(sp, F); app.processEvents()
 check("with the shared folder chosen, the file buttons leave: the folder carries it", not vis(sp.gs_install) and not vis(sp.gs_save) and "Shared folder: " in sp.gsl_folder.text(), sp.gsl_folder.text())
 words = (sp.gsl_folder.text() + sp.gsl_card.title.text() + sp.gs_link.text() + sp.gs_install.text() + sp.gs_save.text() + GV.NOT_CONNECTED).lower()

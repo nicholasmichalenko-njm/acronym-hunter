@@ -1075,8 +1075,8 @@ class Matrix:
         dd.sheet_state = "hidden"
 
     def log(self, what, change):
-        user = os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
-        import time as _time
+        import myname, time as _time                            # 4.378.0 (D105): the name set in Settings, else the login
+        user = myname.given() or os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
         sec = int(_time.time())                                 # 4.30.4: the time is worked out once a second, not for each of
         if _LOG_AT[0] != sec:                                   # thousands of pieces changed in one action
             _LOG_AT[:] = [sec, datetime.datetime.now().strftime("%Y-%m-%d %H:%M")]

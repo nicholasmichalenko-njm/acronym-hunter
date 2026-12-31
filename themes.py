@@ -3,7 +3,7 @@ discriminator that only we offer, and the proof points behind it), linked to the
 when one answers it, to a customer hot button. Check the drafts reads the volume drafts and says, theme by theme and
 section by section, where each theme's words appear and where they are missing, so themes do not drift. Kept in the
 effort record. Rules only: plain word matching, no AI and no ML."""
-import datetime, getpass, re, uuid
+import datetime, myname, re, uuid
 
 KINDS = ("Win theme", "Discriminator")
 _STOP = set("""a an and are as at be by for from has have in into is it its of on or our that the their them this to we
@@ -43,7 +43,7 @@ def add(rec, title, statement="", kind="Win theme", discriminator="", proof=(), 
          "statement": _clean(statement, 1200), "discriminator": _clean(discriminator, 600),
          "proof": [p for p in (_clean(x, 400) for x in proof) if p], "sections": [s for s in sections if s],
          "hot": hot or "", "words": [w for w in (words if words is not None else guess_words(title, statement)) if w],
-         "order": 1 + max([x.get("order", 0) for x in ts] or [0]), "who": who or getpass.getuser(), "at": _now()}
+         "order": 1 + max([x.get("order", 0) for x in ts] or [0]), "who": who or myname.who(), "at": _now()}
     ts.append(t)
     rec.log("effort", f"{t['kind']}: {title}", ref={"theme": t["id"]}, who=who)
     rec.save()

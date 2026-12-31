@@ -6,7 +6,7 @@ call; Place in the section puts an answer into the response structure as context
 
 Kept in the effort record (record.json, "data_calls"). Each call has a code (DC-1, DC-2 ...) that never changes, so a
 returned file finds its calls even when others were added or removed. Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, os, re, uuid, zipfile
+import datetime, myname, os, re, uuid, zipfile
 from counted import s as _pl
 
 KEY = "data_calls"
@@ -50,7 +50,7 @@ def add(rec, question, section="", req="", words="", example="", owner="", due="
     num = 1 + max([c.get("num", 0) for c in items(rec)] + [0])
     c = {"id": uuid.uuid4().hex[:10], "num": num, "question": question, "section": _clean(section, 200), "req": _clean(req, 1000),
          "words": _clean(words, 80), "example": _clean(example), "owner": _clean(owner, 80), "due": _clean(due, 16),
-         "status": "Draft", "answer": "", "note": "", "who": who or getpass.getuser(), "at": _now(), "history": []}
+         "status": "Draft", "answer": "", "note": "", "who": who or myname.who(), "at": _now(), "history": []}
     rec.data.setdefault(KEY, []).append(c)
     rec.log("datacall", f"Data call {code_of(c)} drafted" + (f" for {c['owner']}" if c["owner"] else ""), who=who)
     if save:
@@ -71,7 +71,7 @@ def update(rec, cid, who=None, **f):
         if k == "status":
             if v not in STATUSES or v == c.get("status"):
                 continue
-            c.setdefault("history", []).append({"status": v, "was": c.get("status", ""), "who": who or getpass.getuser(), "at": _now()})
+            c.setdefault("history", []).append({"status": v, "was": c.get("status", ""), "who": who or myname.who(), "at": _now()})
             rec.log("datacall", f"Data call {code_of(c)}: {v.lower()}", who=who)
         else:
             v = _clean(v, 80 if k in ("owner", "words") else 16 if k == "due" else 200 if k == "section" else 20000)

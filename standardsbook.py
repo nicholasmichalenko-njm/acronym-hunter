@@ -16,7 +16,7 @@ Settings (the base fonts, sizes and margins) and Fields (the field recipes). An 
 and holds only that effort's changes: a blank cell means the Global Standards value.
 
 Rules only (No AI); nothing leaves the PC."""
-import copy, datetime, getpass, json, os, re, uuid
+import copy, datetime, myname, json, os, re, uuid
 
 import diag
 import stylecells as SC
@@ -613,7 +613,7 @@ def apply(company, recipes, book, user=None, removed_answer=None):
     the person answers) keeps the values as they were."""
     c = copy.deepcopy(company)
     meta_all = copy.deepcopy(c.get("book_meta") or {})
-    who = user or getpass.getuser()
+    who = user or myname.who()
     res = {"changed": [], "removed_cols": [], "problems": list(book.get("problems") or []), "own_cols": {}}
     if res["problems"]:
         res.update(company=company, recipes=recipes)

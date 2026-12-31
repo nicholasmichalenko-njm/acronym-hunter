@@ -6,7 +6,7 @@ volume ("over_vol"[profile id]). The values efforts change most are named here (
 through the full editor on the effort's layer. The RFP's own format rules (Submission Rules, kind Format) are offered
 beside each value. A value put in a Global set (setvalues.give, 4.334.0; before it, Make it global) is kept in the change
 history with what it was, so it can be put back. Nothing else here changes a Global set. Rules only; nothing leaves the PC."""
-import copy, datetime, getpass, json, os
+import copy, datetime, myname, json, os
 
 import prodrules as PRL
 
@@ -307,7 +307,7 @@ def _target_layer(data, target):
 
 def remember(config_dir, entry, who=None):
     """One more line of the change history. Returns the entry with its time and who."""
-    entry = dict(entry, at=datetime.datetime.now().isoformat(timespec="seconds"), by=who or getpass.getuser())
+    entry = dict(entry, at=datetime.datetime.now().isoformat(timespec="seconds"), by=who or myname.who())
     with open(os.path.join(config_dir, HISTORY), "a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry

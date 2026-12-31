@@ -87,8 +87,9 @@ def _slot_runs(text, std, sources, fields):
         elif k == "a_number" and ((std.get("style_roles") or {}).get("a_number")):    # 3.42.0 Rule 7: the A number's style
             instr = f'STYLEREF "{std["style_roles"]["a_number"]}"'
             runs += _field(instr, str((std.get("variables") or {}).get("a_number") or "A-number")); fields.append(instr)
-        elif k == "a_number":                     # no style chosen for the A number yet: the cell stays blank
-            continue
+        elif k == "a_number":                     # no style chosen for the A number: the effort's own number (4.378.0), else blank
+            if (std.get("variables") or {}).get("a_number"):
+                runs.append(_r(str(std["variables"]["a_number"])))
         elif k == "marking":                      # 3.42.0: the marking's words; blank when the standard has none
             if (std.get("variables") or {}).get("marking"):
                 runs.append(_r(str(std["variables"]["marking"])))

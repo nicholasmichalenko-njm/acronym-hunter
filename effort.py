@@ -53,7 +53,8 @@ class ListLocked(Exception):
 
 
 def user_name():
-    return os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
+    import myname                                                # 4.378.0 (D105): the name set in Settings, else the login
+    return myname.given() or os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"
 
 
 def today():

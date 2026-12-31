@@ -23,7 +23,8 @@ def run(page, plan):
             WA.set_aside(host.ws.root, dups)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-    from . import docstatus, sharedfacts, usedfor
+    from . import docstatus, sharedfacts, usedfor, yourname
+    yourname.ask(host)                                   # 4.378.0 (D105): this PC has no name yet
     folder, cd = page.lib.folder, page._customer_dir()
     usedfor.split_uses(plan)                             # 4.61.0
     page._plan = plan                                    # 4.85.0: the summary after the add reads it

@@ -136,6 +136,7 @@ w.profile = was; SF.who = me
 
 see("overview")
 check("the Overview counts what is left", ov.questions.text().endswith("Answers in, 3 to review"), ov.questions.text())
+check("... as a link to them (4.378.0, D103)", '<a href="review">3 to review</a>' in ov.questions.says.text(), ov.questions.says.text())
 see("custqa")
 while av.table.rowCount():
     av.select(av.rows[0]["key"]); av.radios["nothing"].click(); av.save_btn.click(); app.processEvents()

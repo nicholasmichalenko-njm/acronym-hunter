@@ -788,7 +788,7 @@ def export(M, path, design, effort_name="", when=None, ctx=None):
     outs = [(it, why) for it, why in left_out_rows(M)]
     if outs:                                      # 4.3.0: left out of the matrix on Place, each with its reason
         ls = wb.create_sheet("Left out")
-        ls.append(["Requirements left out of the matrix on Matrix & Outline > Place, each with its reason."])
+        ls.append(["Requirements left out of the matrix, each with its reason."])
         ls["A1"].font = Font(italic=True, color="475569")
         ls.append(["ID", "Requirement", "Reason", "Source document"])
         for cell in ls[2]:

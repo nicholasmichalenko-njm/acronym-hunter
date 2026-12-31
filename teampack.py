@@ -18,7 +18,7 @@ The file is checked before anything is read from it: only the listed members, ea
 SHA-256, pictures that open as pictures. It holds names: keep it on the approved SharePoint folder, never on GitHub.
 Rules only (No AI); nothing leaves the PC.
 """
-import datetime, getpass, hashlib, io, json, os, platform, shutil, zipfile
+import datetime, myname, hashlib, io, json, os, platform, shutil, zipfile
 from counted import s as _pl
 
 FORMAT = "sk-team-1"
@@ -201,7 +201,7 @@ def make(config_dir, out_path, parts, lock=(), name="", notes="", role_layouts=N
     import app_gui
     now = datetime.datetime.now()
     info = {"format": FORMAT, "name": " ".join((name or "Global defaults").split())[:80], "version": now.strftime("%Y.%m.%d-%H%M"),
-            "created": now.strftime("%Y-%m-%d %H:%M"), "created_by": getpass.getuser(), "computer": platform.node(),
+            "created": now.strftime("%Y-%m-%d %H:%M"), "created_by": myname.who(), "computer": platform.node(),
             "app_version": app_gui.APP_VERSION, "notes": (notes or "").strip()[:2000], "parts": parts,
             "locks": [p for p in PARTS if p in lock and p in parts and p in LOCKABLE],
             "handling": "Holds the team's names and settings. Approved SharePoint folder only. Never GitHub.",
@@ -492,7 +492,7 @@ def install(config_dir, info, data, who=None):
         cur[p] = info.get("name", "Global defaults")
     _write(os.path.join(config_dir, LOCKS), cur)
     _write(os.path.join(config_dir, INSTALLED), {"name": info.get("name"), "version": info.get("version"), "created_by": info.get("created_by"),
-                                                  "installed": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "by": who or getpass.getuser(),
+                                                  "installed": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "by": who or myname.who(),
                                                   "parts": info["parts"], "locks": sorted(lk), "backup": stamp})
     return said
 

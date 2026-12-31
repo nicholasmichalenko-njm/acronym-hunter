@@ -17,7 +17,7 @@ A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.j
 import branding as BR, effort as E, grmodel as M, grstore, roleaccess as RA, workspace as W, office_pdf as OP
 OP.available = lambda: False
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QLabel
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as D, modes as MO
 from skqt.mainwin import MainWindow, RAIL
@@ -167,6 +167,10 @@ from skqt.grfiles import DecisionList
 D.apply(app, "light"); dl = DecisionList(); dl.resize(280, 60); dl.show(); app.processEvents()
 at = dl.head.grab().toImage().pixelColor(dl.head.width() - 12, dl.head.height() // 2 - 2)
 check("the Decision List's bar is not white behind its white words", D.contrast(at.name(), "#ffffff") >= 4.5, at.name())
+dl.resize(250, 300); dl.fill({"people": []}, [{"by": "Samantha Kestrel-Ortiz", "d": max(GS.DECISION_TEXT, key=len), "at": ""}]); app.processEvents()
+who = dl.findChild(QLabel, "dlName")
+check("a long name beside the longest decision takes a second line and shows whole (4.378.0, D76)",
+      who.height() >= who.heightForWidth(who.width()) > who.fontMetrics().height() * 1.5, (who.size(), who.heightForWidth(who.width())))
 dl.deleteLater()
 
 # 4.356.0 (E33): words typed in a comment and not posted, when the app closes

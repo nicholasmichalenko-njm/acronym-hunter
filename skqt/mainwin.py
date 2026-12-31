@@ -66,6 +66,7 @@ class MainWindow(QMainWindow):
         self.app = app
         self.config_dir = config_dir; __import__("notetopics").HERE = config_dir    # 4.330.0: the workbook names topics too
         self.version = version
+        __import__("myname").put(__import__("skqt.modes", fromlist=["x"]).settings().get("my_name"))      # 4.378.0 (D105)
         self.efforts = E.Registry(os.path.join(config_dir, "efforts.json"))
         try:                                       # 2.86.0: default gate goals saved on this PC
             import effortrec as _ER
@@ -451,6 +452,7 @@ class MainWindow(QMainWindow):
             __import__("globalsets").adopt(self.config_dir, ws, info["path"])   # 4.332.0: the Global set it starts from
             __import__("ruleset").refresh_effort(ws)                 # RU3 (4.245.0): customer limits, page-limited preset
             __import__("draftnames").carry(ws, info["path"])                       # 4.375.0 (E38): what was kept by a draft's old name
+            __import__("effortnumber").fill(ws, __import__("effortrec").Record(ws.root), E.EffortList(info["path"], name).load())     # 4.378.0 (D103)
         except Exception:
             diag.swallowed()
         if self.efforts.current != name:          # 2.84.0: the next start (after an update too) reopens this effort
@@ -978,6 +980,9 @@ class MainWindow(QMainWindow):
         """Grey (or hide, when the person asked) the menu's entries that are not for this person's role; what is left
         on each step (3.96.0, navrail)."""
         from . import navrail
+        btn = getattr(getattr(self, "settings_page", None), "train_btn", None)
+        if btn is not None:                          # 4.378.0 (D82, 1): the Training Library's way in, as soon as a role gets it
+            btn.setVisible(__import__("skqt.loosetools", fromlist=["x"]).offered(self, "training"))
         return navrail.refresh_access(self, RAIL_OF, members)
 
     def go(self, step, menu=False):

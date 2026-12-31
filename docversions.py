@@ -15,7 +15,7 @@ Compare: sentences are lined up in reading order (difflib over the sentence list
 added one in the same place is paired as Changed when they are at least 50% alike, with a word diff. The result
 says which changes touch submission requirements (format, page limits, due dates, files and copies).
 """
-import datetime, difflib, getpass, hashlib, json, os, re, uuid
+import datetime, difflib, myname, hashlib, json, os, re, uuid
 from docpaths import PathsMixin                    # 3.78.0: where the files are (effort and Library folders)
 
 VERSION_WORDS = re.compile(
@@ -418,11 +418,11 @@ class Library(PathsMixin, MarksMixin):
                  "tags": clean_tags((tags if tags is not None else []) + folder_tags(folder))}
             r = role if role in ROLE_NAMES else suggest_role(cat, d["type"])
             d["role"] = r
-            d["role_by"] = {"who": who or getpass.getuser(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
+            d["role_by"] = {"who": who or myname.who(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
                             "why": "", "suggested": role not in ROLE_NAMES or not role_confirmed}
             self.all.append(d)
         v = {"id": uuid.uuid4().hex[:12], "label": label or arrived_as or self.next_label(d, draft or None), "file": os.path.basename(path),
-             "added": when or datetime.datetime.now().isoformat(timespec="minutes"), "who": who or getpass.getuser(),
+             "added": when or datetime.datetime.now().isoformat(timespec="minutes"), "who": who or myname.who(),
              "sha256": h, "sentences": len(sents), "reviewed": "", "path": os.path.abspath(path)}
         if arrived_as:                             # 4.84.0: Part of and Arrived as (step I2)
             v.update(part_of=" ".join(str(part_of or "").split()), arrived_as=" ".join(str(arrived_as).split()),
@@ -562,7 +562,7 @@ class Library(PathsMixin, MarksMixin):
         for d in self.all:
             for v in d["versions"]:
                 if v["id"] == vid:
-                    v["reviewed"] = f"{datetime.date.today().isoformat()} {who or getpass.getuser()}"
+                    v["reviewed"] = f"{datetime.date.today().isoformat()} {who or myname.who()}"
                     self.save()
                     return True
         return False
@@ -610,7 +610,7 @@ class Library(PathsMixin, MarksMixin):
         if d is None or role not in ROLE_NAMES:
             return False
         d["role"] = role
-        d["role_by"] = {"who": who or getpass.getuser(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
+        d["role_by"] = {"who": who or myname.who(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
                         "why": " ".join((why or "").split())[:200], "suggested": False}
         self.save()
         return True

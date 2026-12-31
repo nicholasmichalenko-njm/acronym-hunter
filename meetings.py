@@ -6,7 +6,7 @@ their owner, and on the card of what they point at, and a gate goal can hold a s
 Kept in the effort record (record.json, "meetings"); each meeting is also an entry on the effort calendar. Topics are
 never made up: a person types them, or picks lines of the notes that start with a bullet or "Topic:", "Action:" or
 "Decision:" (Topics from notes). Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, re, uuid
+import datetime, myname, re, uuid
 
 STATUS = (("open", "Open"), ("considered", "Considered"), ("not_needed", "Not needed"))
 STATUS_NAME = dict(STATUS)
@@ -24,7 +24,7 @@ def _now():
 
 
 def _who(who=None):
-    return who or getpass.getuser()
+    return who or myname.who()
 
 
 def _clean(t, n=400):

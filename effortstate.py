@@ -406,7 +406,7 @@ def status_calendar(st, most=3, today=None):
 
 def status_snapshot(st, final=False, app_version="", name="", client="", solicitation="", internal="", my_zone=""):
     """Everything the status report shows (a plain dict: statusdoc.build)."""
-    import getpass
+    import myname
     import subreq as SR
     r = st.rec
     L = st.L
@@ -419,7 +419,7 @@ def status_snapshot(st, final=False, app_version="", name="", client="", solicit
     snap = {"effort": name, "client": client, "solicitation": solicitation, "internal": internal,
             "due": DD.of(r, st.rows).words, "countdown": R.countdown_text(DD.of(r, st.rows).iso),
             "generated": f"{now.strftime('%b')} {now.day}, {now.year}, {now.hour % 12 or 12}:{now.minute:02d} {'a.m.' if now.hour < 12 else 'p.m.'}",
-            "who": getpass.getuser(), "app": app_version}
+            "who": myname.who(), "app": app_version}
     stages = []
     for s in r.stages:
         state = r.state_of(s)

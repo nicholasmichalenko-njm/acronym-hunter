@@ -10,7 +10,7 @@ clear(rec, id, how, key, name): "in" (it is in the amendment), "otherwise" (the 
 counts, call g), "not_in" (the mark stays; that amendment does not ask again)      unclear(rec, id)
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 import os
 
 import sendto as ST
@@ -116,7 +116,7 @@ def clear(rec, i, how, key="", name="", who=None):
     if key and key not in e.setdefault("checked", []):
         e["checked"].append(key)
     if how != NOT_IN:
-        e["cleared"] = {"how": how, "key": key, "name": name, "who": who or getpass.getuser(), "at": datetime.datetime.now().isoformat(timespec="minutes")}
+        e["cleared"] = {"how": how, "key": key, "name": name, "who": who or myname.who(), "at": datetime.datetime.now().isoformat(timespec="minutes")}
     rec.log("qa", f"New direction on {e['place'].get('label', '')}: {dict((h[0], h[1]) for h in HOW)[how]}" + (f" ({name})" if name else ""), who=who)
     rec.save()
     return True

@@ -182,6 +182,7 @@ def _tell(host, got):
         said += " It replaced this PC's own changes in: " + ", ".join(got["replaced"]) + f". They are kept in {got['backup']}."
     try:
         host.status(said)
+        __import__("skqt.globalnotice", fromlist=["x"]).show(host)      # 4.378.0 (D107, 3): what it changed on this PC
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return said

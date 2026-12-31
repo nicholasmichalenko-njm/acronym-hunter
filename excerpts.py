@@ -14,7 +14,7 @@ structure, and follows them when the structure changes.
 
 Kept in the effort record (record.json: "excerpts", and "bins" for the effort's own bins); a bin shared with the team
 travels in a team pack (team_bins.json). Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, re, uuid
+import datetime, myname, re, uuid
 
 # key, name, what it feeds (shown to people), page-mark tag
 BUILTIN = (("submit", "Submission", "Submission Rules and the dashboard dates"),
@@ -48,7 +48,7 @@ def _now():
 
 
 def _who(who=None):
-    return who or getpass.getuser()
+    return who or myname.who()
 
 
 def _clean(t, n=400):

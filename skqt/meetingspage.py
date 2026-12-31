@@ -246,6 +246,7 @@ class MeetingsPage(QWidget):
             title, ok = QInputDialog.getText(self, "New meeting", "What the meeting is (for example: Kickoff, Pink team debrief):")
             if not ok or not title.strip():
                 return None
+        __import__("skqt.yourname", fromlist=["x"]).ask(self.host)         # 4.378.0 (D105)
         mid = MT.add_meeting(rec, title, date or datetime.date.today().isoformat(), start="09:00", end="10:00", who=me(),
                              participants=participants or [])
         if mid:

@@ -25,7 +25,7 @@ left as it is.
 While an effort is open its own library is joined to its own set the same way, never to the Global Standards (4.354.1,
 error E21); effortstyles takes the set's styles on to the effort's workbook. Who made a change is the Windows user name, as the macros stamp it (B16).
 Rules only (No AI); nothing leaves the PC."""
-import getpass, hashlib, json, os
+import myname, hashlib, json, os
 
 import libstyle as LS
 import stylestock as SK
@@ -335,7 +335,7 @@ def _now():
 
 
 def _who(who=None):
-    return who or os.environ.get("USERNAME") or getpass.getuser()
+    return who or myname.who()
 
 
 def _write_own(company, name, set_name, values, draft=False, approve=False):

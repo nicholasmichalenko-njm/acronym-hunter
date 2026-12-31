@@ -2,7 +2,7 @@
 under their headings, with the same engine Changes uses for the customer's documents: what changed (words struck
 through and added), what was added and what was removed. The answer to "what changed since red team?". Writes a Word
 redline; changes neither file. Rules only."""
-import datetime, getpass, hashlib, os
+import datetime, myname, hashlib, os
 
 import docversions as DV
 
@@ -53,5 +53,5 @@ def by_section(rows):
 
 def export(path, result, name="", only_changes=True):
     old, new = dict(result["old"]), dict(result["new"])
-    old["who"] = new["who"] = getpass.getuser()
+    old["who"] = new["who"] = myname.who()
     return DV.export_redline(path, name or new["file"], old, new, result["rows"], only_changes)

@@ -41,7 +41,7 @@ class SettingsPage(QWidget):
         trow.addWidget(self.tz); trow.addWidget(self.tz_other)
         trow.addWidget(D.button("Save", "primary", lambda: self.save_zone())); trow.addStretch(1)
         self.tz_note = self.tz_card.add(D.label("", "muted"))
-        v.addWidget(self.tz_card)
+        v.addWidget(self.tz_card); self.name_card = __import__("skqt.yourname", fromlist=["x"]).card(host); v.addWidget(self.name_card)   # 4.378.0 (D105)
         self.fill_zone()
         from .appearance import add_card                  # 3.91.0: Light, Dark or Follow Windows
         add_card(self, v)
@@ -140,6 +140,8 @@ class SettingsPage(QWidget):
                          "folder so progress is never only on this PC.",
                          actions=[D.button("Choose the folder...", None, lambda: self.set_backup()),
                                   D.button("Back up now", None, lambda: self.host.safety.backup_now(wait=True, force=True) and self.refresh()),
+                                  D.button("Put Settings Back...", None, lambda: __import__("skqt.settingsbackview", fromlist=["x"]).run(self),
+                                           "Settings, lists and the acronym database as they were on a day you pick: see what changes first"),   # 4.378.0 (D107)
                                   D.button("Turn off", "ghost", lambda: self.set_backup(""))])
         self.bk_text = self.bk.add(D.label("", "muted"))
         v.addWidget(self.bk)
@@ -193,7 +195,7 @@ class SettingsPage(QWidget):
         return new
 
     SECTIONS = (("Appearance", ("look_card", "branding_card")), ("Keyboard shortcuts", ("keys_card",)),
-                ("General", ("tz_card", "mode", "bk", "data")),
+                ("General", ("name_card", "tz_card", "mode", "bk", "data")),
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
                 ("Roles", ("roles_card", "role_tools_card", "role_lock_card")),   # 4.283.0 (PR-A): back from set aside
@@ -309,7 +311,7 @@ class SettingsPage(QWidget):
             self.db_text.setText(MD.info_text())
         except Exception:
             diag.swallowed()
-        self.authors.fill()
+        self.authors.fill(); self.name_card.fill()
         self.mode.fill()
         self.roles_card.fill()
         self.role_tools_card.fill()

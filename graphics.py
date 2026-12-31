@@ -2,7 +2,7 @@
 words picked in it, or a note) and listed on Effort Home for the graphics and production people. A tag only: the
 graphic itself is made elsewhere. Kept in the effort record (record.json), so it goes into backups and team syncs with
 the rest. Nothing leaves the PC; no AI and no ML."""
-import datetime, getpass, uuid
+import datetime, myname, uuid
 
 STATUS = ("Needed", "In work", "Done")
 KINDS = ("", "Figure", "Diagram", "Process flow", "Org chart", "Table", "Chart", "Photo", "Icon", "Other")
@@ -41,7 +41,7 @@ def add(rec, concept, kind="", section="", owner="", source=None, note_id="", wh
     g = {"id": uuid.uuid4().hex[:10], "concept": concept, "kind": kind if kind in KINDS else _clean(kind, 40),
          "section": _clean(section, 160), "owner": _clean(owner, 120), "status": "Needed",
          "doc": _clean(src.get("doc", ""), 200), "loc": _clean(src.get("loc", ""), 120), "sid": src.get("sid", "") or "",
-         "quote": _clean(src.get("text", ""), 1200), "note": note_id or "", "who": who or getpass.getuser(), "at": _now(),
+         "quote": _clean(src.get("text", ""), 1200), "note": note_id or "", "who": who or myname.who(), "at": _now(),
          "done": ""}
     rec.data.setdefault("graphics", []).append(g)
     rec.log("graphic", f"Graphic need: {concept}" + (f" ({g['sid']})" if g["sid"] else ""), ref={"graphic": g["id"]}, who=who)

@@ -306,6 +306,8 @@ def for_effort(config_dir, ws=None, data=None, type_id=None):
     std["name"] = type_of(data, tid)["name"]
     std["effort_type"] = (et or {}).get("name", "")
     std["effort_over"] = bool(eff.get("over") or vol)
+    if ws is not None and ws.get("a_number"):                         # 4.378.0 (D103): headers and footers use the effort's number
+        std["variables"] = dict(std.get("variables") or {}, a_number=ws.get("a_number"))
     try:                                                              # 3.38.0: the rules off for every effort or this one,
         import rulebook as RB                                         # and the effort's response type (Rule 4)
         std["_rules_off"] = sorted({r["id"] for r in RB.rules(config_dir) if not r["on"]} | set(RB.effort_off(ws)))

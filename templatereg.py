@@ -2,7 +2,7 @@
 used, such as "USSF page-limited RFP, Volume I") and a version that counts up each time that name is made again. The
 file carries both as document properties (SK Template, SK Template Version), the list is kept on this PC
 (<config>\\template_registry.json), and an effort records which template and version it used. Nothing leaves the PC."""
-import datetime, getpass, json, os, re
+import datetime, myname, json, os, re
 
 FILE = "template_registry.json"
 
@@ -47,7 +47,7 @@ def record(config_dir, name, version, path, standard="", validation=None, effort
     reg = load(config_dir)
     name = clean_name(name)
     e = {"v": int(version), "file": os.path.basename(path), "folder": os.path.dirname(path), "standard": standard,
-         "at": datetime.datetime.now().isoformat(timespec="minutes"), "by": getpass.getuser(), "effort": effort,
+         "at": datetime.datetime.now().isoformat(timespec="minutes"), "by": myname.who(), "effort": effort,
          "problems": len(validation.problems()) if validation is not None else None,
          "warnings": len(validation.warnings()) if validation is not None else None}
     reg.setdefault(name, {"versions": []})["versions"].append(e)

@@ -11,7 +11,7 @@ Checked when the effort opens, when the library refreshes, and every few minutes
 when its size or time changed. Nothing is added, removed or renamed by a check itself. The state lives in the
 effort's app data (watch.json). Standard library plus the effort modules.
 """
-import datetime, getpass, os, re
+import datetime, myname, os, re
 from counted import s as _pl
 
 FILE = "watch.json"
@@ -45,7 +45,7 @@ def add_folder(data_dir, path, category="customer", who=None):
     st = load(data_dir)
     if any(_key(f["path"]) == _key(path) for f in st["folders"]):
         return False
-    st["folders"].append({"path": os.path.abspath(path), "category": category, "added": _now(), "by": who or getpass.getuser()})
+    st["folders"].append({"path": os.path.abspath(path), "category": category, "added": _now(), "by": who or myname.who()})
     save(data_dir, st)
     return True
 
@@ -352,12 +352,12 @@ def keep_without_original(lib, rec, doc_id, who=None, path=None):
         return False
     v = d["versions"][-1]
     if _source_only(lib, v, path):
-        v["source_gone"] = {"when": _now(), "who": who or getpass.getuser()}
+        v["source_gone"] = {"when": _now(), "who": who or myname.who()}
         lib.save()
         if rec is not None:
             rec.log("document", f"{d['name']}: its file left the watched folder; the effort's copy is kept", who=who, save=True)
         return True
-    v["missing_kept"] = {"when": _now(), "who": who or getpass.getuser()}
+    v["missing_kept"] = {"when": _now(), "who": who or myname.who()}
     lib.save()
     if rec is not None:
         rec.log("document", f"{d['name']}: original file gone; record kept without it", who=who, save=True)
@@ -369,7 +369,7 @@ def mark_withdrawn(lib, rec, doc_id, who=None):
     d = lib.doc(doc_id)
     if d is None:
         return False
-    d["withdrawn"] = {"when": _now(), "who": who or getpass.getuser()}
+    d["withdrawn"] = {"when": _now(), "who": who or myname.who()}
     if d.get("role") == "matrix":
         d["role"] = "reference"
     lib.save()

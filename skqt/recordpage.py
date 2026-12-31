@@ -101,6 +101,11 @@ class RecordPage(StageTableMixin, QWidget):
         self.zone.editingFinished.connect(self.save_details)
         form1.addRow("Effort name", self.name)
         form1.addRow("A number", self.internal)
+        self.other_no = QWidget(); orow = QHBoxLayout(self.other_no); orow.setContentsMargins(0, 0, 0, 0)     # 4.378.0 (D103)
+        self.other_said = D.label("", "muted"); self.other_said.setWordWrap(True); orow.addWidget(self.other_said, 1)
+        self.keep_this = D.button("", None, lambda: self.pick_number(0)); self.use_other = D.button("", None, lambda: self.pick_number(1))
+        orow.addWidget(self.keep_this); orow.addWidget(self.use_other)
+        form1.addRow("", self.other_no)
         form1.addRow("Customer", self.client)
         form1.addRow("Solicitation number", self.sol)
         form1.addRow("Proposal due", due)
@@ -210,6 +215,7 @@ class RecordPage(StageTableMixin, QWidget):
         self.L = L = self.effort_list()
         self.name.setText(__import__("homes").shown_name(h.efforts, h.effort_name))   # 4.51.0: Unfiled, from before
         self.internal.setText((L.internal_no if L else "") or "")
+        self.show_numbers()
         for w, lab in ((self.client, "Customer"), (self.sol, "Solicitation number")):   # 4.78.0: one value with Customer information
             w.setText(SF.CI.fact(r, lab, L)["value"] if L is not None else "")
         self._fill_due(r)
@@ -277,6 +283,34 @@ class RecordPage(StageTableMixin, QWidget):
         return True
 
     # ------------------------------------------------------------ details
+    def show_numbers(self):
+        """4.378.0 (D103): an A number and a workbook's Opportunity number that differ are both shown, and the person picks."""
+        import effortnumber as EN
+        two = EN.two(self.rec, self.L) if EN.differ(self.rec, self.L) else None
+        self.other_no.setVisible(two is not None)
+        if two:
+            self.other_said.setText(f"The effort's workbook has another one as its Opportunity number: {two[1]}. They are the same number, so keep one.")
+            self.keep_this.setText(f"Keep {two[0]}"); self.use_other.setText(f"Use {two[1]}")
+
+    def pick_number(self, which):
+        import effortnumber as EN
+        return self._put_number(EN.two(self.rec, self.L)[which]) and (self.refresh() or True)
+
+    def _put_number(self, value, rec=None):
+        """The A number, in the list, the workbook and the headers alike. False when the list is open in Excel."""
+        import effortnumber as EN
+        h, r, L = self.host, rec or self.rec, self.L
+        try:
+            EN.put(h.ws, r, L, value)
+            h.efforts.put(h.effort_name, client=L.client, solicitation=L.solicitation, internal_no=L.internal_no)
+        except Exception:
+            diag.swallowed()
+            h.status("The effort list is open in Excel: close it, then change it again.")
+            return False
+        r.log("effort", f"A number: {value or '(none)'}", save=True)
+        self.show_numbers()
+        return True
+
     def use_customer_due(self):
         iso, zone = R.parse_due_text(self.customer_due)
         if not iso:
@@ -301,16 +335,8 @@ class RecordPage(StageTableMixin, QWidget):
         if L is not None:
             val = " ".join(self.internal.text().split())
             if (L.internal_no or "") != val:
-                L.internal_no = val
-                try:
-                    L.pending = True
-                    L.save()
-                    h.efforts.put(h.effort_name, client=L.client, solicitation=L.solicitation, internal_no=L.internal_no)
-                except Exception:
-                    diag.swallowed()
-                    h.status("The effort list is open in Excel: close it, then change it again.")
+                if not self._put_number(val, r):
                     return False
-                r.log("effort", f"A number: {val or '(none)'}", save=True)
                 kept.append("A number")
             for w, lab in ((self.client, "Customer"), (self.sol, "Solicitation number")):
                 out = SF.set_fact(h, lab, w.text(), "typed", replace=True, L=L)
@@ -688,9 +714,9 @@ class RecordPage(StageTableMixin, QWidget):
         if not team or self.host.ws is None:
             self.host.status("Choose the Global efforts folder first (Settings > Where Stationkeeper is used).")
             return None
-        import getpass, effortpkg as P
+        import myname, effortpkg as P
         a_stage = self.rec.stage()["name"]
-        name = " ".join(x for x in (self.host.effort_name, a_stage, getpass.getuser(),
+        name = " ".join(x for x in (self.host.effort_name, a_stage, myname.who(),
                                     datetime.datetime.now().strftime("%Y-%m-%d %H%M")) if x)
         folder = WM.packages_dir(team, self.host.effort_name)
         os.makedirs(folder, exist_ok=True)

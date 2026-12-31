@@ -22,6 +22,8 @@ def save(**kv):
     st = app_gui.load_settings() or {}
     st.update(kv)
     app_gui.save_settings(st)
+    if "my_name" in kv:
+        __import__("myname").put(kv["my_name"])                 # 4.378.0 (D105): what is written from now on carries it
     return st
 
 

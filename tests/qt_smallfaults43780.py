@@ -112,7 +112,7 @@ FT._again = keep_again
 import docversions as DV, docxw, redlinedoc as RD, redlineprep as RP, toollists as TL
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
-from skqt import docpicker as DP, namewrap, quickmarkups as QM, redlineview as RV, toolpick as TP
+from skqt import docpicker as DP, quickmarkups as QM, redlineview as RV, toolpick as TP
 
 
 def docx(name, text):

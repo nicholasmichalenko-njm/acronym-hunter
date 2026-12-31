@@ -13,7 +13,7 @@ Where a suggestion comes from, in order:
 Categories: L, M, SOW (a compliance requirement and its designation), ctx (support), cust (the customer's own
 sentence), ignore (not used), fmt (4.303.0: it only sets formatting, never something to write to), sub and date
 (4.312.0: how and when the proposal is handed in), none (a rule that says: never suggest anything for this). Nothing leaves the PC."""
-import datetime, getpass, json, os, re
+import datetime, myname, json, os, re
 
 CATS = (("L", "L (Instructions)"), ("M", "M (Evaluation)"), ("SOW", "SOW (Work)"), ("ctx", "Support"),
         ("cust", "Customer's"), ("ignore", "Ignore"), ("fmt", "Formatting Requirement"), ("sub", "How to Submit"), ("date", "Key Date"), ("none", "No suggestion"), ("I", "Customer interest (RFI)"))
@@ -94,7 +94,7 @@ def add_rule(config_dir, ws, phrase, cat, scope="team", why="", who=None):
     phrase = " ".join(str(phrase or "").split())
     if len(phrase) < 3 or cat not in CAT_NAME:
         return None
-    r = {"phrase": phrase, "cat": cat, "why": (why or "").strip(), "who": who or getpass.getuser(),
+    r = {"phrase": phrase, "cat": cat, "why": (why or "").strip(), "who": who or myname.who(),
          "added": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
     if scope == "effort" and ws is not None:
         rules = [x for x in effort_rules(ws) if norm(x["phrase"]) != norm(phrase)] + [r]

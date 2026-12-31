@@ -63,7 +63,7 @@ ABOUT = {
     ZONE: "The time zone of the due time: ET, CT, MT, AZ, PT, AK, HI, UTC or UTC+01:00. Held for the proposal manager.",
     STAGE: "The stage the effort is in. Held for the proposal manager.",
     PM: "Who accepts a changed due date or stage. Held for the proposal manager.",
-    OPP: "Your own number for the opportunity.",
+    OPP: "Your own number for the opportunity. The same value as A number on Effort Settings.",
     CUSTOMER: "Who the proposal is for. The same value as in the customer profile and on Effort Settings.",
     SOLICITATION: "The customer's number for the buy. The same value as in the customer profile and on Effort Settings.",
 }

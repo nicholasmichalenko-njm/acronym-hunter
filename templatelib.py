@@ -14,7 +14,7 @@ overwritten. Items go into a standard being edited (Use in this standard), and a
 
 Kept in <config>\\template_library (index.json, items\\<id>.json and sources\\ for kept files): the team's data, never
 in the program folder or the code, and carried by the Our data file. Nothing leaves the PC."""
-import contextlib, copy, datetime, getpass, hashlib, json, os, re, shutil, uuid
+import contextlib, copy, datetime, myname, hashlib, json, os, re, shutil, uuid
 from counted import s as _pl
 from libparts import PartNames
 
@@ -322,7 +322,7 @@ class Library(PartNames):
         iid = uuid.uuid4().hex[:12]
         item = {"id": iid, "kind": kind, "name": shown, "base_name": name, "hash": _hash(values),
                 "tags": copy.deepcopy(tags or {}), "source": os.path.basename(source or ""), "summary": (summary or "")[:300],
-                "variant_of": "", "at": _now(), "by": who or getpass.getuser(),
+                "variant_of": "", "at": _now(), "by": who or myname.who(),
                 "family": family or iid, "version": ver, "label": " ".join(str(label or "").split())[:80], "note": str(note or "")[:400]}
         kin = next((i for i in self.items if family and i.get("family") == family and i.get("menu")), None)
         if kin is not None:

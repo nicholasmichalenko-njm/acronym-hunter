@@ -249,6 +249,7 @@ class StartEffort(QFrame):
 def start_effort(host, v):
     """Make the effort (folders, list, registry), open it, then put in what was given: picture, proposal manager, due
     date. Returns the name, or None."""
+    __import__("skqt.yourname", fromlist=["x"]).ask(host)             # 4.378.0 (D105): this PC has no name yet
     name = host.settings_page.new_effort({k: v.get(k, "") for k in ("name", "path", "first_use", "customer_dir",
                                                                      "volumes_dir", "client", "solicitation", "internal_no", "starts_from", "own_layout")})
     if not name:

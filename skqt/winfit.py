@@ -69,6 +69,11 @@ def restart(window):
     closed, the app ends and starts again (start_again, after app.exec()). Returns True when the window closed."""
     if not window.close():
         return False
+    return go_again()
+
+
+def go_again():
+    """The window is closed: the app ends and starts again."""
     RESTART["asked"] = True
     RESTART["argv"] = restart_argv()
     from PySide6.QtWidgets import QApplication

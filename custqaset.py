@@ -4,6 +4,7 @@ Due date each time; nothing is stored, and it is never one of the proposal's vol
 the Overview and Deliverables both show them.
 
 state(rec, due, today, files, amended) -> {"show", "loud": it needs someone now, "says", "row": {"name", "status", "due"}}
+    "parts" (4.378.0, D103 (5); his card pick 2026-12-31 "A link for each part"): [(words in says, "review" or "check")]
     due: the Questions Due date (effortstate.State.questions_due), or None; files: Q&A files in Documents not read yet
     4.321.0 (QA-2): answers a person still has to review come first
     4.322.0 (QA-3): amended: qachanges.due, the amendments to check marked requirements against; it needs someone too
@@ -60,12 +61,14 @@ def state(rec, due=None, today=None, files=0, amended=()):
         s["says"] = "Submitted" + (f" {on}" if on else "") + (f", {len(back)} of {len(out)} answered" if back else ", waiting on answers")
     n = len(QA.to_review(rec))
     first = "Answers are in, not read yet" if files else f"Answers in, {n} to review" if n else ""
+    parts = [(f"{n} to review", "review")] if n and not files else []
     marks = len(QC.marks(rec))
     if amended:                                           # 4.322.0: the newest amendment by name; the others are in the list
         n = len({e["id"] for a in amended for e in a["marks"]})
         first = "; ".join(x for x in (first, f"{amended[-1]['name']} is in, {_n(n, 'requirement')} to check against it") if x)
+        parts.append((f"{_n(n, 'requirement')} to check", "check"))
     if first:
-        s.update(show=True, loud=True, answers=True, says=first + (f"; {s['says']}" if new else ""))
+        s.update(show=True, loud=True, answers=True, parts=parts, says=first + (f"; {s['says']}" if new else ""))
     elif not new and not out and QA.others(rec):          # we asked nothing, and theirs are all reviewed
         s.update(show=False, says="")
     if marks and not s.get("answers") and not new:        # nothing to do until the amendment comes

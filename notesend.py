@@ -49,8 +49,8 @@ def of_note(rec, nid):
 
 def _now(who):
     import datetime
-    import getpass
-    return who or getpass.getuser(), datetime.date.today().isoformat()
+    import myname
+    return who or myname.who(), datetime.date.today().isoformat()
 
 
 # ------------------------------------------------------------------ what a place makes of the words
