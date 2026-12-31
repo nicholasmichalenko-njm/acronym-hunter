@@ -20,6 +20,7 @@ import prodfix as PF
 import prodrules as PRL
 from . import design as D, docpicker
 from .draftfollow import follow
+from .openfile import open_file
 from counted import s as _pl
 
 ROLE_KEYS = {"C": "caption", "H": "header", "2": "header2", "S": "subhead", "B": "body", "U": "subtotal", "T": "total",
@@ -982,8 +983,8 @@ class FixPage(QWidget):
 
     def open_copy(self):
         if self.job:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(self.job.copy))
+            open_file(self.job.copy)
 
     def open_report(self):
         if self.job and getattr(self.job, "report", ""):
-            QDesktopServices.openUrl(QUrl.fromLocalFile(self.job.report))
+            open_file(self.job.report)

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QF
 import coverlayout as CL
 import diag
 from . import design as D
+from .openfile import open_file
 from counted import s as _pl
 
 DPI = 72.0
@@ -458,11 +459,8 @@ class CoverLayoutDialog(QDialog):
             diag.swallowed()
             self.status.setText(f"The sample could not be made ({type(e).__name__}).")
             return None
-        if open_it and sys.platform.startswith("win"):
-            try:
-                os.startfile(job.copy)                   # noqa: S606  the sample copy only
-            except OSError:
-                diag.swallowed()
+        if open_it:
+            open_file(job.copy)                              # the sample copy only
         self.status.setText(f"Sample: {job.copy}")
         return job.copy
 

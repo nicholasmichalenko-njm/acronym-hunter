@@ -21,7 +21,7 @@ from PySide6.QtWidgets import QApplication, QFormLayout, QMessageBox, QPushButto
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
-from skqt import starteffort as SE
+from skqt import startfiles as SF
 
 checks = []
 
@@ -101,14 +101,15 @@ check("the form is empty again for the next one, Saved in too", f.name.text() ==
 drop(hp.banner.pic, patch2)
 check("the effort picture on Effort Home takes a dropped picture", Image.open(BR.picture_path(root)).convert("RGB").getpixel((5, 5))[0] > 120)
 # + Add an Effort with an effort open: the same form, in a window
-dlg = SE.StartDialog(w)
-dlg.form.name.setText("Osprey"); dlg.form.saved.choose(where)
-made = dlg.form.create()
+dlg = SF.StartFiles(w)                                       # 4.378.0 (D113): the window that takes files too
+dlg.name.setText("Osprey"); dlg.saved.choose(where)
+made = dlg.start()
 app.processEvents()
-check("+ Add an Effort with one open: the same form in a window; a name and a folder", made == "Osprey" and dlg.made == "Osprey"
+check("+ Add an Effort with one open: the window for an effort and its files; a name and a folder", made == "Osprey" and dlg.made == "Osprey"
       and w.effort_name == "Osprey" and "Osprey" in w.efforts.names())
-bad = SE.StartDialog(w); bad.form.name.setText("Osprey"); bad.form.saved.choose(where)
-check("a name already used is refused, and says why", bad.form.create() is None and bad.form.err.text() != "", bad.form.err.text())
+bad = SF.StartFiles(w); bad.name.setText("Osprey"); bad.saved.choose(where)
+check("a name already used is refused, and says why", bad.start() is None and "already has that name" in bad.where.text(), bad.where.text())
+bad.reject()
 w.close_effort(); app.processEvents()
 w.go("home"); app.processEvents()
 check("closing the effort brings the form back on Effort Home", hp.start_wrap.isVisibleTo(w))

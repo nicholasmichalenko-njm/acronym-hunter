@@ -90,6 +90,8 @@ class Ui:
             self.opened.append(url.toString() if isinstance(url, QUrl) else str(url))
             return True
         QDesktopServices.openUrl = staticmethod(opened)
+        import wordedit
+        wordedit.open_in_word = lambda path, opener=None: opened(path)
         hook = sys.excepthook
 
         def caught(t, e, tb):

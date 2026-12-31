@@ -42,6 +42,7 @@ def effort_menu(w):
     """The switcher at the top of the menu (3.96.0). 4.294.0 (PB-A; his card "Menu top and empty Overview", 2026-12-22):
     the Overview of what is open, both starts, the efforts under Efforts, the programs under Programs, then the list page
     and My Work."""
+    from . import starteffort as SE
     from .programsview import new_program
     m = QMenu(w)
     now = w.effort_name if w.ws is not None else ""            # 4.375.0: a closed effort keeps its name
@@ -52,7 +53,7 @@ def effort_menu(w):
               if w.effort_box.itemText(i) and w.effort_box.itemText(i) not in (now, UF.NAME)]
     progs = [n for n in others if (w.efforts.get(n) or {}).get("program")]     # 4.50.0: the programs after the efforts
     m.addSeparator()
-    m.addAction("Start an effort...", lambda: w.efforts_page.add_effort())
+    m.addAction("Start an effort...", lambda: SE.start_dialog(w))         # 4.378.0 (D113): the window that takes files
     m.addAction("Start a program...", lambda: new_program(w))
     for head, group in (("Efforts", [n for n in others if n not in progs][:15]), ("Programs", progs[:15])):
         if group:

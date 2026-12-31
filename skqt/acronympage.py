@@ -74,6 +74,7 @@ class AcronymPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.session = None
+        self.opening = False
         self.worker = None
         self.terms = []
         v = QVBoxLayout(self)
@@ -218,7 +219,11 @@ class AcronymPage(QWidget):
                 diag.swallowed()
                 self.session = None
                 h.status("The effort's acronym list could not be opened.")
-        self.refresh()
+        self.opening = True                                  # 4.378.0 (D88): a list that did not open is not opened again
+        try:                                                 # by the page showing that, without end; the next look tries it
+            self.refresh()
+        finally:
+            self.opening = False
 
     def refresh(self):
         h = self.host
@@ -229,7 +234,7 @@ class AcronymPage(QWidget):
             if self.session.save_error is not None:          # 4.353.3: the document's decisions could not be saved
                 __import__("skqt.saveask", fromlist=["x"]).may_leave(h, closing=False, can_stay=False)
             self.session = None
-        if self.session is None and h.ws is not None and self.worker is None:
+        if self.session is None and h.ws is not None and self.worker is None and not self.opening:
             self.load()
             return
         self.setEnabled(h.ws is not None)

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeade
 import diag
 import templatesboard as TB
 from . import design as D
+from .openfile import open_file
 from counted import s as _pl
 
 TONE = {TB.READY: "ok", TB.REVIEW: "warn", TB.BLOCKED: "crit", TB.NEW: "muted"}
@@ -155,8 +156,8 @@ class TemplatesPage(QWidget):
         return out
 
     def open(self, row):
-        if row.get("path") and os.path.isfile(row["path"]) and sys.platform.startswith("win"):
-            os.startfile(row["path"])                       # noqa: S606  a template this PC made
+        if row.get("path") and os.path.isfile(row["path"]):
+            open_file(row["path"])                          # a template this PC made
         return row.get("path")
 
     def open_folder(self):

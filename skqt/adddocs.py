@@ -32,7 +32,7 @@ import datetime
 import os
 import time
 
-from PySide6.QtCore import QEventLoop, Qt, Signal
+from PySide6.QtCore import QEventLoop, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QSizePolicy,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
@@ -217,6 +217,7 @@ class AddDialog(Lines, QDialog):
         self.held = 0
         self._show_heads()
         self.table.itemChanged.connect(self._checked)
+        self.settle_widths = QTimer(self, singleShot=True, interval=0, timeout=lambda: (self.share(), self.fit()))
         hh.sectionResized.connect(lambda c, _was, _now: self.details_resized(c))
         self.show_all()
 

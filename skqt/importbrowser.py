@@ -7,7 +7,6 @@ what is being edited only after the library kept them. Quick Parts' pages are me
 is read once and never written; macros never run."""
 import copy
 import os
-import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QSplitter,
@@ -20,6 +19,7 @@ import libcats as LC
 import libimport as LI
 import templatelib as TL
 from . import design as D
+from .openfile import open_file
 from counted import s as _pl
 
 TONE = {"new": "accent", "same": "ok", "variant": "warn"}
@@ -407,10 +407,7 @@ class ImportBrowser(QDialog):
             diag.swallowed()
             self.page.host.status(f"The sample could not be made ({type(e).__name__}).")
             return None
-        if open_it and sys.platform.startswith("win"):
-            try:
-                os.startfile(job.copy)                   # noqa: S606  the sample copy, never the source
-            except OSError:
-                diag.swallowed()
+        if open_it:
+            open_file(job.copy)                              # the sample copy, never the source
         self.page.host.status(f"Sample: {job.copy}")
         return job.copy

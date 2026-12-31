@@ -12,6 +12,7 @@ import effortrec as R
 import effortstate as ES
 from . import design as D
 from .stagesedit import StageTableMixin
+from .openfile import open_file
 from counted import s as _pl
 
 
@@ -141,7 +142,7 @@ class RecordPage(StageTableMixin, QWidget):
         heading("Files and sources")
         form4 = form()
         frow = QHBoxLayout(); frow.setSpacing(D.SPACE["s"])
-        self.saved_in = D.label("", None); self.saved_in.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.saved_in = D.Tall(); self.saved_in.setTextInteractionFlags(Qt.TextSelectableByMouse)
         frow.addWidget(self.saved_in, 1)
         frow.addWidget(D.button("Open folder", "ghost", lambda: self.open_folder(), "Open the effort's folder"))
         self.places_btn = D.button("Where Files Go...", "ghost", lambda: __import__("skqt.ownplaces", fromlist=["x"]).Places(self.host).exec(),
@@ -539,10 +540,7 @@ class RecordPage(StageTableMixin, QWidget):
             if not f or not os.path.isfile(f):
                 self.host.status("That overview's file is no longer where it was saved.")
                 return
-            if not os.environ.get("AH_TEST"):
-                from PySide6.QtCore import QUrl
-                from PySide6.QtGui import QDesktopServices
-                QDesktopServices.openUrl(QUrl.fromLocalFile(f))
+            open_file(f)
         open_btn.clicked.connect(open_it)
         t.cellDoubleClicked.connect(lambda *_a: open_it())
         bb.rejected.connect(dlg.reject); bb.accepted.connect(dlg.accept); v.addWidget(bb)

@@ -360,6 +360,24 @@ def label(text, role=None, wrap=True):
     return l
 
 
+class Tall(QLabel):
+    """Words that wrap where the form around them keeps a row to one line: it asks for the height they need (4.378.0, D112: a
+    long Saved In path lost its second line)."""
+
+    def __init__(self):
+        super().__init__(); self.setWordWrap(True)
+
+    def _ask(self):
+        self.setMinimumHeight(0)                             # heightForWidth never answers less than the least height
+        self.setMinimumHeight(self.heightForWidth(self.width()))
+
+    def setText(self, t):
+        super().setText(t); self._ask()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e); self._ask()
+
+
 def _made_here(b, fn=None):
     from .pointat import made_here, wired
     return wired(made_here(b, 1), fn)

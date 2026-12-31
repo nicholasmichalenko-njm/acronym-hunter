@@ -227,10 +227,7 @@ def open_path(page, p):
     if not p or not os.path.isfile(p):
         page.host.status("The original file is not here.")
         return ""
-    if not os.environ.get("AH_TEST"):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(p))
+    open_file(p)
     page.opened = p
     diag.activity("documents_opened_file")
     return p

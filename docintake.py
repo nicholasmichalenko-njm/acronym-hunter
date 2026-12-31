@@ -17,12 +17,16 @@ Spill = S.Spill                      # 2.97.0: a document marked above CUI: ever
 
 def read(path):
     """The text of a file, sentence by sentence (typed text, and scanned pages and pictures through the reader).
-    2.96.0: an old .doc, .xls or .ppt file is read from its PDF copy (Microsoft Office makes it)."""
+    2.96.0: an old .doc or .ppt file is read from its PDF copy (Microsoft Office makes it). 4.378.0 (D67): an old .xls from a
+    copy Excel saves as today's kind: the hidden Excel could hang on the PDF, and the add waited three minutes for it."""
     try:
         import app_gui
         import ocrpdf
         src = path
-        if ocrpdf.is_legacy(path):
+        if path.lower().endswith(".xls"):
+            import oldexcel
+            src = oldexcel.convert(path, timeout=60, macros=False)
+        elif ocrpdf.is_legacy(path):
             import tempfile
             import office_pdf as OP
             src = OP.make(path, tempfile.mkdtemp(prefix="sk_legacy_"))

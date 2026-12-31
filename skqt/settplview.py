@@ -14,6 +14,7 @@ import diag
 import effortset as ES
 import settemplate as ST
 from . import design as D, setplace as SP, setvaluesview as SVV
+from .openfile import open_file
 
 ON = ("styles", "effortfmt", "setfmt", "designs")             # the three pages of a set
 MOST = 3                                                       # file names on the line; the rest are counted
@@ -132,9 +133,7 @@ class TemplateLine(QWidget):
         return made
 
     def _start(self, path):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        return path if os.environ.get("AH_TEST") else QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+        return open_file(path)
 
     def open(self, i):
         fs = (self.now or {}).get("files") or []

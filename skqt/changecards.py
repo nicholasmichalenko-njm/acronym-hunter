@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QListWidget, QListWidgetItem,
 
 import diag
 from . import design as D
+from .openfile import open_file
 from counted import s as _pl
 from saydate import day as say_day
 
@@ -121,11 +122,7 @@ def open_in_word(page):
 
 
 def _open(path):
-    if os.environ.get("AH_TEST"):
-        return
-    from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QDesktopServices
-    QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+    open_file(path)
 
 
 # ------------------------------------------------------------------ hooks from ComparePage

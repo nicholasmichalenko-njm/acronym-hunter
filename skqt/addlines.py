@@ -5,7 +5,7 @@ AddDialog and Start an Effort (startfiles) use it. Nothing here copies or change
 import contextlib
 import os
 
-from PySide6.QtCore import QRect, Qt
+from PySide6.QtCore import QMetaObject, QRect, Qt
 from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QDialog, QLabel, QSizePolicy, QTableWidgetItem
 
@@ -104,11 +104,13 @@ class Lines:
         can = sum(WIDE) - sum(LEAST) - (WIDE[ASK] - LEAST[ASK])
         for c in (0, 1, 2):
             self.table.setColumnWidth(c, WIDE[c] - (WIDE[c] - LEAST[c]) * min(short, can) // can)
+        QMetaObject.invokeMethod(self.table.horizontalHeader(), "resizeSections", Qt.DirectConnection)     # Details takes what is left now, not later
 
     def details_resized(self, c):
-        """The Details column is wider or narrower (the window was)."""
+        """The Details column is wider or narrower (the window was). Worked out when the table has finished laying itself out:
+        widths set in the middle of it left the columns too wide or too narrow after a jump in size (4.378.0, D114)."""
         if c == ASK:
-            self.share(); self.fit()
+            self.fit(); self.settle_widths.start()
 
     def showEvent(self, e):                                  # only now are the boxes as wide as they will be
         super().showEvent(e)
