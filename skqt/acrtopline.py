@@ -150,7 +150,7 @@ def _closer(tabs, on):
 
 
 def _name_room(main, room):
-    """The effort's name at the end of the row (In: Kestrel) in the room it has: whole, cut with its tip whole, or not shown."""
+    """The effort's name at the end of the row (In: and the name) in the room it has: whole, cut with its tip whole, or not shown."""
     from PySide6.QtCore import Qt
     tag = getattr(main, "effort_tag", None)
     if tag is None or not getattr(main, "effort_name", None):

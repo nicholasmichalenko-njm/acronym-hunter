@@ -210,5 +210,25 @@ check("D72: the same IDs at every save, and no two alike", ids(own) == ids(own) 
 taken = dict(own, book_meta={"Styles": {"Kestrel Body": {"id": ids(own)[0]}}})
 check("D72: ... never one another row has", len(set(ids(taken))) == 2 and ids(taken)[1] == ids(own)[0], ids(taken))
 
+# ---------------------------------------------------------------- from the review of PR 206
+import types, draftvols as DVO, effortnumber as EN
+full = lambda: (_ for _ in ()).throw(OSError("full"))      # noqa: E731
+saved = []; lst = types.SimpleNamespace(internal_no="A1", pending=False); lst.save = lambda: saved.append(lst.internal_no)
+one = types.SimpleNamespace(data={"opportunity": "A1"}, save=full)
+try:
+    EN.put(None, one, lst, "A2"); said = ""
+except OSError as e:
+    said = str(e)
+check("D103: the record cannot be saved: the number in the list goes back too", (said, saved, lst.internal_no, one.data["opportunity"]) == ("full", ["A2", "A1"], "A1", "A1"), (said, saved, one.data))
+kept = {"a_number": "A2614"}; kset = types.SimpleNamespace(get=kept.get, set=kept.__setitem__)
+lst.internal_no = ""; one.data["opportunity"] = ""
+check("D103: no number in the list or the record: the one in the settings stays", EN.fill(kset, one, lst) is False and kept == {"a_number": "A2614"}, kept)
+was = OPU._all, OPU.choices, OPU.check, OPU._volume, DVO.drafts
+OPU._all = lambda _w: {"I": [{}], "II": [{}], "III": [{}]}; OPU.choices = lambda _w, v: v
+OPU.check = lambda _c, f: full() if f == "bad" else []; OPU._volume = lambda _r, f, _n: {"draft": f}
+DVO.drafts = lambda *_a: [{"volume": "II", "file": "bad"}, {"volume": "III", "file": "good"}]
+check("D42 g: a draft that cannot be read does not leave out the volumes after it", OPU._others(None, "I", "") == {"III": {"draft": "good"}}, OPU._others(None, "I", ""))
+OPU._all, OPU.choices, OPU.check, OPU._volume, DVO.drafts = was
+
 print(("SMALL FAULTS 43780 PASS" if all(checks) else "SMALL FAULTS 43780 FAIL"), f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

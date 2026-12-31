@@ -234,11 +234,15 @@ def _others(ws, volume, now):
     import draftvols as DV
     out, have = {}, {v for v, rows in _all(ws).items() if v != (volume or "") and any(not c.get("let_go") for c in rows)}
     try:
-        for d in DV.drafts(ws, None) if have else []:
+        all_drafts = DV.drafts(ws, None) if have else []
+    except Exception:  # noqa: BLE001
+        diag.swallowed(); all_drafts = []
+    for d in all_drafts:
+        try:
             if d["volume"] in have and d.get("file"):
                 out[d["volume"]] = _volume(check(choices(ws, d["volume"]), d["file"]), d["file"], now)
-    except Exception:  # noqa: BLE001  a draft that cannot be read: its volume comes back at its next check
-        diag.swallowed()
+        except Exception:  # noqa: BLE001  a draft that cannot be read: its volume comes back at its next check
+            diag.swallowed()
     return out
 
 

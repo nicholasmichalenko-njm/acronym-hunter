@@ -9,7 +9,8 @@ It is kept in the effort's list (internal_no) and in its record (opportunity), a
     two(rec, L)               (the A number, the opportunity number)
     differ(rec, L)            both are there and are not the same
     fill(ws, rec, L)          the empty one is filled from the other; False when the two differ or nothing was to do
-    put(ws, rec, L, value)    one value for both. Raises when the list cannot be saved (open in Excel); nothing changes then
+    put(ws, rec, L, value)    one value for both. Raises when the list (open in Excel) or the record cannot be saved; both
+                              are as they were then
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
 KEY = "a_number"
@@ -30,7 +31,7 @@ def differ(rec, L):
 
 def fill(ws, rec, L):
     a, b = two(rec, L)
-    if L is None or differ(rec, L):
+    if L is None or differ(rec, L) or not (a or b):      # none in either: one kept in the settings alone is left there
         return False
     done = False
     if a != b and not (a and b):
@@ -39,7 +40,7 @@ def fill(ws, rec, L):
 
 
 def put(ws, rec, L, value):
-    value = _clean(value)
+    value = _clean(value); before = L.internal_no if L is not None else None
     if L is not None and _clean(L.internal_no) != value:
         was, L.internal_no = L.internal_no, value
         try:
@@ -49,8 +50,15 @@ def put(ws, rec, L, value):
             L.internal_no = was
             raise
     if _clean(rec.data.get("opportunity")) != value:
-        rec.data["opportunity"] = value
-        rec.save()
+        old = rec.data.get("opportunity"); rec.data["opportunity"] = value
+        try:
+            rec.save()
+        except Exception:
+            rec.data["opportunity"] = old
+            if L is not None and L.internal_no != before:
+                L.internal_no, L.pending = before, True
+                L.save()
+            raise
     _hold(ws, value)
     return value
 
