@@ -106,6 +106,10 @@ cb.setCurrentIndex(i); cb.activated.emit(i)
 check("D103 (4): ... and picking one puts the name on the author list, once", w.authors.for_effort("Kestrel").count("Robin Vale") == 1 and PE.on_team(w) == [] and PE.name_combo(w).findData("Robin Vale") > 0)
 r = rec(); r.add_member("Kim Sato", "Author"); r.save()
 check("D103 (4): Choose Names offers them the same way", PE.pick_names(w, [], answer=["Kim Sato"]) == ["Kim Sato"] and w.authors.on_list("Kim Sato"))
+r = rec(); r.add_member("Ito, Mara", "Author"); r.add_member("Lee Park, PhD", "Author"); r.add_member("Sato, Kim", "Author"); r.save()
+check("D103 (4): a name with a comma is one person, and one already on the list is not offered twice", PE.on_team(w) == ["Lee Park", "Mara Ito"], PE.on_team(w))
+before = set(w.authors.names()); PE.pick_names(w, [], answer=["Mara Ito"])
+check("D103 (4): ... picking it adds that one name", set(w.authors.names()) - before == {"Mara Ito"}, set(w.authors.names()) - before)
 
 # ---------------------------------------------------------------- D95 (3): the Acronyms tabs in a narrow window
 w.go("acronyms"); w.acr_topline  # noqa: B018

@@ -32,6 +32,17 @@ def empty_text(host):
 
 
 # ---------------------------------------------------------------- pickers
+_AFTER = {"jr", "sr", "ii", "iii", "iv", "phd", "md", "pe", "pmp", "mba", "esq", "cpa", "cissp"}
+
+
+def _one_name(text):
+    """A name as the pickers keep it, with no comma or semicolon (they stand between names): "Doe, Jane" is Jane Doe, and
+    "Jane Doe, PhD" is Jane Doe."""
+    parts = [AL.clean(x) for x in str(text or "").replace(";", ",").split(",")]
+    parts = [x for x in parts if x and x.replace(".", "").casefold() not in _AFTER]
+    return AL.clean(" ".join(parts[1:2] + parts[:1]))
+
+
 def on_team(host):
     """4.378.0 (D103 (4); his card pick 2026-12-31: "Author list and response team"): the people on the effort's Response
     Team who do not show in this effort's pickers yet. Picking one puts the name on the author list: one list."""
@@ -40,7 +51,7 @@ def on_team(host):
     import effortrec as R
     here = {n.casefold() for n in host.authors.for_effort(_eff(host))}
     try:
-        team = [AL.clean(m.get("name", "")) for m in R.Record(host.ws.root).data.get("team", [])]
+        team = [_one_name(m.get("name", "")) for m in R.Record(host.ws.root).data.get("team", [])]
     except Exception:  # noqa: BLE001  the pickers never stop over the record
         diag.swallowed()
         return []
