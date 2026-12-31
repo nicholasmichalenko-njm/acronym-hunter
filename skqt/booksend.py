@@ -12,6 +12,7 @@ import os
 import diag
 
 SOON_MS = 1200
+WAIT_MS = 3000                                          # how often a workbook open in Excel is looked at, only while one holds a change
 HELD = "This effort's formatting workbook was changed outside the app. It is read, and your changes written, once Formatting is saved."
 OPEN = "This effort's formatting workbook is open in Excel: your changes are written when it closes."
 
@@ -21,6 +22,7 @@ def install(win):
     from PySide6.QtWidgets import QApplication
     from .teamlibview import on
     win.book_soon = QTimer(win, singleShot=True, interval=SOON_MS, timeout=lambda: send(win))
+    win.book_wait = QTimer(win, singleShot=True, interval=WAIT_MS, timeout=lambda: again(win))
     win.book_said = ""
     if on():
         QApplication.instance().applicationStateChanged.connect(lambda st: left(win, st))
@@ -31,6 +33,27 @@ def soon(win):
     t = getattr(win, "book_soon", None)
     if t is not None and on():
         t.start()
+
+
+def wait(win):
+    """4.378.0 (D108, 3): a workbook is open in Excel and waits for a change: written a few seconds after it closes, not at the
+    two-minute check."""
+    from .teamlibview import on
+    t = getattr(win, "book_wait", None)
+    if t is not None and on():
+        t.start()
+
+
+def again(win):
+    import effort as E
+    import teamlib as T
+    if getattr(win, "ws", None) is None or not getattr(win, "effort_path", ""):
+        return ""
+    p = T.effort_book_path(win.effort_path, win.effort_name, T._effort_cfg())
+    if os.path.exists(E.lock_file(p)):
+        wait(win)
+        return "waiting"
+    return send(win)
 
 
 def left(win, state):
@@ -92,6 +115,7 @@ def send(win):
         r = T.write_effort_book(win.ws, win.effort_path, win.effort_name)
         said = T.take_said()                              # a workbook read first, rows changed in both places
         if r == "waiting":
+            wait(win)
             return _say(win, "waiting", OPEN)
         win.book_said = ""
         if said or before != _read(win):                  # people's changes came in with it: the page shows them

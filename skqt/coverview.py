@@ -437,7 +437,6 @@ class CoverLayoutDialog(QDialog):
     def sample(self, open_it=True):
         """A sample template with this layout (the changes not yet saved), in the Samples folder."""
         import copy
-        import sys
         import tempfile
         import prodparts as PP
         import prodrules as PRL

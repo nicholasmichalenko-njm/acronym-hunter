@@ -117,11 +117,15 @@ def take(rec, rows, doc, version="", who=None):
     n = {"ours": 0, "ask": 0, "others": 0, "same": 0, "blank": 0}
     ours, taken = Q.items(rec), set()
     have = {_norm(x["question"]): x for x in others(rec)}
-    found = []
+    found, seen = [], set()
     for r in rows:
         if not r["answer"]:
             n["blank"] += 1
             continue
+        both = (_norm(r["question"]), _norm(r["answer"]))
+        if both in seen:                                  # 4.378.0 (D42 e): the same row twice in the file; another answer to it is kept
+            continue
+        seen.add(both)
         x = have.get(_norm(r["question"]))
         if x is not None:                             # an answer to it was here before: not asked about again
             if _norm(x["answer"]) == _norm(r["answer"]):

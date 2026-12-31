@@ -346,6 +346,7 @@ class AcronymPage(QWidget):
         __import__("skqt.acrfilter", fromlist=["x"]).refresh(self)      # 4.292.0: the Filter button says what is narrowed
         __import__("skqt.acrordinaryui", fromlist=["x"]).refresh(self)
         self.b_again.setEnabled(bool(s and s.last_scan) and self.worker is None)
+        AL.doubt_rows(self)
         if keep in self.terms:
             self.select(keep)
         else:

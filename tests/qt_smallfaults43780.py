@@ -78,6 +78,36 @@ AP.PDP.open_session, w.status = _open, _status
 pg.refresh(); pump()
 check("D88: ... and it opens when it can", pg.session is not None)
 
+# ---------------------------------------------------------------- D108 (3): a workbook open in Excel is written soon after it closes
+import teamlib as T, effort as E
+from skqt import booksend as BS
+os.environ["SK_TEAMLIB_TEST"] = "1"
+book = T.effort_book_path(w.effort_path, w.effort_name, T._effort_cfg()); os.makedirs(os.path.dirname(book), exist_ok=True)
+sent, _send = [], BS.send
+BS.send = lambda win: sent.append(1) or "written"
+lock = E.lock_file(book); open(book, "ab").close(); open(lock, "w").close()
+BS.wait(w)
+check("D108 (3): an open workbook is looked at again soon", w.book_wait.isActive() and w.book_wait.interval() <= 5000)
+check("D108 (3): ... still open: nothing is written, and it looks again", BS.again(w) == "waiting" and w.book_wait.isActive() and not sent, sent)
+os.remove(lock)
+check("D108 (3): ... closed: it is written", BS.again(w) == "written" and sent == [1], sent)
+w.book_wait.stop(); BS.send = _send; os.environ.pop("SK_TEAMLIB_TEST")
+
+# ---------------------------------------------------------------- D50 (1): two previews of one page copy are both told
+from PySide6.QtCore import QObject, Signal
+from skqt import findtext as FT
+
+
+class Wait(QObject):
+    done = Signal(str)
+
+
+t, told = Wait(), []
+fv = QObject(); keep_again, FT._again = FT._again, lambda f: told.append(f)
+t.done.connect(FT._Again(fv).again); t.done.emit("x.docx")
+check("D50 (1): the second preview is told when the page copy is ready", told == [fv], told)
+FT._again = keep_again
+
 print(("SMALL FAULTS QT 43780 PASS" if all(checks) else "SMALL FAULTS QT 43780 FAIL"), f"({sum(checks)}/{len(checks)})", flush=True)
 from hangguard import end
 end(0 if all(checks) else 1)

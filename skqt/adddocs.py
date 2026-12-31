@@ -234,6 +234,7 @@ class AddDialog(Lines, QDialog):
         self.places += [p for p in dict.fromkeys(self.kept) if p and p not in self.places]
         self.cust = list(F.role_places(self.lib, ("customer",)))
         self.guess = DP.guess(self.lib, [os.path.basename(e["path"]) for e in self.plan])     # the release the files' names say
+        self.silent = DP.guess(self.lib, [os.path.basename(e["path"]) for e in self.plan if not DP.says_release(e["path"])])   # 4.378.0 (D42 ae)
 
     def move_to(self, lib, rec):
         """Start an Effort: the effort would be somewhere else. The rows stay, with its folders and where each file starts in them."""
@@ -341,7 +342,7 @@ class AddDialog(Lines, QDialog):
         if k in ("stage", "num"):
             w["stage"] = Pick(self.lists["stage"], "Stage", "Where the customer's document is: a draft, the final, or an amendment")
             w["num"] = Number(); w["num"].setAccessibleName("Number")
-            _part, rel, n = DP.guess(self.lib, [os.path.basename(e["path"])]) if DP.says_release(e["path"]) else self.guess
+            _part, rel, n = DP.guess(self.lib, [os.path.basename(e["path"])]) if DP.says_release(e["path"]) else self.silent
             w["stage"].set_to(rel if rel in DP.STAGE_KINDS else "")
             w.place("stage"); w.place("num")
             self._show_num(r, n)
@@ -671,6 +672,9 @@ class AddDialog(Lines, QDialog):
         for r, w in enumerate(self.rows):                        # a name typed here is offered from now on
             if not w["out"] and T.is_own(self.type_of(r)):
                 OT.add(T.side(self.lib), T.name(self.type_of(r)))
+        why = OT.why()                                           # 4.378.0 (D42 z)
+        if why:
+            self.host.status(why)
         return True
 
     def accept(self):

@@ -34,9 +34,9 @@ def _lists(s, t, d):
 
 
 def _here(s, t, key):
-    """Taken out on this page (key: the page's own key): Not text, or Not a term for the page or the document."""
+    """Taken out on this page (key: the page's own key): Not text, Misread, or Not a term for the page or the document."""
     got = _picture(s, t, key)
-    if got and got[0][0] == "nottext":
+    if got:
         return got
     return [("doc", "Not a term: this document", "here")] if GO.whole(s, t, key) else [("here", "Not a term: this page", "here")]
 
@@ -54,7 +54,7 @@ def _picture(s, t, page=None):
         if "not text" in kinds:
             return [("nottext", "Not text: this page" if page else "Not text: this effort", "never")]
         if "misread" in kinds:
-            return [("misread", "Misread: this effort", "never")]
+            return [("misread", "Misread: this page" if page else "Misread: this effort", "never")]
     except OSError:                                       # a list open in Excel: Not a term still says enough
         diag.swallowed()
     return []

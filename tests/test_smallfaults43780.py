@@ -103,5 +103,62 @@ if had:
 else:
     del os.startfile
 
+# ---------------------------------------------------------------- D47: a meaning is read whole, or not at all
+import custdefs as CD
+
+
+def meaning(text):
+    return [(k, x["definition"]) for k, v in CD.extract([("a.docx (para 1)", text)]).items() for x in v]
+
+
+for text, want in (("The American College of Obstetricians and Gynecologists (ACOG) agrees.", [("ACOG", "American College of Obstetricians and Gynecologists")]),
+                   ("Work is done in accordance with (IAW) the plan.", [("IAW", "in accordance with")])):
+    check(f"D47: {want[0][0]} is read whole", meaning(text) == want, meaning(text))
+
+# ---------------------------------------------------------------- D42: questions and answers, dates, choices kept, types
+import docversions as DV, duedate as DD, onpurpose as OPU, owntypes as OT, qaanswers as QA, effortrec as R
+import draftrename as DR, symbolread as SR, techword as TW
+rec = R.Record(os.path.join(tmp, "qa")); row = lambda no, a: {"no": no, "question": "Is the limit 20 pages?", "answer": a, "ref": ""}
+QA.take(rec, [row("1", "Yes."), row("2", "Yes."), row("3", "No, 30 pages.")], "Set 1.xlsx", version="v1")
+check("D42 e: the same question and answer twice in a file is kept once, another answer is kept", [x["answer"] for x in QA.items(rec)] == ["Yes.", "No, 30 pages."], QA.items(rec))
+for due, words, same in (("2027-01-15", "January 15, 2027, 2:00 p.m.", True), ("2027-01-15T14:00", "January 15, 2027", True), ("2027-01-15", "January 16, 2027", False)):
+    lib = DV.Library(os.path.join(tmp, f"due{due}{len(words)}{same}", "documents")).load(); f = os.path.join(tmp, "rfp.txt"); open(f, "w").write(words)
+    lib.add(f, [{"s": "", "t": "", "x": f"Proposals are due no later than {words}.", "l": "para 1"}], doc_name="Kestrel RFP")
+    x = DD.pick(os.path.join(tmp, f"due{due}{len(words)}{same}"), due, "")
+    check(f"D42 h: {due} set and {words} read " + ("agree" if same else "differ"), bool(x.now_iso) != same, x)
+tx = "Crews of the U.S. Navy fly the GCS in every season. They rest."
+at = OPU._places([tx], "GCS", "Ground Control Station")
+check("D42 i: a sentence is not cut at U.S.", at and all(p["sentence"].startswith("Crews of the U.S. Navy fly") for p in at), at)
+cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg); own = os.path.join(cfg, OT.FILE); open(own, "w").write("{ not json")
+OT.apply(cfg)
+check("D42 z: a list of types that cannot be read is kept beside the new one, and said once",
+      open(own + ".unread").read() == "{ not json" and "could not be read" in OT.why() and OT.why() == "")
+OT.add("effort", "Memo"); OT.rename("effort", "Memo", "Letter"); OT.remove("effort", "Letter"); OT.add("effort", "Note"); OT.rename("effort", "Note", "Letter")
+check("D42 ac: a type given the name of one taken off keeps the other's earlier names", OT.now("effort", "Memo") == "Letter" and OT.now("effort", "Note") == "Letter", OT.names("effort"))
+check("D42 ah: nothing fixed in Word says only what is left", (TW._says({"fixed": 0, "left": 3}), TW._says({"fixed": 2, "left": 1})) == ("3 left", "2 fixed, 1 left"))
+
+# ---------------------------------------------------------------- D108: a sign beside its number; a full disk while drafts are joined
+L = (0, 0, 300, 20)
+
+
+def read(text, *signs):
+    return [r[1] for r in SR.place([(L, text, .9, "read")], [(b, x, c) for b, x, c in signs])]
+
+
+check("D108 (1): Q after a number is the ohm sign the second reader saw", read("SHUNT 100 Q", ((150, 0, 300, 20), "\u03a9", .95)) == ["SHUNT 100 \u03a9"])
+check("D108 (1): ... a Q after a word stays", read("PLAN Q", ((250, 0, 300, 20), "\u03a9", .95))[0] == "PLAN Q")
+check("D108 (1): = read for the less-or-equal sign", read("GAP = 12 mm", ((95, 0, 140, 20), "\u2264", .95)) == ["GAP \u2264 12 mm"])
+check("D108 (1): a sign and its number take the mark read before them", read("HOLE \u00a9 1.250", ((150, 0, 300, 20), "\u00d81.250", .95)) == ["HOLE \u00d81.250"])
+
+
+lib = DV.Library(os.path.join(tmp, "full", "documents")).load()
+two = [lib.add(draft(""), [{"x": n}], sha=n, doc_name=n)[0] for n in ("Heron one", "Heron two")]
+before, lib.save = [(d["id"], len(d["versions"])) for d in lib.all], lambda *_a, **_k: (_ for _ in ()).throw(OSError("full"))
+try:
+    DR.merge(lib, None, None, two[1], two[0]); said = ""
+except OSError as e:
+    said = str(e)
+check("D108 (4): joining two drafts with a full disk leaves both as they were", said == "full" and [(d["id"], len(d["versions"])) for d in lib.all] == before, (said, lib.all))
+
 print(("SMALL FAULTS 43780 PASS" if all(checks) else "SMALL FAULTS 43780 FAIL"), f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

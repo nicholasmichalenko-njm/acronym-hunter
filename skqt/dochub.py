@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QComboBox, QSizePolicy
 
 import diag
 from saydate import day as say_day
+from .openfile import open_file
 
 VERSION = Qt.UserRole + 2            # on an older version's row: the version's id
 STATUS = 5                        # docfocus.COLUMNS: what the document needs

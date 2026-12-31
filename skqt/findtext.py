@@ -60,13 +60,18 @@ def page_line(fv, path, loc):
     import wordpages as WPG
     folder = (fv.copies() if getattr(fv, "copies", None) else "") or WPG.pc_folder()
     pg = WPG.page_label(path, loc, folder, fv.term, max(0, fv.find_k))
+    wait = next((x for x in _ALIVE if x.path == path and x.isRunning()), None) if pg == WPG.NOT_YET and path in _ASKED else None
+    if wait is not None and getattr(fv, "_waits", None) is not wait:      # 4.378.0 (D50, 1): asked for by another preview: told too
+        fv._waits = wait
+        wait.done.connect(_Again(fv).again)
+        pg = WPG.NOT_YET + " (Word is making the page copy)"
     if pg == WPG.NOT_YET and path not in _ASKED:
         import office_pdf as OP
         if OP.available():
             _ASKED.add(path)
             _ALIVE[:] = [x for x in _ALIVE if x.isRunning()]          # a job whose preview closed first
             t = _CopyJob(path, folder)
-            back = _Back(fv, t)
+            back, fv._waits = _Back(fv, t), t
             t.done.connect(back.again); t.finished.connect(back.let_go)       # queued: they run on the window's thread
             _ALIVE.append(t); t.start()
             pg = WPG.NOT_YET + " (Word is making the page copy)"
@@ -111,6 +116,17 @@ class _CopyJob(QThread):
         import wordpages as WPG
         WPG.make_copies([self.path], self.folder)          # 4.144.1: a copy Word cannot make is said, with why
         self.done.emit(self.path)
+
+
+class _Again(QObject):
+    """A preview that waits for a copy another one asked for (a child of the preview, so it goes with it)."""
+    def __init__(self, fv):
+        super().__init__(fv)
+        self.fv = fv
+
+    @Slot(str)
+    def again(self, _path):
+        _again(self.fv)
 
 
 class _Back(QObject):

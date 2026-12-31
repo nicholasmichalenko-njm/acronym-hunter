@@ -54,6 +54,7 @@ def tick(w, ask=True):
                 except Exception:  # noqa: BLE001
                     diag.swallowed()
             elif r == "waiting":
+                __import__("skqt.booksend", fromlist=["x"]).wait(w)
                 said.append("This effort's formatting workbook is open in Excel: your changes are written when it closes.")
             for pr in (r or {}).get("problems", []) if isinstance(r, dict) else []:
                 said.append("This effort's formatting workbook: " + pr)

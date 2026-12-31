@@ -56,8 +56,11 @@ def tidy(win):
         win._wa_tidied = win.ws.root
         import watch as WA
         gone = WA.drop_app_data(page.lib)
-        if WA.not_customers(win.ws, page.lib):           # 4.329.1
-            page.refresh()
+        try:
+            if WA.not_customers(win.ws, page.lib):       # 4.329.1
+                page.refresh()
+        except OSError:                                  # 4.378.0 (D42 s): it cannot save now, and is tried at the next open
+            diag.swallowed()
         if gone:
             diag.activity("documents_app_files_removed", n=len(gone))
             page.refresh()

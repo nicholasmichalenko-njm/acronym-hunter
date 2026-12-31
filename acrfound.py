@@ -95,7 +95,7 @@ def label(m):
     if not m:
         return ""
     docs = m.get("docs") or []
-    parts = [(", ".join(docs[:3]) + (f" and {len(docs) - 3} more" if len(docs) > 3 else "")) if docs else CUSTOMER] if m.get("customer") else []
+    parts = [(", ".join(docs[:3]) + (f" and {len(docs) - 3} more" if len(docs) > 3 else "")) if docs else CUSTOMER] if m.get("customer") or docs else []     # 4.378.0 (D48, 5): a document with no type is named too
     if m.get("text"):
         parts.append(f"{TEXT} (" + ", ".join(f"{v}: {n}" for v, n in sorted(m["text"].items())) + ")")
     if m.get("figure"):

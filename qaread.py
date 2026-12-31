@@ -29,7 +29,7 @@ def read(path):
     try:
         if ext in (".xlsx", ".xlsm"):
             tables = _excel(path)
-            return _of_tables(tables) or of_text([" ".join(c for c in r if c) for t in tables for r in t])
+            return _of_tables(tables) or of_text([" ".join(x for x in map(_s, r) if x) for t in tables for r in t])
         if ext == ".docx":
             tables, lines = _word(path)
             return _of_tables(tables) or of_text(lines, whole=True)

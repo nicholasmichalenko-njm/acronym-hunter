@@ -422,7 +422,8 @@ def _fill(q, op, f):
     now = FL.keys(labels)
     for key, b in q.btns.items():
         _mark(b, ("effort" if key == "not" else q.third if key == "third" else key) in now)
-    q.back.setVisible(getattr(f, "b_back", None) is not None)
+    taken = getattr(f, "b_back", None) is not None
+    q.back.setVisible(taken)
     QM.fill(q, op, f)
     doubt = DD.several_known(op.session, t)
     meaning = DD.picked_text(f)
@@ -433,13 +434,12 @@ def _fill(q, op, f):
             b.setVisible(not held)
             b.setText(PICK if doubt else (CHECK if b.property("now") else "") + WORDS["add"])
             b.setEnabled(f.main.isEnabled())
-            b.setToolTip(TB.FIRST.capitalize() if getattr(f, "b_back", None) is not None else (ADD_WAIT if doubt else
-                          "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet"))
-                         + ". " + CHOOSE_TIP)
+            b.setToolTip((TB.FIRST.capitalize() if taken else ADD_WAIT if doubt else
+                          "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet")) + ". " + CHOOSE_TIP)
             continue
         if key == "edit":
-            b.setEnabled(True)
-            b.setToolTip("Edit the find: open it on the Decision Card. " + CHOOSE_TIP)
+            b.setEnabled(not taken)                        # 4.378.0 (D42 b)
+            b.setToolTip((TB.FIRST.capitalize() if taken else "Edit the find: open it on the Decision Card") + ". " + CHOOSE_TIP)
             continue
         src = _source(f, key)
         ok = src is not None and src.isEnabled() and src.isVisibleTo(f) if src is not None else False

@@ -124,8 +124,11 @@ def clear(rec, i, how, key="", name="", who=None):
 
 def unclear(rec, i, who=None):
     e = ST.get(rec, i)
-    if e is None or not e.pop("cleared", None):
+    was = e.pop("cleared", None) if e is not None else None
+    if not was:
         return False
+    if was.get("key") in (e.get("checked") or []):       # 4.378.0 (D42 j): that amendment is to check again
+        e["checked"].remove(was["key"])
     rec.log("qa", f"New direction on {e['place'].get('label', '')}: marked again", who=who)
     rec.save()
     return True

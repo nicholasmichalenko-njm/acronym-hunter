@@ -267,6 +267,8 @@ class AcronymRules:
                 fields["Last found"] = E.today()
                 if not row.get("First found"):
                     fields["First found"] = E.today()
+            said = (getattr(self, "said_in", None) or {}).get(t)      # 4.378.0 (D50, 2): where the meaning accepted was written
+            docs = [said] if said else docs
             note = (f"added from {', '.join(docs)[:120]}" + (f": {definition[:60]}" if definition else "")) if docs and t not in self.effort.rows else None
             r = self.effort.add_or_update(t, change_note=note, **fields)
             added += r == "added"; updated += r == "updated"
@@ -462,21 +464,22 @@ class AcronymRules:
             self._db_terms_mt = (eng.DB_FILE, mt)
         return self._db_terms
 
-    def known_in(self, term, d):
+    def known_in(self, term, d, known=None):
         eng = _eng()
         out = []
         if d.get("customer_definitions"):
             out.append(SRC_DOCS)
         if d.get("client"):
             out.append(SRC_LIST)
-        if eng.fold(term).strip() in self.db_terms():
+        if eng.fold(term).strip() in (self.db_terms() if known is None else known):
             out.append(SRC_MASTER)
         return out
 
     def mark_known_in(self):
+        known = self.db_terms()                              # 4.378.0 (D42, t): the files' times are looked at once, not per acronym
         for t, d in self.results.items():
             if not d.get("file_error"):
-                d["known_in"] = self.known_in(t, d)
+                d["known_in"] = self.known_in(t, d, known)
 
     def known_cell(self, term, d):
         if d.get("file_error"):

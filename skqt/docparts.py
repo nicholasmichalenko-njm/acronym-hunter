@@ -632,7 +632,6 @@ def use_design(page, key, iid=None):
 
 def open_sample(page, key, open_it=True):
     """A sample template with every part (this one included) in the Samples folder, opened in Word on Windows."""
-    import sys
     import prodtemplate as PT
     std = PRL.engine_ready(copy.deepcopy(page.work))
     std["name"] = f"Sample {dict((k, t) for _s, k, t in PARTS)[key]}"

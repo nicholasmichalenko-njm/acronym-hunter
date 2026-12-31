@@ -329,9 +329,14 @@ def merge(lib, ws, s, src, dst, effort_path=""):
         old, new = kept.get(src.get("id")) or "", kept[dst["id"]]
     vs = list(dst.get("versions") or []) + [v for v in src.get("versions") or [] if v not in (dst.get("versions") or [])]
     vs.sort(key=lambda v: str(v.get("added") or ""))
+    was = dst.get("versions"), lib.all
     dst["versions"] = vs
     lib.all = [d for d in lib.all if d.get("id") != src.get("id")]
-    lib.save()
+    try:
+        lib.save()
+    except OSError:                                        # 4.378.0 (D108): a full disk: both drafts are as they were
+        dst["versions"], lib.all = was
+        raise
     if ws is not None:
         import acrdocpart as P
         reads = dict(ws.get(P.READS, {}) or {})

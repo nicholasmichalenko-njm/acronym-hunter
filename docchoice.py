@@ -30,7 +30,7 @@ READS = {"techedit": WORD + DECKS, "readability": WORD, "audit": OFFICE, "fixcop
          "graphics": PICTURES + (".docx", ".pptx"),
          "resumes": (".docx", ".docm", ".pdf")}                    # 4.369.0 (RP-1)
 SUGGESTS = dict(TL.SUGGESTS, techedit=("draft",), readability=("draft",), audit=("draft",), fixcopy=("draft",), resumes=("draft",))
-ELSEWHERE = "kept elsewhere on this PC"
+ELSEWHERE, NOT_YET = "kept elsewhere on this PC", "not on Documents yet"
 
 
 def reads(tool, path):
@@ -68,7 +68,7 @@ def _loose(lib, folder, tool, have):
             continue
         held = ND._held(lib, p)
         if held is None:
-            out.append(Row("", os.path.splitext(n)[0], p, F.rel(lib, folder) or "", "not on Documents yet", (), True))
+            out.append(Row("", os.path.splitext(n)[0], p, F.rel(lib, folder) or "", NOT_YET, (), True))
             continue
         d, v = held
         last = lib.latest(d)["id"] == v["id"]
@@ -91,7 +91,7 @@ def rows(ws, tool, folder="", lib=None):
             continue
         out.append(Row(d["id"], d["name"], p, F.place_of(lib, d), v.get("label", ""), tuple(T.names(lib, d)), _suggested(lib, d, tool, p)))
     out += _loose(lib, folder, tool, {os.path.normcase(r.path) for r in out})
-    return sorted(out, key=lambda r: (not r.suggested, r.name.casefold(), r.path))
+    return sorted(out, key=lambda r: (not r.suggested, not r.id, r.name.casefold(), r.path))      # 4.378.0 (D42 ad): one not on Documents after them
 
 
 def newest(ws, got, lib=None):

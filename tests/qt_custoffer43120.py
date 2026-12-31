@@ -56,6 +56,8 @@ def add(path, category="customer", **kw):
 add(word("Schedule.docx", [("Phase in", "Thirty days"), ("Base year", "One year")], ("Phase", "Length")), doc_name="Schedule")
 add(word("Our terms list of acronyms.docx", TERMS), category="ours", doc_name="Our acronyms")
 check("a table that is not a list, and our own list, are not offered", CO.offers(ws) == [], CO.offers(ws))
+add(word("Kestrel Volume I.docx", TERMS), role="not_needed", doc_name="Kestrel Volume I")
+check("nor is a file with no type and a table of terms, which may be our own draft (E36)", CO.offers(ws) == [], CO.offers(ws))
 g = add(word("Attachment J-4.docx", TERMS), doc_name="Attachment J-4")
 check("a customer's table of terms is seen by what is in it", [o["name"] for o in CO.offers(ws)] == ["Attachment J-4"], CO.offers(ws))
 

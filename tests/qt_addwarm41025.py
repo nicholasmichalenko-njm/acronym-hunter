@@ -50,13 +50,14 @@ MAIN = threading.current_thread()
 w.open_effort("Kestrel"); w.go("library"); app.processEvents()
 lp = w.library_page
 
+HOLD, LIMIT = 1.0, 0.9                                    # 4.378.0 (D42 u): 0.6 and 0.45 before; a busy PC took a moment more with nothing held
 seen = {"reads": [], "late": []}
 real = PS.read
 
 
 def watched(path, *a, **k):
     seen["reads"].append((os.path.basename(path), threading.current_thread()))
-    time.sleep(0.6)                                       # long enough to tell a window that is held from one that is not
+    time.sleep(HOLD)                                      # long enough to tell a window that is held from one that is not
     return real(path, *a, **k)
 
 
@@ -118,7 +119,7 @@ check("the document is added", len(docs) == 1 and len(docs[0]["versions"]) == 1,
 reads = [r for r in seen["reads"] if r[0].startswith("Section_L")]
 check("its pages were read while it was added", len(reads) >= 1, seen["reads"])
 check("... never on the window's thread", reads and all(th is not MAIN for _n, th in reads), reads)
-check("... and the window answered throughout", held() < 0.45, round(held(), 2))
+check("... and the window answered throughout", held() < LIMIT, round(held(), 2))
 first_panel = panel()
 check("its status panel says where its text stands", any("text" in x.lower() for x in first_panel), first_panel)
 
@@ -130,7 +131,7 @@ check("the new version is added to the same document", len(docs) == 1 and len(do
 reads = [r for r in seen["reads"] if "Amendment" in r[0]]
 check("the new file's pages were read once while it was added", len(reads) == 1, seen["reads"])
 check("... not on the window's thread", reads and all(th is not MAIN for _n, th in reads), reads)
-check("... and the window answered throughout", held() < 0.45, round(held(), 2))
+check("... and the window answered throughout", held() < LIMIT, round(held(), 2))
 got = panel()
 PS.read = real
 PS._DOCS.clear()

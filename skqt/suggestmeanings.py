@@ -412,8 +412,12 @@ class Suggest(QDialog):
     def _add(self, pairs):
         """Adds each (term, meaning) as any Add does. Returns what takes it back."""
         s, was = self.s, AG.before(self.s, [t for t, _m in pairs])
-        for t, m in pairs:
-            s.add([t], m)
+        s.said_in = {t: self._from(t, m) for t, m in pairs}
+        try:
+            for t, m in pairs:
+                s.add([t], m)
+        finally:
+            s.said_in = {}
         self.changed = True
 
         def back():
@@ -422,6 +426,12 @@ class Suggest(QDialog):
                 s.list_remove(new)                              # together: the list is written once
             AG.undo_not_term(s, {t: w for t, w in was.items() if w["in_list"]})
         return back
+
+    def _from(self, term, meaning):
+        """The document or list the meaning was written in, for the term's History; "" for one typed here."""
+        r = self.row(term)
+        srcs = next((m["sources"] for m in (r["meanings"] if r else ()) if m["definition"] == meaning), [])
+        return next((x["name"] or __import__("app_gui")._file_of(x["where"]) for x in srcs if x["name"] or x["where"]), "")
 
     def _held(self, terms):
         held = DB.terms(self.s)
