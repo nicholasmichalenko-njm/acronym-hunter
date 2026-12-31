@@ -294,6 +294,8 @@ def roomy(view):
     vh = view.verticalHeader()
     if tall + 2 > vh.defaultSectionSize() and tall <= 40:   # a taller cell (a list, a picture) sets its own row
         vh.setDefaultSectionSize(tall + 2)
+    if tall:
+        view.doItemsLayout()                               # 4.376.0: Qt leaves the boxes where the rows were before
 
 
 def _hover_text(view):
