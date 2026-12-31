@@ -62,11 +62,14 @@ class Details(FlowLayout):
         super().__init__(parent, spacing=6)
 
     def setGeometry(self, rect):
-        super().setGeometry(rect.adjusted(self.SIDE, 2, -self.SIDE, 0))
+        inner = rect.adjusted(self.SIDE, 0, -self.SIDE, 0)
+        top = (rect.height() - self.heightForWidth(inner.width())) // 2
+        super().setGeometry(inner.adjusted(0, max(0, min(2, top)), 0, 0))
 
-    def tall(self, width):
-        """The height the boxes need in a cell this wide."""
-        return self.heightForWidth(width - 2 * self.SIDE) + 4
+    def tall(self, width, one):
+        """The height of a row this wide: one line's when the boxes fit in it (less the line under the row), else what they need."""
+        need = self.heightForWidth(width - 2 * self.SIDE)
+        return one if need < one else need + 4
 
     def _level(self, row, rect, tall):
         super()._level(row, rect, tall)
@@ -91,7 +94,7 @@ class Lines:
         """Each row as tall as its Details needs in the column as it is now."""
         width, one = self.table.columnWidth(ASK), self.table.verticalHeader().defaultSectionSize()
         for r in range(len(self.rows)) if rows is None else rows:
-            tall = one if self.table.isColumnHidden(ASK) else max(one, self.rows[r]["ask"].tall(width))
+            tall = one if self.table.isColumnHidden(ASK) else self.rows[r]["ask"].tall(width, one)
             if self.table.rowHeight(self.at[r]) != tall:
                 self.table.setRowHeight(self.at[r], tall)
 

@@ -84,6 +84,12 @@ for wide in (1400, 1152, 960):
         dlg.rows[0]["typ"].pick("customer"); dlg.rows[0]["ret"].pick("fill"); app.processEvents()
         dlg.resize(1900, 560); app.processEvents()
         check("a wider window puts them on one line", dlg.table.rowHeight(dlg.at[0]) == plain and not wrong(dlg, 0), (dlg.table.rowHeight(dlg.at[0]), wrong(dlg, 0)))
+        for px in (29, 30, 31):                                  # Windows' fonts make the boxes 29 high, one more than here
+            for b in [dlg.rows[0][k] for k in KEYS if k in dlg.rows[0]]:
+                b.setMinimumHeight(px)
+            dlg.fit(); app.processEvents()
+            check(f"boxes {px} high on one line: the row is no taller than any other", dlg.table.rowHeight(dlg.at[0]) == plain and not wrong(dlg, 0),
+                  (dlg.table.rowHeight(dlg.at[0]), wrong(dlg, 0)))
         dlg.resize(960, 560); app.processEvents()
         check("and a narrower one on two again", dlg.table.rowHeight(dlg.at[0]) > plain and not wrong(dlg, 0), wrong(dlg, 0))
         if os.environ.get("SHOT"):
