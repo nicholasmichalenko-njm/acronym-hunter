@@ -14,6 +14,8 @@ import docintake as DI
 from .flow import FlowLayout
 
 FILE, ASK = 0, 3                                             # the columns of a file's name and box, and of its Details
+WIDE = (250, 170, 210, 330, 84)                              # each column's width
+LEAST = (140, 120, 120, 240, 84)                             # and what it keeps in a window with little room
 
 
 def shared(owner, items):
@@ -89,6 +91,28 @@ class Details(FlowLayout):
 
 class Lines:
     """What AddDialog's table does with folders and boxes."""
+
+    def share(self):
+        """In a narrow window File, Type and Folder give Details the room its boxes need, and take it back in a wider one. A
+        column the person dragged stays as it is while the room does not change."""
+        if self.program:
+            return
+        short = max(0, LEAST[ASK] + sum(WIDE) - WIDE[ASK] - self.table.viewport().width())
+        if short == self.short:
+            return
+        self.short = short
+        can = sum(WIDE) - sum(LEAST) - (WIDE[ASK] - LEAST[ASK])
+        for c in (0, 1, 2):
+            self.table.setColumnWidth(c, WIDE[c] - (WIDE[c] - LEAST[c]) * min(short, can) // can)
+
+    def details_resized(self, c):
+        """The Details column is wider or narrower (the window was)."""
+        if c == ASK:
+            self.share(); self.fit()
+
+    def showEvent(self, e):                                  # only now are the boxes as wide as they will be
+        super().showEvent(e)
+        self.share(); self.fit()
 
     def fit(self, rows=None):
         """Each row as tall as its Details needs in the column as it is now."""

@@ -96,6 +96,38 @@ for wide in (1400, 1152, 960):
             dlg.grab().save(os.environ["SHOT"])
     dlg.close()
 
+# a window made narrower, one step at a time, with every answer: whole boxes at every width it can have
+dlg = window(1500); dlg.rows[0]["stage"].set_to("Amendment")
+for how in ("fill", "draft"):
+    dlg.rows[0]["ret"].pick(how); bad = []
+    for wide in range(1500, 700, -26):
+        dlg.resize(wide, 560); app.processEvents()
+        bad += [(wide, x) for x in wrong(dlg, 0) + wrong(dlg, 1)]
+        need = dlg.rows[0]["ask"].heightForWidth(dlg.table.columnWidth(3) - 8)
+        if dlg.table.rowHeight(dlg.at[0]) <= need:
+            bad.append((wide, "the row is too short"))
+    check(f"made narrower with {how}: every box is whole all the way", not bad, bad[:4])
+low = [dlg.table.columnWidth(c) for c in range(5)]
+dlg.resize(1500, 560); app.processEvents()
+check("the other columns give up room only while it is short", dlg.table.columnWidth(0) == 250 and dlg.table.columnWidth(2) == 210 and low[0] < 250, low)
+dlg.table.setColumnWidth(0, 300); dlg.resize(1480, 560); app.processEvents()
+check("a column the person dragged stays as it is", dlg.table.columnWidth(0) == 300, dlg.table.columnWidth(0))
+dlg.close()
+# as it opens, before anything is touched: no row has an empty line (seen with Add New Version)
+from skqt import docstatus as DS
+pg.add([paths[1]], choices={}); import time
+t0 = time.time()
+while time.time() - t0 < 30 and (pg.running() or not pg.lib.all):
+    app.processEvents(); time.sleep(0.02)
+for wide in (1440, 1280, 1152, 960):
+    plan = DI.plan(pg.lib, [paths[0]], DI.read)
+    plan[0].update(choice="version", doc=pg.lib.all[0]["id"]); plan[0]["cands"].insert(0, (pg.lib.all[0], 1.0, "asked for"))
+    dlg = AD.AddDialog(pg, plan, pg.lib, pg.effort_rec(), CUST, ("Volume I Technical",), True)
+    dlg.resize(wide, 560); dlg.show(); app.processEvents(); app.processEvents()
+    got = dlg.table.rowHeight(dlg.at[0]); dlg.fit()
+    check(f"{wide} wide, as it opens: the row is as tall as its boxes need", got == dlg.table.rowHeight(dlg.at[0]) and not wrong(dlg, 0), (got, dlg.table.rowHeight(dlg.at[0]), wrong(dlg, 0)))
+    dlg.close()
+
 print(("DETAILS FIT PASS" if all(checks) else "DETAILS FIT FAIL"), f"({sum(checks)}/{len(checks)})", flush=True)
 from hangguard import end
 end(0 if all(checks) else 1)

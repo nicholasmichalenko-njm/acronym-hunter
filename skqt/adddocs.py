@@ -49,7 +49,7 @@ import owntypes as OT
 import programs as PG
 import typemarks as T
 from . import design as D
-from .addlines import Details, Lines, Row, fill, shared
+from .addlines import WIDE, Details, Lines, Row, fill, shared
 from .releasestrip import Number
 
 COLS = ["File", "Type", "Folder", "Details", ""]
@@ -183,7 +183,7 @@ class AddDialog(Lines, QDialog):
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        for c, wdt in enumerate((250, 170, 210, 330, 84)):
+        for c, wdt in enumerate(WIDE):
             self.table.setColumnWidth(c, wdt)
         hh = self.table.horizontalHeader(); hh.setStretchLastSection(False)
         hh.setSectionResizeMode(C_FILE if self.program else C_ASK, QHeaderView.Stretch)
@@ -204,7 +204,7 @@ class AddDialog(Lines, QDialog):
         if kind in T.NAMES and put_in in (None, "") and self.place_for(kind) is not None:
             self.first = self.place_for(kind)                # DF1 (call e): a draft starts in 01_Proposal
         self.first_type = kind if kind in T.NAMES else T.gives(lib, self.first)      # 4.234.0 (N3): the folder's type, else none
-        self.rows, self.held = [], 1                             # what the rows add up to is worked out once, by show_all
+        self.rows, self.held, self.short = [], 1, 0                             # what the rows add up to is worked out once, by show_all
         vols = ([(DO.PICK, None)] if self.several else []) + [("The Whole Response", WHOLE)] + [(n, n) for n in self.volumes] + [("New Volume...", NEW_VOLUME)]
         self.lists = {"typ": shared(self, [(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)]), "fol": shared(self, folders),
                       "stage": shared(self, [("No Stage", "")] + [(n, k) for n, k in DP.STAGES]), "vol": shared(self, vols),
@@ -217,7 +217,7 @@ class AddDialog(Lines, QDialog):
         self.held = 0
         self._show_heads()
         self.table.itemChanged.connect(self._checked)
-        hh.sectionResized.connect(lambda c, _was, _now: self.fit() if c == C_ASK else None)
+        hh.sectionResized.connect(lambda c, _was, _now: self.details_resized(c))
         self.show_all()
 
     def set_home(self, home):
@@ -297,7 +297,7 @@ class AddDialog(Lines, QDialog):
         what = QComboBox(); what.setAccessibleName("New document or a version")
         what.setToolTip("A version is kept with its document, and what was decided there stays")
         what.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); what.setMinimumContentsLength(16)
-        what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMaximumWidth(340)
+        what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMinimumWidth(100); what.setMaximumWidth(340)
         ask = QWidget(); ah = Details(ask); ah.addWidget(what)
         out = D.button("Remove", "ghost", lambda _c=False, r=i: self.take_out(r), "This file is not added")
         for c, wdg in ((C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
@@ -354,7 +354,7 @@ class AddDialog(Lines, QDialog):
         elif k in ("deliv", "vol"):
             b = w[k] = QComboBox()
             b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
-            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); b.setMaximumWidth(340)
+            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); b.setMinimumWidth(100); b.setMaximumWidth(340)
             b.setAccessibleName("Deliverable" if k == "deliv" else "Draft Of")
             b.setToolTip("The deliverable this is the file of" if k == "deliv" else "The volume this draft is of")
             if k == "vol":                                       # 4.193.0 (DV2): with several volumes nothing is picked yet
