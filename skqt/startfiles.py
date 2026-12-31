@@ -190,12 +190,15 @@ class StartFiles(QDialog):
             st["why"] = SE.saved_in_problem(self.host, self.saved.folder()) or st["why"]
         elif SE._inside(st["root"], SE.backup_folder(self.host)):
             st["why"] = "That is the Effort Backup folder, which only mirrors efforts. Choose another folder."
+        used = HM.check_new(self.host.efforts, name)
         if st["root"]:
             k = os.path.normcase(os.path.abspath(st["root"]))
             mine = next((n for n, r in at.items() if r and os.path.normcase(os.path.abspath(r)) == k), "")
-            if mine:
+            if mine and not here and used:               # a name was typed, not a folder picked: say that
+                st["why"] = used
+            elif mine:
                 st["why"] = f"That folder is the effort {mine} already. To add files to it, pick {mine} in Add To."
-        st["why"] = st["why"] or HM.check_new(self.host.efforts, name)
+        st["why"] = st["why"] or used
         return st
 
     def home(self):

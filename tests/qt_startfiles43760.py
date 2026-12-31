@@ -185,6 +185,8 @@ check("the Effort Backup folder is refused", not d.start_btn.isEnabled() and "Ba
 SE.backup_folder = _bf
 d.name.setText("heron"); d.saved.edit.setText(SAVED); app.processEvents()
 check("a name in use is refused", not d.start_btn.isEnabled() and "already has that name" in d.where.text(), d.where.text())
+d.name.setText("Heron"); app.processEvents()                 # its own folder's name too (on Windows "heron" is that folder)
+check("... in the same words when the name gives the folder of that effort", not d.start_btn.isEnabled() and "already has that name" in d.where.text(), d.where.text())
 d.reject()
 
 # ---------------------------------------------------------------- a folder, saved somewhere else
