@@ -103,6 +103,12 @@ if had:
 else:
     del os.startfile
 
+# the one way to open a file is openfile (found on his PC: a right-click on Documents still went to Notepad). These open folders, or a list in Notepad.
+ours = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skqt")
+folders = {"openfile", "backuppage", "docstatus", "doctree", "fullexport", "grsendback", "mainwin", "prodfixpage", "recordpage", "trainerpage"}
+direct = {f[:-3]: s.count("openUrl(") for f in os.listdir(ours) if f.endswith(".py") for s in [open(os.path.join(ours, f), encoding="utf-8").read()] if "openUrl(" in s}
+check("D45: no page hands a file to Windows by itself", set(direct) == folders and all(n == 1 for n in direct.values()), direct)
+
 # ---------------------------------------------------------------- D47: a meaning is read whole, or not at all
 import custdefs as CD
 

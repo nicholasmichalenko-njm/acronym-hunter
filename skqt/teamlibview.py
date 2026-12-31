@@ -172,10 +172,7 @@ def change(page, path=None):
 
 
 def _open(path):
-    if os.environ.get("AH_TEST"):
-        return path
-    from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QDesktopServices
+    from . import openfile
     if os.path.exists(path):
-        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+        openfile.open_file(path)
     return path
