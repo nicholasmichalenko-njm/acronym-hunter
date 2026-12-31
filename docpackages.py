@@ -374,8 +374,8 @@ def not_replaced(lib, part, release, touched):
 def not_in_force(lib, rec, ids, release, who=None):
     """Mark documents no longer in force with this release: kept, marked, and they stop building the matrix. Returns how
     many were marked."""
-    import getpass
-    who = who or getpass.getuser()
+    import myname
+    who = who or myname.who()
     n = 0
     for i in ids or []:
         d = lib.doc(i)

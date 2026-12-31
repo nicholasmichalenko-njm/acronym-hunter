@@ -27,7 +27,7 @@ def check(name, ok, info=""):
 tc = TC.tc
 CASES = [("Add to effort list", "Add to Effort List"), ("This effort", "This Effort"), ("This document", "This Document"),
          ("Not a term: this effort", "Not a Term: This Effort"), ("Edit the find...", "Edit the Find..."),
-         ("Leave out", "Leave Out"), ("Open in Word", "Open in Word"), ("Go to page", "Go to Page"),
+         ("Leave out", "Leave Out"), ("Write it out here", "Write It Out Here"), ("Take out of this section", "Take Out of This Section"), ("Open in Word", "Open in Word"), ("Go to page", "Go to Page"),
          ("Pre-award look at the KSAT link", "Pre-Award Look at the KSAT Link"), ("5 more", "5 More"),
          ("Back to this version's list", "Back to This Version's List"), ("Scan again \u2014 include comments", "Scan Again \u2014 Include Comments"),
          ("Export as Excel...\tCtrl+E", "Export as Excel...\tCtrl+E"), ("It is: acro.", "It Is: Acro."), ("+ Topic", "+ Topic")]

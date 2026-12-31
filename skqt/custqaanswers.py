@@ -354,6 +354,10 @@ class AnswersView(QWidget):
         if self.filter.currentIndex() == 0 and self.amended and not any(x["to_review"] for x in self.rows):
             self.filter.setCurrentIndex(len(SHOW) - 1)
 
+    def show_only(self, part):
+        """4.378.0 (D103, 5): "review" the answers nobody reviewed, "check" the requirements to check against an amendment."""
+        self.filter.setCurrentIndex(0 if part == "review" else len(SHOW) - 1)
+
     def after_mark(self):
         """A mark was cleared: the next one to check, in the order they are listed."""
         self.fill()

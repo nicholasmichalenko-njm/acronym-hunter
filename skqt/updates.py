@@ -2,7 +2,7 @@
 and the About and security card (why Stationkeeper runs without admin rights), for Stationkeeper and Stationkeeper
 Training. The work is updatepack's; this is the window around it. Offline: the person picks the file."""
 import os
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QMessageBox, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QMessageBox, QVBoxLayout
 import diag
 import updatepack as U
 from . import design as D
@@ -57,7 +57,8 @@ def updates_card(win, on_close=None, install=None, undo=None):
     undo = undo or (lambda: undo_update(win, on_close=on_close))
     card = D.Card("Updates", "Install Stationkeeper once; each new version arrives as one signed update pack.")
     card.lbl = card.add(D.label(version_text(), "muted"))
-    row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+    from .flow import FlowLayout
+    row = FlowLayout(spacing=D.SPACE["s"])               # 4.378.0: a second line where there is no room
     row.addWidget(D.button("Install update pack...", "primary", lambda: install()))
     row.addWidget(D.button("Roll back the update", None, lambda: undo()))
     row.addWidget(D.button("Verify program files", None, lambda: check_program(win),

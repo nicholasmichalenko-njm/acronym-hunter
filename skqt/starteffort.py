@@ -8,7 +8,7 @@ After Create effort the effort is open on the Overview. PictureDrop is the effor
 import os
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QToolButton,
+from PySide6.QtWidgets import (QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QToolButton,
                                QVBoxLayout, QWidget)
 import diag
 from . import design as D
@@ -154,12 +154,11 @@ class SavedIn(QWidget):
 
 class StartEffort(QFrame):
     """The form (4.79.0, step E2): Effort name and Saved in, and Create effort. Everything else starts at its default and
-    is set on Effort Settings. On Create effort it makes the effort, opens it on the Overview and calls done(name)."""
+    is set on Effort Settings. On Create effort it makes the effort and opens it on the Overview."""
 
-    def __init__(self, host, done=None, inline=True):
+    def __init__(self, host):
         super().__init__()
         self.host = host
-        self.done = done
         self.setObjectName("startEffort")
         D.themed(self, lambda t: f"QFrame#startEffort{{background:{t['surface']};border:1px solid {t['border']};border-radius:{D.RADIUS['card']}px;}}")
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
@@ -176,8 +175,7 @@ class StartEffort(QFrame):
         self.fill_sets()
         self.where = D.label("", "muted"); outer.addWidget(self.where)
         brow = QHBoxLayout(); brow.addStretch(1)
-        if inline:
-            brow.addWidget(D.button("Open an effort", None, lambda: host.go("efforts"), "Every effort on this PC"))
+        brow.addWidget(D.button("Open an effort", None, lambda: host.go("efforts"), "Every effort on this PC"))
         self.create_btn = D.button("Create effort", "primary", lambda: self.create())
         brow.addWidget(self.create_btn)
         outer.addLayout(brow)
@@ -245,14 +243,13 @@ class StartEffort(QFrame):
             return None
         self.err.setText("")
         self.reset()
-        if self.done:
-            self.done(name)
         return name
 
 
 def start_effort(host, v):
     """Make the effort (folders, list, registry), open it, then put in what was given: picture, proposal manager, due
     date. Returns the name, or None."""
+    __import__("skqt.yourname", fromlist=["x"]).ask(host)             # 4.378.0 (D105): this PC has no name yet
     name = host.settings_page.new_effort({k: v.get(k, "") for k in ("name", "path", "first_use", "customer_dir",
                                                                      "volumes_dir", "client", "solicitation", "internal_no", "starts_from", "own_layout")})
     if not name:
@@ -290,25 +287,7 @@ def start_effort(host, v):
     return name
 
 
-class StartDialog(QDialog):
-    """The same form, in a window: Start an effort when an effort is open, and Settings > New effort..."""
-
-    def __init__(self, host):
-        super().__init__(host)
-        self.setWindowTitle("Start an effort")
-        self.setMinimumWidth(640)
-        self.made = None
-        lay = QVBoxLayout(self)
-        self.form = StartEffort(host, done=self._done, inline=False)
-        lay.addWidget(self.form)
-
-    def _done(self, name):
-        self.made = name
-        self.accept()
-
-
 def start_dialog(host):
-    dlg = StartDialog(host)
-    dlg.form.name.setFocus()
-    dlg.exec()
-    return dlg.made
+    """Start an effort in a window: the one that takes files too (4.376.0; 4.378.0, D113: from every place that opens a window)."""
+    from .startfiles import start
+    return start(host)

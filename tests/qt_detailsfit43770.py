@@ -113,6 +113,19 @@ check("the other columns give up room only while it is short", dlg.table.columnW
 dlg.table.setColumnWidth(0, 300); dlg.resize(1480, 560); app.processEvents()
 check("a column the person dragged stays as it is", dlg.table.columnWidth(0) == 300, dlg.table.columnWidth(0))
 dlg.close()
+# 4.378.0 (D114): a window that changes size in one jump, as Windows' maximize and snap do: the columns fill it exactly
+for jumps in ((800, 1900, 960, 1500), (1500, 800, 1875), (1152, 1875, 800)):
+    for high in (560, 220):                                  # 220: with the bar that scrolls down
+        dlg = window(jumps[0]); dlg.rows[0]["stage"].set_to("Amendment"); dlg.rows[0]["ret"].pick("draft"); bad = []
+        for wide in jumps[1:]:
+            dlg.resize(wide, high)
+            for _ in range(4):
+                app.processEvents()
+            t, cols = dlg.table, sum(dlg.table.columnWidth(c) for c in range(5))
+            if cols != t.viewport().width() or t.horizontalScrollBar().maximum() or wrong(dlg, 0) + wrong(dlg, 1):
+                bad.append((wide, cols, t.viewport().width(), wrong(dlg, 0)))
+        check(f"jumping {jumps} at {high} high: no empty strip, nothing out of view, every box whole", not bad, bad)
+        dlg.close()
 # as it opens, before anything is touched: no row has an empty line (seen with Add New Version)
 from skqt import docstatus as DS
 pg.add([paths[1]], choices={}); import time

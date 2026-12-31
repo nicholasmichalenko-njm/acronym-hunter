@@ -180,7 +180,8 @@ class NoteBox(QDialog):
 
 
 def _save(host, text, targets, name="", topics=()):
-    from . import sharedfacts as SF
+    from . import sharedfacts as SF, yourname
+    yourname.ask(host)                                                    # 4.378.0 (D105): this PC has no name yet
     rec, who = _rec(host), SF.who() or None
     nid = QN.add(rec, text, who, name, topics, host.config_dir)
     if not nid:

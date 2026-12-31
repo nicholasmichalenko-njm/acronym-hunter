@@ -282,6 +282,7 @@ class DecisionList(QWidget):
             dot = QLabel("\u25cf"); dot.setStyleSheet("color: %s;" % M.color_of(st, r["by"]))
             name = QLabel(r["by"]); name.setObjectName("dlName")
             name.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred); name.setToolTip(r["by"])
+            name.setWordWrap(True)                        # 4.378.0 (D76): beside the longest decision a name takes a second line
             word = QLabel(r["d"]); word.setStyleSheet("color: %s; font-weight: 600;" % S.DECISION_TEXT[r["d"]])
             g.addWidget(dot, 0, 0); g.addWidget(name, 0, 1); g.addWidget(word, 0, 2, Qt.AlignRight)
             if r["at"]:

@@ -27,6 +27,30 @@ def _kind(word):
     return {"figure": "Figure", "table": "Table", "exhibit": "Exhibit"}.get(w, "")
 
 
+_LIST_STYLE = re.compile(r"(?:toc\d|tableoffigures)", re.I)
+
+
+def _in_a_list(p, fields):
+    """True when a paragraph's words stand in a contents field: a List of Tables or Figures, or the Table of Contents. fields
+    is kept from paragraph to paragraph, since one field holds every line of the list."""
+    inside = False
+    for x in p.iter(f"{W}fldChar", f"{W}instrText", f"{W}t", f"{W}fldSimple"):
+        if x.tag == f"{W}fldChar":
+            kind = x.get(f"{W}fldCharType")
+            if kind == "begin":
+                fields.append("")
+            elif kind == "end" and fields:
+                fields.pop()
+        elif x.tag == f"{W}instrText":
+            if fields:
+                fields[-1] += x.text or ""
+        elif x.tag == f"{W}fldSimple":
+            inside = inside or (x.get(f"{W}instr") or "").strip().upper().startswith("TOC")
+        elif (x.text or "").strip():
+            inside = inside or any(f.strip().upper().startswith("TOC") for f in fields)
+    return inside
+
+
 def blocks(path):
     """The document body in order: [{"type": "p"|"table", "text", "style", "heading", "picture"}]."""
     from lxml import etree
@@ -34,16 +58,17 @@ def blocks(path):
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read("word/document.xml"), parser=parser)
     body = root.find(f"{W}body")
-    out = []
+    out, fields = [], []                                     # fields: the instructions of the fields open at this point
     for el in body if body is not None else []:
         if el.tag == f"{W}p":
             st = el.find(f"{W}pPr/{W}pStyle")
             style = st.get(f"{W}val") if st is not None else ""
             text = "".join("-" if t.tag == f"{W}noBreakHyphen" else t.text or "" for t in el.iter(f"{W}t", f"{W}noBreakHyphen"))
+            listed = _in_a_list(el, fields) or bool(_LIST_STYLE.match(style.replace(" ", "")))
             ol = el.find(f"{W}pPr/{W}outlineLvl")
             pic = el.find(f".//{W}drawing") is not None or el.find(f".//{W}pict") is not None
             out.append({"type": "p", "text": " ".join(text.split()), "style": style,
-                        "heading": ol is not None or style.lower().startswith("heading"), "picture": pic})
+                        "heading": ol is not None or style.lower().startswith("heading"), "picture": pic, "list": listed})
         elif el.tag == f"{W}tbl":
             out.append({"type": "table", "text": " ".join("".join(t.text or "" for t in el.iter(f"{W}t")).split())[:120],
                         "style": "", "heading": False, "picture": False})
@@ -56,7 +81,7 @@ _CAP_PUNCT = re.compile(r"^\s*(Figure|Table|Exhibit)\s+[A-Z]?\d+(?:[.\-\u2010-\u
 def _is_caption(b):
     """A caption: the Caption style, or "Figure 3. Title" / "Table 2: Title" (punctuation after the number; "Figure 3
     shows..." is a sentence that mentions it)."""
-    if b["type"] != "p" or not _CAP.match(b["text"]):
+    if b["type"] != "p" or b.get("list") or not _CAP.match(b["text"]):      # 4.378.0 (D44): a List of Tables is not captions
         return False
     return b["style"].lower().startswith("caption") or bool(_CAP_PUNCT.match(b["text"]))
 
@@ -148,7 +173,7 @@ def check(path):
     for i, b in enumerate(bl):
         if b["heading"] and b["text"]:
             heading = b["text"]
-        if i in cap_at or b["type"] != "p":
+        if i in cap_at or b["type"] != "p" or b.get("list"):
             continue
         for m in _REF.finditer(b["text"]):
             kind = _kind(m.group(1))

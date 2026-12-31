@@ -25,7 +25,7 @@ FORMAT = 1
 SIDES = ("effort", "program")
 PROGRAM_TYPES = ("ECN Report", "Engineering Report", "Test Document", "Specification", "Briefing", "Reference")
 LONGEST = 40
-_AT = {"dir": ""}
+_AT = {"dir": "", "why": ""}               # why: the list could not be read or saved, in words
 
 
 def _fresh():
@@ -41,7 +41,7 @@ def clean(name):
 
 
 def apply(config_dir):
-    _AT["dir"] = config_dir or ""
+    _AT.update(dir=config_dir or "", why="")
     _LISTS.update(_fresh())
     try:
         with open(os.path.join(config_dir, FILE), encoding="utf-8") as f:
@@ -50,6 +50,7 @@ def apply(config_dir):
         return
     except (OSError, ValueError):
         diag.swallowed()
+        _keep_unread(os.path.join(config_dir, FILE))
         return
     for side in SIDES:
         rows = got.get(side) if isinstance(got, dict) else None
@@ -63,6 +64,22 @@ def apply(config_dir):
         _LISTS[side] = out
 
 
+def _keep_unread(path):
+    """4.378.0 (D42 z): a list that cannot be read is kept beside the new one, never written over."""
+    import shutil
+    try:
+        shutil.copyfile(path, path + ".unread")
+        _AT["why"] = f"Your own document types could not be read, so the list starts again. The old one is kept as {FILE}.unread."
+    except OSError:                                          # held by another program: nothing is saved over it this time
+        _AT.update(dir="", why="Your own document types could not be read, so a change to them is not kept this time.")
+
+
+def why():
+    """Why the list could not be read or saved, once; "" when all is well."""
+    said, _AT["why"] = _AT["why"], ""
+    return said
+
+
 def _save():
     if not _AT["dir"]:
         return
@@ -74,6 +91,7 @@ def _save():
         os.replace(path + ".tmp", path)
     except OSError:
         diag.swallowed()
+        _AT["why"] = "Your list of document types could not be saved, so this change is gone when the app closes. The documents keep their types."
 
 
 def names(side):
@@ -117,8 +135,10 @@ def rename(side, old, new):
     x = next((x for x in _LISTS[side] if x["name"] == (find(side, old) or None)), None)
     if x is None or not new or new == x["name"] or (new.casefold() != x["name"].casefold() and _taken(side, new)):
         return False
-    _LISTS[side] = [y for y in _LISTS[side] if y is x or y["name"].casefold() != new.casefold()]    # one of that name taken off before
-    x["was"] = [w for w in x["was"] if w.casefold() != new.casefold()] + [x["name"]]
+    same = lambda y: y is not x and y["name"].casefold() == new.casefold()                          # noqa: E731  one of that name taken off before:
+    earlier = [w for y in _LISTS[side] if same(y) for w in y["was"]]                                  # 4.378.0 (D42 ac): its earlier names still read as it
+    _LISTS[side] = [y for y in _LISTS[side] if not same(y)]
+    x["was"] = [w for w in dict.fromkeys(earlier + x["was"]) if w.casefold() != new.casefold()] + [x["name"]]
     x["name"] = new
     _save()
     return True

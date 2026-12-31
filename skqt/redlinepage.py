@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from .openfile import open_file
 from counted import s as _pl
 
 
@@ -41,11 +42,7 @@ def _page(host):
 
 
 def _open(path):
-    if path and not os.environ.get("AH_TEST"):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
-    return path
+    return open_file(path)
 
 
 WORD_TIP = ("A dated working copy of this Word file in the effort's Redlines folder, to mark up with Track Changes. "
@@ -290,6 +287,7 @@ class PreparePage(QWidget):
             return None
         if docx is None:
             docx, _f = QFileDialog.getOpenFileName(self, f"Your Word file of {row[1]}", "", "Word (*.docx)")
+            docx = docx and __import__("skqt.quickmarkups", fromlist=["x"]).which(self, docx)
             if not docx:
                 return None
         f, cf = self._folders()

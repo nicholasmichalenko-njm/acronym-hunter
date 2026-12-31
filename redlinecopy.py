@@ -66,6 +66,28 @@ def _sha(path):
     return h.hexdigest()
 
 
+_END = re.compile(r"[.,;:?!)\]\u201d\u2019]{1,3}")
+
+
+def ends_on(doc, paras):
+    """4.378.0 (D68): a mark alone on a line just after the line before it ("12 m2" and its full stop: the raised 2 ends the line
+    for the PDF's reader) belongs to that line's paragraph."""
+    line = lambda at: doc["pages"][at[0]]["lines"][at[1]]     # noqa: E731
+    out = []
+    for p in paras:
+        if out and out[-1]["lines"] and p["lines"]:
+            at, last = p["lines"][0], out[-1]["lines"][-1]
+            a, b = line(last), line(at)
+            if at[0] == last[0] and _END.fullmatch(b["text"].strip()) and -1 <= b["box"][0] - a["box"][2] <= 0.5 * (a.get("size") or 10) \
+                    and b["box"][1] < a["box"][3] + 2 and b["box"][3] > a["box"][1]:
+                out[-1]["lines"].append(at)
+                if len(p["lines"]) == 1:
+                    continue
+                p = dict(p, lines=p["lines"][1:])
+        out.append(p)
+    return out
+
+
 def join_lines(texts):
     """A paragraph's lines as one: a hyphen at a line end joins the word; otherwise one space."""
     out = ""
@@ -73,7 +95,9 @@ def join_lines(texts):
         t = " ".join(t.split())
         if not t:
             continue
-        if out.endswith("-") and len(out) > 1 and out[-2].isalpha() and t[:1].islower():
+        if out and _END.fullmatch(t):
+            out += t                                      # 4.378.0 (D68): the full stop after a raised figure
+        elif out.endswith("-") and len(out) > 1 and out[-2].isalpha() and t[:1].islower():
             out = out[:-1] + t
         else:
             out = (out + " " + t) if out else t
@@ -105,7 +129,7 @@ def plan(pdf, name=None):
     kept0 = {(pi, li) for pi, p in enumerate(doc["pages"]) for li in range(len(p["lines"])) if (pi, li) not in skip}
     regs, rules = RP.regions(pdf, doc, skip | in_tables, tables, RL.setup(doc, kept0, tables))   # 4.22.0: the pictures
     in_pics = {(pi, li) for pi, rs in regs.items() for r in rs for li in r["lines"]}
-    paras = PS.paragraphs(doc, skip | in_tables | in_pics, force)
+    paras = ends_on(doc, PS.paragraphs(doc, skip | in_tables | in_pics, force))
     scans = RP.scanned(pdf, doc)                   # 4.22.0: pages read from a picture
     if scans:
         paras = _join_read_lines(doc, paras, scans, skip | in_tables | in_pics)

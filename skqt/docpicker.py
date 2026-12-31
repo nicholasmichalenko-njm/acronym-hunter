@@ -310,13 +310,14 @@ def window(page, tool, rows, many=True, go="Add", line="", groups=None):
     return Window(page, groups or groups_of(page, rows), carried(page.host), many, go, line)
 
 
-def choose(page, tool, skip=(), many=True, go="Add", line="", rows=None):
-    """The window, asked. Returns the rows picked ([] when closed, or when a file is added from the PC instead)."""
+def choose(page, tool, skip=(), many=True, go="Add", line="", rows=None, then=None):
+    """The window, asked. Returns the rows picked ([] when closed, or when a file is added from the PC instead; then(ids) is
+    what the tool does with that one)."""
     rows = [r for r in (rows if rows is not None else rows_for(page.host, tool)) if (r.id or r.path) not in set(skip)]
     dlg = window(page, tool, rows, many, go, line)
     ok = dlg.exec() == QDialog.Accepted
     if dlg.adding:
-        add_from_pc(page, tool)
+        add_from_pc(page, tool, then=then)
         return []
     return dlg.picked() if ok else []
 

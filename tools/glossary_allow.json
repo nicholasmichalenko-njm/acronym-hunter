@@ -69,14 +69,6 @@
    }
   ]
  },
- "complearn.py": {
-  "review": [
-   {
-    "s": "Review",
-    "why": "suggestion value compared with Keep/Drop (data)"
-   }
-  ]
- },
  "compliance.py": {
   "review": [
    {

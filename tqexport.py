@@ -2,7 +2,7 @@
 was made, named for them: <effort>_Tasks_and_Questions_<person or Full_Team>_<date>_<time>.xlsx. Two sheets: Tasks
 (open first, late ones in red, done ones in green) and Questions (open ones first, with the answer once resolved).
 Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, os, re
+import datetime, myname, os, re
 
 
 def file_name(effort, person="", when=None):
@@ -36,7 +36,7 @@ def export(rec, path, effort="", person="", who=None, sensitivity=""):
     def sheet(ws, title, heads, data, widths, color_col=None):
         ws["A1"] = f"{effort}: {title}"
         ws["A1"].font = Font(bold=True, size=15, color="0F1E33")
-        ws["A2"] = (f"For {person}" if person else "For the full team") + f"  ·  {now:%Y-%m-%d %H:%M}  ·  by {who or getpass.getuser()}"
+        ws["A2"] = (f"For {person}" if person else "For the full team") + f"  ·  {now:%Y-%m-%d %H:%M}  ·  by {who or myname.who()}"
         ws["A2"].font = Font(color="4E5D71")
         if sensitivity:
             ws["A3"] = sensitivity.upper() if sensitivity.upper().startswith("CUI") else sensitivity

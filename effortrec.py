@@ -13,7 +13,7 @@
 
 Saved as record.json in the effort's app data folder (beside settings.json). Rules only (No AI); nothing leaves the PC.
 """
-import datetime, getpass, os, re, uuid
+import datetime, myname, os, re, uuid
 from saydate import words as say_words
 
 DEFAULT_STAGES = ("Intake", "Author drafts", "Red team", "Red team recovery", "Gold team", "Gold team recovery", "Final to pubs")
@@ -132,7 +132,7 @@ def _now():
 
 
 def _who(who=None):
-    return who or getpass.getuser()
+    return who or myname.who()
 
 
 def _clean(s):

@@ -169,6 +169,39 @@ def from_pdf(host, pdf):
     return res["path"]
 
 
+FIRST_FILE, THIS_ONE = "Use That File", "Use This Copy"
+
+
+def which(page, docx, answer=None):
+    """4.378.0 (D75): the Word file picked is a copy Stationkeeper prepared: said, with the file it was made from, and the
+    person picks. Returns the path to use, or "" (Cancel). answer (tests): the button's words."""
+    import docversions as DV
+    import redlineprep as RP
+    ws = getattr(page.host, "ws", None)
+    lib = None
+    try:
+        lib = DV.Library(ws.p("documents")).load() if ws is not None and RP.made_from(docx) else None
+    except Exception:  # noqa: BLE001  the files beside it are still looked at
+        diag.swallowed()
+    got = RP.made_from(docx, lib)
+    if got is None:
+        return docx
+    if answer is None:
+        from PySide6.QtWidgets import QMessageBox
+        box = QMessageBox(QMessageBox.Question, "Which Word File?", f"{os.path.basename(docx)} is a copy Stationkeeper prepared"
+                          + (f" from {got['name']}." if got["name"] else "."), parent=page)
+        box.setInformativeText(f"Put the comments into {got['name']}, or into this copy?" if got["path"] else
+                               "Put the comments into this copy all the same?" if not got["name"].lower().endswith((".docx", ".docm")) else
+                               f"{got['name']} was not found, or it has changed since. Put the comments into this copy all the same?")
+        first = box.addButton(FIRST_FILE, QMessageBox.AcceptRole) if got["path"] else None
+        this = box.addButton(THIS_ONE, QMessageBox.AcceptRole if first is None else QMessageBox.ActionRole)
+        box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(first or this)
+        box.exec()
+        answer = "" if box.clickedButton() not in (first, this) else FIRST_FILE if first is not None and box.clickedButton() is first else THIS_ONE
+    return got["path"] if answer == FIRST_FILE else docx if answer == THIS_ONE else ""
+
+
 def into_word(host, pdf, docx):
     """The reviewer's markups into a dated copy of your Word file, kept in the work's Redlines folder; your file is not
     changed. Returns redlineprep.into_word's result, or None."""

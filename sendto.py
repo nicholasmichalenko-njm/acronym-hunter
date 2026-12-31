@@ -12,7 +12,7 @@ received(rec, kind, id) -> what came to a place        went(rec, kind, id) -> wh
 relabel(rec, {old: new}): a section renamed, or taken out ("")
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 import uuid
 
 KEY = "sent_to"
@@ -31,7 +31,7 @@ def get(rec, sid):
 def send(rec, kind, source, words, text, place, to="", label="", made="", who=None, save=True, **more):
     """The words `text` of the source (kind, its id, and `words`, as people know it) go to a place. Returns the entry's id."""
     e = dict(more, id=uuid.uuid4().hex[:10], place={"kind": place, "id": to, "label": label or to}, text=text, made=made,
-             who=who or getpass.getuser(), at=datetime.datetime.now().isoformat(timespec="minutes"))
+             who=who or myname.who(), at=datetime.datetime.now().isoformat(timespec="minutes"))
     e["from"] = {"kind": kind, "id": source, "words": words}
     rec.data.setdefault(KEY, []).append(e)
     if save:

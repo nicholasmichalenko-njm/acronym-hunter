@@ -32,6 +32,39 @@ def empty_text(host):
 
 
 # ---------------------------------------------------------------- pickers
+_AFTER = {"jr", "sr", "ii", "iii", "iv", "phd", "md", "pe", "pmp", "mba", "esq", "cpa", "cissp"}
+
+
+def _one_name(text):
+    """A name as the pickers keep it, with no comma or semicolon (they stand between names): "Doe, Jane" is Jane Doe, and
+    "Jane Doe, PhD" is Jane Doe."""
+    parts = [AL.clean(x) for x in str(text or "").replace(";", ",").split(",")]
+    parts = [x for x in parts if x and x.replace(".", "").casefold() not in _AFTER]
+    return AL.clean(" ".join(parts[1:2] + parts[:1]))
+
+
+def on_team(host):
+    """4.378.0 (D103 (4); his card pick 2026-12-31: "Author list and response team"): the people on the effort's Response
+    Team who do not show in this effort's pickers yet. Picking one puts the name on the author list: one list."""
+    if not _eff(host):
+        return []
+    import effortrec as R
+    here = {n.casefold() for n in host.authors.for_effort(_eff(host))}
+    try:
+        team = [_one_name(m.get("name", "")) for m in R.Record(host.ws.root).data.get("team", [])]
+    except Exception:  # noqa: BLE001  the pickers never stop over the record
+        diag.swallowed()
+        return []
+    return sorted({n for n in team if n and n.casefold() not in here}, key=str.casefold)
+
+
+def _list_them(host, names):
+    """The picked ones who are only on the Response Team go on the author list, shown in this effort."""
+    team = {n.casefold() for n in on_team(host)}
+    new = [n for n in names if n and n.casefold() in team]
+    return add_names(host, answer=new) if new else []
+
+
 def add_names(host, title="Add names", parent=None, answer=None):
     """3.15.1: type names (one per line, or commas between them) into the author list, shown in the open effort.
     Returns the names added (a name already on the list is shown in this effort too). answer (tests): the text typed."""
@@ -77,7 +110,8 @@ def pick_names(host, current=(), title="Choose authors", multi=True, answer=None
         if answer is None:
             QMessageBox.information(parent or host, title, NO_EFFORT)
         return None
-    names = host.authors.for_effort(_eff(host))
+    team = on_team(host)
+    names = sorted(host.authors.for_effort(_eff(host)) + team, key=str.casefold)
     cur = [AL.clean(n) for n in current if AL.clean(n)]
     if not names and not cur:                       # 3.15.1: add names right here, then pick from them
         added = add_names(host, title, parent=parent, answer=answer)
@@ -85,11 +119,13 @@ def pick_names(host, current=(), title="Choose authors", multi=True, answer=None
             return None
         names = host.authors.for_effort(_eff(host))
     if answer is not None:
-        ok = [n for n in answer if host.authors.find(n) and n in names or n in cur]
-        return ok if multi else ok[:1]
+        ok = [n for n in answer if n in names or n in cur]
+        ok = ok if multi else ok[:1]
+        _list_them(host, ok)
+        return ok
     d = QDialog(parent or host); d.setWindowTitle(title); d.setMinimumSize(420, 460)
     v = QVBoxLayout(d)
-    v.addWidget(D.label(f"Names for {_eff(host)}, from the author list.", "muted"))
+    v.addWidget(D.label(f"Names for {_eff(host)}, from the author list" + (" and the Effort Response Team." if team else "."), "muted"))
     flt = QLineEdit(); flt.setPlaceholderText("Find a name"); v.addWidget(flt)
     lw = QListWidget(); v.addWidget(lw, 1)
     keys = {n.casefold() for n in names}
@@ -122,15 +158,17 @@ def pick_names(host, current=(), title="Choose authors", multi=True, answer=None
     d._list = lw
     if d.exec() != QDialog.Accepted:
         return None
-    return [lw.item(i).data(Qt.UserRole) for i in range(lw.count()) if lw.item(i).checkState() == Qt.Checked]
+    got = [lw.item(i).data(Qt.UserRole) for i in range(lw.count()) if lw.item(i).checkState() == Qt.Checked]
+    _list_them(host, got)
+    return got
 
 
 def name_combo(host, current=""):
-    """One name from the author list for the open effort (a lead, an owner). Not typed: the list is the only source.
+    """One name from the author list for the open effort (a lead, an owner), or from its Response Team (4.378.0). Not typed.
     A current name that is not on the list stays as the choice, marked."""
     cb = QComboBox(); cb.setEditable(False)
     cb.addItem("", "")
-    names = host.authors.for_effort(_eff(host)) if _eff(host) else []
+    names = sorted(host.authors.for_effort(_eff(host)) + on_team(host), key=str.casefold) if _eff(host) else []
     for n in names:
         cb.addItem(n, n)
     cur = AL.clean(current)
@@ -142,7 +180,7 @@ def name_combo(host, current=""):
         cb.setToolTip(NO_EFFORT if not _eff(host) else empty_text(host))
     if _eff(host):                                   # 3.62.0: add a person once, from any picker; offered everywhere after
         cb.addItem(ADD_PERSON, ADD_KEY)
-        cb.activated.connect(lambda _i, cb=cb: _add_from(host, cb))
+        cb.activated.connect(lambda _i, cb=cb: _add_from(host, cb) or _list_them(host, [combo_name(cb)]))
     return cb
 
 
@@ -276,7 +314,7 @@ class AuthorListCard(D.Card):
         self.table.setMinimumHeight(220)
         self.table.doubleClicked.connect(lambda _i: self.choose_efforts())
         self.add(self.table)
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row = __import__("skqt.flow", fromlist=["x"]).FlowLayout(spacing=D.SPACE["s"])      # 4.378.0: a second line where there is no room
         self.edit_btn = D.button("Edit which efforts...", None, lambda: self.choose_efforts(),
                                  "Choose the efforts the selected names show in: all efforts, or only the ones you tick")
         row.addWidget(self.edit_btn)

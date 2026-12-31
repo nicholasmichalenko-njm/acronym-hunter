@@ -64,7 +64,7 @@ def pdf_words(pdf, name=None):
     kept0 = {(pi, li) for pi, p in enumerate(doc["pages"]) for li in range(len(p["lines"])) if (pi, li) not in (skip | aside)}
     regs, _rules = RP.regions(pdf, doc, skip | aside | in_tables, tables, RL.setup(doc, kept0, tables))
     in_pics = {(pi, li) for pi, rs in regs.items() for r in rs for li in r["lines"]}
-    paras = PS.paragraphs(doc, skip | in_tables | in_pics, force)
+    paras = RC.ends_on(doc, PS.paragraphs(doc, skip | in_tables | in_pics, force))
     plist = []
     for p in paras:
         kept = [(pi, li) for pi, li in p["lines"] if (pi, li) not in aside]

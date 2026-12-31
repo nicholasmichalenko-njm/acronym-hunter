@@ -10,7 +10,7 @@ same doc and have the shred process identify it as the same and not a new versio
   words (marked "Changed when the file was replaced"); a new sentence is a new piece; a piece whose sentence is gone
   goes to the Trash with the old file. The file's headings and set-aside lines are read afresh.
 Rules only (No AI); nothing leaves the PC."""
-import copy, datetime, getpass, os, shutil
+import copy, datetime, myname, os, shutil
 
 import docversions as DV
 import doctrash as T
@@ -48,7 +48,7 @@ def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):
         v["text_sha"] = tp
     v.pop("change", None)
     v.setdefault("replaced", []).append({"when": datetime.datetime.now().isoformat(timespec="minutes"),
-                                         "who": getpass.getuser(), "was": old.get("sha256", ""), "trash": eid,
+                                         "who": myname.who(), "was": old.get("sha256", ""), "trash": eid,
                                          "from": os.path.basename(new_path) if new_path else "edited in place"})
     lib._write_text(v["id"], sents)
     i = d["versions"].index(v)

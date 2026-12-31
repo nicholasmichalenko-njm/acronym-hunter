@@ -32,6 +32,7 @@ import keys as K
 from . import design as D
 from . import purposebox as PB
 from .firstusepages import Pages as FirstUsePages, stamp
+from .openfile import open_file
 from counted import s as _pl
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
@@ -730,11 +731,7 @@ class DraftsCheck(QWidget):
 
 def open_in_word(path):
     """The copy opened in Word (Windows); nothing in the tests."""
-    if os.name == "nt" and not os.environ.get("AH_TEST"):
-        try:
-            os.startfile(path)                                 # noqa: S606  the user's own file, opened in Word
-        except OSError:
-            diag.swallowed()
+    open_file(path)
 
 
 def ask_typed(parent, f):

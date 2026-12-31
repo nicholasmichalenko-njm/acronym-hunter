@@ -80,7 +80,9 @@ class Looker(QObject):
                     self.found.append(r)
                     self.show_next()
                 elif self.asked:
-                    page.host.toast("Nothing is missing from this draft now")
+                    copy = IN.copy_of(self.ws, page.lib.doc(self.id) or {})        # 4.378.0 (D79)
+                    page.host.toast("Nothing is missing from this draft now." + (f" The Word copy made of it is beside the draft: {os.path.basename(copy)}. Add it to "
+                                                                                 "Documents to make it the next draft." if copy else ""))
         self._next()
 
     def show_next(self):
@@ -261,6 +263,7 @@ class Window(QDialog):
         self.title.setText(f"{self.filed} is the live draft now")
         self.made.hide(); self.view.hide()
         self._say()
+        self.setMinimumSize(560, 0); self.resize(self.width(), self.heightForWidth(self.width()) if self.hasHeightForWidth() else self.sizeHint().height())   # 4.378.0 (D79): no empty space
         return v
 
     # -------------------------------------------------------------- elsewhere, and the end

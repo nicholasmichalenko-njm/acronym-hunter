@@ -18,7 +18,7 @@ Import shows what each part adds before anything is written, keeps a copy of eve
 back. Every part merges add-only: this PC's own entries, edits and Exclude choices win. The file has a format version
 and each part its own; a newer Stationkeeper reads every older file, and a part this version does not know is reported
 and left in the file, never dropped. Nothing leaves the PC."""
-import datetime, getpass, hashlib, io, json, os, platform, shutil, zipfile
+import datetime, myname, hashlib, io, json, os, platform, shutil, zipfile
 from counted import s as _pl
 
 FORMAT = "sk-data-1"
@@ -150,7 +150,7 @@ def export(config_dir, out_path, parts=None, notes=""):
         plist[k] = {"name": specs[k][0], "v": specs[k][1], "files": sorted(m)}
     import app_gui
     now = datetime.datetime.now()
-    man = {"format": FORMAT, "label": LABEL, "created": now.strftime("%Y-%m-%d %H:%M"), "created_by": getpass.getuser(),
+    man = {"format": FORMAT, "label": LABEL, "created": now.strftime("%Y-%m-%d %H:%M"), "created_by": myname.who(),
            "computer": platform.node(), "app_version": app_gui.APP_VERSION, "notes": (notes or "").strip()[:2000],
            "parts": plist, "files": {n: {"sha256": _sha(b), "bytes": len(b)} for n, b in members.items()}}
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

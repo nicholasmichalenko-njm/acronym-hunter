@@ -46,8 +46,9 @@ def take(main):
 def added(main, plan, made):
     """Documents were added in the window: which, and which of them are new."""
     new = {e.get("made_doc") for e in plan or [] if e.get("choice") == "new"}
+    more = {e.get("made_doc") for e in plan or [] if e.get("choice") == "version"}      # 4.378.0 (D42 k): never a new document
     ids = list(dict.fromkeys(d["id"] for d, _v in made))
-    main.just_added = {"ws": main.ws, "ids": ids, "new": [i for i in ids if i in new or not any(new)]}
+    main.just_added = {"ws": main.ws, "ids": ids, "new": [i for i in ids if i in new or not any(new) and i not in more]}
     return show(main)
 
 

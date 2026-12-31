@@ -8,14 +8,14 @@ folder is only ever offered when it holds this effort's list and no other effort
 
 archive(registry, name, who=None) -> True       restore(registry, name) -> True
 archived(registry) -> [names]                    active(registry) -> [names]"""
-import datetime, getpass
+import datetime, myname
 
 
 def archive(registry, name, who=None):
     if not registry.get(name):
         return False
     registry.put(name, archived=True, archived_at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
-                 archived_by=who or getpass.getuser())
+                 archived_by=who or myname.who())
     if registry.current == name:
         try:
             registry.current = ""

@@ -40,8 +40,9 @@ def open_in_word(path, opener=None):
         return True
     if not sys_platform.startswith("win"):
         return False
-    try:                                                     # 4.344.0: Word itself, for a PC set to open Word files with
-        os.startfile("winword.exe", "open", f'"{path}"')     # noqa: S606, S607  another program (his opens them in Notepad)
+    new = "/t" if path.lower().endswith((".dotx", ".dotm", ".dot")) else ""       # 4.378.0: a template, as Windows opens one: a new
+    try:                                                     # document from it. 4.344.0: Word itself, for a PC set to open Word files with
+        os.startfile("winword.exe", "open", f'{new}"{path}"')     # noqa: S606, S607  another program (his opens them in Notepad)
         return True
     except OSError:
         pass

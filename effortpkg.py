@@ -15,7 +15,7 @@ A .skpkg file (.ahpkg before 2.44.0, still opened) is a zip with:
 Import unpacks into a folder the person picks, points the paths at the new place, and registers the effort. Rules only
 (No AI); nothing leaves the PC: the package goes where the person saves it (this PC or the approved SharePoint folder).
 """
-import datetime, getpass, hashlib, json, os, shutil, zipfile
+import datetime, myname, hashlib, json, os, shutil, zipfile
 
 FORMAT = 1
 EXT = ".skpkg"
@@ -128,7 +128,7 @@ def save(out_path, effort_name, list_path, data_dir, info=None, matrix_path="", 
     if not out_path.lower().endswith(EXTS):
         out_path += EXT
     items, size = plan(list_path, data_dir, matrix_path, customer_dir, volumes_dir, customer, volumes, extra_files, readable_dir, library)
-    man = {"format": FORMAT, "app": app_version, "effort": effort_name, "saved_by": who or getpass.getuser(),
+    man = {"format": FORMAT, "app": app_version, "effort": effort_name, "saved_by": who or myname.who(),
            "saved_at": when or datetime.datetime.now().isoformat(timespec="minutes"), "stage": stage,
            "info": {k: v for k, v in (info or {}).items() if isinstance(v, (str, int, float, bool))},
            "has": {"customer": bool(customer and any(a.startswith("customer/") for a, _p in items)),

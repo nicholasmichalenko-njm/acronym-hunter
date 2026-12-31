@@ -281,6 +281,7 @@ f.fix_add.click(); app.processEvents()
 check("set to KVM just beside a KVM: both boxes, and the old TWAS box gone", shown("KVM") == [kvm, tuple(nb)] and not shown("TWAS"),
       (shown("KVM"), kvm, nb, shown("TWAS")))
 press_undo()
+check("Undo: both as they were, the box beside gone", shown("KVM") == [kvm] and shown("TWAS") == was, (shown("KVM"), shown("TWAS")))
 
 print(f"{sum(checks)}/{len(checks)} passed")
 hangguard.end(0 if all(checks) else 1)

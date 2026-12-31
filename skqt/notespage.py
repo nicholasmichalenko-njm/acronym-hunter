@@ -205,8 +205,9 @@ class NotesPage(QWidget):
         self._loaded = (n["id"], n["text"], n.get("name") or "")
         self.name.setText(n.get("name") or ""); self.name.setPlaceholderText(NB.name_of(n))
         self.text.setPlainText(n["text"])
-        self.by_line.setText(", ".join(x for x in (n.get("who") or "", say_moment(n["at"]) if n.get("at") else "") if x)
-                             + (f". From {IN.came_from(n)}" if IN.came_from(n) else ""))      # 4.363.0: the customer's words
+        said = ", ".join(x for x in (n.get("who") or "", say_moment(n["at"]) if n.get("at") else "") if x)
+        self.by_line.setText(said                                                            # 4.378.0 (D82, 2): "6:24 a.m." has its period
+                             + (("" if said.endswith(".") else ".") + f" From {IN.came_from(n)}" if IN.came_from(n) else ""))      # 4.363.0: the customer's words
         self.topics.set_ids(n.get("topics") or [])
         self.keep_btn.setVisible(bool(n.get("sort")))
         while self.sent.count():

@@ -3,7 +3,7 @@ budget, lead and writers, the compliance requirements it answers, the win themes
 approach, features with their benefits and proof, and the graphics it needs. The author fills it in the app; Export
 makes a Word storyboard (one section, or every section of a volume, a page each) for the storyboard review. Kept in the
 effort record; the requirements and budgets come from the structure. Rules only."""
-import datetime, getpass
+import datetime, myname
 
 STATUS = ("Not started", "Drafting", "Ready for review", "Approved")
 
@@ -51,7 +51,7 @@ def save(rec, label, who=None, **fields):
             new[k] = v
     if {k: new[k] for k in new if k not in ("by", "at")} == {k: cur[k] for k in cur if k not in ("by", "at")}:
         return False
-    new["by"], new["at"] = who or getpass.getuser(), _now()
+    new["by"], new["at"] = who or myname.who(), _now()
     _all(rec)[label] = new
     if new["status"] != cur["status"]:
         rec.log("effort", f"Storyboard {label}: {new['status'].lower()}", who=who)

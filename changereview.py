@@ -16,7 +16,7 @@ however often the two versions are compared. Requirement history (lineage): ever
 a requirement, from the RFP through each amendment. Stored in <effort data>\\changes\\review.json. Rules only (No AI);
 nothing leaves the PC.
 """
-import datetime, getpass, hashlib, os, uuid
+import datetime, myname, hashlib, os, uuid
 
 KINDS = (("updates", "Updates a requirement"), ("new", "New requirement"), ("rule", "Updates a submission rule"),
          ("context", "Context for a requirement"),
@@ -96,7 +96,7 @@ class Review:
             if x["kind"] == kind and x.get("target", "") == (target or ""):
                 return x
         dec = {"id": uuid.uuid4().hex[:10], "kind": kind, "target": target or "", "why": " ".join((why or "").split())[:300],
-               "ref": ref or "", "who": who or getpass.getuser(), "when": _now()}
+               "ref": ref or "", "who": who or myname.who(), "when": _now()}
         lst.append(dec)
         if save:
             self.save()
@@ -137,7 +137,7 @@ class Review:
     # ------------------------------------------------------------ requirement history
     def add_history(self, req_id, kind, old="", new="", doc="", label="", who=None, save=True):
         e = {"id": uuid.uuid4().hex[:10], "kind": kind, "old": old, "new": new, "doc": doc, "label": label,
-             "who": who or getpass.getuser(), "when": _now(), "confirmed": ""}
+             "who": who or myname.who(), "when": _now(), "confirmed": ""}
         self.lineage.setdefault(req_id, []).append(e)
         if save:
             self.save()
@@ -154,7 +154,7 @@ class Review:
         es = self.lineage.get(req_id) or []
         if not es or es[-1].get("confirmed"):
             return False
-        es[-1]["confirmed"] = f"{datetime.date.today().isoformat()} {who or getpass.getuser()}"
+        es[-1]["confirmed"] = f"{datetime.date.today().isoformat()} {who or myname.who()}"
         self.save()
         return True
 

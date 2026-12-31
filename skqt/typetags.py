@@ -164,6 +164,9 @@ def new_type(page, ids=None, name=None):
         return ""
     if T.is_own(key):
         OT.add(T.side(page.lib), T.name(key))
+        why = OT.why()                                       # 4.378.0 (D42 z)
+        if why:
+            page.host.status(why)
     if any(not T.matches(page.lib, d, key) for d in (page.lib.doc(i) for i in ids) if d is not None):
         set_type(page, key, ids, on=True)
     return key
@@ -212,8 +215,9 @@ class EditTypes(QDialog):
             if not ok:
                 return False
         done = OT.rename(self.side, it.text(), name)
-        self.say.setText("" if done else "There is already a type with that name." if OT.clean(name) else "Give the type a name.")
-        self.say.setVisible(not done)
+        why = OT.why() if done else ""
+        self.say.setText(why if done else "There is already a type with that name." if OT.clean(name) else "Give the type a name.")
+        self.say.setVisible(bool(self.say.text()))
         if done:
             self.fill(self.list.currentRow())
         return done
@@ -221,7 +225,7 @@ class EditTypes(QDialog):
     def remove(self):
         it = self.list.currentItem()
         done = it is not None and OT.remove(self.side, it.text())
-        self.say.hide()
+        self.say.setText(OT.why() if done else ""); self.say.setVisible(bool(self.say.text()))
         if done:
             self.fill(self.list.currentRow())
         return done

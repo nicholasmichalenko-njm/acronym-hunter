@@ -45,15 +45,16 @@ def changes(rec, M, after, user=None):
     ({who: n} in Review), "people" (sorted), "count"}. None when there is no earlier visit to compare with."""
     if not after:
         return None
-    user = (user or me()).casefold()
+    import myname
+    mine = {(user or me()).casefold(), "" if user else myname.given().casefold()} - {""}      # 4.378.0 (D105): under the name set too
     after = _norm(after)
     ev = []
     for e in (rec.data.get("timeline", []) if rec is not None else []):
-        if _norm(e.get("at")) > after and (e.get("who") or "").casefold() != user:
+        if _norm(e.get("at")) > after and (e.get("who") or "").casefold() not in mine:
             ev.append({"at": _norm(e.get("at")), "who": e.get("who", ""), "kind": e.get("kind", ""), "text": e.get("text", "")})
     dec = {}
     for row in (getattr(M, "history", None) or []) if M is not None else []:
-        if len(row) >= 4 and _norm(str(row[0])) > after and str(row[1] or "").casefold() != user:
+        if len(row) >= 4 and _norm(str(row[0])) > after and str(row[1] or "").casefold() not in mine:
             dec[str(row[1])] = dec.get(str(row[1]), 0) + 1
     ev.sort(key=lambda e: e["at"], reverse=True)
     people = sorted({e["who"] for e in ev if e["who"]} | set(dec), key=str.casefold)

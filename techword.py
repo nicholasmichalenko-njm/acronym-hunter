@@ -136,15 +136,15 @@ def word_of(folder, path, place):
 
 
 def _says(c):
-    return f"{c['fixed']} fixed, {c['left']} left"
+    return f"{c['fixed']} fixed, {c['left']} left" if c["fixed"] else f"{c['left']} left"        # 4.378.0 (D42 ah): nothing fixed, so only what is left
 
 
 def facts(folder, job, path, place):
     got = word_of(folder, path, place) if folder and path and place else None
-    mine = {line: c for (j, line), c in got["lines"].items() if j == job} if got else {}
+    mine = {line: c for (j, line), c in got["lines"].items() if j == job and (c["fixed"] or c["left"])} if got else {}
     if not mine:
         return {}
     day = f"{got['at']:%b} {got['at'].day}" + (f", by {got['by'][:40]}" if got["by"].strip() else "")
     total = {c: sum(x[c] for x in mine.values()) for c in ("fixed", "left")}
-    return {"word": {line: f"Done in {got['app']}, {day}: {_says(c)}. Copy Review checks it on the next draft." for line, c in mine.items()},
+    return {"word": {line: (f"Done in {got['app']}, {day}: {_says(c)}." if c["fixed"] else f"{c['left']} left in {got['app']}, {day}.") + " Copy Review checks it on the next draft." for line, c in mine.items()},
             "word_says": f"In {got['app']}, {day}: {_says(total)}."}

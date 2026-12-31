@@ -21,6 +21,7 @@ TO_DO = {FP.WORDS: "If the Word text is right, save the PDF again. If the PDF is
          FP.BLANK: "If this page should not be there, take it out in Word, then save the PDF again.",
          FP.MARKS: "Save the PDF again from Word, with bookmarks made from the headings.",
          FP.CONTENTS: "Update the table of contents in Word, then save the PDF again.",
+         FP.SEARCH: "In Word, use File, Save As, PDF. Microsoft Print to PDF keeps some joined letters as a wrong letter.",
          FP.NOT_WORD: "If this page is meant to be there, such as a customer's form, there is nothing to do."}
 LOOK = "Look at this page beside the Word file yourself."
 

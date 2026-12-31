@@ -124,6 +124,14 @@ def retheme():
     return n
 
 
+def links_again(app):
+    """4.378.0 (D80): a label's links keep the color they were written in, so after light or dark changed they are written again."""
+    for w in app.allWidgets():
+        if isinstance(w, QLabel) and "<a " in w.text() and w.textFormat() != Qt.PlainText:
+            text = w.text()
+            w.setText(""); w.setText(text)
+
+
 def is_dark():
     return _current["dark"]
 
@@ -222,6 +230,7 @@ QLabel#stdchanges {{ background: {t['surface']}; border: 1px solid {t['border_so
 QFrame#pagetabsbox, QFrame#navband {{ background: {t['accent_soft']}; border: none; border-bottom: 1px solid {t['accent_line']}; }}
 QTabBar#pagetabs::tab, QTabBar#groupbar::tab {{ background: {t['surface']}; color: {t['accent']}; border: 1px solid {t['accent_line']};
                         border-radius: 13px; padding: 4px 16px; margin: 6px 6px 6px 0; font-weight: 600; }}
+QTabBar#pagetabs[closer="true"]::tab {{ padding: 4px 6px; margin: 6px 2px 6px 0; }}
 QTabBar#pagetabs::tab:selected, QTabBar#groupbar::tab:selected {{ background: {t['accent']}; color: {t['accent_fg']};
                         border: 1px solid {t['accent']}; }}
 QTabBar#pagetabs::tab:hover:!selected, QTabBar#groupbar::tab:hover:!selected {{ border: 1px solid {t['accent']}; color: {t['text']}; }}
@@ -325,6 +334,7 @@ def apply(app, choice=None):
     app.setFont(f)
     retheme()                                        # 4.27.3: every widget's own style follows (with the app's off: quicker)
     app.setStyleSheet(qss(t))
+    links_again(app)
     if not getattr(app, "_sk_tuner", None):         # 2.86.0: compact tables, resizable columns, scrolling left and right
         from .adaptive import install
         install(app)
@@ -358,6 +368,24 @@ def label(text, role=None, wrap=True):
         l.setProperty("role", role)
     l.setWordWrap(wrap)
     return l
+
+
+class Tall(QLabel):
+    """Words that wrap where the form around them keeps a row to one line: it asks for the height they need (4.378.0, D112: a
+    long Saved In path lost its second line)."""
+
+    def __init__(self):
+        super().__init__(); self.setWordWrap(True)
+
+    def _ask(self):
+        self.setMinimumHeight(0)                             # heightForWidth never answers less than the least height
+        self.setMinimumHeight(self.heightForWidth(self.width()))
+
+    def setText(self, t):
+        super().setText(t); self._ask()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e); self._ask()
 
 
 def _made_here(b, fn=None):

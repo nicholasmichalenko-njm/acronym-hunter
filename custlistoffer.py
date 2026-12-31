@@ -29,8 +29,10 @@ def _cells(lib, v):
 
 
 def _is_list(lib, d, v):
+    """By its name; by its table only when the document is typed as the customer's: a file with no type may be our own draft
+    with its own acronym table (4.378.0, E36)."""
     name = re.sub(r"[_\-.]+", " ", f"{d.get('name', '')} {v.get('file', '')}")
-    return bool(NAMED.search(name)) or _cells(lib, v) >= 2 * FEW + 2
+    return bool(NAMED.search(name)) or lib.role_of(d) == "matrix" and _cells(lib, v) >= 2 * FEW + 2
 
 
 def _in_use(lib, d, lists):

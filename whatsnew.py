@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.378.0": ["Settings, General has Your Name: the name written with what you add and change, in place of your Windows login. The app asks for it once, the first time it writes a name. Settings, Backups has Put Settings Back: pick a backup, see what will change, and tick what to put back. What you have now is kept first. The settings backup now has your acronym database in it too.",
+                "When the Global Standards change, a small window says what changed since you last looked. It never stops your work.",
+                "The A number and the opportunity number are one number: type it in one place, and the other, the headers and the footers have it. Where an effort already has two different ones, Effort Settings shows both and you pick.",
+                "People on the workbook's Effort Response Team tab are offered as section leads. On Overview, the line about customer questions has a link for the answers to review and one for the requirements to check against an amendment.",
+                "Submission Check warns when searching in a volume's PDF may miss words, names the pages, and says what to do. In a small window the Acronyms tabs sit closer, so First Use stays in sight, and Settings no longer runs off the right edge.",
+                "Acronyms counts a term such as Wi-Fi, xApp or U.S. at every place it is used. A draft with a List of Tables is no longer told its captions are out of order. Old .xls files are read through Excel, and a file still open in Excel is saved to a little later by itself.",
+                "Copy Review and Redlining say when the file you picked is a copy the app prepared, and let you choose the file it was made from. Many small faults in wording, small windows and saving at the same moment are put right."],
     "4.377.0": ["A customer's file that you also send back can be both. On a Customer Doc, We Return It says how: Fill It In, Write from It, Redline It or Send As Is. It is in Add Documents, in Start an Effort, and on the right-click in Documents, for one file or several.",
                 "Fill It In, Write from It and Send As Is make a copy that is yours. It sits under the customer's file on Documents, with its own type, folder and versions. The customer's file is never changed and stays a Customer Doc, so Shred and Changes read it as before.",
                 "Your copy says where it stands: Same as Received until you change it, then In Work. Its deliverable says the same, and Open the Form opens your copy. Submission Check reads your copy.",
@@ -782,17 +789,9 @@ WHATS_NEW = {
                "The report is of use from the first Word draft: a line that waits for a volume's PDF says Needs the PDF, which is not a fail.",
                "Nothing says done. A section with nothing to fix is closed and reads \"Nothing to fix, as of the last check\"; the others are open. The line beside the counts says when the last check ran and which volume was saved since, and the last report is still there after a restart.",
                "\"Final Check\" and \"Final Checks\" are gone as names on the screen: the entry is Submission Check and the export is Submission Check.xlsx."],
-    "4.90.0": ["Shred: the headings in the customer's document can now be marked where they are. In Submission Formatting Requirements, Compliance and Deliverables, click a heading line on the page and the bar asks as H does: the number and title read from the line, its level, Mark it (Enter) or Cancel (Esc). Before, a heading line could not be selected and the first piece under it had to stand in for it.",
-               "The app suggests the headings: a heading line with a printed number (L.3.2, 4.2.3(b), J-3, Section L) or one that is a bookmark of the PDF is drawn dashed. Click one and press Enter, or open Customer Doc Structure and press Accept the N suggested to mark them all; Ctrl+Z takes them back in one step. Nothing is kept for a suggestion, and none is added to our outline.",
-               "Customer Doc Structure says how many headings are marked and how many more are suggested; a click on a heading in the tree goes to it on the page, where Take the heading off is.",
-               "After Add documents: when a new version of a customer document touches customer headings you marked in Shred, the window names each one under the list of new versions, with what changed under it and its new number or title when the customer changed the heading itself."],
-    "4.89.0": ["Outline: the Idea tray button above the outline opens a tray of ideas beside it, to grow the outline from. Its number says how many are not yet placed. + Idea types one, with a note and a tag (Theme, Requirement, Graphic idea, Question); More adds a card for each evaluation factor or each customer heading marked in Shred.",
-               "Shred: in Submission Formatting Requirements, Compliance and Deliverables, Send to idea tray (K) makes a card from the selected words, with their customer reference. Nothing opens and the shred goes on; press it again to take the card back.",
-               "Drag a card between two headings of the outline and it becomes a heading there; drop it on a heading and it is a writing note for that section, printed in the setup and the author's kickoff packet with where it came from. A heading made from a card says \"Inspired by\" in the setup. Select several and right-click > Make one heading from these.",
-               "Key points you captured before are in the tray as Theme cards (still in the matrix's Key points column), and pieces sent with Send to Outline wait there as To mark until they are marked. Park keeps a card aside; Back to the tray takes it off the outline. Ctrl+Z now undoes changes on the Outline page."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.88.0 (4.357.0, 4.366.0, 4.375.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.90.0 (4.357.0, 4.366.0, 4.375.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

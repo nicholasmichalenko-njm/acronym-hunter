@@ -30,8 +30,8 @@ def _who(who=None):
     if who:
         return who
     try:
-        import getpass
-        return getpass.getuser()
+        import myname
+        return myname.who()
     except Exception:  # noqa: BLE001
         return ""
 

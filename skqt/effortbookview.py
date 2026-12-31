@@ -80,11 +80,13 @@ def _putter(w):
         L = SF.effort_list(w)
         if L is None:
             raise OSError("the effort's list could not be read")
-        for k, attr in ((F.CUSTOMER, "client"), (F.SOLICITATION, "solicitation")):
+        for k, attr in ((F.CUSTOMER, "client"), (F.SOLICITATION, "solicitation"), (F.OPP, "internal_no")):
             if k in vals:
                 setattr(L, attr, vals[k])
         L.pending = True
         L.save()
+        if F.OPP in vals:
+            w.ws.set(__import__("effortnumber").KEY, vals[F.OPP])      # 4.378.0 (D103): headers and footers read it here
         _LIST.clear()
         try:
             SF._put(w)(L)

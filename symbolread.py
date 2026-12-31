@@ -107,6 +107,17 @@ def said(reader_sha):
     return ", with its reader of signs" if load(None, reader_sha) is not None else ", without its reader of signs"
 
 
+LONE = {"±": "£", "Ø": "©®", "≤": "≦", "≥": "≧"}     # 4.378.0 (D108, 1): what the first reader makes of a sign beside its number
+
+
+def _stands_for(sign, token, before):
+    """A piece of a line that is the sign read as something else: a mark that is no letter or number, or Q or O after a number
+    ("100 Q" for 100 Ω)."""
+    if sign == "Ω" and token in ("Q", "O"):
+        return bool(re.fullmatch(r"[\d.,]+[kKM]?", before))
+    return bool(token) and not any(c.isalnum() for c in token) and token not in ".-*" and set(token) <= set(INSTEAD.get(sign, "") + LONE.get(sign, ""))
+
+
 def _core(word):
     return word.strip("()[]{}.,;:\"'")
 
@@ -126,14 +137,17 @@ def place(readings, signs):
             one, at, best = (x1 - x0) / max(1, len(r[1])), 0, None
             for i, t in enumerate(toks):
                 c = _core(t)
-                if c == core or not alone and rx.fullmatch(c):
+                if c == core or not alone and rx.fullmatch(c) or alone and len(core) == 1 and _stands_for(core, t, _core(toks[i - 1]) if i else ""):
                     off = abs(x0 + one * (at + len(t) / 2) - mid)
                     if off <= max(box[2] - box[0], 4 * one) and (best is None or off < best[0]):
                         best = (off, i, t, c)
                 at += len(t) + 1
             if best:
                 _off, i, t, c = best
-                toks[i] = t.replace(c, core, 1); r[1] = " ".join(toks); found = True
+                toks[i] = t.replace(c, core, 1) if c else core
+                if i and core[0] in SIGNS and not alone and _stands_for(core[0], toks[i - 1], ""):
+                    del toks[i - 1]                                            # "© 1.250": the sign is in the word now
+                r[1] = " ".join(toks); found = True
         if not found and (conf >= ADDED or core == "Ø"):                       # a diameter sign stands by itself on a drawing
             out.append([tuple(box), core, conf, "second reader"])
     return [tuple(r) for r in out]

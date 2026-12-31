@@ -243,6 +243,11 @@ def _documents(lib, tlib, d, dst, place=None, kind=None, program=False):
     return tdoc, ids, files, where, same, missing
 
 
+def _has_type(tlib, td, kind):
+    import typemarks as T
+    return kind in T.of(tlib, td) or T.name(kind).casefold() in {n.casefold() for n in T.names(tlib, td)}
+
+
 def _sha(path):
     import docversions as DV
     return DV.sha256(path)
@@ -349,10 +354,12 @@ def move(registry, target, ws, lib, s, d, source, who=None, terms=True, place=No
             EL.attach(tlib, dst["path"])
         except Exception:  # noqa: BLE001
             pass
+        before = {x["id"] for x in tlib.all}
         tdoc, ids, files, where, same, missing = _documents(lib, tlib, d, dst, place, kind, program)
         if tdoc is None:
             return {"ok": False, "why": f"{name}'s files are not on this PC, so nothing moved."}
-        out = {"ok": True, "doc": (tdoc["id"], ids), "holds": h, "same": same, "missing": missing, "review": [], "listed": []}
+        out = {"ok": True, "doc": (tdoc["id"], ids), "holds": h, "same": same, "missing": missing, "review": [], "listed": [],
+               "type_kept": bool(kind) and tdoc["id"] in before and not _has_type(tlib, tdoc, kind)}
         own, lst, lname = None, dst["path"], target
         if program or kind is not None:
             _retie(p, tdoc.get("name", "") if program else P.volume(tws, tdoc), (P.names(tlib, tdoc) or [""])[-1])
@@ -410,6 +417,8 @@ def moved_text(name, target, out):
     more = ""
     if out.get("same"):
         more += f"{target} already had {'that file' if out['same'] == 1 else str(out['same']) + ' of its files'}: no second copy. "
+    if out.get("type_kept"):                               # 4.378.0 (D42 ab)
+        more += "It keeps the type it has there. "
     if out.get("review"):
         n = len(out["review"])
         more += f"{_n(n, 'term')} had another meaning in {target}: its own kept, {n} to review. "

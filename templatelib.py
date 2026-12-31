@@ -14,7 +14,7 @@ overwritten. Items go into a standard being edited (Use in this standard), and a
 
 Kept in <config>\\template_library (index.json, items\\<id>.json and sources\\ for kept files): the team's data, never
 in the program folder or the code, and carried by the Our data file. Nothing leaves the PC."""
-import contextlib, copy, datetime, getpass, hashlib, json, os, re, shutil, uuid
+import contextlib, copy, datetime, myname, hashlib, json, os, re, shutil, uuid
 from counted import s as _pl
 from libparts import PartNames
 
@@ -51,6 +51,10 @@ def _hash(values):
     and a page design and a Quick Part carry their content's fingerprint)."""
     v = {k: x for k, x in values.items() if not str(k).startswith("_") and k not in ("source", "file")} if isinstance(values, dict) else values
     return hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+def _no_mark(values):
+    return _hash({k: v for k, v in values.items() if k != "qformat" or not v})
 
 
 def _stamp(p):
@@ -282,6 +286,8 @@ class Library(PartNames):
         if not fam and kind == "quickpart":             # QP-1: one renamed here, met again under the name its file has
             fam = [i for i in self.items if i["kind"] == kind and (name or "").casefold() in [w.casefold() for w in i.get("was") or []]]
         var = max(fam, key=lambda i: int(i.get("version") or 0)) if fam else None      # 3.33.0: the family's newest version
+        if var and kind == "style" and _no_mark(values) == _no_mark(self.values(var) or {}):
+            return "same", var                          # 4.378.0 (D106): only the Styles gallery mark, which every style made here has
         return ("variant", var) if var else ("new", None)
 
     def add(self, kind, name, values, tags=None, source="", summary="", who=None):
@@ -316,7 +322,7 @@ class Library(PartNames):
         iid = uuid.uuid4().hex[:12]
         item = {"id": iid, "kind": kind, "name": shown, "base_name": name, "hash": _hash(values),
                 "tags": copy.deepcopy(tags or {}), "source": os.path.basename(source or ""), "summary": (summary or "")[:300],
-                "variant_of": "", "at": _now(), "by": who or getpass.getuser(),
+                "variant_of": "", "at": _now(), "by": who or myname.who(),
                 "family": family or iid, "version": ver, "label": " ".join(str(label or "").split())[:80], "note": str(note or "")[:400]}
         kin = next((i for i in self.items if family and i.get("family") == family and i.get("menu")), None)
         if kin is not None:

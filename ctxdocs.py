@@ -15,7 +15,7 @@ The sentences themselves come from the library's text copy of the version (docve
 the ID of a sentence is the document's tag and its number (J1.42), stable because a version's text never changes.
 Stored in <effort data>\\context\\attach.json. Rules only (No AI); nothing leaves the PC.
 """
-import datetime, getpass, os, re, uuid
+import datetime, myname, os, re, uuid
 import docversions as DV
 
 KINDS = (("section", "Context for section"), ("requirement", "Context for requirement"), ("note", "Note"),
@@ -91,7 +91,7 @@ class Store:
         a = {"id": uuid.uuid4().hex[:10], "doc": row["doc"], "ver": row["ver"], "iid": row["id"], "n": row.get("n", 0),
              "text": " ".join((row.get("text") or "").split()), "file": row.get("file", ""), "loc": row.get("loc", ""),
              "kind": kind, "target": target or "", "note": " ".join((note or "").split()), "topics": DV.clean_tags(topics),
-             "who": who or getpass.getuser(), "when": datetime.datetime.now().isoformat(timespec="minutes")}
+             "who": who or myname.who(), "when": datetime.datetime.now().isoformat(timespec="minutes")}
         self.att.append(a)
         if save:
             self.save()

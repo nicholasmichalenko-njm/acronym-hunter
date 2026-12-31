@@ -6,7 +6,7 @@ revision. Kept in the effort's folder as revision.json, so it travels in every e
 diff_matrices says what differs between two compliance matrices, sentence by sentence, for the compare before replacing.
 Pure Python, no network.
 """
-import datetime, getpass, json, os, uuid
+import datetime, myname, json, os, uuid
 from counted import s as _pl
 
 FILE = "revision.json"
@@ -48,7 +48,7 @@ def ensure(data_dir, who=None):
 
 def _add(d, who=None, what="saved"):
     rev = (d["history"][-1]["rev"] + 1) if d["history"] else 1
-    d["history"].append({"rev": rev, "id": uuid.uuid4().hex[:12], "who": who or getpass.getuser(),
+    d["history"].append({"rev": rev, "id": uuid.uuid4().hex[:12], "who": who or myname.who(),
                          "at": datetime.datetime.now().isoformat(timespec="seconds"), "what": what})
     d["history"] = d["history"][-KEEP:]
     return rev

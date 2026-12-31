@@ -3,7 +3,7 @@ hot buttons (what the documents stress), and the effort details the documents st
 performance, NAICS, set-aside, place of performance, key personnel, clauses that matter). Captured in Assign from the
 customer's own words, each with where it came from; shown on Effort Home and in the readable copy. Rules only (No AI) for
 the suggestions; the person confirms every capture. Nothing leaves the PC."""
-import datetime, getpass, re, uuid
+import datetime, myname, re, uuid
 
 IMPORTANCE = ("Significantly more important", "More important", "Approximately equal", "Less important", "Pass/fail", "Not stated")
 DETAIL_LABELS = ("Contract type", "Period of performance", "NAICS", "Set-aside", "Place of performance", "Key personnel",
@@ -38,7 +38,7 @@ def add_factor(rec, name, parent="", importance="Not stated", text="", source=No
     f = {"id": uuid.uuid4().hex[:10], "name": name, "parent": parent or "", "importance": importance if importance in IMPORTANCE else "Not stated",
          "text": _clean(text, 1200), "doc": _clean((source or {}).get("doc", ""), 200), "loc": _clean((source or {}).get("loc", ""), 80),
          "sid": (source or {}).get("sid", ""), "order": 1 + max([x.get("order", 0) for x in fs if x.get("parent", "") == (parent or "")] or [0]),
-         "who": who or getpass.getuser(), "at": _now()}
+         "who": who or myname.who(), "at": _now()}
     fs.append(f)
     rec.log("effort", f"Evaluation {'subfactor' if parent else 'factor'}: {name}", who=who)
     rec.save()
@@ -95,7 +95,7 @@ def add_hot(rec, text, quote="", source=None, who=None):
     if not text:
         return ""
     h = {"id": uuid.uuid4().hex[:10], "text": text, "quote": _clean(quote, 1200), "doc": _clean((source or {}).get("doc", ""), 200),
-         "loc": _clean((source or {}).get("loc", ""), 80), "sid": (source or {}).get("sid", ""), "who": who or getpass.getuser(), "at": _now()}
+         "loc": _clean((source or {}).get("loc", ""), 80), "sid": (source or {}).get("sid", ""), "who": who or myname.who(), "at": _now()}
     rec.data.setdefault("hot_buttons", []).append(h)
     rec.log("effort", f"Hot button: {text}", who=who)
     rec.save()

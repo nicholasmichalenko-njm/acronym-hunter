@@ -6,7 +6,7 @@ default (Save as default on this PC, carried by a team pack) or the built-in one
 proposal went in; due dates count from it (from the due date until then). Export writes a formatted Excel workbook for
 the effort's folder. Kept in the effort's record (record.json "postsub"). Rules only (No AI); nothing leaves the PC.
 """
-import datetime, getpass, json, os, uuid
+import datetime, myname, json, os, uuid
 
 import diag
 import duedate as DD
@@ -124,7 +124,7 @@ def update(rec, iid, who=None, **fields):
         elif k == "status" and v in STATUS and v != it["status"]:
             it["status"] = v
             if v == "Done":
-                it["done_by"], it["done_at"] = who or getpass.getuser(), _now()
+                it["done_by"], it["done_at"] = who or myname.who(), _now()
                 rec.log("task", f"Post-submission done: {it['text'][:80]}", who=who)
             else:
                 it["done_by"] = it["done_at"] = ""
@@ -200,7 +200,7 @@ def export_xlsx(rec, path, effort="", who=None):
     due = DD.of(rec)
     meta = [("Submitted", sub.replace("T", " ") if sub else "Not marked yet"),
             ("Proposal due", due.words or "Not set"),
-            ("Exported", f"{datetime.datetime.now():%Y-%m-%d %H:%M} by {who or getpass.getuser()}")]
+            ("Exported", f"{datetime.datetime.now():%Y-%m-%d %H:%M} by {who or myname.who()}")]
     done, total, nlate = progress(rec)
     meta.append(("Progress", f"{done} of {total} done" + (f", {nlate} late" if nlate else "")))
     for i, (k, v) in enumerate(meta, start=2):

@@ -244,8 +244,9 @@ def apply(rec, mine, merged, who=None, source="", reason="", by="", put_shown=No
     mf, nf = mine["facts"], merged["facts"]
     said = []
     vals = {k: nf[k] for k in F.SHOWN if k in nf and k in mf and nf[k] != mf[k]}
-    if vals and put_shown is not None:                   # first: a list that cannot be saved stops everything
-        put_shown(vals)
+    num = {F.OPP: nf[F.OPP]} if nf[F.OPP] != mf[F.OPP] else {}      # 4.378.0 (D103): the A number is the same number
+    if (vals or num) and put_shown is not None:          # first: a list that cannot be saved stops everything
+        put_shown(dict(vals, **num))
         store = rec.data.setdefault("customer_facts", {})
         for k, v in vals.items():
             store[k] = {"value": v, "how": "typed" if v else "", "by": by or who or "", "on": datetime.date.today().isoformat(), "source": {}}

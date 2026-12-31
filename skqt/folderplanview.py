@@ -1,7 +1,7 @@
 """Settings > Folders and file names (2.95.0): the team's effort folder tree, where each thing the app makes goes and
 how it is named, with a preview of the exact path. A team pack can carry and lock it. On this PC only."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFormLayout, QHBoxLayout, QHeaderView, QLineEdit, QTableWidget,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFormLayout, QHeaderView, QLineEdit, QTableWidget,
                                QTableWidgetItem, QTabWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 import diag
 import folderplan as FP
@@ -36,7 +36,7 @@ class FolderPlanCard(D.Card):
         self.tree.setMinimumHeight(260)
         self.tree.itemChanged.connect(lambda *_a: self.refresh_places())
         v.addWidget(self.tree, 1)
-        row = QHBoxLayout(); v.addLayout(row)
+        row = __import__("skqt.flow", fromlist=["x"]).FlowLayout(); v.addLayout(row)      # 4.378.0: a second line where there is no room
         for text, fn in (("+ Folder", lambda: self.add_folder()), ("+ Subfolder", lambda: self.add_folder(sub=True)),
                          ("Up", lambda: self.move(-1)), ("Down", lambda: self.move(1)), ("Remove", lambda: self.remove())):
             row.addWidget(D.button(text, "ghost" if text == "Remove" else None, fn))

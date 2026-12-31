@@ -17,8 +17,8 @@ def people_dialog(self):
     lay = QVBoxLayout(d)
     lay.addWidget(QLabel("A lead and contributors, from the author list. Requirements in a section and its subsections "
                          "take its lead as author unless they have their own."))
-    from .people import NamesField, combo_name, empty_text, name_combo
-    if not self.host.people():                     # 2.77.0: the author list is the only source of names
+    from .people import NamesField, combo_name, empty_text, name_combo, on_team
+    if not self.host.people() and not on_team(self.host):                     # 2.77.0: the author list is the only source of names
         warn = D.label(empty_text(self.host), "crit"); warn.setWordWrap(True); lay.addWidget(warn)
     area = QScrollArea(); area.setWidgetResizable(True); inner = QWidget(); form = QFormLayout(inner); area.setWidget(inner)
     lay.addWidget(area, 1)

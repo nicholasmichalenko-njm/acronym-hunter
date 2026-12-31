@@ -583,7 +583,8 @@ class ReviewWindow(Packs, SendBack, Typed, QMainWindow):
         except ERRORS as e:
             D.tell(self, "Upload new version", str(e))
             return
-        self.commit(M.add_version, self.st, pid, got["name"], got["file"], got["w"], got["h"], self.me)
+        if self.commit(M.add_version, self.st, pid, got["name"], got["file"], got["w"], got["h"], self.me) is None:
+            return                                           # 4.378.0 (D42 m): refused, and said why; the version shown stays
         vs = M.live_versions(M.picture(self.st, pid))         # mine, even when someone else's came in after it
         self.pick_version(pid, next((v["n"] for v in reversed(vs) if (v["file"], v["by"]) == (got["file"], self.me)), vs[-1]["n"]))
 

@@ -323,7 +323,12 @@ def _one(host, doc_id, target, answer, source):
         out = {"ok": False, "why": f"It could not all be moved ({type(e).__name__}). {name} is still in {source}."}
     if not out.get("ok"):
         return out
-    DM.delete(page, d, answer=True, moved=target)
+    try:
+        gone = DM.delete(page, d, answer=True, moved=target)
+    except Exception:  # noqa: BLE001  4.378.0 (D42 aa): said, and the others picked still move
+        diag.swallowed(); gone = None
+    if gone is None:
+        out["stays"] = f"{name} is in {target} now, but could not be taken out of {source}, so it is in both. Delete it here once nothing else has it open. "
     try:
         if MV.drop_listed(s, out.get("listed") or []) and ap is not None:
             ap.fill()
@@ -388,8 +393,11 @@ def run(page, ids=None, answer=None, open_it=True):
         host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + stopped.get("why", "Nothing moved."))
         return len(outs)
     texts = [MV.moved_text(o["name"], target, o) for o in outs]
-    more = " ".join(m for _s, m in texts if m)
-    short = texts[0][0] if len(texts) == 1 else f"Moved {len(texts)} documents to {target}. They are in the Trash here until emptied."
+    more = " ".join([o["stays"].strip() for o in outs if o.get("stays")] + [m for _s, m in texts if m])
+    stay = sum(1 for o in outs if o.get("stays"))
+    short = texts[0][0] if len(texts) == 1 else f"Moved {len(texts)} documents to {target}." + ("" if stay else " They are in the Trash here until emptied.")
+    if stay and len(texts) == 1:
+        short = f"{outs[0]['name']} is in both {target} and {source}."
     host.toast(short)
     if more:
         host.status(short + " " + more)

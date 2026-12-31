@@ -13,7 +13,7 @@ version: its history lists each version's value and sentence, and a change shows
 The person can confirm, edit (the edit wins over what the documents say), hide (not a requirement) or add requirements.
 The register's state is saved in the effort's folder: documents\\register.json.
 """
-import datetime, getpass, re
+import datetime, myname, re
 
 import formatread as FT
 
@@ -359,7 +359,7 @@ class Register:
         return out
 
     def stamp(self, who=None):
-        return f"{datetime.date.today().isoformat()} {who or getpass.getuser()}"
+        return f"{datetime.date.today().isoformat()} {who or myname.who()}"
 
     def review(self, key, who=None):
         r = self.found().get(key)

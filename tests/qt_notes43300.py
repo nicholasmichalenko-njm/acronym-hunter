@@ -140,6 +140,11 @@ was = RA.allowed
 RA.allowed = lambda prof, page, *a: False if page in ("shredacc", "training") else was(prof, page, *a)
 w.settings_page.refresh(); pump()
 check("a role that may not open the Training Library is not offered it", not w.settings_page.train_btn.isVisibleTo(w.settings_page.tr))
+RA.allowed = was; w.refresh_access(); pump()
+check("... and one that gets it is, with no restart (4.378.0, D82)", w.settings_page.train_btn.isVisibleTo(w.settings_page.tr))
+w.go("notes"); pump()
+nid = NB.add(rec(), "The offeror shall fly.", who="Pat Lee", config_dir=cfg, on="requirement", on_id="r1", label="L.2, p. 4"); p.refresh(); p.select(nid); pump()
+check("a customer's words: one full stop before where they came from (4.378.0, D82)", ".m. From L.2" in p.by_line.text() and ".." not in p.by_line.text(), p.by_line.text())
 RA.allowed = was
 kept = NB.add(rec(), "Bring two IDs to the gate.", name="Gate", who="R. Diaz", config_dir=cfg)
 w.go("notes"); pump(); p.select(kept); pump()

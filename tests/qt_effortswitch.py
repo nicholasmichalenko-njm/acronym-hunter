@@ -21,7 +21,7 @@ QMessageBox.warning = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 import skqt.mainwin as MW
 from skqt.mainwin import MainWindow
-from skqt.starteffort import StartDialog
+from skqt.startfiles import StartFiles
 
 checks = []
 
@@ -71,13 +71,13 @@ check("every page opens on Kestrel", not visit() and not errors, errors[-1:] if 
 w.go("assign"); app.processEvents()
 check("Review shows Kestrel's page", len(w.assign_page.view.boxes) > 10 and w.matrix_page.model.rowCount() >= 0)
 w.go("efforts"); app.processEvents()
-dlg = StartDialog(w); dlg.form.name.setText("Osprey"); dlg.form.saved.choose(tmp); app.processEvents()
+dlg = StartFiles(w); dlg.name.setText("Osprey"); dlg.saved.choose(tmp); app.processEvents()
 try:
-    made = dlg.form.create(); app.processEvents()
+    made = dlg.start(); app.processEvents()
 except Exception:  # noqa: BLE001
     made = None; errors.append(traceback.format_exc()[-600:])
 check("Start an effort with only its name: no error, and it opens", made == "Osprey" and w.effort_name == "Osprey"
-      and not dlg.form.err.text() and not errors, errors[-1:] if errors else dlg.form.err.text())
+      and not errors, errors[-1:] if errors else dlg.where.text())
 check("the new effort is in the effort box, chosen", "Osprey" in [w.effort_box.itemText(i) for i in range(w.effort_box.count())]
       and w.effort_box.currentText() == "Osprey")
 w.go("efforts"); app.processEvents()

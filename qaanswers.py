@@ -12,7 +12,7 @@ An answer, ours or not, is one item here:
 settle(rec, key, our id or "")   it is ours, or it is not            review(rec, key, pick, ...)      again(rec, key): review it anew
 A question answered before 4.321.0 asks for nothing. Rules only (No AI); no Qt; nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 import re
 import uuid
 
@@ -117,11 +117,15 @@ def take(rec, rows, doc, version="", who=None):
     n = {"ours": 0, "ask": 0, "others": 0, "same": 0, "blank": 0}
     ours, taken = Q.items(rec), set()
     have = {_norm(x["question"]): x for x in others(rec)}
-    found = []
+    found, seen = [], set()
     for r in rows:
         if not r["answer"]:
             n["blank"] += 1
             continue
+        both = (_norm(r["question"]), _norm(r["answer"]))
+        if both in seen:                                  # 4.378.0 (D42 e): the same row twice in the file; another answer to it is kept
+            continue
+        seen.add(both)
         x = have.get(_norm(r["question"]))
         if x is not None:                             # an answer to it was here before: not asked about again
             if _norm(x["answer"]) == _norm(r["answer"]):
@@ -222,7 +226,7 @@ def review(rec, key, pick, place="", label="", value="", who=None):
         where = f"{label}: {value}"
     raw = _raw(rec, key)
     raw["to_review"] = False
-    raw["reviewed"] = {"pick": pick, "where": where, "place": place, "who": who or getpass.getuser(), "at": _now()}
+    raw["reviewed"] = {"pick": pick, "where": where, "place": place, "who": who or myname.who(), "at": _now()}
     rec.log("qa", f"Answer reviewed ({words}): {NAME[pick]}" + (f", {where}" if where else ""), who=who)
     rec.save()
     return True

@@ -23,6 +23,7 @@ from partdesigns import part_of, design_of, apply_design  # noqa: F401
 from prodengine.pe import pagenum as PN, rules as PR
 from . import design as D
 from .adaptive import FlowLayout, Fold
+from .openfile import open_file
 
 PARTS = [("part_cover", "cover", "Cover"), ("part_front", "front", "Front matter"), ("part_body", "body", "Response"),
          ("part_appendix", "appendix", "Appendices"), ("part_backer", "backer", "Back cover")]
@@ -631,7 +632,6 @@ def use_design(page, key, iid=None):
 
 def open_sample(page, key, open_it=True):
     """A sample template with every part (this one included) in the Samples folder, opened in Word on Windows."""
-    import sys
     import prodtemplate as PT
     std = PRL.engine_ready(copy.deepcopy(page.work))
     std["name"] = f"Sample {dict((k, t) for _s, k, t in PARTS)[key]}"
@@ -642,11 +642,8 @@ def open_sample(page, key, open_it=True):
         diag.swallowed()
         page.host.status(f"The sample could not be made ({type(e).__name__}).")
         return None
-    if open_it and sys.platform.startswith("win"):
-        try:
-            os.startfile(job.copy)                   # noqa: S606  the sample copy only
-        except OSError:
-            diag.swallowed()
+    if open_it:
+        open_file(job.copy)                              # the sample copy only
     page.host.status(f"Sample: {job.copy}")
     return job.copy
 

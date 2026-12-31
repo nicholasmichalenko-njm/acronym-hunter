@@ -15,7 +15,7 @@ The comments are in the reviewer comment record the app already has (disposition
 in are listed beside it (COPIES). A place is never kept: it is found by its words each time, so a comment goes along to the
 next draft. A comment is on the draft it was added or decided on, and, while it is not decided or is To Do, on the newest.
 Rules only (No AI); nothing leaves the PC; no Qt."""
-import copy as _copy, datetime, getpass, hashlib, os, uuid
+import copy as _copy, datetime, myname, hashlib, os, uuid
 
 import dispositions as DP
 import redlinedoc as RD
@@ -309,7 +309,7 @@ class Reviews:
         ver, cid = got["ver"], uuid.uuid4().hex[:10]
         info = {"id": cid, "doc": self.doc_id, "name": self.name, "file": name, "kept": kept, "kind": got["kind"], "sha": _sha(path), "ver": ver["id"],
                 "made_on": ver["label"], "edits": got["edits"][:200], "added": datetime.datetime.now().isoformat(timespec="minutes"),
-                "by": self.who or getpass.getuser(), "who": list(dict.fromkeys(x["author"] for x in got["items"]))}
+                "by": self.who or myname.who(), "who": list(dict.fromkeys(x["author"] for x in got["items"]))}
         have = {}
         for c in self._mine():
             have.setdefault(_key(c), []).append(c["id"])

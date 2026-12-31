@@ -213,6 +213,7 @@ class TasksPage(QWidget):
             if dlg.exec() != QDialog.Accepted:
                 return None
             answer = {"title": title.text(), "owner": owner.text(), "due": due.text(), "about": about.text()}
+        __import__("skqt.yourname", fromlist=["x"]).ask(self.host)         # 4.378.0 (D105): this PC has no name yet
         tid = rec.add_task(answer.get("title", ""), owner=answer.get("owner", ""), due=answer.get("due", ""), about=answer.get("about", ""))
         if tid:
             diag.activity("task_added_on_tasks")

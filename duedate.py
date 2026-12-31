@@ -95,7 +95,7 @@ def pick(folder, due, zone, rows=None):
         diag.swallowed(); r, iso, z = None, "", ""
     text, sent, doc = (r["value"], r.get("sentence", ""), r.get("doc", "")) if iso else ("", "", "")
     if due:
-        other = iso and (iso != due if len(iso) > 10 else iso != due[:10])
+        other = iso and (iso != due if min(len(iso), len(due)) > 10 else iso[:10] != due[:10])     # 4.378.0 (D42 h): a day alone agrees with that day at any time
         return Due(due, zone or "", False, text, sent, doc, iso if other else "", z if other else "")
     return Due(iso, z, bool(iso and not (r.get("manual") or r.get("confirmed"))), text, sent, doc, "", "")
 

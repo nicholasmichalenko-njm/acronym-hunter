@@ -19,7 +19,7 @@ deleted in Excel is held (effortbookhold) until the proposal manager puts it bac
 a question, a truth or a person is kept whole in the effort's record ("removed_in_excel", with who saved the workbook
 and when), so nothing is lost.
 openpyxl is not imported here. Rules only (No AI); nothing leaves the PC; no Qt."""
-import copy, datetime, getpass
+import copy, datetime, myname
 
 import effortcal as EC
 from effortbooktabs import Tab, _blank, _date_cell, _list, _now, _pick, text, words
@@ -29,7 +29,7 @@ REMOVED = "removed_in_excel"
 
 
 def _who(who, ctx):
-    return ctx.get("by") or who or getpass.getuser()
+    return ctx.get("by") or who or myname.who()
 
 
 def _day(v):

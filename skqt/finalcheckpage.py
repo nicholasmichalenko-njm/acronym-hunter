@@ -94,7 +94,7 @@ class FinalCheckPage(QWidget):
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
         self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250); self._cols = (300, 250)
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
-        NW.whole_names(self.tree, 0)
+        NW.whole_names(self.tree, 0); NW.whole_names(self.tree, 2)  # 4.378.0 (D52): the whole of a long Detail, on more lines
         rc.add(self.tree)
         self.note = rc.add(D.label("", "muted"))
         self.quickline = rc.add(D.label(QUICK_LINE, "muted"))      # 4.108.0: one file, in quick work

@@ -41,7 +41,7 @@ class SettingsPage(QWidget):
         trow.addWidget(self.tz); trow.addWidget(self.tz_other)
         trow.addWidget(D.button("Save", "primary", lambda: self.save_zone())); trow.addStretch(1)
         self.tz_note = self.tz_card.add(D.label("", "muted"))
-        v.addWidget(self.tz_card)
+        v.addWidget(self.tz_card); self.name_card = __import__("skqt.yourname", fromlist=["x"]).card(host); v.addWidget(self.name_card)   # 4.378.0 (D105)
         self.fill_zone()
         from .appearance import add_card                  # 3.91.0: Light, Dark or Follow Windows
         add_card(self, v)
@@ -140,6 +140,8 @@ class SettingsPage(QWidget):
                          "folder so progress is never only on this PC.",
                          actions=[D.button("Choose the folder...", None, lambda: self.set_backup()),
                                   D.button("Back up now", None, lambda: self.host.safety.backup_now(wait=True, force=True) and self.refresh()),
+                                  D.button("Put Settings Back...", None, lambda: __import__("skqt.settingsbackview", fromlist=["x"]).run(self),
+                                           "Settings, lists and the acronym database as they were on a day you pick: see what changes first"),   # 4.378.0 (D107)
                                   D.button("Turn off", "ghost", lambda: self.set_backup(""))])
         self.bk_text = self.bk.add(D.label("", "muted"))
         v.addWidget(self.bk)
@@ -193,7 +195,7 @@ class SettingsPage(QWidget):
         return new
 
     SECTIONS = (("Appearance", ("look_card", "branding_card")), ("Keyboard shortcuts", ("keys_card",)),
-                ("General", ("tz_card", "mode", "bk", "data")),
+                ("General", ("name_card", "tz_card", "mode", "bk", "data")),
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
                 ("Roles", ("roles_card", "role_tools_card", "role_lock_card")),   # 4.283.0 (PR-A): back from set aside
@@ -224,7 +226,7 @@ class SettingsPage(QWidget):
                 v.addWidget(wdg)
                 self.section_of[id(wdg)] = len(self.scrolls)
             v.addStretch(1)
-            self.stack.addWidget(sc); self.scrolls.append(sc)
+            self.stack.addWidget(sc); self.scrolls.append(sc); __import__("skqt.settingsfit", fromlist=["x"]).keep(sc)      # 4.378.0: nothing past the right edge
             self.section_list.addItem(name)
         for k in self.SET_ASIDE + self.MOVED:
             c = getattr(self, k)
@@ -309,7 +311,7 @@ class SettingsPage(QWidget):
             self.db_text.setText(MD.info_text())
         except Exception:
             diag.swallowed()
-        self.authors.fill()
+        self.authors.fill(); self.name_card.fill()
         self.mode.fill()
         self.roles_card.fill()
         self.role_tools_card.fill()
@@ -394,7 +396,7 @@ class SettingsPage(QWidget):
             vols.setPlaceholderText("Blank: the effort's own Volumes folder")
             form.addRow("Customer documents folder", _folder_row(cust, dlg, "Customer documents folder"))
             form.addRow("Volumes folder", _folder_row(vols, dlg, "Volumes folder"))
-            form.addRow("Customer (short name)", client); form.addRow("Opportunity Number (Client Issued)", sol); form.addRow("Internal A Number", internal)
+            form.addRow("Customer (short name)", client); form.addRow("Opportunity Number (Customer Issued)", sol); form.addRow("Internal A Number", internal)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.button(QDialogButtonBox.Ok).setText("Create effort")
             bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject); form.addRow(bb)
             if dlg.exec() != QDialog.Accepted: return None  # noqa: E701

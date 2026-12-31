@@ -271,6 +271,21 @@ def doubt_cols(page, on):
         page.table.setColumnWidth(0, 150)
 
 
+def doubt_rows(page):
+    """4.378.0 (D48, 6): while Doubtful is shown each row is as tall as its reason, which was cut off in a narrower window."""
+    on, was = getattr(page, "_doubt_cols", False), getattr(page, "_doubt_tall", None)
+    if was is None:
+        from PySide6.QtCore import QTimer
+        page._doubt_soon = QTimer(page, singleShot=True, interval=0, timeout=lambda: doubt_rows(page))
+        page.table.horizontalHeader().sectionResized.connect(lambda *_a: page._doubt_soon.start() if getattr(page, "_doubt_cols", False) else None)
+    if on:
+        page.table.resizeRowsToContents()
+    elif was:
+        for i in range(page.table.rowCount()):
+            page.table.setRowHeight(i, page.table.verticalHeader().defaultSectionSize())
+    page._doubt_tall = on
+
+
 def next_doubt(page, after=None):
     """The next term in doubt, down the list from the term given (answered or not) and round to its top. A place skipped
     waits. None when none is left."""

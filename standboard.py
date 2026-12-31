@@ -67,7 +67,7 @@ def job_row(s, key=None, name=None, level="job"):
     says = last_says(last, s["label"]) if last else says_of(s)
     if s.get("word"):                                                     # 4.341.0 (TW-3): before what is next, or a long line hides it
         done, sep, then = says.partition(" Next: ")
-        says = f"{done} {s['word']}{sep}{then}"
+        says = f"{done}{'' if done.endswith(('.', '!', '?')) else '.'} {s['word']}{sep}{then}"
     row = _row(key or s["job"], name or s["name"], s["state"], says, s["part"], PAGE[s["job"]], level, last=last)
     line = (_next(s) or {}).get("line", "") if _left(s) else ""            # 4.313.0 (G11): the button opens what the line names
     row["go"].update(page=LINE_PAGE.get((s["job"], line), row["go"]["page"]), line=line)
@@ -139,7 +139,7 @@ def _acronym_kid(r, got):
         bits = []
         for k, x in lines[1:]:
             what = {"decided": "finds decided", "firstuse": "first uses answered"}[k]
-            bits.append(f"{x[1] - x[0]} of {x[1]} {what}" if x and x[1] else f"No {what.split()[0]} left" if x else f"{what.capitalize()}: not known yet")
+            bits.append(f"{x[1] - x[0]} of {x[1]} {what}" if x and x[1] else f"No {what.rsplit(' ', 1)[0]} left" if x else f"{what.capitalize()}: not known yet")
         says = ". ".join(bits)
     k = _row(f"acronyms|{r['id']}", r["shown"], state, says, part, PAGE["acronyms"], "doc", last=last)
     k["go"].update(doc=r["id"], path=r["file"], volume=r["volume"])

@@ -2292,12 +2292,21 @@ def match_chunks(findings, chunks, m):
         # 4.223.0: a long run beside other capitals is read like a short one, marked caps_run for the heading check
         J.hold_long(text, loc_label, m, lambda sp: in_held(sp) or in_code(sp), lambda sp: in_caps_run(text, sp[0], sp[1]))
 
+        # 4.378.0 (D104): these shapes are counted at every place, not at the first one of the scan; not again where a check
+        # before them counted the term, or where two of them read the same place ("(5G)")
+        early, taken = set(hits), []
+        def had(tok, span):
+            if tok in early or tok in findings and tok in m['include_db'] or any(a < span[1] and span[0] < b for a, b in taken):
+                return True
+            taken.append(span)
+            return False
+
         # 4.23.3: one letter and digits given in brackets after the words; initials with periods; a small letter before capitals
         for key, kind in (("paren_short_re", "Acronym (Candidate)"), ("dotted_re", "Abbreviation (Candidate)"),
                           ("lowlead_re", "Acronym (Candidate)")):
             for match in m[key].finditer(text):
                 tok = match.group(1)
-                if in_code(match.span(1)) or tok in findings:
+                if in_code(match.span(1)) or had(tok, match.span(1)):
                     continue
                 if tok in m['include_db']:
                     record_included(findings, tok, loc_label, m['include_db'])
@@ -2314,7 +2323,7 @@ def match_chunks(findings, chunks, m):
             if in_code(match.span(1)) or not digit_term(text, match):
                 continue
             digit_spans.append(match.span(1))
-            if tok in findings or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
+            if tok in m['exclude_db'] or tok.upper() in m['exclude_upper'] or had(tok, match.span(1)):
                 continue
             if tok in m['include_db']:
                 record_included(findings, tok, loc_label, m['include_db'])
@@ -2324,7 +2333,7 @@ def match_chunks(findings, chunks, m):
         for key, kind in (("bareunit_re", "Unit (Candidate)"), ("hyphen_name_re", "Acronym (Candidate)"), ("lowone_re", "Acronym (Candidate)")):
             for match in m[key].finditer(text):
                 tok = match.group(1)
-                if in_code(match.span(1)) or tok in findings or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
+                if in_code(match.span(1)) or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
                     continue
                 if key == "bareunit_re" and match.span(1) in after_number:
                     continue   # 4.372.0 (D96): 30 kW is counted below, with its number; it was counted here too
@@ -2332,6 +2341,8 @@ def match_chunks(findings, chunks, m):
                     continue   # Re-Do, Co-Op, Pre-Bid in a heading: an ordinary word with a prefix (not No-Op, 4.210.0)
                 if key == "lowone_re" and tok.lower() in m['common_words']:
                     continue   # tHe: a slip of the keys, not a name
+                if had(tok, match.span(1)):
+                    continue
                 if tok in m['include_db']:
                     record_included(findings, tok, loc_label, m['include_db'])
                 else:
@@ -2521,7 +2532,7 @@ def mark_alt_forms(findings, m):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.377.0"            # keep in step with version_info.txt
+APP_VERSION = "4.378.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}

@@ -15,7 +15,7 @@ solicitation number, and the app does the rest:
 The mark is one optional key in Documents' own record ("cancelled": {package: {"as", "when", "who", "number_was"}}), so
 no saved format changes and an older effort reads the same. Standard library only; nothing leaves the PC."""
 import datetime
-import getpass
+import myname
 
 import docpackages as DP
 
@@ -117,7 +117,7 @@ def cancel(lib, rec, part, new_name, number="", number_was="", who=None):
     new_name = " ".join(str(new_name or "").split())[:80]
     if part not in DP.package_names(lib) or is_cancelled(lib, part) or not name_free(lib, new_name):
         return None
-    who = who or getpass.getuser()
+    who = who or myname.who()
     when = datetime.datetime.now().isoformat(timespec="minutes")
     DP.add_package(lib, new_name, number)
     lib.extra.setdefault(KEY, {})[part] = {"as": new_name, "when": when, "who": who, "number": " ".join(str(number or "").split())[:60],
@@ -162,7 +162,7 @@ def uncancel(lib, rec, part, who=None):
     lib.save()
     if rec is not None:
         rec.log("document", f"{part}: not cancelled; {n} document" + ("" if n == 1 else "s") + " back in force",
-                who=who or getpass.getuser(), save=True)
+                who=who or myname.who(), save=True)
     return m
 
 

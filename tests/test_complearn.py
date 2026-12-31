@@ -40,7 +40,6 @@ def run():
     d = tempfile.mkdtemp()
     model = os.path.join(d, "config", "compliance_learned.json")
     L = CL.Learner(model)
-    assert L.p_keep({"text": "x"}) is None and not L.ready()
     items = synth()
     assert L.learn(os.path.join(d, "Kestrel_Compliance_Matrix.xlsx"), items) == 45
     L.save()
@@ -53,13 +52,6 @@ def run():
     M.learn(os.path.join(d, "Kestrel_Compliance_Matrix.xlsx"), items[:20] + items[30:40])
     assert M.summary()["decisions"] == 30
     M.learn(os.path.join(d, "Kestrel_Compliance_Matrix.xlsx"), items)
-    new_keep = {"text": "The Offeror shall describe its approach to cable routing.", "lead": "", "type": "Instruction",
-                "actor": "Offeror", "strength": "Mandatory", "modal": "shall", "section": "L.5", "suggest": "Keep"}
-    new_drop = {"text": "The Government will provide cable routing drawings after award.", "lead": "", "type": "Information",
-                "actor": "Government", "strength": "Information", "modal": "will", "section": "C.3", "suggest": "Drop"}
-    pk, pd = M.p_keep(new_keep), M.p_keep(new_drop)
-    assert pk > 0.8 and pd < 0.2, (pk, pd)
-    assert CL.Learner.label(pk) == "Keep" and CL.Learner.label(pd) == "Drop" and CL.Learner.label(0.5) == "Review"
     agree, total, rule = CL.Learner.cross_check(items)
     assert total == 45 and agree >= 40, (agree, total, rule)
     # merge

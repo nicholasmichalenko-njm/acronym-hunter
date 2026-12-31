@@ -98,6 +98,8 @@ said = [ap.table.item(i, 5).text() for i in range(len(got))]
 check("... each row says why, and no percentage", said[0] == said[1] == DB.READ and said[2] == "Spelled out here as Payload Data Recorder" and said[3] == DB.SEVERAL and not any("%" in x or "0." in x for x in said), said)
 check("... in a column that is seen, with the Term, and has the room", not ap.table.isColumnHidden(5) and ap.table.horizontalHeaderItem(5).text() == "Why" and ap.table.isColumnHidden(2)
       and ap.table.columnWidth(5) > ap.table.columnWidth(0), (ap.table.columnWidth(0), ap.table.columnWidth(5)))
+tall = ap.table.rowHeight(2)
+check("... a reason longer than its column wraps, and the row is as tall as it (D48, 6)", tall >= ap.table.fontMetrics().height() * 2, (tall, ap.table.columnWidth(5)))
 check("... the Filter button and the count say it", ap.b_filter.text() == "Filter: Doubtful" and any(ap.show_box.itemText(i) == "Show: Doubtful (4)" for i in range(ap.show_box.count())), ap.b_filter.text())
 m = FI.menu(ap)
 check("... it is ticked in the menu", [a.text() for a in m.sub_show.actions() if a.isChecked()] == ["Doubtful (4)"], [a.text() for a in m.sub_show.actions()])
@@ -125,5 +127,8 @@ if os.environ.get("SHOT"):
 FI.back(ap); app.processEvents()
 check("Back: the usual columns", ap.table.isColumnHidden(5) and ap.table.horizontalHeaderItem(5).text() == "Status" and not ap.table.isColumnHidden(2))
 check("... and the usual words in Status", "place" in ap.table.item(ap.terms.index("PDR"), 5).text(), ap.terms)
+FI.back(ap); app.processEvents()
+check("Back: the rows are their usual height again", all(ap.table.rowHeight(i) == ap.table.verticalHeader().defaultSectionSize() for i in range(ap.table.rowCount())))
+
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

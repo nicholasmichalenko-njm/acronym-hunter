@@ -1,4 +1,5 @@
-"""Compliance C3 (2.10.0): learn Keep / Drop from the team's own decisions, and sections from rows already mapped.
+"""Compliance C3 (2.10.0): sections from rows already mapped, and the counts of Keep and Drop decisions the training team
+reads. The guesses at Keep or Drop were never shown to anyone and are gone (4.378.0, D107; his card pick 2026-12-31).
 
 Not generative AI and not a language model: a multinomial Naive Bayes over hashed word features, trained on this PC.
 Privacy by design: features are hashed into numbered buckets before anything is stored, so the saved model holds bucket
@@ -117,9 +118,6 @@ class Learner:
             json.dump(self.data, f, separators=(",", ":"))
         os.replace(tmp, self.path)
 
-    def ready(self):
-        return self.docs["Keep"] >= 5 and self.docs["Drop"] >= 3
-
     def summary(self):
         return {"decisions": self.docs["Keep"] + self.docs["Drop"], "keep": self.docs["Keep"], "drop": self.docs["Drop"],
                 "matrices": len(self.data["sources"])}
@@ -138,18 +136,6 @@ class Learner:
         m = max(logp.values())
         ek, ed = math.exp(logp["Keep"] - m), math.exp(logp["Drop"] - m)
         return ek / (ek + ed)
-
-    def p_keep(self, item):
-        """Probability the team keeps this row, or None before there are enough decisions."""
-        if not self.ready():
-            return None
-        return self._score(features(item), self.counts, self.docs, self.tot, self.vocab)
-
-    @staticmethod
-    def label(p):
-        if p is None:
-            return ""
-        return "Keep" if p >= 0.7 else "Drop" if p <= 0.3 else "Review"
 
     @staticmethod
     def cross_check(items, folds=5):

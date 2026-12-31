@@ -432,7 +432,7 @@ def build(op, host, items):
         f.keys["0"] = lambda: none(f)
         f.keys["T"] = lambda: (f.typed.setFocus(), f.typed.selectAll())
         f.keys["M"] = lambda: open_all(op, f)
-        f.keys["F"] = lambda: open_fix(op, f)
+        f.keys["F"] = (lambda: None) if taken else lambda: open_fix(op, f)     # 4.378.0 (D42 b)
     if f.held:
         HC.keys(f)
     f.fold = lambda: 0                                     # CS-A: nothing folds; the card is one size and scrolls

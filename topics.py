@@ -6,7 +6,7 @@ carries it becomes a requirement with no section yet, it goes to the topic's fir
 Kept in the effort record (record.json: "topics" and "topic_tags" {sentence id: [topic ids]}). Sort mode puts the
 first nine topics on keys 1 to 9. An RFI effort opens in Sort mode, and Customer interest stands in for L and M.
 Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, re, uuid
+import datetime, myname, re, uuid
 from counted import s as _pl
 
 COLORS = ("#4338CA", "#0E7490", "#B45309", "#BE185D", "#15803D", "#1D4ED8", "#9F1239", "#4D7C0F", "#6D28D9", "#C2410C")
@@ -49,7 +49,7 @@ def add(rec, name, color="", sections=(), about="", who=None, save=True):
     used = {t.get("color") for t in topics(rec)}
     color = color or next((c for c in COLORS if c not in used), COLORS[len(used) % len(COLORS)])
     t = {"id": uuid.uuid4().hex[:8], "name": name, "color": color, "sections": [s for s in sections if s], "about": _clean(about, 300),
-         "at": _now(), "by": who or getpass.getuser()}
+         "at": _now(), "by": who or myname.who()}
     rec.data.setdefault("topics", []).append(t)
     if save:
         rec.log("effort", f"Topic added: {name}", who=who)

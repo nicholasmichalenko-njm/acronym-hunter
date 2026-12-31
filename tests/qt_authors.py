@@ -144,7 +144,12 @@ check("a task's owner: the list's names for this effort, not typed", owner is no
       and [owner.itemText(i) for i in range(1, owner.count() - 1)] == names_a and owner.itemData(owner.count() - 1) == PP.ADD_KEY)
 cb = PP.name_combo(w, "Gone Person")
 check("a single pick keeps a current name that is not on the list, marked", cb.currentData() == "Gone Person" and cb.currentText().endswith(PP.OFF_LIST))
-check("an empty effort's picker: nothing typed, nothing picked", (w.authors.set_efforts(w.authors.names(), ["Effort B"]) or True)
+w.authors.set_efforts(w.authors.names(), ["Effort B"])
+check("4.378.0 (D103): nobody of the author list in this effort: the people on its Response Team are offered still",
+      PP.on_team(w) == ["A. Lee", "K. Park"] and PP.pick_names(w, [], answer=[]) == [], PP.on_team(w))
+import effortrec
+rec = effortrec.Record(w.ws.root); rec.data["team"] = []; rec.save()
+check("an empty effort's picker (no one on the list or the team): nothing typed, nothing picked", not PP.on_team(w)
       and PP.pick_names(w, [], answer=[]) is None)
 got = PP.pick_names(w, [], answer=["New Writer", "K. Park"])
 check("3.15.1: an empty effort's picker adds names right there (new, and one already listed elsewhere)",

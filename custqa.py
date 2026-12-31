@@ -12,7 +12,7 @@ Kept in the effort record (record.json, "customer_qa"), numbered in the order th
   written under it, leaving the rest of the customer's file as it was.
 Rules only (No AI); files are only read and written here; nothing leaves the PC.
 """
-import datetime, getpass, os, re, uuid
+import datetime, myname, os, re, uuid
 import zipfile
 from counted import s as _pl
 
@@ -70,7 +70,7 @@ def add(rec, question, quote="", doc="", section="", page="", para="", category=
     q = {"id": uuid.uuid4().hex[:10], "n": len(items(rec)) + 1, "question": question, "quote": quote, "doc": _clean(doc, 200),
          "section": _clean(section, 120), "page": _clean(page, 20), "para": _clean(para, 20),
          "category": category if category in CATEGORIES else "Other", "status": "Draft", "answer": "", "answer_doc": "",
-         "note": "", "owner": _clean(owner, 80), "sid": sid, "who": who or getpass.getuser(), "at": _now(), "history": []}
+         "note": "", "owner": _clean(owner, 80), "sid": sid, "who": who or myname.who(), "at": _now(), "history": []}
     rec.data.setdefault(KEY, []).append(q)
     rec.log("qa", f"Customer question {q['n']} drafted" + (f" ({q['doc']})" if q["doc"] else ""), who=who)
     if save:
@@ -93,7 +93,7 @@ def update(rec, qid, who=None, **f):
         if k == "status":
             if v not in STATUSES or v == q.get("status"):
                 continue
-            q.setdefault("history", []).append({"status": v, "was": q.get("status", ""), "who": who or getpass.getuser(), "at": _now()})
+            q.setdefault("history", []).append({"status": v, "was": q.get("status", ""), "who": who or myname.who(), "at": _now()})
             if v == "Submitted" and not q.get("submitted"):
                 q["submitted"] = _now()[:10]
             rec.log("qa", f"Customer question {q['n']}: {v.lower()}", who=who)
@@ -111,7 +111,7 @@ def update(rec, qid, who=None, **f):
 def answered(rec, q, who=None):
     """The question got its answer: the status follows, in its history."""
     if q.get("status") != "Answered":
-        q.setdefault("history", []).append({"status": "Answered", "was": q.get("status", ""), "who": who or getpass.getuser(), "at": _now()})
+        q.setdefault("history", []).append({"status": "Answered", "was": q.get("status", ""), "who": who or myname.who(), "at": _now()})
         q["status"] = "Answered"
         rec.log("qa", f"Customer question {q['n']}: answered", who=who)
 

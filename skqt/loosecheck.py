@@ -69,8 +69,8 @@ class LooseWindow(AcronymToolWindow):
     def scan_end(self):
         self.page_end()
         back = self.before
-        if back and PR._state["folder"] == self.host.ws.root:
-            PR.use(back)
+        if PR._state["folder"] == self.host.ws.root:
+            PR.use(back)                                   # 4.378.0 (D42 f): none, when no effort was open
 
     def holds(self):
         """Something was read, so there is something to keep or let go."""

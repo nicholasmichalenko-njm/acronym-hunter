@@ -2,7 +2,7 @@
 replaces is lost: the files, the document's record and its shred pieces move into <effort data>\\trash\\<entry>, each
 entry with entry.json (what it was, when, who, what was in it). Restore puts an entry back; Empty the Trash removes
 entries for good, and only when asked. Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, json, os, shutil, uuid
+import datetime, myname, json, os, shutil, uuid
 
 
 VISIBLE = "Deleted"       # 4.25.1: the effort's Trash is a folder a person can see, in the effort's folder
@@ -78,7 +78,7 @@ def put(ws, kind, name, payload, files=()):
                     rec["lost"] = True              # nothing could be kept: Restore brings the record back, not this file
         kept.append(rec)
     entry = {"id": eid, "kind": kind, "name": name, "when": datetime.datetime.now().isoformat(timespec="seconds"),
-             "who": getpass.getuser(), "files": kept, "payload": payload}
+             "who": myname.who(), "files": kept, "payload": payload}
     with open(os.path.join(d, "entry.json"), "w", encoding="utf-8") as f:
         json.dump(entry, f, indent=1, ensure_ascii=False)
     return eid

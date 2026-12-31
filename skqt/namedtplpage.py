@@ -20,6 +20,7 @@ import templateproof as TPF
 from . import design as D
 from . import stdbar as SB
 from .commandbar import CommandBar
+from .openfile import open_file
 from counted import s as _pl
 
 TONE = {NT.READY: "ok", NT.REVIEW: "warn", NT.NEW: "muted"}
@@ -311,8 +312,8 @@ class NamedTemplatesPage(QWidget):
     def open(self, tid=None):
         t = NT.get(self.host.config_dir, tid or self.current() or "")
         p = ((t or {}).get("made") or {}).get("path") or ""
-        if p and os.path.isfile(p) and sys.platform.startswith("win"):
-            os.startfile(p)                                 # noqa: S606  a template this PC made
+        if p and os.path.isfile(p):
+            open_file(p)                                    # a template this PC made
         return p
 
     def open_folder(self):

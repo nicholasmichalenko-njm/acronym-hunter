@@ -27,8 +27,16 @@ class ContactDialog(QDialog):
                        ("E-mail", self.email), ("Phone", self.phone)):
             f.addRow(lab, w)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        self.says = D.label("", "crit"); self.says.hide(); f.addRow(self.says)
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         f.addRow(bb)
+
+    def accept(self):
+        """4.378.0 (D42 r): with no name the window stays open, with what was typed."""
+        if not self.name.text().split():
+            self.says.setText("A contact needs a name."); self.says.show(); self.name.setFocus()
+            return
+        super().accept()
 
     def values(self):
         return {"role": self.role.currentText(), "name": self.name.text(), "title": self.title.text(), "org": self.org.text(),

@@ -277,11 +277,8 @@ def open_file(page, d):
     if not p or not os.path.isfile(p):
         page.host.status("The original file is not here.")
         return ""
-    if not os.environ.get("AH_TEST"):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(p))
-    return p
+    from . import openfile
+    return openfile.open_file(p)                       # 4.378.0 (D45): a Word file in Word
 
 
 def show_in_folder(page, d):

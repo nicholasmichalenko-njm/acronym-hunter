@@ -1,13 +1,13 @@
 """Which rows of the Global Standards workbook the app changed (moved out of standardsbook.py in 4.175.0 to keep that
 file within its size; standardsbook still offers each name): the Changed mark (who, when, in the app) on a row whose
 values differ, and a fingerprint of every row's values to tell which changed since the last write. Rules only."""
-import getpass, json
+import myname, json
 
 
 def stamp_app_changes(old_company, new_company, user=None):
     """Mark the rows the app changed (Changed: who, when, in the app) in new_company's book_meta. Returns the names."""
     import standardsbook as SB
-    who = user or getpass.getuser()
+    who = user or myname.who()
     meta_all = new_company.setdefault("book_meta", {})
     out = []
     for sheet, _p, _s, _k in SB.SHEETS:
@@ -34,7 +34,7 @@ def row_hashes(company):
 def stamp_since(company, last_hashes, user=None):
     """Changed (who, when, in the app) on every row whose values differ from last_hashes. Returns the row keys."""
     import standardsbook as SB
-    who = user or getpass.getuser()
+    who = user or myname.who()
     meta_all = company.setdefault("book_meta", {})
     out = []
     for key, h in row_hashes(company).items():

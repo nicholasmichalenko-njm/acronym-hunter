@@ -89,6 +89,17 @@ def _read(path):
     return texts, ["" if kinds[i] or F._in_table(p) else tx for i, (p, tx) in enumerate(zip(paras, texts))]
 
 
+def _not_ends():
+    """4.378.0 (D42 i): a full stop that ends no sentence ("the U.S. Navy")."""
+    import compliance
+    return compliance._ABBR
+
+
+def _inside(a, b):
+    """Every word of a, side by side in b: a sentence kept before 4.378.0 may be the part of one that was cut at "U.S."."""
+    return len(a) > 3 and any(b[k:k + len(a)] == a for k in range(len(b) - len(a) + 1))
+
+
 def _places(texts, term, meaning):
     """Each place the term is written, in order: how, and the sentence it is in (nth: which one of that sentence)."""
     words = [w for w in (F._loose(m) for m in F.meanings(meaning)) if w] if (meaning or "").strip() else []
@@ -104,7 +115,7 @@ def _places(texts, term, meaning):
             for m in rx.finditer(tx):
                 if not any(m.start() < e and s < m.end() for s, e, _h in got):
                     got.append((m.start(), m.end(), how))
-        cuts = [0] + [m.end() for m in _END.finditer(tx)] + [len(tx)]
+        cuts = [0] + [m.end() for m in _END.finditer(tx) if not tx[:m.start()].endswith(_not_ends())] + [len(tx)]
         count = {}
         for s, e, how in sorted(got):
             k = max(j for j, c in enumerate(cuts[:-1]) if c <= s)
@@ -136,7 +147,8 @@ def _find(c, texts, body):
     mine, alike = _bare(c["sentence"], c["term"], c.get("meaning", "")), {}
     for o in here:
         if o["sentence"] not in alike:
-            alike[o["sentence"]] = difflib.SequenceMatcher(None, mine, _bare(o["sentence"], c["term"], c.get("meaning", "")), autojunk=False).ratio()
+            now = _bare(o["sentence"], c["term"], c.get("meaning", ""))
+            alike[o["sentence"]] = max(difflib.SequenceMatcher(None, mine, now, autojunk=False).ratio(), CLOSE if _inside(mine, now) else 0)
     best = max(alike.values())
     if best >= CLOSE:
         at = [o for o in here if alike[o["sentence"]] == best]
@@ -205,6 +217,35 @@ def shared_path(effort_path):
     return os.path.join(ED.folder(effort_path), FILE)
 
 
+def _volume(checked, path, now):
+    """One volume's entry in on_purpose.json, from what check says of its draft."""
+    rows = []
+    for r in checked:
+        if r["state"] == KEPT:
+            ctx, at = F._ctx(r["text"], r["start"], r["end"])
+            rows.append({"term": r["choice"]["term"], "para": r["para"] + 1, "context": ctx, "at": at,
+                         "find": r["text"][r["start"]:r["end"]], "comment": words(r["choice"])})
+    return {"draft": os.path.basename(path), "checked": now, "choices": rows, "undone": sum(r["state"] == UNDONE for r in checked)}
+
+
+def _others(ws, volume, now):
+    """The entries of the effort's other volumes with choices, each from its newest draft."""
+    import diag
+    import draftvols as DV
+    out, have = {}, {v for v, rows in _all(ws).items() if v != (volume or "") and any(not c.get("let_go") for c in rows)}
+    try:
+        all_drafts = DV.drafts(ws, None) if have else []
+    except Exception:  # noqa: BLE001
+        diag.swallowed(); all_drafts = []
+    for d in all_drafts:
+        try:
+            if d["volume"] in have and d.get("file"):
+                out[d["volume"]] = _volume(check(choices(ws, d["volume"]), d["file"]), d["file"], now)
+        except Exception:  # noqa: BLE001  a draft that cannot be read: its volume comes back at its next check
+            diag.swallowed()
+    return out
+
+
 def write_shared(effort_path, ws, volume, path, undone=0):
     """on_purpose.json: for each volume, the choices its draft still has, where Word finds them, and their comments;
     undone: how many choices this draft undid are still to answer (the Overview board counts them)."""
@@ -212,23 +253,20 @@ def write_shared(effort_path, ws, volume, path, undone=0):
         return ""
     import effortdata as ED
     p = shared_path(effort_path)
+    whole = os.path.exists(p)
     try:
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
         if not isinstance(data, dict) or not isinstance(data.get("volumes"), dict):
-            data = {}
+            data, whole = {}, False
         if int(data.get("format") or FORMAT) > FORMAT:   # a newer app's file is kept as it is
             return p
     except (OSError, ValueError, TypeError):
-        data = {}
-    rows = []
-    for r in check(choices(ws, volume), path):
-        if r["state"] == KEPT:
-            ctx, at = F._ctx(r["text"], r["start"], r["end"])
-            rows.append({"term": r["choice"]["term"], "para": r["para"] + 1, "context": ctx, "at": at,
-                         "find": r["text"][r["start"]:r["end"]], "comment": words(r["choice"])})
+        data, whole = {}, not whole
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     data = {"format": FORMAT, "written": now, "volumes": dict(data.get("volumes") or {})}
-    data["volumes"][volume or ""] = {"draft": os.path.basename(path), "checked": now, "choices": rows, "undone": int(undone)}
+    if not whole:                                          # 4.378.0 (D42 g): it could not be read: the other volumes come from the effort
+        data["volumes"].update(_others(ws, volume, now))
+    data["volumes"][volume or ""] = dict(_volume(check(choices(ws, volume), path), path, now), undone=int(undone))
     ED._write(p, json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8"))
     return p

@@ -13,7 +13,8 @@ own changes are in the dated backup the take makes.
     write(folder, n)                  the version's file, beside its folder; returns its path
     take(config_dir, folder, ...)     globalfolder.take, with the notice kept
     install(config_dir, path)         take the version in a file; ValueError says why not
-    notice(config_dir)                the notice not yet seen, or None
+    notice(config_dir)                the notice not yet seen, or None (skqt/globalnotice shows it, 4.378.0)
+    seen(config_dir)                  the notice was read
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
 import json, os, shutil, tempfile, zipfile
@@ -124,3 +125,13 @@ def notice(config_dir):
     """The notice of the last version taken, while it is not marked as seen; None otherwise."""
     d = GF._json(os.path.join(config_dir, NOTICE))
     return d if d and not d.get("seen") and isinstance(d.get("rows"), list) else None
+
+
+def seen(config_dir):
+    """The notice was read: it is not shown again."""
+    p = os.path.join(config_dir, NOTICE)
+    d = GF._json(p)
+    if d and not d.get("seen"):
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(dict(d, seen=True), f, indent=1, ensure_ascii=False)
+        os.replace(p + ".tmp", p)

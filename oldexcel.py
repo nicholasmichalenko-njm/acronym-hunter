@@ -10,13 +10,15 @@ SAID = "This is an old Excel file (.xls), and Excel on this PC could not save it
 _EXPORT = "try { $wb.ExportAsFixedFormat(0, $out) } finally { $wb.Close($false) }"
 _SAVE = ("try { if ($wb.HasVBProject) { $wb.SaveAs($out + '.xlsm', 52) } else { $wb.SaveAs($out + '.xlsx', 51) } } "
          "finally { $wb.Close($false) }")
+_READ = "try { $wb.SaveAs($out + '.xlsx', 51) } finally { $wb.Close($false) }"
 
 
-def convert(path, runner=None, timeout=180):
-    """Saves it as .xlsx or .xlsm in a temporary folder; returns the new file's path."""
+def convert(path, runner=None, timeout=180, macros=True):
+    """Saves it as .xlsx or .xlsm in a temporary folder; returns the new file's path. macros False: always .xlsx, for a copy
+    that is only read (the app reads no .xlsm; 4.378.0, D67)."""
     if runner is None and not OP.available():
         raise ValueError(SAID)
-    script = OP._SCRIPT["excel"].replace(_EXPORT, _SAVE)
+    script = OP._SCRIPT["excel"].replace(_EXPORT, _SAVE if macros else _READ)
     if script == OP._SCRIPT["excel"]:
         raise ValueError(SAID)
     work = W.temp_folder(tempfile.gettempdir(), "sk_xls_")

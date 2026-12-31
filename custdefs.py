@@ -46,6 +46,21 @@ def _whole(text, start, first):
     return len(" ".join(before)) - len(before[-1])
 
 
+def _said_by(letters, words):
+    """Every letter of the short form begins a word of it, small ones too: "in accordance with" for IAW, not "and Gynecologists"
+    for ACOG."""
+    it = iter(re.findall(r"(?<![A-Za-z0-9])[a-z0-9]", words.lower()))
+    return all(c in it for c in letters)
+
+
+def _further(text, start, letters):
+    """The nearest word further back that begins the whole meaning (American College of Obstetricians and Gynecologists), or None."""
+    for m in reversed(list(re.finditer(r"(?<!\S)[A-Z]\S*", text[:start]))):
+        if m.group()[0].lower() == letters[0] and m.group().lower() not in _STOP and _said_by(letters, text[m.start():]):
+            return m.start()
+    return None
+
+
 def _best_long_form(sf, words):
     """Schwartz-Hearst: walk the short form backwards through the candidate words."""
     s = [c.lower() for c in sf if c.isalnum()]
@@ -62,6 +77,10 @@ def _best_long_form(sf, words):
         si -= 1; li -= 1
     start = text.rfind(" ", 0, li + 1) + 1
     start = _whole(text, start, s[0])
+    if text[start:].split(" ", 1)[0].lower() in _STOP and not _said_by(s, text[start:]):
+        start = _further(text, start, s)                    # 4.378.0 (D47)
+        if start is None:
+            return None
     lf = text[start:].strip(" ,;:-")
     if not lf or len(lf.split()) > len(s) + 5 or len(lf) <= len(sf):
         return None

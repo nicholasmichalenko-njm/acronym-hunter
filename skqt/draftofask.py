@@ -125,13 +125,27 @@ def tick(page, d, answer=None, taken=None):
     if other is not None:
         if _taken(page, d, other, value, taken) != AS_VERSION:
             return False
-        names_follow(page.host, lib)
-        d["draft"] = True
-        DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
+        try:
+            names_follow(page.host, lib)
+            d["draft"] = True
+            DR.merge(lib, page.host.ws, _session(page), d, other, page.host.effort_path)
+        except Exception:  # noqa: BLE001  4.378.0 (D108): a full disk
+            diag.swallowed()
+            if lib.doc(d["id"]) is not None:
+                d.pop("draft", None)
+            page.host.toast(f"It could not be made a new version of {other.get('name')}. Nothing was lost.")
+            return False
         _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}.")
         return True
-    DO.set_volume(lib, d, value, save=False)
-    names_follow(page.host, lib, lambda: DVL.set_draft(lib, d, True))
+    was = {k: d[k] for k in ("volume", "draft") if k in d}
+    try:
+        DO.set_volume(lib, d, value, save=False)
+        names_follow(page.host, lib, lambda: DVL.set_draft(lib, d, True))
+    except Exception:  # noqa: BLE001  4.378.0 (D108)
+        diag.swallowed()
+        d.pop("volume", None); d.pop("draft", None); d.update(was)
+        page.host.toast(f"{d.get('name') or 'The document'} could not be made a draft. Nothing was lost.")
+        return False
     return True
 
 

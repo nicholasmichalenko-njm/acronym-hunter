@@ -6,7 +6,7 @@ truth changed, and every wrong form written, with the volume and section, and ap
 that gives the approved number and a different one beside the same words. 4.362.0: spelled-out numbers count too, and an
 old name or value inside a draft's picture; two volumes against each other is factpairs.py, our other files factfiles.py. The Global facts (company facts for every
 effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
-import datetime, getpass, hashlib, json, os, re, uuid, zipfile, zlib
+import datetime, myname, hashlib, json, os, re, uuid, zipfile, zlib
 
 import numwords as NW
 
@@ -67,7 +67,7 @@ def _new(label, value, kind="Number", context=(), wrong=(), owner="", source="",
     return {"id": uuid.uuid4().hex[:10], "label": _clean(label, 160), "value": _clean(value, 300),
             "kind": kind if kind in KINDS else "Fact", "context": _list(context), "wrong": _list(wrong), "old": [],
             "owner": _clean(owner, 120), "source": _clean(source, 300), "notes": _clean(notes, 600),
-            "confirmed": datetime.date.today().isoformat(), "who": who or getpass.getuser(), "at": _now()}
+            "confirmed": datetime.date.today().isoformat(), "who": who or myname.who(), "at": _now()}
 
 
 def add(rec, label, value, kind="Number", context=(), wrong=(), owner="", source="", notes="", who=None):
@@ -103,7 +103,7 @@ def update(rec, tid, who=None, **fields):
             continue
         if t.get(k) != v:
             if k == "value":
-                t.setdefault("old", []).append({"value": t["value"], "until": _now(), "who": who or getpass.getuser()})
+                t.setdefault("old", []).append({"value": t["value"], "until": _now(), "who": who or myname.who()})
             t[k] = v
             changed.append(k)
     if changed:

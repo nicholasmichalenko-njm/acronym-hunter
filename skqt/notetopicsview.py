@@ -88,6 +88,8 @@ class Topics(QWidget):
         rec = _rec(self.host)
         t = NT.find(rec, self.host.config_dir, name)
         tid = t["id"] if t else NT.add_own(rec, name, config_dir=self.host.config_dir)
+        if tid and NT.cut(name) and hasattr(self.host, "status"):
+            self.host.status(NT.cut(name))
         if tid and tid not in self._ids:
             self.toggle(tid)
         return tid
@@ -148,10 +150,10 @@ class TopicsDialog(QDialog):
         for b in (self.name_btn, self.color_btn, self.gone_btn):
             b.setEnabled(self.now()[0] is not None)
 
-    def _did(self, tid, ok, glob, no=""):
+    def _did(self, tid, ok, glob, no="", yes=""):
         if not ok and glob and not NT.writable(self.host.config_dir):
             no = "The Global topics can't be read right now, so nothing was changed. Try again in a moment."
-        self.says.setText("" if ok else no)
+        self.says.setText(yes if ok else no)
         self.shared_changed = self.shared_changed or bool(ok and glob)
         if ok:
             self.fill(tid)
@@ -165,7 +167,7 @@ class TopicsDialog(QDialog):
         rec, cfg = _rec(self.host), self.host.config_dir
         t = NT.find(rec, cfg, name) if rec is not None else next((x for x in NT.shared(cfg) if x["name"].casefold() == name.strip().casefold()), None)
         tid = None if t is not None else NT.add_shared(cfg, name) if glob else NT.add_own(rec, name, config_dir=cfg)
-        self._did(tid, tid is not None, glob, f"{t['name']} is a topic already." if t is not None else "A topic needs a name.")
+        self._did(tid, tid is not None, glob, f"{t['name']} is a topic already." if t is not None else "A topic needs a name.", NT.cut(name))
         return tid
 
     def rename(self, name=None):
@@ -175,7 +177,7 @@ class TopicsDialog(QDialog):
             if not ok:
                 return False
         ok = NT.change_shared(self.host.config_dir, tid, name=name) if glob else NT.change_own(_rec(self.host), tid, name=name, config_dir=self.host.config_dir)
-        return self._did(tid, ok, glob, "That name is in use, or empty.")
+        return self._did(tid, ok, glob, "That name is in use, or empty.", NT.cut(name))
 
     def color(self, c=None):
         tid, glob = self.now()

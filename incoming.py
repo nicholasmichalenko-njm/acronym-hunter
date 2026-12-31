@@ -104,7 +104,7 @@ def check(ws, lib, d):
             if v is last:
                 return None
     at = {v["id"]: i for i, v in enumerate(vs)}
-    open_ = [at[i] for i, k in st["versions"].items() if i in at and i != last["id"] and not k.get("settled")]
+    open_ = [at[i] for i, k in st["versions"].items() if i in at and i != last["id"] and not k.get("settled") and (k.get("edits") or k.get("pictures"))]
     got = DL.lost(reads, open_)
     settled = {k: at[i] for k, i in st["settled"].items() if i in at}      # settled for a draft: what drafts before it had
     edits = [e for e in got["edits"] if not (e["key"] in settled and e["leaf"] < settled[e["key"]])]
@@ -146,8 +146,11 @@ def arrived(ws, lib, d):
     if r is not None:
         return r if note(ws, r) else None                 # answered while it was being checked
     if vs and _mine(ws, d):
+        copy = copy_of(ws, d)
         with _change(ws, d) as st:
-            st["versions"].pop(vs[-1]["id"], None)
+            was = st["versions"].pop(vs[-1]["id"], None) or {}
+            if copy and not was.get("settled"):            # 4.378.0 (D79): nothing is missing now, and the Word copy still waits
+                st["versions"][vs[-1]["id"]] = {"edits": 0, "pictures": 0, "copy": copy, "keys": [], "pics": []}
     return r
 
 
@@ -263,13 +266,18 @@ def copy_of(ws, d):
     return p if p and os.path.isfile(p) else ""
 
 
+COPY_WAITS = "a Word copy of it is not the next draft yet"
+
+
 def row_words(ws, d):
     k = _mine(ws, d)
     if not k or k.get("settled"):
         return ""
     bits = [_n(k["edits"], "lost edit", "lost edits")] if k.get("edits") else []
     bits += [_n(k["pictures"], "old picture", "old pictures")] if k.get("pictures") else []
-    return ", ".join(bits + (["in a Word copy"] if copy_of(ws, d) else []))
+    if not copy_of(ws, d):
+        return ", ".join(bits)
+    return ", ".join(bits + ["in a Word copy"]) if bits else COPY_WAITS
 
 
 def settled_pictures(ws):

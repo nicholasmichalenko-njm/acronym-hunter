@@ -71,7 +71,7 @@ s = line.refresh()
 check("Word's report changes no count and no state", all(s[k] == before[k] for k in ("done", "of", "part", "state", "says")) and s["word"], (before["says"], s["says"]))
 panel = line.open(); app.processEvents()
 texts = [x.text() for x in panel.findChildren(QLabel)]
-check("it shows under its lines in Complete means", sum(t.startswith("Done in Word, ") for t in texts) == 2 and any("2 fixed, 0 left. Copy Review checks it on the next draft." in t for t in texts), texts)
+check("it shows under its lines in Complete means", sum(t.startswith("Done in Word, ") for t in texts) == 1 and any(t.startswith("1 left in Word, ") for t in texts) and any("2 fixed, 0 left. Copy Review checks it on the next draft." in t for t in texts), texts)
 panel.close()
 row = next(r for r in SB.board(w.ws, w.effort_path)["jobs"] if r["key"] == "techedit")
 check("the board says it on the draft", len(row["kids"]) == 1 and "2 fixed, 1 left." in row["kids"][0]["says"], [k["says"] for k in row["kids"]])

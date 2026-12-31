@@ -11,6 +11,7 @@ from pdfword import LABEL, _bare, _NUMBER, _Word, body_lines, compare, read
 SECTION = "PDF against Word"
 WORDS, PAGES, COMMENTS = "The same words, in order", "The same pages, in order", "Comments left in the PDF"
 BLANK, MARKS, CONTENTS, NOT_WORD = "Blank pages", "Bookmarks", "Contents page numbers", "Pages not in the Word file"
+SEARCH = "Searching in the PDF"
 UNLIKE = "This PDF does not look like it was made from this Word file."
 _ENTRY = re.compile(r"(?P<t>\S.{1,158}?)\s*(?:(?:\.\s?){3,}|\u2026+|\s{2,}|\t)\s*(?P<n>" + LABEL + r")(?=\s|$)")
 _CONTENTS = re.compile(r"(?i)\s*(?:table of )?contents(?:\s*\(?(?:continued|cont\.?)\)?)?\s*")
@@ -199,7 +200,7 @@ def lines(docx, pdf, line, marking="", words=True):
     is_word = words and str(docx).lower().endswith((".docx", ".docm"))
     if is_word:
         try:
-            _compared(compare(docx, pdf, marking, doc), add, FC)
+            _compared(compare(docx, pdf, marking, doc), add, FC, doc)
         except Exception as e:  # noqa: BLE001
             import diag
             diag.swallowed()
@@ -233,7 +234,15 @@ def lines(docx, pdf, line, marking="", words=True):
     return out
 
 
-def _compared(r, add, FC):
+def unsearchable(doc):
+    """4.378.0 (D81, 1): [(page, first char, end char, the word as a person sees it)]: the words of the PDF whose joined letters are kept as a
+    wrong letter, so a search for the word does not find it. After compare."""
+    rx, stands = doc.get("joined") or (None, {})
+    return [(i + 1, m.start(), m.end(), stands[m.group(0)]) for i, p in enumerate(doc["pages"]) for m in rx.finditer(p["text"])
+            if m.group(0) in stands] if rx else []
+
+
+def _compared(r, add, FC, doc):
     unread = r["unread"]
     no_text = (f"Page {unread[0]} has no searchable text, so it could not be compared. Look at it beside the Word file." if len(unread) == 1
                else f"{len(unread)} pages have no searchable text, so they could not be compared: {_list(unread)}. Look at them beside the Word file.") if unread else ""
@@ -248,6 +257,15 @@ def _compared(r, add, FC):
         add(WORDS, FC.HUMAN, no_text, [{"page": n, "say": f"Page {n} has no searchable text."} for n in unread])
     else:
         add(WORDS, FC.PASS, "Every word of the Word file is in the PDF, in order.")
+    bad = {}
+    for page, a, b, word in unsearchable(doc):               # 4.378.0 (D81, 1; his card pick 2026-12-31 "Yes, as a warning")
+        bad.setdefault(page, []).append((a, b, word))
+    if bad:
+        some = list(dict.fromkeys(w for ws in bad.values() for _a, _b, w in ws))[:3]
+        add(SEARCH, FC.HUMAN, f"Searching may miss words on {_list(sorted(bad))}, such as "
+            + ", ".join(some) + ". The pages look right, but joined letters are kept as a wrong letter. Save the PDF from Word instead of Microsoft Print to PDF.",
+            [{"page": n, "spans": [[n, a, b] for a, b, _w in ws], "say": f"Searching may miss {len(ws)} word{'' if len(ws) == 1 else 's'} on page {n}."}
+             for n, ws in sorted(bad.items())])
     ps = r["pages"]
     if ps:
         add(PAGES, FC.FAIL, _some(ps) + (later if not ws else ""), ps)

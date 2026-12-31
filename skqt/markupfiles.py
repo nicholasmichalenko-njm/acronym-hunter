@@ -122,6 +122,7 @@ class MarkupFiles(QWidget):
             return None
         if docx is None:
             docx, _f = QFileDialog.getOpenFileName(self, "The Word file the PDF was printed from", os.path.dirname(pdf), "Word (*.docx)")
+            docx = docx and QM.which(self, docx)
             if not docx:
                 return None
         res = QM.into_word(self.host, pdf, docx)

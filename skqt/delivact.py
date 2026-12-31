@@ -32,11 +32,8 @@ def copies(host):
 
 
 def _open(path):
-    if path and not os.environ.get("AH_TEST"):
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
-    return path
+    from . import openfile
+    return openfile.open_file(path) or path            # 4.378.0 (D45): a Word file in Word
 
 
 def doc_line(lib, doc):

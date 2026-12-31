@@ -18,7 +18,7 @@ part is written under a .tmp name and renamed (retried while a reader or OneDriv
 revision only goes up. The effort has a stable id. The template is rebuilt whenever its styles, table looks or Quick
 Parts change, so the macros never read a stale one. Warning times are fixed at 24 hours (Aging) and 72 (Stale). The app
 is the only writer, and everything is written inside the effort folder. Rules only (No AI); nothing leaves the PC."""
-import datetime, getpass, hashlib, json, os, platform, shutil, tempfile, threading, time, uuid
+import datetime, myname, hashlib, json, os, platform, shutil, tempfile, threading, time, uuid
 
 import diag
 
@@ -436,7 +436,7 @@ def _publish(config_dir, ws, effort_path, effort_name, app_version, force, std, 
                 "effort": {"id": effort_id(ws), "name": effort_name, "solicitation": info.get("solicitation", ""),
                            "cui": cui},
                 "revision": rev, "published_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "published_by": getpass.getuser(), "writer": {"app": "Stationkeeper", "app_version": app_version,
+                "published_by": myname.who(), "writer": {"app": "Stationkeeper", "app_version": app_version,
                                                                "machine": platform.node()},
                 "freshness": dict(FRESHNESS), "parts": parts}
     _write(os.path.join(base, "manifest.json"), json.dumps(manifest, indent=1, ensure_ascii=False).encode("utf-8"))

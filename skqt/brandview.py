@@ -527,7 +527,7 @@ class DetailsDialog(QDialog):
         names = host.authors.for_effort(host.effort_name) if getattr(host, "authors", None) else []
         self.pm.addItems([""] + names); self.pm.setCurrentText(ident["pm"])
         self.client = QLineEdit(client); self.client.setPlaceholderText("Customer")
-        self.sol = QLineEdit(solicitation); self.sol.setPlaceholderText("Opportunity Number (Client Issued)")
+        self.sol = QLineEdit(solicitation); self.sol.setPlaceholderText("Opportunity Number (Customer Issued)")
         import teampack as TP
         team_marks = TP.markings(host.config_dir)                    # 2.89.0: the team's markings
         marks = list(dict.fromkeys([*BR.MARKINGS, *team_marks])) if not TP.locked(host.config_dir, "markings") else ([BR.NOT_CUI] + team_marks)
@@ -547,7 +547,7 @@ class DetailsDialog(QDialog):
             self.zone.addItem(zk, zk)
         self.zone.setCurrentIndex(max(0, self.zone.findData(zk)))
         self.zone.setToolTip("The time zone the customer's deadline is written in. Your own is in Settings.")
-        f.addRow("Proposal manager", self.pm); f.addRow("Customer", self.client); f.addRow("Opportunity Number (Client Issued)", self.sol)
+        f.addRow("Proposal manager", self.pm); f.addRow("Customer", self.client); f.addRow("Opportunity Number (Customer Issued)", self.sol)
         from PySide6.QtCore import QDate, QTime
         from PySide6.QtWidgets import QCheckBox, QDateEdit, QTimeEdit
         due = rec.data.get("due", "")
