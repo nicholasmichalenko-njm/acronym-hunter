@@ -57,15 +57,28 @@ def can_use(got):
     return len(got["tops"]) == 1
 
 
+_LISTED = {}                                        # {folder: (when it last changed, the app data folder in it)}
+
+
+def _data_in(d):
+    """The app data folder in this folder, or "". A folder that has not changed is not listed again (it is asked at every
+    letter of a name, and a full or a network folder is slow to list)."""
+    import workspace as W
+    try:
+        at = os.stat(d).st_mtime_ns
+        if _LISTED.get(d, (None,))[0] != at:
+            _LISTED[d] = at, next((n for n in os.listdir(d) if n.endswith(W.DATA_SUFFIX) and os.path.isdir(os.path.join(d, n))), "")
+        return _LISTED[d][1]
+    except OSError:
+        return ""
+
+
 def _other_above(root):
     """The effort (or program) whose folder this one is in, by the app data folder beside its list, or ""."""
     import workspace as W
     d = os.path.dirname(os.path.abspath(root))
     for _ in range(UP):
-        try:
-            hit = next((n for n in os.listdir(d) if n.endswith(W.DATA_SUFFIX) and os.path.isdir(os.path.join(d, n))), "")
-        except OSError:
-            hit = ""
+        hit = _data_in(d)
         if hit:
             return hit[:-len(W.DATA_SUFFIX)].replace("_Effort_List", "").replace("_", " ")
         if os.path.dirname(d) == d:

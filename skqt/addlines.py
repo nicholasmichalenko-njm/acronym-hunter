@@ -6,11 +6,49 @@ import contextlib
 import os
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QDialog, QTableWidgetItem
 
 import docintake as DI
 
 FILE = 0                                                     # the column a file's name and box are in
+
+
+def shared(owner, items):
+    """One list of (words, key) for every row's box: filled once, and what is added to it is offered in every row."""
+    return fill(QStandardItemModel(owner), items)
+
+
+def fill(m, items):
+    m.clear()
+    for words, key in items:
+        it = QStandardItem(words); it.setData(key, Qt.UserRole); m.appendRow(it)
+    return m
+
+
+class Row(dict):
+    """A row's boxes and marks. A box that only some types ask for (LATER) is made the first time it is needed: with 200
+    files, making all of them held the window for seconds."""
+    LATER = ("stage", "num", "ret", "deliv", "vol", "what", "says")     # as they stand in Details; "what" is always there
+
+    def __init__(self, make, **marks):
+        super().__init__(marks)
+        self.make = make
+
+    def __missing__(self, k):
+        if k not in self.LATER:
+            raise KeyError(k)
+        self.make(k)
+        return self[k]
+
+    def place(self, k):
+        """Put a box just made where it belongs in Details, hidden."""
+        self["ask"].insertWidget(sum(1 for x in self.LATER[:self.LATER.index(k)] if x in self and self["ask"].indexOf(self[x]) >= 0), self[k])
+        self[k].hide()
+
+    def show(self, k, on):
+        if on or k in self:
+            self[k].setVisible(on)
 
 
 class Lines:
@@ -74,19 +112,22 @@ class Lines:
         return [r for r in self.left() if self.table.item(self.at[r], FILE).checkState() == Qt.Checked]
 
     def check_rows(self, rows, on=True):
+        was = self.table.blockSignals(True)
         for r in rows:
             it = self.table.item(self.at[r], FILE)
             if it.flags() & Qt.ItemIsUserCheckable:
                 it.setCheckState(Qt.Checked if on else Qt.Unchecked)
+        self.table.blockSignals(was)
+        if not self.held:
+            self.show_checks()
 
     def _checked(self, it):
         if it.column() != FILE:
             return
         if it.row() in self.heads:
-            self.table.blockSignals(True)
             self.check_rows([r for r in self.heads[it.row()] if not self.rows[r]["out"]], it.checkState() == Qt.Checked)
-            self.table.blockSignals(False)
-        self.show_checks()
+        else:
+            self.show_checks()
 
     def show_checks(self):
         """The folders' boxes, the box above the list and its words follow the files' boxes."""
@@ -127,8 +168,9 @@ class Lines:
         for r, w in enumerate(self.rows):
             out[self.plan[r]["path"]] = {
                 "out": w["out"], "on": r in on, "what": w["what"].currentData(), "typ": w["typ"].value(), "typ_by": w["typ"].by_hand,
-                "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value(),
-                "num": w["num"].value(), "ret": w["ret"].value(), "deliv": w["deliv"].currentData(), "vol": w["vol"].currentData()}
+                "fol": w["fol"].value(), "fol_by": w["fol_by"] or w["fol"].by_hand and self.kept[r] is None, "stage": w["stage"].value() if "stage" in w else None,
+                "num": w["num"].value() if "num" in w else None, "ret": w["ret"].value() if "ret" in w else None, "deliv": w["deliv"].currentData() if "deliv" in w else None,
+                "vol": w["vol"].currentData() if "vol" in w else None}
         return out
 
     def restore(self, answers, folders=True):
@@ -145,9 +187,11 @@ class Lines:
                     w["typ"].set_to(a["typ"]); w["typ"].by_hand = a["typ_by"]
                 if folders and a["fol_by"] and w["here"] is None and w["fol"].set_to(a["fol"]):
                     w["fol"].by_hand = w["fol_by"] = True
-                w["ret"].set_to(a.get("ret") or "")
+                if a.get("ret"):
+                    w["ret"].set_to(a["ret"])
                 self.show_row(r)
-                w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
+                if a["stage"] is not None:
+                    w["stage"].set_to(a["stage"]); self._show_num(r, a["num"])
                 for k in ("deliv", "vol"):
                     if a[k] is not None and w[k].findData(a[k]) < 0 and k == "vol":
                         w[k].insertItem(w[k].count() - 1, a[k], a[k])

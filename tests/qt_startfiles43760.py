@@ -185,6 +185,8 @@ check("the Effort Backup folder is refused", not d.start_btn.isEnabled() and "Ba
 SE.backup_folder = _bf
 d.name.setText("heron"); d.saved.edit.setText(SAVED); app.processEvents()
 check("a name in use is refused", not d.start_btn.isEnabled() and "already has that name" in d.where.text(), d.where.text())
+d.name.setText("Heron"); app.processEvents()                 # its own folder's name too (on Windows "heron" is that folder)
+check("... in the same words when the name gives the folder of that effort", not d.start_btn.isEnabled() and "already has that name" in d.where.text(), d.where.text())
 d.reject()
 
 # ---------------------------------------------------------------- a folder, saved somewhere else
@@ -225,7 +227,7 @@ AD.AddDialog.exec = lambda self: got.append((len(self.rows), self.type_of(1), se
 d.start_btn.click(); wait(lambda: got and not lp.running()); app.processEvents()
 check("... it opens that effort on the Add Documents window with the files and answers", w.effort_name == "Heron" and got and got[0][0] == 5 and "Heron" in got[0][2], (w.effort_name, got))
 w.close_effort(); app.processEvents()
-d = opened([]); d.name.setText("Empty One"); d.saved.edit.setText(SAVED); app.processEvents()
+d = SF.StartFiles(w); d.show(); d.name.setText("Empty One"); d.saved.edit.setText(SAVED); app.processEvents()
 check("with no files it still starts an effort", d.start_btn.isEnabled() and d.start_btn.text() == "Start Effort", d.start_btn.text())
 d.reject()
 empty = os.path.join(tmp, "Empty"); os.makedirs(empty)
@@ -242,9 +244,31 @@ BIG = os.path.join(tmp, "Big")
 for i in range(200):
     p = os.path.join(BIG, f"Part {i // 20:02d}", f"Note {i:03d}.txt"); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w").write(f"Note {i}. Relay station {i * 7919 % 1000} is checked in week {i}.")
-t0 = time.time(); d = opened([BIG]); took = time.time() - t0
-t0 = time.time(); d.other.setChecked(True); d.saved.edit.setText(SAVED); app.processEvents(); again = time.time() - t0
-print(f"200 files: {took:.1f} s to read and show, {again:.1f} s to change the place")
-check("200 files are listed in a workable time", len(d.table.rows) == 200 and took < 30 and again < 8, (took, again))
+from PySide6.QtCore import QTimer
+beat, held = [time.time()], [0.0]                            # a beat that should come often: the longest wait is how long the window was held
+
+
+def tock():
+    held[0] = max(held[0], time.time() - beat[0]); beat[0] = time.time()
+
+
+pulse = QTimer(); pulse.timeout.connect(tock); pulse.start(20)
+t0 = time.time(); d = opened([BIG]); took = time.time() - t0; tock(); first = held[0]
+rows = [id(r["typ"]) for r in d.table.rows]; beat[0], held[0] = time.time(), 0.0
+t0 = time.time(); d.other.setChecked(True); d.saved.edit.setText(SAVED); app.processEvents(); again = time.time() - t0; tock(); pulse.stop()
+print(f"200 files: {took:.1f} s to read and show, held {first:.1f} s at most; {again:.1f} s to change the place")
+check("200 files are listed in a workable time", len(d.table.rows) == 200 and took < 30, took)
+check("... and the window is never held for long while they are", first < 2.5, first)
+check("another place changes the rows there are, at once", again < 2.5 and [id(r["typ"]) for r in d.table.rows] == rows, again)
+said_, sc = [], d.table.show_checks
+d.table.show_checks = lambda: (said_.append(1), sc())[1]
+d.table.check_all.click(); app.processEvents()
+check("checking all 200 is worked out once, not once a file", len(d.table.checked()) == 200 and "200" in d.table.all_lbl.text() and len(said_) <= 2, len(said_))
+seen_, ld = [], os.listdir
+os.listdir = lambda p=".": (seen_.append(p), ld(p))[1]
+for x in ("Osp", "Ospr", "Osprey"):
+    d.name.setText(x)
+os.listdir = ld
+check("typing the name does not read the folders above it for every letter", len([p for p in seen_ if p == SAVED]) <= 1, seen_)
 d.reject()
 print(f"{sum(checks)} of {len(checks)}"); print("QT START FILES OK" if all(checks) else "QT START FILES FAILED"); hangguard.end(0 if all(checks) else 1)

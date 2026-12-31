@@ -190,12 +190,15 @@ class StartFiles(QDialog):
             st["why"] = SE.saved_in_problem(self.host, self.saved.folder()) or st["why"]
         elif SE._inside(st["root"], SE.backup_folder(self.host)):
             st["why"] = "That is the Effort Backup folder, which only mirrors efforts. Choose another folder."
+        used = HM.check_new(self.host.efforts, name)
         if st["root"]:
             k = os.path.normcase(os.path.abspath(st["root"]))
             mine = next((n for n, r in at.items() if r and os.path.normcase(os.path.abspath(r)) == k), "")
-            if mine:
+            if mine and not here and used:               # a name was typed, not a folder picked: say that
+                st["why"] = used
+            elif mine:
                 st["why"] = f"That folder is the effort {mine} already. To add files to it, pick {mine} in Add To."
-        st["why"] = st["why"] or HM.check_new(self.host.efforts, name)
+        st["why"] = st["why"] or used
         return st
 
     def home(self):
@@ -266,11 +269,19 @@ class StartFiles(QDialog):
         from .adddocs import AddDialog
         keep = self.table.answers() if self.table is not None else self.__dict__.pop("_keep", {})
         same = self.key is None and k == self.__dict__.get("_was")
-        self._drop_table()
         stage = Stage(self.stage_dir, st, self.name.text().strip() or "Effort")
         for e in self.plan:
             e["keep"] = st["places"].get(e["path"], "") if st["own"] else None
-        t = AddDialog(self, self.plan, stage.lib, stage.rec, embedded=True)
+        if self.table is not None:                           # the same files somewhere else: their rows stay
+            self.table.setEnabled(True)
+            self.key = self._was = k
+            self.table.move_to(stage.lib, stage.rec); self.table.restore(keep, folders=False)
+            return
+        self.held = True                                     # the list is made in steps: nothing is worked out in between
+        try:
+            t = AddDialog(self, self.plan, stage.lib, stage.rec, embedded=True)
+        finally:
+            self.held = False
         t.restore(keep, folders=same)
         t.changed.connect(self._counted)
         self.table, self.key, self._was = t, k, k
