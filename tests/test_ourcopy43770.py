@@ -250,6 +250,12 @@ shutil.copyfile = _full
 said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); shutil.copyfile = _cf
 check("the disk fills while the blank goes back: the filled-in file is as it was, and nothing half-written is left", said and open(bp, "rb").read() == was_
       and sorted(os.listdir(os.path.dirname(bp))) == beside_ and sorted(os.listdir(F.path(l3, VOLS))) == files, (said, os.listdir(os.path.dirname(bp))))
+own_ = bp + ".part"; open(own_, "w").write("a file of the customer's own")
+ob_ = OC.make(l3, bd["id"], "fill", blank=bl)
+check("then it works: the blank is back whole, ours has what was filled in, and a file beside it named .part is not touched", open(bp, "rb").read() == open(bl, "rb").read()
+      and open(l3.path_of(ob_["versions"][-1]), "rb").read() == was_ and os.path.isfile(own_) and open(own_).read() == "a file of the customer's own"
+      and sorted(os.listdir(os.path.dirname(bp))) == sorted(beside_ + [os.path.basename(own_)]), os.listdir(os.path.dirname(bp)))
+files = sorted(os.listdir(F.path(l3, VOLS)))
 def _full2(a, b, **k):
     open(b, "wb").write(b"half"); raise OSError(28, "No space left on device")
 nb = add(l3, docx(IN + "/tern/Tax.docx", ["Tax form", "The offeror shall state its number."]), CUST)
@@ -265,7 +271,7 @@ DR.sync(r3, l3)
 check("what our copy says of itself is never overwritten by its deliverable", l3.returns_of(qo) == ["submit"], l3.returns_of(qo))
 l3.set_returns(qo["id"], ["fill"])
 _s = DV.sha256; DV.sha256 = lambda p: (_ for _ in ()).throw(PermissionError(13, "in use"))
-said = cannot(lambda: OC.make(l3, bd["id"], "fill")); DV.sha256 = _s
+said = cannot(lambda: OC.make(l3, nb["id"], "fill")); DV.sha256 = _s
 check("a file that cannot be read is said", "could not be read" in said, said)
 n = sum(checks)
 print(f"OUR COPY {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

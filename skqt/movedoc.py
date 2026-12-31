@@ -380,6 +380,7 @@ def run(page, ids=None, answer=None, open_it=True):
             OC.moved(_lib_at(host, target), ends)
         except Exception:  # noqa: BLE001
             diag.swallowed()
+            stopped = stopped or {"why": "The customer's file and our copy of it could not be linked there."}
     if stopped is not None:
         host.status((f"{len(outs)} of {len(ids)} moved to {target}. " if outs else "") + stopped.get("why", "Nothing moved."))
         return len(outs)

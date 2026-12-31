@@ -156,7 +156,9 @@ def _gone(p):
 
 def _put(src, dest):
     """src's bytes as the file dest, all or nothing: written beside it, then put in its place, so dest is never half written."""
-    part = dest + ".part"
+    import tempfile
+    fd, part = tempfile.mkstemp(prefix="~sk", suffix=".tmp", dir=os.path.dirname(dest))      # a name nothing there has
+    os.close(fd)
     try:
         shutil.copyfile(src, part)
         os.chmod(dest, 0o666)

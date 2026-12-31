@@ -211,6 +211,7 @@ check("... and linked there, each in a folder of its side", b is not None and F.
 # a move that stops partway: what went is still linked there
 w.open_effort("Osprey"); app.processEvents(); w.go("library"); pg.refresh(); app.processEvents()
 a, b = pg.lib.doc(a["id"]), OC.copy_of(pg.lib, a["id"])
+said_, _st9 = [], w.status
 from skqt import docfocus as DF2, docstatus as DS2
 _c = DS2._changes; DS2._changes = lambda _p, d_: (3, 2) if d_["id"] == b["id"] else None
 got = DF2.needs(pg, b); DS2._changes = _c
@@ -223,6 +224,11 @@ MD._one = lambda h, i, *k: real(h, i, *k) if i in (a["id"], b["id"]) else {"ok":
 n_ = MD.run(pg, [a["id"], b["id"]] + ([extra["id"]] if extra else []), {"into": "Heron", "place": CUST, "terms": False}); MD._one = real
 if extra is None:
     OC.together = tog
+_mv = OC.moved; OC.moved = lambda *_a: (_ for _ in ()).throw(OSError("in use")); w.status = lambda t, *a_, **k_: said_.append(str(t))
+w.open_effort("Heron"); app.processEvents(); w.go("library"); pg.refresh(); app.processEvents()
+f_ = next(d_ for d_ in pg.lib.all if d_["name"] == "Heron Volume Template")
+MD.run(pg, [f_["id"]], {"into": "Osprey", "place": CUST, "terms": False}); OC.moved = _mv; w.status = _st9
+check("a link that could not be made there is said", any("could not be linked" in t for t in said_), said_[-3:])
 lh = MD._lib_at(w, "Heron"); a2 = next(d_ for d_ in lh.all if d_["name"] == "Heron Certificate" and not OC.link(d_))
 check("a move that stops partway leaves the two that went linked", n_ == 2 and OC.copy_of(lh, a2["id"]) is not None, (n_, [(d_["name"], OC.link(d_).get("doc")) for d_ in lh.all]))
 print(f"RETURN IT {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
