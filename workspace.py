@@ -304,9 +304,10 @@ class Workspace:
         return d if isinstance(d, dict) else {}
 
     def save_choice(self, term, choice):
-        d = self.load_choices()
-        d[term] = choice
-        self._put(self.choices_file, d)
+        with saving(self.choices_file):                       # 4.378.0 (D65): one at a time, read and written as one step
+            d = self.load_choices()
+            d[term] = choice
+            self._put(self.choices_file, d)
 
     # ------------------------------------------------------------ excluded instances (2.13.0)
     def instance_excludes(self):

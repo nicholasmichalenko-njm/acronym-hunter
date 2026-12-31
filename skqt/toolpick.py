@@ -34,11 +34,15 @@ def choose(page, tool, pick=None):
     if not got and pick is not None:
         return []
     if pick is None:
-        pick = [r.id for r in DP.choose(page, tool, rows=_rows(host, tool),
+        pick = [r.id for r in DP.choose(page, tool, rows=_rows(host, tool), then=lambda ids: put(page, tool, ids),      # 4.378.0 (D107, 5)
                                         line=f"Tick the documents {TL.NAMES[tool]} works on. Nothing is read until you pick one there.")]
     ids = [did for _g, did, _w in got if did in set(pick or [])]
-    if not ids:
-        return []
+    return put(page, tool, ids) if ids else []
+
+
+def put(page, tool, ids):
+    """These documents on the tool's own list, and the page showing them."""
+    host = page.host
     TL.add(host.ws, tool, ids)
     diag.activity("tool_list_added", n=len(ids))
     host.status(f"{len(ids)} document{'' if len(ids) == 1 else 's'} added to {TL.NAMES[tool]}. Nothing is read until you pick "

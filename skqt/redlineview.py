@@ -51,6 +51,11 @@ class PageView(QTextEdit):
         self.work, self.color, self.lit = None, "FF0000", ""
         self.lines, self.block_of, self.n_of, self._drawn, self._pics = {}, {}, {}, {}, {}
 
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if getattr(self, "_doc", None) is not None and self._doc.defaultFont() != fonts():      # 4.378.0 (D80): a change of light
+            self._doc.setDefaultFont(fonts())                                                    # or dark gives a page the app's font
+
     # -------------------------------------------------------------- drawing
     def show_work(self, work, color="FF0000"):
         self.work, self.color, self.lit = work, color, ""

@@ -166,6 +166,22 @@ def _place(folder, name, **same):
     return _unused(first)
 
 
+@contextlib.contextmanager
+def _whole(out):
+    """4.378.0 (D65): a prepared file is made in a folder of its own and put in place when it is whole, so a stop halfway
+    leaves the copy that was there."""
+    import workspace as W
+    W.make_folder(os.path.dirname(out))
+    d = W.temp_folder(os.path.dirname(out), "~m")
+    try:
+        new = os.path.join(d, os.path.basename(out))
+        yield new
+        os.replace(new, out)
+        os.replace(new + RC.SIDE, out + RC.SIDE)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def word_copy(path, folder):
     """4.228.0: a Word file marked To redline is redlined in a dated working copy in folder (the file itself is never
     changed), with the sidecar the checks read. Returns the same keys as redlinecopy.build."""
@@ -256,9 +272,27 @@ def _prepare(path, folder, copies_folder, layout, comments):
     if not pdf:
         raise ValueError("This picture has not been read yet.")
     out = _place(folder, RC.copy_name(path), source_sha256=RC._sha(pdf))
-    res = RC.build(pdf, out, name=os.path.basename(path), layout=layout, comments=comments)
-    _side_update(out, **_resource(path, pdf), **{MADE_AS: RC._sha(out)})
-    return res
+    with _whole(out) as new:
+        res = RC.build(pdf, new, name=os.path.basename(path), layout=layout, comments=comments)
+        _side_update(new, **_resource(path, pdf), **{MADE_AS: RC._sha(new)})
+    return dict(res, path=out) if "path" in res else res
+
+
+def made_from(docx, lib=None):
+    """4.378.0 (D75; his card 2026-12-31 06:35 MT: "Say so, and let me choose"): None, or for a copy the app prepared
+    {"name": the file it was made from, "path": that Word file where it is now, "" when it is no Word file or is not found}."""
+    side = RC.sidecar(docx)
+    if not side:
+        return None
+    name, sha = (side["into"], side.get("into_sha256")) if side.get("into") else (side.get("source") or "", side.get("source_sha256"))
+    out = {"name": name, "path": ""}
+    if name.lower().endswith((".docx", ".docm")):
+        near = os.path.dirname(os.path.abspath(docx))
+        for p in [os.path.join(d, name) for d in (near, os.path.dirname(near))] + ([lib.path_of(v) or "" for d in lib.all for v in d.get("versions") or []] if lib else []):
+            if os.path.basename(p).casefold() == name.casefold() and os.path.isfile(p) and (not sha or RC._sha(p) == sha):
+                out["path"] = p
+                break
+    return out
 
 
 def into_name(docx, when=None):
@@ -294,20 +328,19 @@ def _into_word(path, docx, folder, copies_folder):
     os.makedirs(folder, exist_ok=True)
     into, sha = os.path.basename(docx), RC._sha(pdf)
     out = _place(folder, into_name(docx), source_sha256=sha, into=into, into_sha256=RC._sha(docx))
-    if os.path.abspath(os.path.join(folder, into_name(docx))) == os.path.abspath(docx):
-        raise Told("The Word file is already a prepared copy of today: pick the file it was made from.")
     clean = [p for p in CK.docx_paragraphs(docx, reject=True) if p["text"].strip()]
-    shutil.copyfile(docx, out)
-    recs = RM.apply(out, pinned, stream, src)
-    have = {w for p in clean for w in p["text"].split()}
-    words = [w for w in stream.words]
-    side = {"format": RC.FORMAT, "layout": "existing", "source": name, "source_sha256": sha,
-            "made": datetime.datetime.now().isoformat(timespec="microseconds"), "paragraphs": clean, "set_aside": [],
-            "comments": recs, "into": into, "into_sha256": RC._sha(docx), MADE_AS: RC._sha(out)}
-    if os.path.abspath(pdf) != os.path.abspath(path):
-        side["read_from"] = os.path.basename(pdf)
-    with open(out + RC.SIDE, "w", encoding="utf-8") as f:
-        json.dump(side, f, indent=1, ensure_ascii=False)
+    with _whole(out) as new:
+        shutil.copyfile(docx, new)
+        recs = RM.apply(new, pinned, stream, src)
+        have = {w for p in clean for w in p["text"].split()}
+        words = [w for w in stream.words]
+        side = {"format": RC.FORMAT, "layout": "existing", "source": name, "source_sha256": sha,
+                "made": datetime.datetime.now().isoformat(timespec="microseconds"), "paragraphs": clean, "set_aside": [],
+                "comments": recs, "into": into, "into_sha256": RC._sha(docx), MADE_AS: RC._sha(new)}
+        if os.path.abspath(pdf) != os.path.abspath(path):
+            side["read_from"] = os.path.basename(pdf)
+        with open(new + RC.SIDE, "w", encoding="utf-8") as f:
+            json.dump(side, f, indent=1, ensure_ascii=False)
     became = [r["became"] for r in recs]
     return {"path": out, "comments": recs,
             "changes": sum(1 for b in became if b in ("deletion", "insertion", "replacement")),

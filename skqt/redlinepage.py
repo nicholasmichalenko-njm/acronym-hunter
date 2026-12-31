@@ -287,6 +287,7 @@ class PreparePage(QWidget):
             return None
         if docx is None:
             docx, _f = QFileDialog.getOpenFileName(self, f"Your Word file of {row[1]}", "", "Word (*.docx)")
+            docx = docx and __import__("skqt.quickmarkups", fromlist=["x"]).which(self, docx)
             if not docx:
                 return None
         f, cf = self._folders()

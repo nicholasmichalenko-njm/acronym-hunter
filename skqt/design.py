@@ -124,6 +124,14 @@ def retheme():
     return n
 
 
+def links_again(app):
+    """4.378.0 (D80): a label's links keep the color they were written in, so after light or dark changed they are written again."""
+    for w in app.allWidgets():
+        if isinstance(w, QLabel) and "<a " in w.text() and w.textFormat() != Qt.PlainText:
+            text = w.text()
+            w.setText(""); w.setText(text)
+
+
 def is_dark():
     return _current["dark"]
 
@@ -325,6 +333,7 @@ def apply(app, choice=None):
     app.setFont(f)
     retheme()                                        # 4.27.3: every widget's own style follows (with the app's off: quicker)
     app.setStyleSheet(qss(t))
+    links_again(app)
     if not getattr(app, "_sk_tuner", None):         # 2.86.0: compact tables, resizable columns, scrolling left and right
         from .adaptive import install
         install(app)

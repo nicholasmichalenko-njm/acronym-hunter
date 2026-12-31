@@ -160,5 +160,45 @@ except OSError as e:
     said = str(e)
 check("D108 (4): joining two drafts with a full disk leaves both as they were", said == "full" and [(d["id"], len(d["versions"])) for d in lib.all] == before, (said, lib.all))
 
+# ---------------------------------------------------------------- D65, D68, D75: prepared copies; D79: a Word copy keeps its row; D106: styles
+import threading, incoming as IN, redlinecopy as RC, redlineprep as RP, templatelib as TL, workspace as W
+
+root = os.path.join(tmp, "Kestrel"); os.makedirs(root)
+ws = W.Workspace(W.data_dir_for(os.path.join(root, "Kestrel_Effort_List.xlsx")), "Kestrel")
+many = [threading.Thread(target=lambda k=k: [ws.save_choice(f"T{k}-{n}", {"definition": "x"}) for n in range(12)]) for k in range(6)]
+[t.start() for t in many]; [t.join() for t in many]
+check("D65: choices saved at the same moment are all kept", len(ws.load_choices()) == 72, len(ws.load_choices()))
+red = os.path.join(root, "Redlines"); os.makedirs(red); copy = os.path.join(red, "Plan - redline copy - 2026-12-31.docx")
+open(copy, "w").write("as it was")
+try:
+    with RP._whole(copy) as new:
+        open(new, "w").write("half"); raise OSError("stopped")
+except OSError:
+    pass
+check("D65: a stop halfway leaves the copy that was there, and nothing beside it", open(copy).read() == "as it was" and os.listdir(red) == [os.path.basename(copy)], os.listdir(red))
+line = lambda text, x0, x1, y0=700, y1=709: {"text": text, "box": (x0, y0, x1, y1), "size": 9.0}     # noqa: E731
+doc = {"pages": [{"lines": [line("1 The mass is 12 m2", 90, 159.7), line(".", 160.3, 161.3, 707, 708), line(".", 400, 401)]}]}
+got = RC.ends_on(doc, [{"kind": "text", "page": 1, "lines": [(0, k)]} for k in range(3)])
+check("D68: the full stop after a raised figure is on its line; a mark far away is not", [p["lines"] for p in got] == [[(0, 0), (0, 1)], [(0, 2)]]
+      and RC.join_lines(["1 The mass is 12 m2", "."]) == "1 The mass is 12 m2.", got)
+mine = os.path.join(root, "Volume I.docx"); d = docxw.Doc(); d.para("Kestrel flies."); d.save(mine)
+made = RP.word_copy(mine, red)["path"]
+check("D75: a copy the app prepared names the file it was made from, where it is now", RP.made_from(made) == {"name": "Volume I.docx", "path": mine} and RP.made_from(mine) is None, RP.made_from(made))
+d.para("More."); d.save(mine)
+check("D75: ... changed since: named, not offered", RP.made_from(made) == {"name": "Volume I.docx", "path": ""}, RP.made_from(made))
+lib = DV.Library(ws.p("documents")).load(); dd, _v = lib.add(mine, [{"x": "Kestrel flies."}], doc_name="Volume I", draft=True)
+dd["draft"] = True; lib.save(); ver = dd["versions"][-1]["id"]
+wait = os.path.join(root, "Volume I - not the current draft 2026-12-31 0900.docx"); open(wait, "w").write("x")
+IN.note(ws, {"doc": dd["id"], "version": ver, "edits": [{"key": "k"}], "pictures": []}, copy=wait)
+was, IN.check = IN.check, lambda *_a: None
+IN.arrived(ws, lib, dd)
+check("D79: the draft's problems are gone and the Word copy is there: its row still says so", IN.row_words(ws, dd) == IN.COPY_WAITS and IN.copy_of(ws, dd) == wait, IN.row_words(ws, dd))
+os.remove(wait); IN.arrived(ws, lib, dd)
+check("D79: ... and is quiet once the copy is gone", IN.row_words(ws, dd) == "")
+IN.check = was
+st = TL.Library(os.path.join(tmp, "lib")); look = {"type": "paragraph", "font": "Arial", "size": 10}; st.add("style", "Kestrel Note", look)
+check("D106: the Styles gallery mark alone does not make another version of a style; another size does",
+      [st.match("style", "Kestrel Note", dict(look, **x))[0] for x in ({"qformat": True}, {"qformat": True, "size": 11})] == ["same", "variant"])
+
 print(("SMALL FAULTS 43780 PASS" if all(checks) else "SMALL FAULTS 43780 FAIL"), f"({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

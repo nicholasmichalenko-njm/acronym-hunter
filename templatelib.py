@@ -53,6 +53,10 @@ def _hash(values):
     return hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 
+def _no_mark(values):
+    return _hash({k: v for k, v in values.items() if k != "qformat" or not v})
+
+
 def _stamp(p):
     """3.83.0: the index's time to the nanosecond and its size, so a save within the same clock tick (Windows keeps
     coarse times) still reads as a change."""
@@ -282,6 +286,8 @@ class Library(PartNames):
         if not fam and kind == "quickpart":             # QP-1: one renamed here, met again under the name its file has
             fam = [i for i in self.items if i["kind"] == kind and (name or "").casefold() in [w.casefold() for w in i.get("was") or []]]
         var = max(fam, key=lambda i: int(i.get("version") or 0)) if fam else None      # 3.33.0: the family's newest version
+        if var and kind == "style" and _no_mark(values) == _no_mark(self.values(var) or {}):
+            return "same", var                          # 4.378.0 (D106): only the Styles gallery mark, which every style made here has
         return ("variant", var) if var else ("new", None)
 
     def add(self, kind, name, values, tags=None, source="", summary="", who=None):
