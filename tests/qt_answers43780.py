@@ -151,6 +151,17 @@ for wide in (860, 960, 1440, 960):
     if wide == 1440:
         check("Settings: with room, every card's buttons are beside its title", not any(under))
 
+from PySide6.QtWidgets import QLabel
+LONG = "C:\\Users\\Kestrel\\" + "KestrelProposalEfforts" * 4 + "\\Shared\\Stationkeeper Data"
+w.resize(843, 620); pump(6); past = []                       # the narrowest at Size 150% on his screen
+for i, sc in enumerate(S.scrolls):                           # a path is one long word, and it can come after the page is laid out
+    S.section_list.setCurrentRow(i); pump(4)
+    for x in [x for x in sc.widget().findChildren(QLabel) if x.wordWrap() and ("Your data is in" in x.text() or "Team library" in x.text())]:
+        old = x.text(); x.setText(f"Your data is in {LONG}."); pump(4)
+        past.append((sc.horizontalScrollBar().maximum(), x.text().replace("\u200b", "") == f"Your data is in {LONG}."))
+        w.resize(1900, 620); pump(6); w.resize(843, 620); pump(6); past.append((sc.horizontalScrollBar().maximum(), True)); x.setText(old)
+check(f"Settings at {w.width()} wide: a long folder path takes more lines", len(past) > 3 and all(p == (0, True) for p in past), past)
+
 # ---------------------------------------------------------------- D107 (1): the real close, which writes today's backup again (found on his PC)
 from skqt import winfit as WF
 cfg_, st_ = SV._places(); os.makedirs(cfg_, exist_ok=True); banned = os.path.join(cfg_, "banned_words.csv"); d2 = os.path.join(tmp, "Backups 2"); os.makedirs(d2)

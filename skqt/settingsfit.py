@@ -1,12 +1,16 @@
 """Settings in a narrow window (4.378.0): at Size 150% the cards ran past the right edge and the page scrolled sideways.
 
 keep(scroll) -> the section's cards fit its width from now on: a card's buttons go under its title when they do not fit
-beside it, a form's field goes under its label, a drop-down gets narrower, and a long check box takes a second line. With room
-again, all of it is as it was. Plain Qt; nothing leaves the PC."""
+beside it, a form's field goes under its label, a drop-down gets narrower, a long check box takes a second line, and a folder's
+path may break after a slash. With room again, all of it is as it was. Plain Qt; nothing leaves the PC."""
+import re
+
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QGridLayout, QWidget
+from PySide6.QtGui import Qt as GuiQt
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QGridLayout, QLabel, QWidget
 
 from . import design as D
+from .namewrap import BREAK
 
 LEAST = 110                                                # how narrow a drop-down may get
 
@@ -16,12 +20,18 @@ class _Keep(QObject):
         super().__init__(scroll)
         self.scroll, self.wide = scroll, -1
         self.soon = QTimer(self, singleShot=True, interval=0, timeout=self.fit)
-        scroll.viewport().installEventFilter(self)
+        scroll.viewport().installEventFilter(self); scroll.widget().installEventFilter(self)
 
     def eventFilter(self, obj, ev):
         if ev.type() in (QEvent.Resize, QEvent.Show) and self.scroll.viewport().width() != self.wide:
             self.soon.start()
+        elif ev.type() == QEvent.LayoutRequest and obj is self.scroll.widget() and self.wide > 0:      # new words on a card
+            self.paths(obj)
         return False
+
+    def paths(self, page):
+        for x in page.findChildren(QLabel):
+            _path(x, (self.wide - 2 * D.SPACE["l"]) // 2)
 
     def fit(self):
         self.wide = self.scroll.viewport().width()
@@ -35,6 +45,7 @@ class _Keep(QObject):
             c.setMinimumWidth(max(LEAST, min(c.property("least"), room - 160)))
         for f in page.findChildren(QFormLayout):
             f.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        self.paths(page)
         for card in page.findChildren(D.Card):
             _head(card, room)
         cols = {g.itemAt(i).widget(): g.columnCount() for g in page.findChildren(QGridLayout) for i in range(g.count())}
@@ -60,6 +71,23 @@ def _head(card, room):
         h.removeWidget(acts); v.insertWidget(1, acts)
     else:
         v.removeWidget(acts); h.addWidget(acts, 0, Qt.AlignTop)
+
+
+def _path(x, room):
+    """A path is one long word, which holds a card wide: where it is long for the window, a line may end after a slash, and
+    anywhere in a very long name. Nothing is drawn there."""
+    words = x.text()
+    if not x.wordWrap() or not ("/" in words or "\\" in words) or GuiQt.mightBeRichText(words):
+        return
+    whole, wide = words.replace(BREAK, ""), x.fontMetrics().horizontalAdvance
+
+    def broken(m):
+        if wide(m.group(0)) <= room or not ("/" in m.group(0) or "\\" in m.group(0)):
+            return m.group(0)
+        return BREAK.join(p if wide(p) <= room else BREAK.join(p) for p in re.split(r"(?<=[\\/])", m.group(0)) if p)
+    whole = re.sub(r"\S+", broken, whole)
+    if whole != words:
+        x.setText(whole)
 
 
 def _lines(box, room):
