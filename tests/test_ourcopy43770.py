@@ -250,6 +250,27 @@ shutil.copyfile = _full
 said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl)); shutil.copyfile = _cf
 check("the disk fills while the blank goes back: the filled-in file is as it was, and nothing half-written is left", said and open(bp, "rb").read() == was_
       and sorted(os.listdir(os.path.dirname(bp))) == beside_ and sorted(os.listdir(F.path(l3, VOLS))) == files, (said, os.listdir(os.path.dirname(bp))))
+import tempfile
+_oo, _mk, asked = os.open, tempfile.mkstemp, []
+
+
+def _refused(p, *a_, **k_):                                       # Windows: a folder that takes no new files
+    if os.path.dirname(os.path.abspath(str(p))) == os.path.dirname(os.path.abspath(bp)):
+        raise PermissionError(13, "Permission denied", str(p))
+    return _oo(p, *a_, **k_)
+
+
+def _long(*a_, **k_):                                             # there mkstemp tries two billion names, and the window stops
+    asked.append(k_.get("dir")); raise PermissionError(13, "Permission denied")
+
+
+os.open, tempfile.mkstemp = _refused, _long
+try:
+    said = cannot(lambda: OC.make(l3, bd["id"], "fill", blank=bl))
+finally:
+    os.open, tempfile.mkstemp = _oo, _mk
+check("the customer's folder takes no new files: it is said at once, and the filled-in file is as it was", said and not asked
+      and open(bp, "rb").read() == was_ and sorted(os.listdir(os.path.dirname(bp))) == beside_ and sorted(os.listdir(F.path(l3, VOLS))) == files, (said, asked))
 own_ = bp + ".part"; open(own_, "w").write("a file of the customer's own")
 ob_ = OC.make(l3, bd["id"], "fill", blank=bl)
 check("then it works: the blank is back whole, ours has what was filled in, and a file beside it named .part is not touched", open(bp, "rb").read() == open(bl, "rb").read()

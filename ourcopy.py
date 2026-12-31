@@ -156,8 +156,8 @@ def _gone(p):
 
 def _put(src, dest):
     """src's bytes as the file dest, all or nothing: written beside it, then put in its place, so dest is never half written."""
-    import tempfile
-    fd, part = tempfile.mkstemp(prefix="~sk", suffix=".tmp", dir=os.path.dirname(dest))      # a name nothing there has
+    import workspace as W
+    fd, part = W.temp_file(os.path.dirname(dest), "~sk", ".tmp")      # a name nothing there has; a folder that refuses says so at once
     os.close(fd)
     try:
         shutil.copyfile(src, part)
