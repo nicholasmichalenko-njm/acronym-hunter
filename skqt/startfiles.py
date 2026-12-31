@@ -269,11 +269,19 @@ class StartFiles(QDialog):
         from .adddocs import AddDialog
         keep = self.table.answers() if self.table is not None else self.__dict__.pop("_keep", {})
         same = self.key is None and k == self.__dict__.get("_was")
-        self._drop_table()
         stage = Stage(self.stage_dir, st, self.name.text().strip() or "Effort")
         for e in self.plan:
             e["keep"] = st["places"].get(e["path"], "") if st["own"] else None
-        t = AddDialog(self, self.plan, stage.lib, stage.rec, embedded=True)
+        if self.table is not None:                           # the same files somewhere else: their rows stay
+            self.table.setEnabled(True)
+            self.key = self._was = k
+            self.table.move_to(stage.lib, stage.rec); self.table.restore(keep, folders=False)
+            return
+        self.held = True                                     # the list is made in steps: nothing is worked out in between
+        try:
+            t = AddDialog(self, self.plan, stage.lib, stage.rec, embedded=True)
+        finally:
+            self.held = False
         t.restore(keep, folders=same)
         t.changed.connect(self._counted)
         self.table, self.key, self._was = t, k, k

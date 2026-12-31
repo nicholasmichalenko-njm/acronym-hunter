@@ -30,9 +30,10 @@ an Effort shows the same table inside its own window (embedded).
 Rules only (No AI); nothing leaves the PC."""
 import datetime
 import os
+import time
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QSizePolicy,
+from PySide6.QtCore import QEventLoop, Qt, Signal
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QInputDialog, QSizePolicy,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import delivdoor as DD
@@ -47,7 +48,7 @@ import owntypes as OT
 import programs as PG
 import typemarks as T
 from . import design as D
-from .addlines import Lines
+from .addlines import Lines, Row, fill, shared
 from .releasestrip import Number
 
 COLS = ["File", "Type", "Folder", "Details", ""]
@@ -70,11 +71,15 @@ class Pick(QComboBox):
     picked = Signal()
 
     def __init__(self, items, name, tip="", hint=""):
+        """items: [(words, key)], or a list the rows share (addlines.shared)."""
         super().__init__()
         self.setAccessibleName(name); self.setToolTip(tip)
         self.by_hand = False                                 # the person set it: nothing else changes it
-        for words, key in items:
-            self.addItem(words, key)
+        if isinstance(items, list):
+            for words, key in items:
+                self.addItem(words, key)
+        else:
+            self.setModel(items)
         if hint:                                             # Set All Files To: it names itself and holds nothing
             self.setPlaceholderText(hint); self.setCurrentIndex(-1)
         self.activated.connect(lambda _i: self._chosen())
@@ -106,8 +111,8 @@ class Pick(QComboBox):
 class TypePick(Pick):
     """The types, and a name typed in is an own label."""
 
-    def __init__(self, lib):
-        super().__init__([(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)], "Type", "What the file is. Pick a type, or type a name of your own.")
+    def __init__(self, lib, items):
+        super().__init__(items, "Type", "What the file is. Pick a type, or type a name of your own.")
         self.lib = lib
         self.setEditable(True); self.setInsertPolicy(QComboBox.NoInsert); self.setCompleter(None)
         self.lineEdit().setMaxLength(OT.LONGEST)
@@ -148,15 +153,9 @@ class AddDialog(Lines, QDialog):
         self.set_home(home)
         self.resize(900 if self.program else 1120, 560)
         self.plan, self.lib, self.rec = plan, lib, rec
-        self.first = None
-        self.places = [""] + F.places(lib)
-        first = self._first_place(put_in)
-        self.kept = [self._kept_place(e, first) for e in plan]          # the folder each file brings with it, or None
-        self.places += [p for p in dict.fromkeys(self.kept) if p and p not in self.places]
+        self._folders(put_in)
         self.volumes = [x for x in volumes if x and x != WHOLE]
         self.several = bool(several)
-        self.cust = list(F.role_places(lib, ("customer",)))
-        self.guess = DP.guess(lib, [os.path.basename(e["path"]) for e in plan])     # the release the files' names say
         v = QVBoxLayout(self)
         self.all_row = QWidget(); top = QHBoxLayout(self.all_row); top.setContentsMargins(0, 0, 0, 4)
         self.check_all = QCheckBox(); self.check_all.setAccessibleName("Check all files"); self.check_all.setToolTip("Check or uncheck every file")
@@ -197,13 +196,19 @@ class AddDialog(Lines, QDialog):
         foot.addWidget(D.button("Cancel", None, self.reject))
         self.ok = D.button("Add", "primary", self.accept); self.ok.setDefault(True)
         foot.addWidget(self.ok)
-        self.first = first
         if kind in T.NAMES and put_in in (None, "") and self.place_for(kind) is not None:
             self.first = self.place_for(kind)                # DF1 (call e): a draft starts in 01_Proposal
         self.first_type = kind if kind in T.NAMES else T.gives(lib, self.first)      # 4.234.0 (N3): the folder's type, else none
-        self.rows, self.held = [], 0
+        self.rows, self.held = [], 1                             # what the rows add up to is worked out once, by show_all
+        vols = ([(DO.PICK, None)] if self.several else []) + [("The Whole Response", WHOLE)] + [(n, n) for n in self.volumes] + [("New Volume...", NEW_VOLUME)]
+        self.lists = {"typ": shared(self, [(NO_TYPE, "")] + [(n, k) for k, n in T.offered(lib)]), "fol": shared(self, folders),
+                      "stage": shared(self, [("No Stage", "")] + [(n, k) for n, k in DP.STAGES]), "vol": shared(self, vols)}
+        last = time.monotonic()
         for i, e in enumerate(plan):
-            self._row(i, e, folders)
+            self._row(i, e)
+            if time.monotonic() - last > 0.1:                    # 4.376.0: many files: the app goes on showing itself, clicks wait
+                QApplication.processEvents(QEventLoop.ExcludeUserInputEvents); last = time.monotonic()
+        self.held = 0
         self._show_heads()
         self.table.itemChanged.connect(self._checked)
         self.show_all()
@@ -213,6 +218,32 @@ class AddDialog(Lines, QDialog):
         self.setWindowTitle(("Add Program Documents" if self.program else "Add Documents") + (f" to {home}" if home else ""))
 
     # ------------------------------------------------------------ where a file starts
+    def _folders(self, put_in):
+        """The folders a row can pick, and the one each file starts in, from the effort's (self.lib)."""
+        self.places = [""] + F.places(self.lib)
+        self.first = self._first_place(put_in)
+        self.kept = [self._kept_place(e, self.first) for e in self.plan]          # the folder each file brings with it, or None
+        self.places += [p for p in dict.fromkeys(self.kept) if p and p not in self.places]
+        self.cust = list(F.role_places(self.lib, ("customer",)))
+        self.guess = DP.guess(self.lib, [os.path.basename(e["path"]) for e in self.plan])     # the release the files' names say
+
+    def move_to(self, lib, rec):
+        """Start an Effort: the effort would be somewhere else. The rows stay, with its folders and where each file starts in them."""
+        self.lib, self.rec = lib, rec
+        self._folders(None)
+        self.first_type = T.gives(lib, self.first)
+        folders = [(place_words(p), p) for p in self.places]
+        fill(self.lists["fol"], folders)
+        self.all_fol.clear()
+        for words, p in folders:
+            self.all_fol.addItem(words, p)
+        self.all_fol.setCurrentIndex(-1)
+        with self.at_once():
+            for i, w in enumerate(self.rows):
+                w["typ"].lib = lib
+                w["typ"].by_hand = w["fol"].by_hand = w["fol_by"] = False
+                self._starts(i)
+
     def _first_place(self, put_in):
         """A program: Program Documents, or the folder in it that was asked for. An effort: the folder asked for (the open
         folder, a drop on a folder); else Our Documents where the effort has it, else the effort's folder (4.234.0: never
@@ -245,7 +276,7 @@ class AddDialog(Lines, QDialog):
         box.setCurrentIndex(-1)
 
     # ------------------------------------------------------------ one row
-    def _row(self, i, e, folders):
+    def _row(self, i, e):
         lib = self.lib
         it = QTableWidgetItem(os.path.basename(e["path"])); it.setFlags(it.flags() & ~Qt.ItemIsEditable); it.setToolTip(e["path"])
         line = self.at[i]
@@ -254,36 +285,32 @@ class AddDialog(Lines, QDialog):
         else:
             it.setFlags(it.flags() & ~Qt.ItemIsUserCheckable)
         self.table.setItem(line, C_FILE, it)
-        typ = TypePick(lib)
-        fol = Pick(folders, "Folder", "The folder the file goes to")
+        typ = TypePick(lib, self.lists["typ"])
+        fol = Pick(self.lists["fol"], "Folder", "The folder the file goes to")
         what = QComboBox(); what.setAccessibleName("New document or a version")
         what.setToolTip("A version is kept with its document, and what was decided there stays")
-        stage = Pick([("No Stage", "")] + [(n, k) for n, k in DP.STAGES], "Stage", "Where the customer's document is: a draft, the final, or an amendment")
-        num = Number(); num.setAccessibleName("Number")
-        deliv = QComboBox(); deliv.setAccessibleName("Deliverable"); deliv.setToolTip("The deliverable this is the file of")
-        vol = QComboBox(); vol.setAccessibleName("Draft Of"); vol.setToolTip("The volume this draft is of")
-        if self.several:                                         # 4.193.0 (DV2): several volumes, so nothing is picked yet
-            vol.addItem(DO.PICK, None)
-        vol.addItem("The Whole Response", WHOLE)
-        for n in self.volumes:
-            vol.addItem(n, n)
-        vol.addItem("New Volume...", NEW_VOLUME)
-        says = D.label("", "muted", wrap=False)
-        ask = QWidget(); ah = QHBoxLayout(ask); ah.setContentsMargins(4, 0, 4, 0); ah.setSpacing(6)
-        for b in (what, deliv, vol):
-            b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
+        what.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); what.setMinimumContentsLength(16)
         what.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed); what.setMaximumWidth(340)
-        for wdg in (stage, num, deliv, vol, what, says):
-            ah.addWidget(wdg, 10 if wdg is what else 0)
-        ah.addStretch(1)
+        ask = QWidget(); ah = QHBoxLayout(ask); ah.setContentsMargins(4, 0, 4, 0); ah.setSpacing(6)
+        ah.addWidget(what, 10); ah.addStretch(1)
         out = D.button("Remove", "ghost", lambda _c=False, r=i: self.take_out(r), "This file is not added")
         for c, wdg in ((C_TYPE, typ), (C_FOLDER, fol), (C_ASK, ask), (C_OUT, out)):
             self.table.setCellWidget(line, c, wdg)
-        here = F.rel(lib, os.path.dirname(e["path"])) if DI.in_effort(lib, e["path"]) else None
-        w = {"what": what, "typ": typ, "fol": fol, "stage": stage, "num": num, "deliv": deliv, "vol": vol, "says": says,
-             "out": False, "here": here, "deliv_for": None, "doc_for": None, "as_new": None, "fol_by": False}
+        w = Row(lambda k, r=i: self._make(r, k), what=what, typ=typ, fol=fol, out=False, here=None, ask=ah,
+                deliv_for=None, doc_for=None, as_new=None, fol_by=False)
         self.rows.append(w)
         self._fill_what(i, (e["choice"], e.get("doc")))
+        self._starts(i)
+        what.activated.connect(lambda _k, r=i: self.show_row(r))
+        what.currentIndexChanged.connect(lambda _k, r=i: self.show_row(r))
+        typ.picked.connect(lambda r=i: self._type_picked(r))
+        fol.picked.connect(lambda r=i: (self.rows[r].update(fol_by=True), self._folder_picked(r)))
+
+    def _starts(self, i):
+        """The folder and type a row starts on."""
+        w, e, lib = self.rows[i], self.plan[i], self.lib
+        typ, fol = w["typ"], w["fol"]
+        here = w["here"] = F.rel(lib, os.path.dirname(e["path"])) if DI.in_effort(lib, e["path"]) else None
         start, kind = self.first, self.first_type
         if here is not None:                                 # it stays where it is, and takes that folder's type
             start = here
@@ -298,16 +325,31 @@ class AddDialog(Lines, QDialog):
         if fol.findData(start) < 0:
             fol.addItem(place_words(start), start)
         fol.set_to(start); typ.set_to(kind)
-        _part, rel, n = DP.guess(lib, [os.path.basename(e["path"])]) if DP.says_release(e["path"]) else self.guess
-        stage.set_to(rel if rel in DP.STAGE_KINDS else "")
-        self._show_num(i, n)
-        what.activated.connect(lambda _k, r=i: self.show_row(r))
-        what.currentIndexChanged.connect(lambda _k, r=i: self.show_row(r))
-        typ.picked.connect(lambda r=i: self._type_picked(r))
-        fol.picked.connect(lambda r=i: (self.rows[r].update(fol_by=True), self._folder_picked(r)))
-        stage.currentIndexChanged.connect(lambda _k, r=i: self._show_num(r))
-        vol.activated.connect(lambda _k, r=i: self._vol_picked(r))
-        vol.currentIndexChanged.connect(lambda _k: self.show_top())
+
+    def _make(self, r, k):
+        """A box only some types ask for (addlines.Row makes it the first time it is needed): hidden until show_row shows it."""
+        w, e = self.rows[r], self.plan[r]
+        if k in ("stage", "num"):
+            w["stage"] = Pick(self.lists["stage"], "Stage", "Where the customer's document is: a draft, the final, or an amendment")
+            w["num"] = Number(); w["num"].setAccessibleName("Number")
+            _part, rel, n = DP.guess(self.lib, [os.path.basename(e["path"])]) if DP.says_release(e["path"]) else self.guess
+            w["stage"].set_to(rel if rel in DP.STAGE_KINDS else "")
+            w.place("stage"); w.place("num")
+            self._show_num(r, n)
+            w["stage"].currentIndexChanged.connect(lambda _k: self._show_num(r))
+        elif k in ("deliv", "vol"):
+            b = w[k] = QComboBox()
+            b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(16)
+            b.setAccessibleName("Deliverable" if k == "deliv" else "Draft Of")
+            b.setToolTip("The deliverable this is the file of" if k == "deliv" else "The volume this draft is of")
+            if k == "vol":                                       # 4.193.0 (DV2): with several volumes nothing is picked yet
+                b.setModel(self.lists["vol"])
+                b.activated.connect(lambda _k: self._vol_picked(r))
+                b.currentIndexChanged.connect(lambda _k: self.show_top())
+            w.place(k)
+        elif k == "says":
+            w[k] = D.label("", "muted", wrap=False)
+            w.place(k)
 
     def _fill_what(self, r, keep=None):
         """What the file is: a new document, or a version of one here. A customer's document offers every customer
@@ -430,9 +472,11 @@ class AddDialog(Lines, QDialog):
 
     def release_of(self, r):
         """(package, release) of a customer document's row, or None when it has no stage."""
+        if not self.is_customer(r) or self.kind(r) not in ("new", "version"):
+            return None
         w = self.rows[r]
         k = w["stage"].value()
-        if not k or not self.is_customer(r) or self.kind(r) not in ("new", "version"):
+        if not k:
             return None
         return self.part(), DP.release_name(k, w["num"].value() if k in DP.NUMBERED else None)
 
@@ -448,8 +492,7 @@ class AddDialog(Lines, QDialog):
             cb.setCurrentIndex(0)
             return cb.currentData()
         if cb.findData(name) < 0:
-            for w in self.rows:                                  # every row can pick it from now on
-                w["vol"].insertItem(w["vol"].count() - 1, name, name)
+            cb.insertItem(cb.count() - 1, name, name)            # the rows share the list: every one can pick it from now on
         cb.setCurrentIndex(cb.findData(name))
         return name
 
@@ -515,21 +558,24 @@ class AddDialog(Lines, QDialog):
         k = self.type_of(r)
         new = kind == "new"
         w["what"].setVisible(w["asked"])
-        w["stage"].setVisible(self.is_customer(r) and kind in ("new", "version"))
-        w["num"].setVisible(not w["stage"].isHidden() and w["stage"].value() in DP.NUMBERED)
+        staged = self.is_customer(r) and kind in ("new", "version")
+        w.show("stage", staged)
+        w.show("num", staged and w["stage"].value() in DP.NUMBERED)
         door = new and k in DD.DOOR_MARKS and self.rec is not None and not self.program
         if door:
             self._fill_deliv(r, k)
-        w["deliv"].setVisible(door)
-        w["vol"].setVisible(new and k == "draft")                # DF1: Draft Of answers the volume, never the folder
+        w.show("deliv", door)
+        w.show("vol", new and k == "draft")                # DF1: Draft Of answers the volume, never the folder
         why = ""
         if e.get("cannot"):
             why = "Not read: " + e["cannot"] + "."
         elif new and k == "draft" and not DVL.can_draft(e["path"]):
             why = DVL.WHAT + "."
-        w["says"].setText(why); w["says"].setVisible(bool(why))
-        w["says"].setProperty("role", "crit" if why else "muted")
-        w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
+        w.show("says", bool(why))
+        if "says" in w:
+            w["says"].setText(why)
+            w["says"].setProperty("role", "crit" if why else "muted")
+            w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
         self.show_top()
 
     def show_all(self):
@@ -544,7 +590,7 @@ class AddDialog(Lines, QDialog):
         self.all_row.setVisible(len(left) > 1)
         self.show_checks()
         if self.program:                                         # a program's row asks nothing beside the type, but may say something
-            self.table.setColumnHidden(C_ASK, not any(self.rows[r]["asked"] or self.rows[r]["says"].text() for r in left))
+            self.table.setColumnHidden(C_ASK, not any(self.rows[r]["asked"] or "says" in self.rows[r] and self.rows[r]["says"].text() for r in left))
         n = sum(1 for r in left if self.kind(r) != "skip")
         self.ok.setText(f"Add {n} Document" + ("" if n == 1 else "s"))
         wait = self.unpicked()                                   # 4.193.0 (DV2): a draft with no volume yet keeps Add off
