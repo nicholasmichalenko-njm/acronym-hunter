@@ -99,7 +99,7 @@ def has(word):
 
 def _without(word):
     """A pattern for the same word as a reader with no signs writes it: +0.010 for ±0.010, W/m2 for W/m², 0.250 for Ø0.250."""
-    return re.compile("".join(f"[{re.escape(c + INSTEAD[c])}]{{0,2}}" if c in SIGNS else re.escape(c) for c in word))
+    return re.compile("".join(f"[{re.escape(c + INSTEAD[c] + LONE.get(c, ''))}]{{0,2}}" if c in SIGNS else re.escape(c) for c in word))
 
 
 def said(reader_sha):

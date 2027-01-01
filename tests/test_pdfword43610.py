@@ -323,6 +323,12 @@ check("... and so is one that has the joined letters itself", "Different words i
 off = [list(p) for p in lg]; off[2][-2] = LIG[0].replace("officer", "pilot")
 places = [q for x in report(word(os.path.join(tmp, "off.docx"), H0 + off), lp) for q in x.get("places") or () if x["check"] == PW.WORDS]
 check("... and is said as a person sees it, not with the wrong letter", [q["pdf"] for q in places] == ["officer"], places)
+fj = [list(p) for p in lg]; fj[2] += ["Crews cross the narrow bay at dawn."]
+fd = word(os.path.join(tmp, "fj.docx"), H0 + fj)
+got = make_pdf(os.path.join(tmp, "fj.pdf"), put(4, *[x.replace("ff", "\u00a7").replace("ft", "\u00b6") for x in LIG], "Crews cross the narrow \u00aford at dawn."),
+               glyphs={**GLYPH, "\u00af": "\u01ad"})
+places = [q for x in report(fd, got) for q in x.get("places") or () if x["check"] == PW.WORDS]
+check("... and where no other word tells which letters, a question mark stands for them (4.379.0, D81)", [q["pdf"] for q in places] == ["?ord"], places)
 ac = make_pdf(os.path.join(tmp, "accent.pdf"), put(4, LIG[0].replace("officer", "o\u00a7zer"), LIG[1]), glyphs={"\u00a7": "\u0153"})
 check("... and a letter that stands for nothing in the Word file", "Different words in 1 place: page 5." in said(report(ldoc, ac)), said(report(ldoc, ac)))
 asks = marked(os.path.join(tmp, "asks.pdf"), comment=5)

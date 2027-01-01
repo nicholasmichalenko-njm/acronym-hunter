@@ -54,6 +54,33 @@ def items(rec):
     return rec.data.setdefault("deliverables", [])
 
 
+def mend(data):
+    """4.379.0 (D117): a list in the wrong form, as another program could write it, is put right as the record is read: an entry
+    with a name stays, and what cannot be one is kept under deliverables_unread."""
+    rows = data.get("deliverables")
+    if rows is None:
+        data.pop("deliverables", None)
+        return
+    good, bad = [], []
+    for n, d in enumerate(rows if isinstance(rows, list) else [rows]):
+        if not isinstance(d, dict) or not isinstance(d.get("name"), str) or not _clean(d["name"]):
+            bad.append(d)
+            continue
+        if not d.get("id"):
+            d["id"] = f"dl{n + 1:02d}"                         # the same at every reading until it is saved
+        for k in ("kind", "owner", "format", "limit", "notes"):
+            if not isinstance(d.get(k, ""), str):
+                d[k] = ""
+            d.setdefault(k, "")
+        if not isinstance(d.get("status"), str):
+            d["status"] = "Not started"
+        good.append(d)
+    data["deliverables"] = good
+    if bad:
+        kept = data.get("deliverables_unread")
+        data["deliverables_unread"] = (kept if isinstance(kept, list) else []) + bad
+
+
 def get(rec, did):
     return next((d for d in items(rec) if d["id"] == did), None)
 

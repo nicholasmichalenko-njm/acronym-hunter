@@ -193,7 +193,7 @@ def read(pdf):
     empty = [i for i, p in enumerate(doc["pages"]) if not body_lines(doc, i, once=True)]
     d = pdfium.PdfDocument(pdf)
     try:
-        doc["toc"] = []
+        doc["toc"], doc["printed"] = [], "print to pdf" in " ".join((d.get_metadata_dict() or {}).values()).lower()
         for b in d.get_toc():
             dest = b.get_dest()
             doc["toc"].append((" ".join((b.get_title() or "").split()), dest.get_index() if dest is not None else None))
@@ -250,8 +250,8 @@ def _joined(doc, w):
     for word, ways in could.items():
         if ways:
             stands[word] = max(ways, key=lambda x: sum(votes[pair] for pair in x[1]))[0]
-        elif any(c in best for c in word):                             # half a word at a line's end, or a word that does differ
-            stands[word] = _plain("".join(best.get(c, c) for c in word))
+        elif best or doc.get("printed"):                               # half a word at a line's end, or a word that does differ. 4.379.0
+            stands[word] = _plain("".join(best.get(c, "?" if c in odd else c) for c in word))    # (D81, 2): ? for letters no other word tells
     return (rx, stands) if stands else None
 
 

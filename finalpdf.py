@@ -261,9 +261,9 @@ def _compared(r, add, FC, doc):
     for page, a, b, word in unsearchable(doc):               # 4.378.0 (D81, 1; his card pick 2026-12-31 "Yes, as a warning")
         bad.setdefault(page, []).append((a, b, word))
     if bad:
-        some = list(dict.fromkeys(w for ws in bad.values() for _a, _b, w in ws))[:3]
-        add(SEARCH, FC.HUMAN, f"Searching may miss words on {_list(sorted(bad))}, such as "
-            + ", ".join(some) + ". The pages look right, but joined letters are kept as a wrong letter. Save the PDF from Word instead of Microsoft Print to PDF.",
+        some = list(dict.fromkeys(w for ws in bad.values() for _a, _b, w in ws if "?" not in w))[:3]
+        add(SEARCH, FC.HUMAN, f"Searching may miss words on {_list(sorted(bad))}"
+            + (", such as " + ", ".join(some) if some else "") + ". The pages look right, but joined letters are kept as a wrong letter. Save the PDF from Word instead of Microsoft Print to PDF.",
             [{"page": n, "spans": [[n, a, b] for a, b, _w in ws], "say": f"Searching may miss {len(ws)} word{'' if len(ws) == 1 else 's'} on page {n}."}
              for n, ws in sorted(bad.items())])
     ps = r["pages"]

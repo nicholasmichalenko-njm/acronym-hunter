@@ -19,10 +19,10 @@ def read(path):
     """The text of a file, sentence by sentence (typed text, and scanned pages and pictures through the reader).
     2.96.0: an old .doc or .ppt file is read from its PDF copy (Microsoft Office makes it). 4.378.0 (D67): an old .xls from a
     copy Excel saves as today's kind: the hidden Excel could hang on the PDF, and the add waited three minutes for it."""
+    src = path
     try:
         import app_gui
         import ocrpdf
-        src = path
         if path.lower().endswith(".xls"):
             import oldexcel
             src = oldexcel.convert(path, timeout=60, macros=False)
@@ -38,6 +38,9 @@ def read(path):
     except Exception:
         diag.swallowed()
         chunks = []
+    if path.lower().endswith(".xls"):                    # 4.379.0 (D117): a place is named by the file, not by Excel's copy of it
+        own, copy = os.path.basename(path), os.path.basename(src)
+        chunks = [(own + w[len(copy):] if w.startswith(copy) else w, *rest) for w, *rest in chunks]
     return DV.snapshot(os.path.basename(path), chunks)
 
 

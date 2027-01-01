@@ -377,7 +377,7 @@ def doc_of(pdf):
         st = os.stat(pdf)
     except OSError:
         return {"pages": []}
-    key = (os.path.abspath(pdf), st.st_size, int(st.st_mtime))
+    key = (os.path.abspath(pdf), st.st_size, st.st_mtime_ns)            # 4.379.0 (D25): to the second, a quick second change was missed
     if key not in _DOCS:
         if len(_DOCS) > 6:
             _DOCS.clear()

@@ -94,11 +94,15 @@ def _library(ws):
         import workspace as W
         lib = DVS.Library(ws.p("documents")).load()
         root = os.path.abspath(ws.root)
+    except Exception:  # noqa: BLE001
+        __import__("diag").swallowed()
+        return None
+    try:                                                  # 4.379.0 (D33 d): on its own, so Documents is read even when this fails
         if root.endswith(W.DATA_SUFFIX):
             EL.attach(lib, root[:-len(W.DATA_SUFFIX)] + ".xlsx")
-        return lib
     except Exception:  # noqa: BLE001
-        return None
+        __import__("diag").swallowed()
+    return lib
 
 
 def _word_files(lib, d):

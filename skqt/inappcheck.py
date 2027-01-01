@@ -13,6 +13,7 @@ import diag
 import grjoin as J
 import grmodel as M
 import grstore
+import inkbox as IB
 import picacrcheck as PC
 import picsize as PS
 
@@ -139,12 +140,6 @@ def for_reader(data):
     return bytes(out.data()), k
 
 
-def _scaled(readings, k):
-    if k == 1.0:
-        return readings
-    return [(tuple(c / k for c in r[0]),) + tuple(r[1:]) for r in readings]
-
-
 def run(win, read=None):
     """Read the picture in view and outline what to look at. read(bytes) -> readings (tests); else the scan's reader."""
     v = win.version()
@@ -155,23 +150,25 @@ def run(win, read=None):
     if read is None:
         import app_gui as A
         read = A.scan_readings
-    failed = ""
+    failed, raw, k, gray = "", [], 1.0, None
     try:
         from . import offthread as OT                     # 4.375.0 (E42): reading a picture held the window for 10 s
         data, k = for_reader(data)
         raw = OT.run(win, "Reading the picture", "Its words, to check them", lambda: read(data))
-        readings = _scaled(raw, k)
+        gray = IB.gray_of(QImage.fromData(data))
         win.check_lines = [dict(ln, box=tuple(c / k for c in ln["box"]), em=ln["em"] / k)
                            for ln in PS.measure(QImage.fromData(data), raw)]
     except Exception as e:  # noqa: BLE001  a picture the reader cannot read: say so, keep nothing
         diag.swallowed()
         win.check_lines = []
-        readings, failed = [], f"The picture could not be read ({type(e).__name__})."
+        raw = []
+        failed = f"The picture could not be read ({type(e).__name__})."
     host = win.check_host
-    win.check_found = PC.check(readings, known_terms(host), PC.rules_for(rec_of(host)))
+    found = PC.check(raw, known_terms(host), PC.rules_for(rec_of(host)), gray)       # on the picture as it was read, then to the size shown
+    win.check_found = [dict(f, box=tuple(round(c / k, 1) for c in f["box"])) for f in found]
     win.check_key = (win.pid, win.n)
     draw(win)
-    said = failed or (NOTHING_READ if not readings else say(win))
+    said = failed or (NOTHING_READ if not raw else say(win))
     win.statusBar().showMessage(said, 15000)
     diag.activity("qt_graphics_check_acronyms")
     return win.check_found

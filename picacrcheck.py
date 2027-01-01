@@ -26,22 +26,16 @@ def _known(term, known, low):
     return term.endswith("s") and (term[:-1] in known or term[:-1].casefold() in low)   # KTVs: KTV's plural
 
 
-def _box(line_box, text, start, end):
-    """A term's part of its line's box, by its place in the line's letters."""
-    x0, y0, x1, y1 = line_box
-    n = max(1, len(text))
-    w = x1 - x0
-    return (x0 + w * start / n, y0, x0 + w * end / n, y1)
-
-
 def _overlap(p, q):
     return p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
 
 
-def check(readings, known, wrong_rules):
+def check(readings, known, wrong_rules, gray=None):
     """readings: [(box, text, confidence, how)] (app_gui.scan_readings); known: the effort list's terms; wrong_rules:
-    [(right, [wrong forms])]. Returns [{"term", "box", "why", "right"}], one per place, in reading order."""
+    [(right, [wrong forms])]; gray: the picture's grey levels (inkbox.gray_of), so each box sits on the word's own ink
+    (4.379.0, D42 n). Returns [{"term", "box", "why", "right"}], one per place, in reading order."""
     from acrwrong import wrong_of
+    from inkbox import tighten
     known = set(known or ())
     low = {k.casefold() for k in known}
     out = []
@@ -54,7 +48,7 @@ def check(readings, known, wrong_rules):
                 why = NOT_LISTED
             else:
                 continue
-            bx = tuple(round(v, 1) for v in _box(box, text, a, b))
+            bx = tuple(round(v, 1) for v in tighten(gray, box, text, a, b))
             if any(f["term"] == term and _overlap(f["box"], bx) for f in out):   # the same place read by two passes
                 continue
             out.append({"term": term, "box": bx, "why": why, "right": right or ""})

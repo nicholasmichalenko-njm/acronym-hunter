@@ -24,7 +24,7 @@ def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):
     d = lib.doc(doc_id)
     v = lib.latest(d) if d else None
     cur = lib.path_of(v) if v else ""
-    if v is None or not cur:
+    if v is None or not cur or not os.path.isfile(cur):    # 4.379.0 (D25): its file is gone: said before anything goes to the Trash
         return None
     old = copy.deepcopy(v)
     text_json = os.path.join(lib.folder, v["id"] + ".json")

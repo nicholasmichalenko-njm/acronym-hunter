@@ -324,6 +324,7 @@ class Record:
         self.data = {**extra, "v": 1, "due": d.get("due", ""), "zone": d.get("zone", ""), "opportunity": d.get("opportunity", ""),
                      "stages": d.get("stages") or [], "stage": d.get("stage", ""), "timeline": d.get("timeline", []),
                      "notes": d.get("notes", []), "tasks": d.get("tasks", [])}
+        __import__("deliverables").mend(self.data)             # 4.379.0 (D117): a list in the wrong form stopped the pages that read it
         __import__("noteslist").carry(self.data)               # 4.330.0: Notes to Sort is part of the one list
         if not self.data["stages"]:
             self.data["stages"] = [self._new_stage(n) for n in DEFAULT_STAGES]

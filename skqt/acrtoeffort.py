@@ -195,8 +195,14 @@ def _first_checks(session):
             snap = AV.snapshot(session, name)
             if snap.get("terms"):
                 snap["by"] = "finder"                       # 4.169.2: read again as a draft's check when the drafts are read (acrfirstcheck)
-                out[os.path.splitext(name)[0]] = snap
+                out[name] = snap
     return out
+
+
+def _by_draft(firsts, drafts):
+    """{the name its draft goes by: the first check}. 4.379.0 (D33 d): by the whole file name, so a .docx and a .docm of one
+    name keep a check each."""
+    return {drafts[k]: snap for k, snap in firsts.items() if k in (drafts or {})}
 
 
 def add_documents(tool, ddata, mpath, answer):
@@ -310,8 +316,7 @@ def move(tool, main, reg, answer):
                        ask=add_documents(tool, ddata, mpath, answer) if ours else None)
         if out.get("ok"):                                   # 4.168.2 (DM1): the next draft's check is compared with this one
             import acrchecks as AK                          # 4.193.0 (DV2): kept by the name its draft goes by (its volume)
-            named = {os.path.splitext(k)[0]: v for k, v in (out.get("drafts") or {}).items()}
-            firsts = {named[k]: snap for k, snap in firsts.items() if k in named}
+            firsts = _by_draft(firsts, out.get("drafts"))
             kept = [v for v, snap in firsts.items() if not AK.history(ws, v) and AK.add(ws, v, snap)]
     except (E.ListLocked, PermissionError):
         out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {shown}."}
