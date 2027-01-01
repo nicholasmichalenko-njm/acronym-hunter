@@ -2027,6 +2027,7 @@ class StandardsPage(QWidget):
         PRL.save(self.host.config_dir, d)
         self.dirty = False
         self.state.setText("Saved")
+        __import__("skqt.booksend", fromlist=["x"]).soon(self.host)      # 4.379.0 (D117, 2): written once it is saved
         if self.scope == "team":
             diag.activity("prod_standards_saved_team")
         elif self.scope in ("type", "etype", "etp"):

@@ -16,6 +16,7 @@
 Rules only (No AI); nothing leaves the PC."""
 import os
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
                                QVBoxLayout)
 
@@ -25,6 +26,7 @@ from . import design as D
 
 INTERVAL_MS = 15000
 EXCEL = "Open in Excel"
+HELD_TIP = "Rows deleted in the effort's workbook. They stay in the effort until the proposal manager removes them or puts them back."
 _LIST = {}                                           # {the effort's list: (its stamp, what it shows)}
 
 
@@ -220,6 +222,29 @@ def answer(w, fact, accept):
     return got
 
 
+# ------------------------------------------------------------------ rows deleted in Excel, where they matter
+def held_words(n):
+    return f"{n} row{'s' if n != 1 else ''} deleted in Excel {'are' if n != 1 else 'is'} waiting for the proposal manager"
+
+
+class HeldLine(QPushButton):
+    """4.379.0 (D103, 6): on Overview, and on Tasks for its own rows (tab); before, only above the Calendar. Opens the list."""
+    def __init__(self, host, tab=""):
+        super().__init__("")
+        self.host, self.tab = host, tab
+        self.setObjectName("link"); self.setFlat(True); self.setCursor(Qt.PointingHandCursor); self.setToolTip(HELD_TIP)
+        self.clicked.connect(lambda _c=False: open_held(self.host))
+        if not hasattr(host, "effort_book_lines"):
+            host.effort_book_lines = []
+        host.effort_book_lines.append(self)
+        self.fill()
+
+    def fill(self):
+        n = sum(1 for x in _held(getattr(self.host, "ws", None)) if not self.tab or x.get("tab") == self.tab)
+        self.setText(held_words(n) if n else "")
+        self.setVisible(n > 0)
+
+
 # ------------------------------------------------------------------ the line on the Calendar card
 class BookLine(QFrame):
     def __init__(self, host):
@@ -236,8 +261,7 @@ class BookLine(QFrame):
         self.b_refused.setToolTip("The cells of the effort's workbook the app could not use, and what each accepts. No cell is changed.")
         self.b_refused.clicked.connect(lambda _c=False: open_refused(self.host))
         self.b_held = QPushButton(""); self.b_held.setObjectName("bookLink")
-        self.b_held.setToolTip("Rows deleted in the effort's workbook. They stay in the effort until the proposal manager "
-                               "removes them or puts them back.")
+        self.b_held.setToolTip(HELD_TIP)
         self.b_held.clicked.connect(lambda _c=False: open_held(self.host))
         self.l_open = D.label(EB.OPEN_WORDS, "muted")          # OP3 (4.261.0): said for as long as it holds, not once
         self.l_open.setToolTip("Excel has the workbook open, so the app cannot write to it. Nothing is lost: the app "
@@ -253,7 +277,7 @@ class BookLine(QFrame):
         n, k, g = len(EB.waiting(ws)), len(EB.refused(ws)), len(_held(ws))
         self.b_waiting.setText(f"{n} change{'s' if n != 1 else ''} typed in Excel {'are' if n != 1 else 'is'} waiting for the proposal manager")
         self.b_refused.setText(f"{k} cell{'s' if k != 1 else ''} in the effort's workbook could not be used")
-        self.b_held.setText(f"{g} row{'s' if g != 1 else ''} deleted in Excel {'are' if g != 1 else 'is'} waiting for the proposal manager")
+        self.b_held.setText(held_words(g))
         self.b_waiting.setVisible(n > 0)
         self.b_refused.setVisible(k > 0)
         self.b_held.setVisible(g > 0)

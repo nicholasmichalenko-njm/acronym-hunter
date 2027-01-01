@@ -146,6 +146,7 @@ class EffortFormatPage(QWidget):
             self.host.changed()
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        __import__("skqt.booksend", fromlist=["x"]).soon(self.host)      # 4.379.0 (D117, 2): as a change on Styles
 
     def every_setting(self, section=None):
         if self.host.ws is None:

@@ -256,7 +256,8 @@ QTreeWidget, QTreeView, QTableView, QListWidget {{ background: {t['surface']}; a
        selection-color: {t['text']}; }}
 QTreeView::item:hover:!selected, QTableView::item:hover:!selected, QListView::item:hover:!selected {{ background: {t['accent_tint']}; }}
 QListWidget#sectionList {{ border: none; border-right: 1px solid {t['border']}; border-radius: 0; padding: 12px 8px; }}
-QListWidget#sectionList::item {{ padding: 8px 12px; border-radius: 6px; }}
+QListWidget#sectionList::item {{ padding: 8px 12px 8px 9px; border-left: 3px solid transparent; }}
+QListWidget#sectionList::item:selected {{ background: {t['accent_soft']}; color: {t['text']}; border-left: 3px solid {t['accent']}; }}
 QHeaderView::section {{ background: {t['surface2']}; color: {t['muted']}; border: none; border-bottom: 1px solid {t['border']};
                         padding: 6px 4px; font-weight: 600; font-size: {TYPE['small']}pt; }}
 QSplitter::handle {{ background: {t['border']}; }}

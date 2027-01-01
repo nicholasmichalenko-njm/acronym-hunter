@@ -85,6 +85,7 @@ class OverviewPage(QWidget):
         self.waiting_line.setToolTip("Typed in the effort's workbook. Nothing changes until the proposal manager accepts it")
         self.waiting_line.clicked.connect(lambda: __import__("skqt.effortbookview", fromlist=["x"]).open_waiting(host))
         left.addWidget(self.waiting_line, 0, Qt.AlignLeft)
+        self.held_line = __import__("skqt.effortbookview", fromlist=["x"]).HeldLine(host); left.addWidget(self.held_line, 0, Qt.AlignLeft)   # 4.379.0 (D103, 6)
         self.open_line = D.label("", "muted"); left.addWidget(self.open_line)                                       # OP3 (4.261.0)
         self.deliv = D.Card("Deliverables", actions=[D.button("Open the board", None, lambda: host.go("deliverables"), "Every deliverable, its owner and status")])
         self.deliv_box = QVBoxLayout(); self.deliv_box.setSpacing(2); self.deliv.body.addLayout(self.deliv_box)
@@ -354,6 +355,7 @@ class OverviewPage(QWidget):
         self.waiting_line.setText(f"{n} change{'s' if n != 1 else ''} typed in Excel wait{'' if n != 1 else 's'} for the proposal "
                                   f"manager: {names}" if n else "")
         self.waiting_line.setVisible(n > 0)
+        self.held_line.fill()
         self.open_line.setText(EB.OPEN_WORDS if EB.held_by_excel(ws) else "")
         self.open_line.setVisible(EB.held_by_excel(ws))
         return self.waiting_line.text(), self.open_line.text()

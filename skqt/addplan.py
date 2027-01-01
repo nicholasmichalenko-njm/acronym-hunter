@@ -67,5 +67,5 @@ def again(page, dlg):
     def go():                                            # once this add has ended: a page adds one list at a time
         page._carry, page._put_in = keep, put
         if page.add(paths, folders=folders, reader=read) is None:
-            page._carry = page._put_in = None
+            page._carry = page._put_in = page.then = None
     QTimer.singleShot(0, page, go)

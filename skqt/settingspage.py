@@ -12,7 +12,8 @@ from saydate import day as say_day
 
 
 def _folder_row(edit, parent, title):
-    row = QHBoxLayout(); row.addWidget(edit, 1)
+    row = QHBoxLayout(); row.setObjectName("narrowUnder"); row.addWidget(edit, 1)       # 4.379.0 (D117, 3): settingsfit
+    edit.textChanged.connect(edit.setToolTip)
     row.addWidget(D.button("Browse...", None, lambda: (lambda d: edit.setText(d) if d else None)(QFileDialog.getExistingDirectory(parent, title))))
     return row
 
@@ -33,11 +34,12 @@ class SettingsPage(QWidget):
         import tzones as TZ                              # 2.92.0: your own time zone (the submission's is the effort's)
         self.tz_card = D.Card("Your time zone", "Where you are. Effort Home shows a deadline in the customer's time zone and "
                               "in yours; calendar times show in yours too. Yours alone, on this PC.")
-        trow = QHBoxLayout(); self.tz_card.body.addLayout(trow)
+        trow = QHBoxLayout(); trow.setObjectName("narrowUnder"); self.tz_card.body.addLayout(trow)
         self.tz = QComboBox()
         for k, text in TZ.choices():
             self.tz.addItem(text, k)
         self.tz_other = QLineEdit(); self.tz_other.setPlaceholderText("Elsewhere: UTC+01:00"); self.tz_other.setMaximumWidth(180)
+        self.tz_other.setMinimumWidth(150)                # 4.379.0 (D117, 3): its words show
         trow.addWidget(self.tz); trow.addWidget(self.tz_other)
         trow.addWidget(D.button("Save", "primary", lambda: self.save_zone())); trow.addStretch(1)
         self.tz_note = self.tz_card.add(D.label("", "muted"))

@@ -913,7 +913,7 @@ class LibraryPage(QWidget):
 
     def drop_read(self):
         """4.354.1: Yes to closing while documents are read: what was read is thrown away."""
-        self.worker = PR.let_go(self.worker); self.lock(False)
+        self.worker = PR.let_go(self.worker); self.lock(False); self.then = None
         self.panel.stopped("Nothing added", "Stationkeeper was closing.", "Add them again when you are ready.")
 
     def _planned(self, res):
@@ -925,11 +925,13 @@ class LibraryPage(QWidget):
             return
         self._adding = True
         try:
-            self._ask_then_add(res)
+            if self._ask_then_add(res) != "on":            # 4.379.0 (D3): it ends here, so what was to follow it does not wait for the next add
+                self.then = None
         finally:
             self._adding = False
 
     def _ask_then_add(self, res):
+        """The window, then the adding. "on" when more is to come: the files are being added, or read again with more of them."""
         if isinstance(res, DI.Spill):                   # 2.97.0: marked above CUI: stop, nothing copied
             self.lock(False)
             from .sensgate import spill_stop
@@ -961,7 +963,8 @@ class LibraryPage(QWidget):
             got = dlg.exec()
             if getattr(dlg, "more", None):               # 4.376.0 (SF-2): Add Files... or Add a Folder... in the window
                 self.lock(False)
-                return __import__("skqt.addplan", fromlist=["x"]).again(self, dlg)
+                __import__("skqt.addplan", fromlist=["x"]).again(self, dlg)
+                return "on"
             if got != QDialog.Accepted:
                 self.lock(False)
                 self.panel.stopped("Nothing added", "You closed the table without adding.", "")
@@ -976,6 +979,7 @@ class LibraryPage(QWidget):
                 self.panel.failed("Not added", " ".join(problems[:4]), "Fix them in the table and Add again.")
                 return
         __import__("skqt.addplan", fromlist=["x"]).run(self, plan)
+        return "on"
 
     def _added(self, made, lines):
         self.worker = PR.let_go(self.worker)
@@ -986,6 +990,7 @@ class LibraryPage(QWidget):
         if isinstance(made, Exception):
             self.panel.failed("Adding stopped", f"An error stopped it ({type(made).__name__}). What was added before it is kept.",
                               "Add the rest again: files already added are recognized and skipped.")
+            self.then = None
             self.refresh()
             return
         by = {}

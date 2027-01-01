@@ -95,6 +95,7 @@ def read_again(page, d):
     host = page.host
     res = _replace(host, d, None, "Reading the file again")
     if res is None:
+        host.status("The document's file is not here to read. Put it back, or replace it.")      # 4.379.0 (D25)
         return None
     _log(host, f"{d['name']}: read again (the file was edited)", {"version": res["version"]["id"]}, d)
     diag.activity("document_read_again")

@@ -7,11 +7,12 @@ import re
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import Qt as GuiQt
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QGridLayout, QLabel, QWidget
+from PySide6.QtWidgets import QBoxLayout, QCheckBox, QComboBox, QFormLayout, QGridLayout, QLabel, QLineEdit, QWidget
 
 from . import design as D
 from .namewrap import BREAK
 
+NARROW = 420                                               # where a folder's Browse goes under its box
 LEAST = 110                                                # how narrow a drop-down may get
 
 
@@ -45,6 +46,11 @@ class _Keep(QObject):
             c.setMinimumWidth(max(LEAST, min(c.property("least"), room - 160)))
         for f in page.findChildren(QFormLayout):
             f.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        for row in page.findChildren(QBoxLayout, "narrowUnder"):      # 4.379.0 (D117, 3): a folder's box and Browse under it
+            row.setDirection(QBoxLayout.TopToBottom if room < NARROW else QBoxLayout.LeftToRight)
+            box = row.itemAt(0).widget()
+            if isinstance(box, QLineEdit):                   # wide enough that its form puts it under its label
+                box.setMinimumWidth(max(0, min(250, room - 2 * D.SPACE["l"])) if room < NARROW else 0)
         self.paths(page)
         for card in page.findChildren(D.Card):
             _head(card, room)

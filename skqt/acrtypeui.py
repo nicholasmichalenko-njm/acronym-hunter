@@ -1,6 +1,6 @@
 """Change a term's type on the list (4.168.3, TY1; Nicholas 2026-12-09 12:55 MT: "I also need to be able to modify the
-type in the list view"). Change type... on the row's menu and a double-click on the Type open the same four choices;
-the rule is acrtype.change. Plain Qt; no AI."""
+type in the list view"). Change type... on the row's menu opens the four choices (a double-click anywhere on the row opens its
+Meanings window, 4.213.0); the rule is acrtype.change. Plain Qt; no AI."""
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QMenu
 

@@ -29,7 +29,7 @@ class TasksPage(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.bar = CommandBar()
         self.bar.primary("Add a task...", lambda: self.add(), "A task in this effort: what, who, by when")
-        from .effortbookview import EXCEL                       # 4.182.0 (ER2): add in the app or in Excel, side by side
+        from .effortbookview import EXCEL, HeldLine                    # 4.182.0 (ER2): add in the app or in Excel, side by side
         self.bar.add(EXCEL, lambda: self.open_excel(), "The effort's own workbook, on its Tasks tab. Type a title in the first "
                      "empty row; the app reads it within a few seconds of the save")
         v.addWidget(self.bar)
@@ -47,6 +47,7 @@ class TasksPage(QWidget):
         row.addStretch(1)
         self.count = D.label("", "muted", wrap=False); row.addWidget(self.count)
         v.addLayout(row)
+        self.held_line = HeldLine(host, "Tasks"); v.addWidget(self.held_line, 0, Qt.AlignLeft)      # 4.379.0 (D103, 6)
         self.table = QTableWidget(0, 5)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -108,6 +109,8 @@ class TasksPage(QWidget):
         h = self.host
         t = self.table
         self.who.setVisible(self.view == "mine")
+        self.held_line.fill()
+        self.held_line.setVisible(self.view == "effort" and bool(self.held_line.text()))
         cols = COLS[self.view]
         t.setColumnCount(len(cols)); t.setHorizontalHeaderLabels(cols)
         nameroom.give(t, (0 if self.view == "effort" else 3,))     # 4.309.0: the task takes the room, not its status
