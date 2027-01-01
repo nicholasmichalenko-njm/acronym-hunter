@@ -56,6 +56,8 @@ check("a number outside its limits, and words in a number column", not ok("Style
       and not ok("Styles", "Size (pt)", "eleven") and not ok("Page setups", "Top margin (in)", 30))
 check("a written form: tab stops and a border", ok("Styles", "Tab stops", "0.5; 3.25 Center") and not ok("Styles", "Tab stops", "6.5 Rigth")
       and ok("Styles", "Border above", "0.5, 1F3864") and ok("Styles", "Border above", "None") and not ok("Styles", "Border above", "0.5, blue"))
+check("4.380.0: a bare number is read as its text: a position for a tab stop, never a whole border (as the macros read it)",
+      ok("Styles", "Tab stops", 6.5) and not ok("Styles", "Tab stops", 30) and not ok("Styles", "Border above", 0.5) and not ok("Styles", "Border above", True))
 check("a blank cell is never refused", ok("Styles", "Alignment", None) and ok("Styles", "Size (pt)", "  "))
 
 # ------------------------------------------------------------------ the workbook the app writes

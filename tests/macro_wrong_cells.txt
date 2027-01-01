@@ -1,0 +1,37 @@
+Styles, row 3 (Kestrel Lead), Status: "aproved" was typed. It accepts Approved, Draft or Retired.
+Styles, row 3 (Kestrel Lead), Size (pt): "0.5" was typed. It accepts a number from 1 to 1638 (pt).
+Styles, row 3 (Kestrel Lead), Bold: "maybe" was typed. It accepts TRUE or FALSE.
+Styles, row 3 (Kestrel Lead), Alignment: "Middle" was typed. It accepts Left, Centered, Right or Justified.
+Styles, row 3 (Kestrel Lead), Outline level: "3" was typed. It accepts Body Text, Level 1, Level 2, Level 3, Level 4, Level 5, Level 6, Level 7, Level 8 or Level 9.
+Styles, row 3 (Kestrel Lead), Left indent (pt): "2000" was typed. It accepts a number from -1584 to 1584 (pt).
+Styles, row 3 (Kestrel Lead), Tab stops: "6.5 Rigth" was typed. It accepts stops such as "0.5; 3.25 Center; 6.5 Right Dots".
+Styles, row 3 (Kestrel Lead), Border above: "0.5" was typed. It accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None.
+Styles, row 3 (Kestrel Lead), Border below: "0.5, blue" was typed. It accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None.
+Styles, row 4 (Kestrel Note), Size (pt): "eleven" was typed. It accepts a number from 1 to 1638 (pt).
+Styles, row 4 (Kestrel Note), Bold: "1" was typed. It accepts TRUE or FALSE.
+Styles, row 4 (Kestrel Note), Line rule: "twice" was typed. It accepts Multiple, Exactly or At least.
+Styles, row 4 (Kestrel Note), Tab stops: "30" was typed. It accepts stops such as "0.5; 3.25 Center; 6.5 Right Dots".
+Styles, row 4 (Kestrel Note), Border below: "0.5, 1F3864, Wavy" was typed. It accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None.
+Styles, row 6 (Kestrel Formula), Size (pt): "=heron_size" was typed. It accepts a number from 1 to 1638 (pt).
+Styles, row 6 (Kestrel Formula), Bold: "Yes" was typed. It accepts TRUE or FALSE.
+Styles, row 6 (Kestrel Formula), Left indent (pt): "=1+1" was typed. It accepts a number from -1584 to 1584 (pt).
+Table looks, row 3 (body), Size (pt): "9 pt" was typed. It accepts a number from 1 to 1638 (pt).
+Table looks, row 3 (body), Vertical alignment: "Middle" was typed. It accepts Top, Center or Bottom.
+Table looks, row 3 (body), Bold: "x" was typed. It accepts TRUE or FALSE.
+Table looks, row 4 (total), Size (pt): "1,5" was typed. It accepts a number from 1 to 1638 (pt).
+Table types, row 3 (Kestrel Key), Alignment: "Justified" was typed. It accepts Left, Centered or Right.
+Table types, row 3 (Kestrel Key), Width (%): "0" was typed. It accepts a number from 1 to 600 (%).
+Table types, row 3 (Kestrel Key), Caption position: "Beside" was typed. It accepts Above or Below.
+Table types, row 3 (Kestrel Key), Has header row: "perhaps" was typed. It accepts TRUE or FALSE.
+Table types, row 3 (Kestrel Key), Rows may break across pages: "yes" was typed. It accepts TRUE or FALSE.
+List numbering, row 3 (Bullets 2), Level: "10" was typed. It accepts a number from 1 to 9.
+List numbering, row 3 (Bullets 2), Left indent (in): "23.5" was typed. It accepts a number from 0 to 22 (in).
+Page setups, row 3 (odd), Paper width (in): "40" was typed. It accepts a number from 0.1 to 22 (in).
+Page setups, row 3 (odd), Orientation: "Sideways" was typed. It accepts Portrait or Landscape.
+Page setups, row 3 (odd), Page numbers restart: "often" was typed. It accepts TRUE or FALSE.
+Captions, row 3 (Figure body), Chapter level: "0" was typed. It accepts a number from 1 to 9.
+Captions, row 3 (Figure body), Separator: "slash" was typed. It accepts Hyphen, Period, Colon, Em dash or En dash.
+Fonts allowed, row 3 (Georgia), Used for: "Footers" was typed. It accepts body, heading, table, caption, header and footer, footnote, graphic or any.
+Fonts allowed, row 3 (Georgia), Min size (pt): "-1" was typed. It accepts a number from 1 to 1638 (pt).
+Phrases, row 3 (synergy), Level: "Sometimes" was typed. It accepts Banned or Avoid.
+Phrases, row 3 (synergy), Status: "Later" was typed. It accepts Approved, Draft or Retired.

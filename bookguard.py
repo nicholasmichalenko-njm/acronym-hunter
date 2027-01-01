@@ -117,6 +117,8 @@ def understood(sheet, column, value, settings=None):
         return True
     if a["kind"] == "form":
         import stylecells as SC
+        if isinstance(value, (bool, int, float)):
+            value = _typed(value)                                # 4.380.0: 6.5 is a stop; 0.5 alone is no border
         if not isinstance(value, str) or value.strip()[:1] in "[{":
             return True                                          # the app's older bracket form
         return not SC.tabs_read(value)[1] if column == "Tab stops" else SC.border_read(value) is not None

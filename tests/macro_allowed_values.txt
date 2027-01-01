@@ -1,0 +1,123 @@
+Styles	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Styles	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Required	switch	TRUE or FALSE	Required accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Theme font	choice	Body or Headings	Theme font accepts Body or Headings. Or leave the cell blank.	Body	Headings
+Styles	Size (pt)	number	a number from 1 to 1638 (pt)	Size (pt) accepts a number from 1 to 1638 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Bold	switch	TRUE or FALSE	Bold accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Italic	switch	TRUE or FALSE	Italic accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	All caps	switch	TRUE or FALSE	All caps accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Small caps	switch	TRUE or FALSE	Small caps accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Hidden text	switch	TRUE or FALSE	Hidden text accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Strikethrough	switch	TRUE or FALSE	Strikethrough accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Double strikethrough	switch	TRUE or FALSE	Double strikethrough accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Superscript or subscript	choice	Superscript or Subscript	Superscript or subscript accepts Superscript or Subscript. Or leave the cell blank.	Superscript	Subscript
+Styles	Character spacing (pt)	number	a number from -1584 to 1584 (pt)	Character spacing (pt) accepts a number from -1584 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Kerning from (pt)	number	a number from 0 to 1638 (pt)	Kerning from (pt) accepts a number from 0 to 1638 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Do not check spelling	switch	TRUE or FALSE	Do not check spelling accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Type	choice	Paragraph, Character, Table or List	Type accepts Paragraph, Character, Table or List. Or leave the cell blank.	Paragraph	Character	Table	List
+Styles	Alignment	choice	Left, Centered, Right or Justified	Alignment accepts Left, Centered, Right or Justified. Or leave the cell blank.	Left	Centered	Right	Justified
+Styles	Outline level	choice	Body Text, Level 1, Level 2, Level 3, Level 4, Level 5, Level 6, Level 7, Level 8 or Level 9	Outline level accepts Body Text, Level 1, Level 2, Level 3, Level 4, Level 5, Level 6, Level 7, Level 8 or Level 9. Or leave the cell blank.	Body Text	Level 1	Level 2	Level 3	Level 4	Level 5	Level 6	Level 7	Level 8	Level 9
+Styles	Keep with next	switch	TRUE or FALSE	Keep with next accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Keep lines together	switch	TRUE or FALSE	Keep lines together accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Page break before	switch	TRUE or FALSE	Page break before accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Widow control	switch	TRUE or FALSE	Widow control accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	No hyphenation	switch	TRUE or FALSE	No hyphenation accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Space before (pt)	number	a number from 0 to 1584 (pt)	Space before (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Space after (pt)	number	a number from 0 to 1584 (pt)	Space after (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Line spacing (lines, or pt if exact)	number	a number from 0.06 to 1584	Line spacing (lines, or pt if exact) accepts a number from 0.06 to 1584, or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Line rule	choice	Multiple, Exactly or At least	Line rule accepts Multiple, Exactly or At least. Or leave the cell blank.	Multiple	Exactly	At least
+Styles	No space between paragraphs of the same style	switch	TRUE or FALSE	No space between paragraphs of the same style accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Left indent (pt)	number	a number from -1584 to 1584 (pt)	Left indent (pt) accepts a number from -1584 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Right indent (pt)	number	a number from -1584 to 1584 (pt)	Right indent (pt) accepts a number from -1584 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	First line (pt)	number	a number from 0 to 1584 (pt)	First line (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Hanging (pt)	number	a number from 0 to 1584 (pt)	Hanging (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Styles	Tab stops	form	stops such as "0.5; 3.25 Center; 6.5 Right Dots"	Tab stops accepts stops such as "0.5; 3.25 Center; 6.5 Right Dots". Or leave the cell blank.
+Styles	Border above	form	a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None	Border above accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None. Or leave the cell blank.
+Styles	Border below	form	a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None	Border below accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None. Or leave the cell blank.
+Styles	Border left	form	a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None	Border left accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None. Or leave the cell blank.
+Styles	Border right	form	a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None	Border right accepts a line such as "0.5, 1F3864" or "0.5, 1F3864, Double, 4", or None. Or leave the cell blank.
+Styles	Automatically update	switch	TRUE or FALSE	Automatically update accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Locked	switch	TRUE or FALSE	Locked accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Show in the Styles gallery	switch	TRUE or FALSE	Show in the Styles gallery accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Semi-hidden	switch	TRUE or FALSE	Semi-hidden accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Unhide when used	switch	TRUE or FALSE	Unhide when used accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Styles	Order in the gallery	number	a number from 0 to 99	Order in the gallery accepts a number from 0 to 99, or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table looks	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Table looks	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table looks	Size (pt)	number	a number from 1 to 1638 (pt)	Size (pt) accepts a number from 1 to 1638 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table looks	Bold	switch	TRUE or FALSE	Bold accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table looks	Italic	switch	TRUE or FALSE	Italic accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table looks	Alignment	choice	Left, Centered, Right or Justified	Alignment accepts Left, Centered, Right or Justified. Or leave the cell blank.	Left	Centered	Right	Justified
+Table looks	Vertical alignment	choice	Top, Center or Bottom	Vertical alignment accepts Top, Center or Bottom. Or leave the cell blank.	Top	Center	Bottom
+Table looks	Repeat as header row	switch	TRUE or FALSE	Repeat as header row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table looks	One cell across the table	switch	TRUE or FALSE	One cell across the table accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table looks	Space before (pt)	number	a number from 0 to 1584 (pt)	Space before (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table looks	Space after (pt)	number	a number from 0 to 1584 (pt)	Space after (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table looks	Left indent (pt)	number	a number from -1584 to 1584 (pt)	Left indent (pt) accepts a number from -1584 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table looks	Right indent (pt)	number	a number from -1584 to 1584 (pt)	Right indent (pt) accepts a number from -1584 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Table types	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Alignment	choice	Left, Centered or Right	Alignment accepts Left, Centered or Right. Or leave the cell blank.	Left	Centered	Right
+Table types	Width (%)	number	a number from 1 to 600 (%)	Width (%) accepts a number from 1 to 600 (%), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Cell margin top (pt)	number	a number from 0 to 1584 (pt)	Cell margin top (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Cell margin bottom (pt)	number	a number from 0 to 1584 (pt)	Cell margin bottom (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Cell margin left (pt)	number	a number from 0 to 1584 (pt)	Cell margin left (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Cell margin right (pt)	number	a number from 0 to 1584 (pt)	Cell margin right (pt) accepts a number from 0 to 1584 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Table types	Caption position	choice	Above or Below	Caption position accepts Above or Below. Or leave the cell blank.	Above	Below
+Table types	Rows may break across pages	switch	TRUE or FALSE	Rows may break across pages accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has caption row	switch	TRUE or FALSE	Has caption row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has header row	switch	TRUE or FALSE	Has header row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has second header row	switch	TRUE or FALSE	Has second header row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has subhead rows	switch	TRUE or FALSE	Has subhead rows accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has subtotal rows	switch	TRUE or FALSE	Has subtotal rows accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has total row	switch	TRUE or FALSE	Has total row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Has notes row	switch	TRUE or FALSE	Has notes row accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Table types	Rows may be left as they are	switch	TRUE or FALSE	Rows may be left as they are accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Heading numbering	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Heading numbering	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Heading numbering	Number at (in)	number	a number from 0 to 22 (in)	Number at (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Heading numbering	Text at (in)	number	a number from 0 to 22 (in)	Text at (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+List numbering	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+List numbering	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+List numbering	Level	number	a number from 1 to 9	Level accepts a number from 1 to 9, or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+List numbering	Left indent (in)	number	a number from 0 to 22 (in)	Left indent (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+List numbering	Hanging (in)	number	a number from 0 to 22 (in)	Hanging (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Page setups	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Page setups	Paper width (in)	number	a number from 0.1 to 22 (in)	Paper width (in) accepts a number from 0.1 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Paper height (in)	number	a number from 0.1 to 22 (in)	Paper height (in) accepts a number from 0.1 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Orientation	choice	Portrait or Landscape	Orientation accepts Portrait or Landscape. Or leave the cell blank.	Portrait	Landscape
+Page setups	Top margin (in)	number	a number from 0 to 22 (in)	Top margin (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Bottom margin (in)	number	a number from 0 to 22 (in)	Bottom margin (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Left margin (in)	number	a number from 0 to 22 (in)	Left margin (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Right margin (in)	number	a number from 0 to 22 (in)	Right margin (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Header distance (in)	number	a number from 0 to 22 (in)	Header distance (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Footer distance (in)	number	a number from 0 to 22 (in)	Footer distance (in) accepts a number from 0 to 22 (in), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Page setups	Page numbers restart	switch	TRUE or FALSE	Page numbers restart accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Page setups	Header and footer continue from the section before	switch	TRUE or FALSE	Header and footer continue from the section before accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Captions	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Captions	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Captions	Chapter level	number	a number from 1 to 9	Chapter level accepts a number from 1 to 9, or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Captions	Separator	choice	Hyphen, Period, Colon, Em dash or En dash	Separator accepts Hyphen, Period, Colon, Em dash or En dash. Or leave the cell blank.	Hyphen	Period	Colon	Em dash	En dash
+Fonts allowed	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Fonts allowed	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Fonts allowed	Used for	choice	body, heading, table, caption, header and footer, footnote, graphic or any	Used for accepts body, heading, table, caption, header and footer, footnote, graphic or any. Or leave the cell blank.	body	heading	table	caption	header and footer	footnote	graphic	any
+Fonts allowed	Min size (pt)	number	a number from 1 to 1638 (pt)	Min size (pt) accepts a number from 1 to 1638 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Fonts allowed	Max size (pt)	number	a number from 1 to 1638 (pt)	Max size (pt) accepts a number from 1 to 1638 (pt), or = and the name of a row on the Settings tab, typed as text ('=table_size). Or leave the cell blank.
+Fields	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Fields	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Phrases	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Phrases	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Phrases	Level	choice	Banned or Avoid	Level accepts Banned or Avoid. Or leave the cell blank.	Banned	Avoid
+Authors	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Authors	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Compliance words	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Compliance words	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Piece types	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Piece types	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Document types	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Document types	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Suggestion rules	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Suggestion rules	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
+Rules	Status	choice	Approved, Draft or Retired	Status accepts Approved, Draft or Retired. Or leave the cell blank.	Approved	Draft	Retired
+Rules	Show in menu	switch	TRUE or FALSE	Show in menu accepts TRUE or FALSE. Or leave the cell blank.	TRUE	FALSE
