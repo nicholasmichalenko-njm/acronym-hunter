@@ -19,7 +19,7 @@ import stylerows as SR
 import stylestock as SK
 from . import design as D
 
-KEPT_W = 130
+KEPT_W = 116
 TAB_ROLE = Qt.UserRole + 1                  # a greyed row's name on the Styles tab (its UserRole holds no style)
 
 
@@ -119,7 +119,7 @@ def tab_only_widget(page, r):
     h.addWidget(cell({"where": SK.TAB, "status": r["status"], "diff": []}))
     d = SL.describe(v)
     for key in ("font", "paragraph", "characters", "other"):
-        lab = D.label(d[key], "muted"); lab.setContentsMargins(0, 0, 10, 0); lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        lab = D.label(d[key], "muted"); lab.setContentsMargins(0, 0, 8, 0); lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         lab.setMinimumWidth(60); h.addWidget(lab, 1)
     fx = QGraphicsOpacityEffect(w); fx.setOpacity(0.55); w.setGraphicsEffect(fx)
     w.setObjectName("tabOnlyRow")

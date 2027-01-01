@@ -29,7 +29,7 @@ FORMATSTD = \
   "When a new template or Word document comes in; when the team changes a style; before building an effort profile.",
   ["Three panes: the categories with their counts; the category's items with their effort types, status, version and where each "
    "came from; the selected item's picture and every value it holds.",
-   "Import from a Word file... reads a template or document once (never writing it). Each item lands in its library and category, "
+   "Bring in from a Word file... reads a template or document once (never writing it). Each item lands in its library and category, "
    "New, Same as (Show me) or Differs (what differs). Choose what to do with each: Add, Add as a new version, Keep both (renamed), "
    "Replace, or Do not keep. Take the ticked keeps everything at once or nothing; Undo this import takes it back, and More > Undo "
    "an import takes back an earlier one.",

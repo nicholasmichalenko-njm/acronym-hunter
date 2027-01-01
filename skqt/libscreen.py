@@ -41,7 +41,7 @@ class LibraryScreen(QWidget):
         self.pending = None                              # values edited and not saved yet
         self.converted = None
         outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0); outer.setSpacing(D.SPACE["m"])
-        self.import_btn = D.button("Import from a Word file...", "primary", lambda: self.import_file(),
+        self.import_btn = D.button("Bring in from a Word file...", "primary", lambda: self.import_file(),
                                    "Read a template or Word document (only read, never written); its items land in their categories")
         more = QToolButton(); more.setText("More"); more.setPopupMode(QToolButton.InstantPopup)
         self.more_menu = QMenu(more); more.setMenu(self.more_menu)

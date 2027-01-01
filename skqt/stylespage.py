@@ -27,7 +27,8 @@ SAMPLE_PARA = "Our ground segment hands each pass between the two sites in under
 SAMPLE_HEAD = "2.1  Telemetry, Tracking and Command"
 SAMPLE_CHAR = "shall describe"
 COLS = (210, 120, 190, 150, 140)          # 3.94.0's widths; 4.28.1: the name keeps its width, the details share the rest
-NAME_W, BOX, SIZE_W = 210, (300, 58), 64   # 4.28.1 (answer 22): every preview box is one size; the style is drawn in it at true size
+# 4.379.0 (D24): the box gives the details the room they need; the widths fit a window of 1,500
+NAME_W, BOX, SIZE_W = 210, (212, 58), 84   # 4.28.1 (answer 22): every preview box is one size; the style is drawn in it at true size
 NAMED = (("Black", ""), ("Red", "C00000"), ("Dark red", "8B0000"), ("Purple", "7030A0"), ("Blue", "2E74B5"), ("Navy", "1F3864"),
          ("Green", "00B050"), ("Brown", "B45309"), ("Gray", "808080"))
 
@@ -229,9 +230,9 @@ class StylesPage(QWidget):
         self.wide = QScrollArea(); self.wide.setWidgetResizable(True); self.wide.setFrameShape(QFrame.NoFrame)
         self.wide.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff); self.wide.setWidget(wide)   # 4.364.0 (I8): in a small window
         # the headings and the rows scroll sideways together, and the page keeps to the window
-        self.head_box = QWidget(); head = QHBoxLayout(self.head_box); head.setContentsMargins(8, 0, 8, 0)
-        for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W - 8)):     # 4.28.1; 4.97.0
-            lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); head.addWidget(lab)
+        self.head_box = QWidget(); head = QHBoxLayout(self.head_box); head.setContentsMargins(8, 0, 8, 0); head.setSpacing(0)
+        for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W)):     # 4.28.1; 4.97.0
+            lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); lab.setContentsMargins(8 if t == "Kept in" else 0, 0, 0, 0); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
             head.addWidget(D.label(t, "label", wrap=False), 1)
         wv.addWidget(self.head_box); mid.addWidget(self.wide, 1)
@@ -353,7 +354,7 @@ class StylesPage(QWidget):
         h.addWidget(SV.cell_for(self, it))                 # 4.97.0: Kept in
         d = SL.describe(v)
         for key in ("font", "paragraph", "characters", "other"):       # the details across the width, each with a share of it
-            lab = D.label(d[key], None if key == "font" else "muted"); lab.setContentsMargins(0, 0, 10, 0); lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+            lab = D.label(d[key], None if key == "font" else "muted"); lab.setContentsMargins(0, 0, 8, 0); lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
             if key == "font":
                 fam = str(v.get("font") or "").replace('"', "").replace(";", "")       # the font named in itself
                 lab.setStyleSheet(f'font-family:"{fam}";' if fam else "")

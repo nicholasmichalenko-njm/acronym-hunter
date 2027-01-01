@@ -157,6 +157,30 @@ finally:
 t.show_text("Saved", ms=60000); t.timer.stop(); t._fade()
 check("E35: ... and fades when nothing is read", t.eff.isEnabled() and until(lambda: not t.isVisible(), 3) and not t.eff.isEnabled())
 
+# ---------------------------------------------------------------- D24: the Styles page's columns
+import stylelib as SL
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtWidgets import QLabel
+was = w.size(); w.resize(1500, 950); w.go("styles"); pump()
+SP_ = w.styles_page
+for n, typ, look in (("Lead In", "character", {"bold": True}), ("Table Heading", "paragraph", {"based_on": "Normal"})):
+    SL.new_style(SP_.lib, n, typ, look, {})
+SP_.fill_rows(); pump(); pump()
+row = SP_.rows.itemWidget(SP_.rows.item(0)); seen = SP_.rows.viewport().width()
+cut = []
+for i in range(SP_.rows.count()):
+    for x in SP_.rows.itemWidget(SP_.rows.item(i)).findChildren(QLabel):
+        if not x.text() or x.textFormat() == Qt.RichText:
+            continue
+        need = max(x.fontMetrics().horizontalAdvance(p) for p in (x.text().split() if x.wordWrap() else x.text().split("\n")))
+        if need > x.contentsRect().width() or x.mapTo(SP_.rows.viewport(), QPoint(need, 0)).x() > seen:
+            cut.append((x.text(), need, x.contentsRect().width()))
+check("D24: no words of a style's row are cut in a window of 1,500 by 950", not cut, cut)
+heads = {x.text(): x.mapTo(SP_.wide.widget(), QPoint(0, 0)).x() for x in SP_.head_box.findChildren(QLabel)}
+size = row.findChild(QLabel, "styleSize").mapTo(SP_.wide.widget(), QPoint(0, 0)).x()
+check("D24: ... and each heading stands over its column", abs(heads["Size"] - size) <= 2, (heads, size))
+w.resize(was)
+
 # ---------------------------------------------------------------- D2: after an effort is closed it opens again, and archives
 w.efforts_page.refresh(); w.close_effort(); pump()
 check("D2: a closed effort opens again from its card", w.efforts_page.open("Kestrel") and w.ws is not None)
