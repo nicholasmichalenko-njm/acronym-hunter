@@ -93,6 +93,14 @@ NO.take(M, NAME, NO.find(M, NAME))
 check("a section the reader wrote is put right", row(M, "shall visit")["section"].endswith(".1") and row(M, "shall visit")["section"] != "C.1", row(M, "shall visit")["section"])
 check("... and the typed one stays", row(M, "shall begin")["section"] == "C.1")
 
+# an effort under way is opened from its workbook
+M = matrix("n"); M.save(); M2 = C.Matrix(M.path); M2.load()
+got = NO.find(M2, NAME)
+check("opened again from its workbook, it is offered the same", got and got["rows"] == NO.find(M, NAME)["rows"], (got, NO.find(M, NAME)))
+NO.take(M2, NAME, got); M2.save(); M3 = C.Matrix(M.path); M3.load()
+check("... and what was added is saved", row(M3, "deliver the flight software")["section"] == "4.3.1" and NO.find(M3, NAME) is None
+      and any(h["num"] == "4.3.1" for h in M3.headings), M3.headings)
+
 # Undo puts the headings back too
 M = matrix("l"); R = AO.Review(M)
 heads, before = copy.deepcopy(M.headings), copy.deepcopy(M.items)
