@@ -1065,6 +1065,7 @@ def chart_lines(root):
 _CAPTION_RE = re.compile(r"^\s*(Figure|Fig\.|Table|Exhibit|Chart|Diagram)\s+[A-Z]?[\d.\-]+\s*[.:\u2013\u2014-]", re.I)
 
 import textcheck as _TC   # 2.55.0: Word text as it reads (tabs and line breaks are spaces)
+import wordnumbers as WN   # 4.381.0 (D102): the section numbers Word makes by itself
 import listtables as LT   # 4.206.0 (FL-A): the lists at the front of our drafts
 
 def word_paragraph_kinds(root):
@@ -1476,27 +1477,29 @@ def extract_docx(filepath, filename, status_callback, prefix, chunks):
         names = set(z.namelist())
         status_callback(f"{prefix} - Reading Word body...")
         body = _xml(z, "word/document.xml")
-        block, start, heading, idx, cur = [], 1, "", 0, "text"
+        block, nums, start, heading, idx, cur = [], [], 1, "", 0, "text"
         tags = {"text": "", "table": "table, ", "figure": "text box, ", "caption": "caption, ", "toc": "contents, ", "list": LT.TAG}
 
         def flush(end):
             if block:
                 where = f"section '{heading[:60]}', " if heading else ""
-                chunks.append((f"{filename} ({where}{tags[cur]}para {start}-{end})", "\n".join(block)))
+                chunks.append((f"{filename} ({where}{tags[cur]}para {start}-{end})", WN.carry(block, nums)))
 
-        for para, text, is_heading, kind in word_paragraph_items(body):
+        rows = list(word_paragraph_items(body))
+        numbers = WN.of(z, rows, _xml) if getattr(_typed_only, "on", False) else {}   # 4.381.0 (D102): for the compliance reader
+        for para, text, is_heading, kind in rows:
             idx += 1
             kind = "list" if kind == "table" and LT.in_list(para) else kind   # 4.206.0 (FL-A): a list table's own passage
             if text.strip() and (kind != cur or is_heading):   # tables, text boxes and captions get their own passages
                 flush(idx - 1)
-                block, start, cur = [], idx, kind
+                block, nums, start, cur = [], [], idx, kind
                 if is_heading:
                     heading = text.strip()
             if text.strip():
-                block.append(text)
+                block.append(text); nums.append(numbers.get(idx - 1))
             if len(block) >= 25:
                 flush(idx)
-                block, start = [], idx + 1
+                block, nums, start = [], [], idx + 1
         flush(idx)
         seen = set()
         part_images(z, "word/document.xml", body, f"{filename} (Body", chunks, seen)

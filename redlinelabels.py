@@ -88,6 +88,12 @@ class _Lists:
         return (_val(lvl, "numFmt", "decimal"), _val(lvl, "lvlText", "") or "", int(_val(lvl, "start", "1") or 1),
                 int(so) if so is not None else None, lvl.find(W + "isLgl") is not None)
 
+    def over(self, num, il):
+        """The level starts over after one above this (0: never), Word's "Restart list after"; else after any level above it."""
+        a = self.abs.get(self.base(num))
+        r = next((_val(x, "lvlRestart") for x in a.iter(W + "lvl") if x.get(W + "ilvl") == str(il)), None) if a is not None else None
+        return int(r) if r is not None and r.isdigit() else il
+
     def by_style(self, num, sid):
         """The level a style is tied to in its list."""
         a = self.abs.get(self.base(num))
@@ -130,7 +136,7 @@ def labels(paras, styles, numbering):
         else:
             c[il] = c[il] + 1 if il in c else start
         begun.add((num, il))
-        for k in [k for k in c if k > il]:
+        for k in [k for k in c if k > il and il < lists.over(num, k)]:
             del c[k]
         if fmt == "bullet":
             out[n] = "\u2022"

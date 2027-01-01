@@ -238,7 +238,9 @@ def read_items(chunks, file_name, file_kind="", heads_out=None, every=True):
         if not text:
             continue
         lead_line = ""
-        all_lines = _join_lines(text, paragraphs=file_name.lower().endswith((".docx", ".docm", ".pptx", ".pptm", ".xlsx", ".xlsm")))
+        whole = file_name.lower().endswith((".docx", ".docm", ".pptx", ".pptm", ".xlsx", ".xlsm"))
+        all_lines = _join_lines(text, paragraphs=whole)
+        numbers = getattr(text, "numbers", {}) if whole and not plain else {}      # 4.381.0 (D102): Word's own (wordnumbers)
         after, nxt = [""] * len(all_lines), ""          # 4.354.1: the next line with words, for each line, in one pass from the
         for li in range(len(all_lines) - 1, -1, -1):    # end (it was a copy of the rest of the file for every line of it)
             after[li], nxt = nxt, all_lines[li] or nxt
@@ -250,6 +252,10 @@ def read_items(chunks, file_name, file_kind="", heads_out=None, every=True):
             if not line:
                 lead_line = ""
                 continue
+            num = numbers.get(li)
+            if num is not None:                          # the words stay as they are: only the section they are in is set
+                title = line.strip() if _is_heading(f"{num}{'' if '.' in num else '.'} {line.strip()}") else ""
+                cur = titled(num, title) if num else ("", "")
             got = None if plain else _section_from_line(line, cur)
             if got:
                 cur = titled(got[0], got[1] if not got[2] else "")
