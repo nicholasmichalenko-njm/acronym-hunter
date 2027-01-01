@@ -92,5 +92,5 @@ pg.open_file(N2); settle(n=40)
 check("... not offered again", line.isHidden())
 
 print(f"QT NUMBER LINE {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush()
-os._exit(0 if all(checks) else 1)
+from hangguard import end
+end(0 if all(checks) else 1)
