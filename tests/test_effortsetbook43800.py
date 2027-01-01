@@ -178,6 +178,7 @@ def change(c):
     sets.append(set_row("KS Lead", "White paper", type="paragraph", font="Arial", size=14))
 
 
+drop_ = lambda c: {k: v for k, v in c.items() if k != "book_meta"}      # noqa: E731
 edit(change); got = tick()
 check("the next look writes it", got == "written", got)
 check("settings: only the ones the effort changed", {k: v["Value"] for k, v in rows("Settings").items()} ==
@@ -192,6 +193,13 @@ check("a caption and a page setup taken out are Retired rows", [rows("Captions")
       rows("Page setups").get("a3", {}).get("Status")] == ["Retired"] * 2, (rows("Captions"), rows("Page setups")))
 check("a line the effort took away is said as none", rows("Table looks").get("header", {}).get("Edge above") == "none", rows("Table looks").get("header"))
 check("laid over the Global workbook as the macros do, it is the effort's whole set", same() == [], same())
+for what, over in (("has the kind's own look again", None), ("changes its shading only", {"fill": "EEEEEE"}), ("changes another value of it", {"fill": "CCCCCC", "bold": False})):
+    full = mine()["table_types"]["cm"]["override"]["total"]      # two Global types share that look, and the effort changes both
+    edit(lambda c: c["table_types"]["cm"]["override"].pop("total") if over is None else c["table_types"]["cm"]["override"].update(total=over))
+    tick(); check("two types with one Global look, both changed: the second " + what, same() == [], same())
+    now = drop_(mine()); type_in("Settings", "body_size", "Notes", what); tick()
+    check("... and read back, the set is what it was", drop_(mine()) == now, mine()["table_types"]["cm"])
+    edit(lambda c: c["table_types"]["cm"]["override"].update(total=full)); tick()
 at = os.stat(BOOK).st_mtime_ns; tick(); tick()
 check("written once, not on every look", os.stat(BOOK).st_mtime_ns == at)
 was = mine()

@@ -260,9 +260,13 @@ def _say_shared(said, mine, glob, c):
         for role in {k.split(".")[1] for k in said[name] if k.startswith("override.")} if o else ():
             was, base = of(o[2], role), _deep((c.get("row_types") or {}).get(role))
             for k, other in glob.items():
-                if was and k != name.casefold() and k in mine and not of(said.get(mine[k][0], {}), role) and of(other[2], role) == was:
-                    vals = {x: base.get(x.split(".", 2)[2]) for x in of(said[name], role)}
-                    vals = {x: "none" if v is None and _lineless(x) else v for x, v in dict(vals, **of(mine[k][2], role)).items()}
+                if was and k != name.casefold() and k in mine and of(other[2], role) == was:
+                    have, own = of(said.get(mine[k][0], {}), role), of(mine[k][2], role)     # what it says already stays as said
+                    vals = {x: own.get(x, base.get(x.split(".", 2)[2])) for x in of(said[name], role)}
+                    vals = vals if have else dict(vals, **own)
+                    vals = {x: "none" if v is None and _lineless(x) else v for x, v in vals.items() if x not in have}
+                    if not vals:
+                        continue
                     if mine[k][2].get("name"):
                         vals["name"] = mine[k][2]["name"]
                     said.setdefault(mine[k][0], {}).update(vals)
