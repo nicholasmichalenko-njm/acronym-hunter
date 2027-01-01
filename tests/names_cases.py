@@ -1,0 +1,52 @@
+"""The names check's made-up cases (4.382.0, NC-1 and NC-2): the same paragraphs and the same answers for the app and for the
+macros (tools/macro_fixtures.py writes them for the macros' tests). Every person here is made up (Kestrel).
+
+CASES: (what it shows, people [(name, where it is from)], names kept as right, paragraphs, expected [(paragraph, words, fix or "a / b" to pick)])."""
+RES, CUS, TEAM, AUT = "Resumes", "Customer contacts", "the Response Team", "the Author List"
+PEOPLE = [("Robert Tanner", RES), ("Priya Raghunathan", RES), ("John A. Whitlock", TEAM), ("Joan Whitlock", AUT),
+          ("Mary Smith-Jones", CUS), ("Jos\u00e9 Alvarez", AUT), ("Anna de la Cruz", TEAM), ("Lee Voss", CUS)]
+
+CASES = [
+    ("right as the lists have it", PEOPLE, [],
+     ["Robert Tanner leads the crew. Priya Raghunathan, PMP, is the chief engineer.", "Joan Whitlock and John A. Whitlock review it.",
+      "Mr. Tanner and Dr. Raghunathan agree with Jos\u00e9 Alvarez.", "Tanner, Robert", "Anna de la Cruz and Lee Voss sign."], []),
+    ("a letter wrong in the first or the last name", PEOPLE, [],
+     ["Robert Taner leads.", "Our lead is Robret Tanner, and Priya Raghunatan checks.", "Program Manager Priya Ragunatan speaks."],
+     [(0, "Robert Taner", "Robert Tanner"), (1, "Robret Tanner", "Robert Tanner"), (1, "Priya Raghunatan", "Priya Raghunathan"),
+      (2, "Priya Ragunatan", "Priya Raghunathan")]),
+    ("two people on the lists are never taken for each other", [("John Smith", RES), ("Joan Smith", AUT)], [],
+     ["John Smith and Joan Smith both work here.", "Jon Smith does too."], [(1, "Jon Smith", "John Smith / Joan Smith")]),
+    ("as close to two people: pick", [("John Smith", RES), ("Joan Smith", AUT)], [],
+     ["Johan Smith signs."], [(0, "Johan Smith", "John Smith / Joan Smith")]),
+    ("a last name by itself", PEOPLE, [],
+     ["Whitlok runs the lab.", "Ask Mr. Vos or Ms. Tannar.", "The Tanners and a whitlok.", "The WHITLOK unit.", "Kestrel's Raghunatan's desk."],
+     [(0, "Whitlok", "Whitlock"), (1, "Vos", "Voss"), (1, "Tannar", "Tanner"), (4, "Raghunatan", "Raghunathan")]),
+    ("an ordinary word is not a last name", [("Anna Bakker", RES), ("Lee Boltan", RES)], [], ["Baker and Bolton towns. The Baker plan."], []),
+    ("an uneven full name", PEOPLE, [],
+     ["Bob Tanner leads.", "John Whitlock and John Alan Whitlock sign.", "Mary Smith Jones and Jose Alvarez read it."],
+     [(0, "Bob Tanner", "Robert Tanner"), (1, "John Whitlock", "John A. Whitlock"), (1, "John Alan Whitlock", "John A. Whitlock"),
+      (2, "Mary Smith Jones", "Mary Smith-Jones"), (2, "Jose Alvarez", "Jos\u00e9 Alvarez")]),
+    ("the effort's own lists disagree, and the draft mixes them", [("Robert Tanner", RES), ("Bob Tanner", TEAM)], [],
+     ["Robert Tanner leads.", "Bob Tanner signs.", "Bobby Tanner waits."],
+     [(0, "Robert Tanner", "Robert Tanner / Bob Tanner"), (1, "Bob Tanner", "Robert Tanner / Bob Tanner"), (2, "Bobby Tanner", "Robert Tanner / Bob Tanner")]),
+    ("the lists disagree, and the draft keeps to one of them", [("Robert Tanner", RES), ("Bob Tanner", TEAM)], [],
+     ["Bob Tanner signs.", "Bob Tanner leads."], []),
+    ("this is right", PEOPLE, ["Bob Tanner", "Whitlok"], ["Bob Tanner leads. Whitlok helps. Bobby Tanner waits."],
+     [(0, "Bobby Tanner", "Robert Tanner")]),
+    ("on no list: the form used most", [], [],
+     ["John Smith leads.", "John Smith signs, and John Smith's crew waits.", "Jon Smith checks."], [(2, "Jon Smith", "John Smith")]),
+    ("on no list, a tie: pick", [], [], ["Robert Tanner leads.", "Bob Tanner signs."],
+     [(0, "Robert Tanner", "Robert Tanner / Bob Tanner"), (1, "Bob Tanner", "Robert Tanner / Bob Tanner")]),
+    ("on no list, known by a title", [], [],
+     ["Dr. Priyal Ragunath leads.", "Dr. Priyal Ragunath signs.", "Priyal Raghunath checks."], [(2, "Priyal Raghunath", "Priyal Ragunath")]),
+    ("on no list, a middle name", [], [], ["Anna Finch leads. Anna Finch signs.", "Anna Marie Finch checks.", "Anna M. Finch waits."],
+     [(1, "Anna Marie Finch", "Anna Finch"), (2, "Anna M. Finch", "Anna Finch")]),
+    ("places, products and headings are not people", [], [],
+     ["Grant Program rules. Grant Programs differ.", "Virginia Beach and North Carolina. South Carolina too.", "Mark Section 3. Mark Sections 4.",
+      "Kestrel Ground Station. Kestrel Ground Stations.", "Will Review the plan. June Review. June Reviews."], []),
+    ("capitals keep their case", PEOPLE, [], ["ROBERT TANER LEADS", "ROBERT TANNER"], [(0, "ROBERT TANER", "ROBERT TANNER")]),
+    ("a name that runs over a comma or a sentence is not one name", PEOPLE, [],
+     ["We met John. Whitlok Street is near.", "John, Whitlok Road."], [(0, "Whitlok", "Whitlock"), (1, "Whitlok", "Whitlock")]),
+    ("people on the lists written with a title, a credential or last name first", [("Dr. Anna Finch, PhD", CUS), ("Tanner, Robert", AUT)], [],
+     ["Anna Finch and Robert Tanner.", "Anna Fitch and Robert Taner."], [(1, "Anna Fitch", "Anna Finch"), (1, "Robert Taner", "Robert Tanner")]),
+]
