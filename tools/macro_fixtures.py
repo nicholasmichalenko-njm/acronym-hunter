@@ -8,7 +8,7 @@ the app's own code. All fictional (Kestrel).
 - Wrong cells.xlsx and Wrong cells.txt: one workbook with cells the tools cannot use, and the app's line for each.
 - Kestrel set (Global).xlsx, Kestrel set (effort).xlsx, Kestrel set (whole).xlsx: an effort whose own set differs from the
   Global Standards. The effort's workbook laid over the Global one must read as the whole set does."""
-import copy, os, sys, tempfile
+import copy, os, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import openpyxl
@@ -130,6 +130,7 @@ def effort_set(out):
         g.write(f.read())
     whole = copy.deepcopy(PRL.load(cfg)["company"])
     SB.write(names[0], was); SB.write(names[2], whole)
+    shutil.rmtree(tmp, ignore_errors=True)
     return names
 
 
@@ -140,6 +141,7 @@ def _write(name, text, out):
 
 
 def main(out):
+    os.makedirs(out, exist_ok=True)                            # before the app's own copies are written
     _write("Allowed values", allowed(), out)
     lines = wrong_cells(os.path.join(out, "Wrong cells.xlsx"))
     _write("Wrong cells", "\n".join(lines) + "\n", out)
