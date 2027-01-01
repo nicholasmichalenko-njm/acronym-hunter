@@ -951,6 +951,7 @@ def _ocr_once(image_bytes):
         bare = remove_lines(clean_img)
         if bare is not None:     # kept apart from the first pass so docTR still adds what Tesseract missed there
             got = [t for t in _merge_lines(lines, _ocr_lines(bare))[len(lines):]]
+            got = __import__("ocrjoin").without_holes(got, clean_img, bare)     # 4.379.0 (D108, 2): a hole's arcs read as NI or NY
             got = sorted(got, key=lambda t: (round(t[1] / 20), t[0]))
             readings += [(back(t), t[4], t[5], "lines removed") for t in got]
     if _DOCTR_BOXES.signs:                 # 4.373.0 (PR-3): a word with a sign docTR and Tesseract have no letter for

@@ -97,6 +97,19 @@ check("D108 (1): +\u00a3 before a number is the plus-minus seen there", read("\u
       read("\u00d8 0.375 +\u00a30.005 THRU", ((100, 0, 220, 20), "\u00b10.005", .95)))
 check("D108 (1): ... a price stays when no sign is seen", read("COST \u00a30.005") == ["COST \u00a30.005"])
 
+# ---------------------------------------------------------------- D108 (2): a hole with its center lines is not letters
+import ocrjoin as OJ
+pic = np.full((900, 1100), 255, np.uint8)
+yy, xx = np.mgrid[:900, :1100]
+ring = np.hypot(yy - 300, xx - 300); pic[(ring > 27) & (ring < 31)] = 0
+pic[300, 250:351] = 0; pic[250:351, 300] = 0                                     # the hole's center lines
+pic[600:603, 500:1000] = 0; pic[680:683, 500:1000] = 0; pic[600:683, 500:503] = 0; pic[600:683, 750:753] = 0; pic[600:683, 998:1001] = 0
+bare = A.remove_lines(pic)
+half, whole, side = (270, 270, 331, 299, "NI", .5), (272, 272, 329, 328, "ON", .7), (302, 270, 331, 331, "NY", .5)
+cell, over = (520, 615, 620, 660, "KTV", .9), (700, 560, 800, 596, "GCS", .9)       # in a table's cell, and above the line between two cells
+got = OJ.without_holes([half, cell, whole, over, side], pic, bare)
+check("D108 (2): a hole's arcs, left when its center lines are taken out, are not read as letters", [x[4] for x in got] == ["KTV", "GCS"], got)
+
 # ---------------------------------------------------------------- D33 (d): a .docx and a .docm of one name; a library whose folders cannot be told
 import acrversions as AV, draftvols as DVS, effortlib as EL
 from skqt import acrtoeffort as AE
