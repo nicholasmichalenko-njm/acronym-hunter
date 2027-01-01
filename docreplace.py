@@ -24,7 +24,8 @@ def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):
     d = lib.doc(doc_id)
     v = lib.latest(d) if d else None
     cur = lib.path_of(v) if v else ""
-    if v is None or not cur or not os.path.isfile(cur):    # 4.379.0 (D25): its file is gone: said before anything goes to the Trash
+    here = bool(cur) and os.path.isfile(cur)               # 4.379.0 (D25): with its file gone there is nothing to read again, and
+    if v is None or not cur or not (here or new_path):     # that is said before anything goes to the Trash; a new file can take its place
         return None
     old = copy.deepcopy(v)
     text_json = os.path.join(lib.folder, v["id"] + ".json")
@@ -39,7 +40,8 @@ def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):
     snap = [copy.deepcopy(it) for it in (M.items if M is not None else []) if it.get("file") == v.get("file")]
     eid = T.put(ws, "replaced", f"{d['name']}: {v.get('label', '')} before it was replaced",
                 {"doc_id": d["id"], "version": old, "items": snap, "file": v.get("file", "")}, files=keep)
-    if new_path and keep and keep[0] == cur:
+    if new_path and (not here or (keep and keep[0] == cur)):
+        os.makedirs(os.path.dirname(cur), exist_ok=True)
         shutil.copy2(new_path, cur)
     sents = (reader or DI.read)(cur)
     v.update({"sha256": DV.sha256(cur), "sentences": len(sents), "reviewed": ""})
@@ -56,7 +58,7 @@ def replace(ws, lib, doc_id, new_path=None, reader=None, M=None):
         d["versions"][i + 1].pop("change", None)
     v["reread"] = True                                    # the shred reads it again (skqt.docmanage.reread, on the timer)
     lib.save()
-    return {"doc": d, "version": v, "trash": eid, "file": v.get("file", "")}
+    return {"doc": d, "version": v, "trash": eid, "file": v.get("file", ""), "had": here}
 
 
 def _norm(t):

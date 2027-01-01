@@ -28,12 +28,11 @@ lib = DV.Library(ws.p("documents")).load()
 d, v = lib.add(put("in/Kestrel SOW.txt", "The contractor shall fly."), [{"x": "The contractor shall fly."}])
 os.remove(lib.path_of(v))
 new = put("in/new.txt", "The contractor shall land.")
-for how, path in (("read again", None), ("replaced", new)):
-    try:
-        got = RPL.replace(ws, lib, d["id"], new_path=path)
-    except Exception as e:  # noqa: BLE001
-        got = e
-    check(f"D25: a document whose file is gone, {how}: refused, with nothing in the Trash", got is None and not DT.entries(ws), (got, DT.entries(ws)))
+got = RPL.replace(ws, lib, d["id"])
+check("D25: a document whose file is gone, read again: refused, with nothing in the Trash", got is None and not DT.entries(ws), (got, DT.entries(ws)))
+got = RPL.replace(ws, lib, d["id"], new_path=new, reader=lambda p: [{"x": open(p).read()}])
+check("D25: ... and replaced: the new file takes its place, with its own words", got is not None and os.path.isfile(lib.path_of(got["version"]))
+      and open(lib.path_of(got["version"])).read() == "The contractor shall land." and got["version"]["sentences"] == 1 and not got["had"], got)
 
 import pagesent as PS
 pdf, seen, _read = put("one.pdf", "x"), [], PS.read

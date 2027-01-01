@@ -83,10 +83,10 @@ def replace_file(page, d, path=None):
     if res is None:
         host.status("The document's file is not here to replace.")
         return None
-    _log(host, f"{d['name']}: {res['version'].get('label', '')} replaced by {os.path.basename(path)}; the old file is in the Trash",
+    _log(host, f"{d['name']}: {res['version'].get('label', '')} replaced by {os.path.basename(path)}" + ("; the old file is in the Trash" if res["had"] else ""),
          {"version": res["version"]["id"]}, d)
     diag.activity("document_file_replaced")
-    _after(page, d, f"{d['name']}: the file is replaced. The shred reads it again; the old file is in the Trash.")
+    _after(page, d, f"{d['name']}: the file is replaced. The shred reads it again" + ("; the old file is in the Trash." if res["had"] else "."))
     return res
 
 
