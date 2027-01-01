@@ -97,6 +97,16 @@ check("nothing is changed between the two reads of the same words", DV.summary(D
 check("headings that only got their number are not new headings", IM.structure(a, b) == [], IM.structure(a, b))
 more = F.docx(path("more"), F.ATTACHMENT + p("Cyber Security", "Heading3") + p("The contractor shall patch each host."))
 check("a heading that is new is", [(x["num"], x["now"]) for x in IM.structure(a, DV.snapshot(NAME, A.rfp_chunks(more)))] == [("4.3.3", "Cyber Security")])
+word = lambda *more: [{"s": "", "t": "", "x": x, "l": ""} for x in ("Scope", "Security", *more)]   # noqa: E731
+got = IM.structure(word(), [{"s": "1.1", "t": "Scope", "x": "Scope", "l": ""}, {"s": "1.1", "t": "Scope", "x": "Security", "l": ""},
+                            {"s": "1.2", "t": "Security", "x": "Security", "l": ""}])
+check("a new heading whose words a line of the old version already had is new", [x["num"] for x in got] == ["1.2"], got)
+
+# a typed heading below Word's numbered ones: the next heading with no number ends the typed one's section
+t, _h = read(F.docx(path("mixed"), p("A", "Heading1") + p("B", "Heading2") + p("1.1.7 Typed", "Heading3", num=(0, 0)) + p("The contractor shall test.") +
+                    p("Plain", "Heading2", num=(0, 0)) + p("The contractor shall report.")))
+check("the typed number is used, and ends at the next heading of its level or above", (sec(t, "shall test")[0], sec(t, "shall report")[0]) == ("1.1.7", "1"), (sec(t, "shall test"), sec(t, "shall report")))
+check("a passage with an empty line keeps its numbers on their lines", __import__("wordnumbers").carry(["", "x"], [None, "1.2"]).numbers == {1: "1.2"})
 
 print("FAILED" if fails else "ALL PASS", len(fails))
 sys.exit(1 if fails else 0)

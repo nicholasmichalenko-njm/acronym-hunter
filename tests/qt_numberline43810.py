@@ -62,6 +62,10 @@ pg.open_file(N1); settle()
 check("the line offers the numbers", not line.isHidden() and "20 pieces" in line.say.text(), line.say.text())
 check("nothing changed by opening the document", pg.M.items == was)
 check("the line fits the page and its words show", line.width() <= pg.width() and line.say.height() >= line.say.heightForWidth(line.say.width()), (line.width(), pg.width()))
+r = row("operate the relay"); had, r["section"] = r["section"], "9.9"
+pg.after(""); settle()
+check("a row changed meanwhile is out of the count", "19 pieces" in line.say.text(), line.say.text())
+r["section"] = had; pg.after(""); settle()
 if os.environ.get("SHOT"):
     w.grab().save(os.environ["SHOT"])
 line.button.click(); settle()
@@ -90,6 +94,9 @@ import numberoffer as NO
 check("... and it is remembered with the effort", N2 in (__import__("setupdoc").setup_of(M2 or pg.M).get(NO.LEFT) or []))
 pg.open_file(N2); settle(n=40)
 check("... not offered again", line.isHidden())
+
+check("one read is kept for each document, not one for each time it was saved", len(line.read) <= 2 and line.keep(("p", N1, 1, 1, ""), None) is None
+      and [k[1] for k in line.read].count(N1) == 1, list(line.read))
 
 print(f"QT NUMBER LINE {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 from hangguard import end

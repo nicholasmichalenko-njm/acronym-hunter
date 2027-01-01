@@ -218,12 +218,14 @@ def structure(old_sents, new_sents, outline=()):
     out = []
     # 4.381.0 (D102): a version read before Word's own numbers were has its headings as words with no number: not new ones
     numbered = {t.casefold() for t in a.values()}
-    plain = {" ".join((s.get("x") or "").split()).casefold() for s in old_sents} - numbered
+    def times(sents):
+        return collections.Counter(" ".join((s.get("x") or "").split()).casefold() for s in sents)
+    was, now = times(old_sents), times(new_sents)
     for n, t in b.items():
         if n in a:
             if a[n] and t and a[n].casefold() != t.casefold():
                 out.append({"num": n, "change": "renamed", "was": a[n], "now": t, "ours": titles.get(a[n].casefold(), "")})
-        elif not t or t.casefold() not in plain:
+        elif not t or t.casefold() in numbered or now[t.casefold()] > was[t.casefold()] or not was[t.casefold()]:
             out.append({"num": n, "change": "added", "was": "", "now": t, "ours": ""})
     for n, t in a.items():
         if n not in b:

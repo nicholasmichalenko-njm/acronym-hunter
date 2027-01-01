@@ -33,7 +33,7 @@ def _taken_out(p, text):
 
 def _typed(text):
     import compliance as C
-    return C._section_from_line(text, ("", "")) is not None
+    return C._section_from_line(text, ("", ""))
 
 
 def of(z, items, read):
@@ -57,8 +57,11 @@ def of(z, items, read):
         if kind != "text" or not text.strip():
             continue
         level = levels.get(RL._val(el.find(W + "pPr"), "pStyle"))
-        if _typed(text):
-            open_ = [] if level else open_
+        typed = _typed(text)
+        if typed:
+            if level:                                        # inside Word's numbered headings it is one of them; alone it is as typed
+                open_ = [x for x in open_ if x[0] < level]
+                open_ += [(level, typed[0])] if open_ else []
             continue
         num = section(shown.get(n, ""))
         if not level:
@@ -84,7 +87,7 @@ def carry(lines, numbers):
     for line, n in zip(lines, numbers):
         if n is not None:
             out[at] = n
-        at += len(line.splitlines())
+        at += max(1, len(line.splitlines()))
     text = Numbered(text)
     text.numbers = out
     return text

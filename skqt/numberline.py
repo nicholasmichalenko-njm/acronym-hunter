@@ -32,12 +32,13 @@ class NumberLine(Offer):
             if not p:
                 return False
             st = os.stat(p)
-            self.key = (p, f, st.st_size, st.st_mtime_ns)
+            was = NO.sha(self.page.M, f)
+            self.key = (p, f, st.st_size, st.st_mtime_ns, was)
             if self.key in self.read:
                 return self.offer()
-            key, was = self.key, NO.sha(self.page.M, f)
+            key = self.key
             if len(self.page.R.rows_of(f)) <= INLINE:
-                self.read[key] = NO.read(p, f, was)
+                self.keep(key, NO.read(p, f, was))
                 return self.offer()
             PR.let_go(self.worker)
             self.worker = PR.JobWorker(lambda _say, _stop: (key, NO.read(p, f, was)), reads=True)
@@ -47,11 +48,16 @@ class NumberLine(Offer):
             diag.swallowed()
         return False
 
+    def keep(self, key, data):
+        """One read for each document: what was found in the file as it was before goes."""
+        self.read = {k: v for k, v in self.read.items() if k[1] != key[1]}
+        self.read[key] = data
+
     def came(self, res):
         self.worker = PR.let_go(self.worker) if self.sender() is self.worker else self.worker
         if isinstance(res, Exception):
             return
-        self.read[res[0]] = res[1]
+        self.keep(*res)
         if res[0] == self.key and self.file() == res[0][1]:  # still the document on the page
             self.offer()
 
@@ -89,3 +95,11 @@ def install(page, lay):
 def refresh(page):
     line = getattr(page, "number_line", None)
     return line.refresh() if line is not None else False
+
+
+def after(page, undoing):
+    """A change on Shred: taken back, the numbers are offered again; any other, the line counts the rows as they are now."""
+    line = getattr(page, "number_line", None)
+    if line is None:
+        return False
+    return line.refresh() if undoing else line.offer() if line.got and line.key in line.read and line.file() == line.key[1] else False

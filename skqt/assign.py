@@ -3323,8 +3323,7 @@ class AssignPage(QWidget):
             self.host.status(msg)
         if self.sg_on:
             self.show_score()
-        if getattr(self, "_undoing", False):
-            __import__("skqt.numberline", fromlist=["x"]).refresh(self)  # 4.381.0: taken back, it is offered again
+        __import__("skqt.numberline", fromlist=["x"]).after(self, getattr(self, "_undoing", False))   # 4.381.0
         __import__("skqt.custtree", fromlist=["x"]).refresh(self, sync=bool(getattr(self, "_undoing", False)))   # 4.88.0
 
     def do_req(self):
