@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.380.0": ["Every value you change in an effort's own standards now reaches Word: fonts, settings, captions, table looks, page setups, numbering and a style set's own rows are written to the effort's standards workbook, not only its styles. What you take out of the effort is marked Retired there, and the Word macros stop using it. A value typed in that workbook comes back into the effort's own standards.",
+                "Stationkeeper Macros 1.76.0 goes with it: Check This Workbook names a cell that cannot be used in the same words as the app, and New Workbook refuses it as you type."],
     "4.379.0": ["The window keeps answering while Acronyms reads a long document. A drawing with holes in it no longer gives letters that are not there (a picture read before keeps what it found until it is read again), and +£ beside a number is read as ±. Styles shows all its columns in a window of ordinary size, and a Quick Part opened in Word keeps its styles. Overview and Tasks say when rows deleted in the effort's workbook are waiting for the proposal manager.",
                 "Small faults put right: a document replaced or read again after its file was moved, two drafts with the same file name in Acronyms, an effort's deliverables list with a bad entry, a folder's path cut off in Settings, and letters a PDF cannot name, now shown as a question mark."],
     "4.378.0": ["Settings, General has Your Name: the name written with what you add and change, in place of your Windows login. The app asks for it once, the first time it writes a name. Settings, Backups has Put Settings Back: pick a backup, see what will change, and tick what to put back. What you have now is kept first. The settings backup now has your acronym database in it too.",
@@ -786,14 +788,9 @@ WHATS_NEW = {
                "Each volume's part of the report leads with Outline: the volume's headings against our outline, naming a heading that is not in the volume, one that was renamed, one out of order, and one that is not in our outline.",
                "Then Template, when a template is picked for the volume: its starting pages are there and in the template's order, and no style is in use that the template does not have. With no template picked, the line needs a person and says where one is picked.",
                "The order of the report is Deliverables, The whole effort, then each volume. With no deliverables list, no outline or no template, the line says Needs a person: never a pass. Double-click a line to open where it is fixed (Deliverables, Outline, Setup, Check a Draft)."],
-    "4.91.0": ["Submission Check opens on the report, and the report is the whole page: one main button, Check now, with Add volumes and Export the report under More. With no volume yet the page is one sentence and one button.",
-               "The older Submission Check and Final Checks pages are no longer tabs beside it. What they found is in the report: the RFP's written rules, the response elements and the package folder are lines of their own, at the top under The whole effort. Each line names where it is fixed; double-click it to open that page (Acronyms in the volumes, Checks in detail, Outline, Check a Draft), and the Report tab goes back.",
-               "The report is of use from the first Word draft: a line that waits for a volume's PDF says Needs the PDF, which is not a fail.",
-               "Nothing says done. A section with nothing to fix is closed and reads \"Nothing to fix, as of the last check\"; the others are open. The line beside the counts says when the last check ran and which volume was saved since, and the last report is still there after a restart.",
-               "\"Final Check\" and \"Final Checks\" are gone as names on the screen: the entry is Submission Check and the export is Submission Check.xlsx."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.90.0 (4.357.0, 4.366.0, 4.375.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.91.0 (4.357.0, 4.366.0, 4.375.0, 4.380.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

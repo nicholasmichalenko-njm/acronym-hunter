@@ -763,7 +763,7 @@ def read_effort_book(ws, effort_path, effort_name, force=False, config_dir=None)
         eb["stamp"] = now
         ws.set("effort_book", eb)
         return {"changed": [], "problems": book["problems"] or [why]}
-    changed, problems, own = _apply_effort(ws, book, config_dir, eb.get("values"))
+    changed, problems, own = _apply_effort(ws, book, config_dir, eb.get("values") or eb.get("styles"))
     eb.update(stamp=now, sha=sha, own_cols=own, refused=book.get("refused") or [])   # 4.175.0
     ws.set("effort_book", eb)
     __import__("bookmerge").keep_base(_effort_cfg(config_dir), p)   # 4.56.2: what the next merge compares with

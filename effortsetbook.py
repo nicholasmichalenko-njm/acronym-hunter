@@ -393,7 +393,7 @@ def _take_fonts(part, held, layer, got, company, glob):
 
 # ------------------------------------------------------------------ written, and read back
 def moved(config_dir, ws, kept):
-    return (kept.get("values") or {}) != rows(config_dir, ws)
+    return (kept.get("values") or kept.get("styles") or {}) != rows(config_dir, ws)     # "styles": written by 4.354.1 to 4.379.0
 
 
 def under(part, layer):

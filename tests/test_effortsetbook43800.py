@@ -254,5 +254,15 @@ check("changed in Excel, it goes back to the formatting changes", EFM.layer(ws)[
       [x["position"] for x in EFM.layer(ws)["captions"]] == ["above", "below"] and mine()["variables"]["body_size"] == 11.5
       and len(mine()["captions"]) == 5, (EFM.layer(ws), mine()["variables"]))
 
+# ---- a workbook 4.354.1 to 4.379.0 wrote (its part of the set kept under "styles", the styles only)
+import effortsetbook as EB  # noqa: E402
+eb = dict(ws.get("effort_book")); eb["styles"] = {"style_defs": eb["values"]["style_defs"], "book_meta": {}}; eb.pop("values"); ws.set("effort_book", eb)
+was = copy.deepcopy(mine())
+check("an older version's workbook is written again with the whole set, and the set stays as it is", EB.moved(cfg, ws, eb) and tick() == "written"
+      and mine()["variables"] == was["variables"] and mine()["style_defs"] == was["style_defs"] and "styles" not in ws.get("effort_book"), ws.get("effort_book").keys())
+real, EB.rows = EB.rows, lambda *_a: {}
+check("... also when the set now says nothing of its own", EB.moved(cfg, ws, {"styles": eb["styles"]}) and not EB.moved(cfg, ws, {}))
+EB.rows = real
+
 print(f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)
