@@ -167,6 +167,9 @@ def _values(book, sheet):
         for r in book["sheets"].get(sheet) or []:
             for h in header:
                 if h.startswith("Edges: "):
+                    if str(r.get(h) or "").strip().casefold() == "none":     # 4.380.0: no line, which is not a blank cell
+                        book.setdefault("lines_off", []).append([" ".join(str(r.get("Volume") or "").split()),
+                                                                 str(r.get("Name") or "").strip(), key_map(sheet).get(h, h)])
                     r[h] = _edge(r.get(h))
     _agreed(book, sheet, header)
 

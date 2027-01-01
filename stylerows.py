@@ -23,7 +23,7 @@ sets cannot be told apart by one Set cell, and still waits, kept in the app only
 left as it is.
 
 While an effort is open its own library is joined to its own set the same way, never to the Global Standards (4.354.1,
-error E21); effortstyles takes the set's styles on to the effort's workbook. Who made a change is the Windows user name, as the macros stamp it (B16).
+error E21); effortsetbook takes the set's styles on to the effort's workbook. Who made a change is the Windows user name, as the macros stamp it (B16).
 Rules only (No AI); nothing leaves the PC."""
 import myname, hashlib, json, os
 

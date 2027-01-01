@@ -600,6 +600,7 @@ def split_volumes(book, labels=()):
             import bookshape as BS
             b["plain_fonts"] = {"rows": [r for r in pf["rows"] if " ".join(str(r.get(VOLUME) or "").split()) == lab],
                                 "seen": {k: v for k, v in pf["seen"].items() if k.partition(BS.SEP)[0] == lab}}
+        b["lines_off"] = [x[1:] for x in book.get("lines_off") or () if x[0] == lab]   # 4.380.0
         for sheet, rows in book["sheets"].items():
             if VOLUME in (book["headers"].get(sheet) or []):
                 b["sheets"][sheet] = [r for r in rows if " ".join(str(r.get(VOLUME) or "").split()) == lab]
@@ -627,7 +628,7 @@ def apply(company, recipes, book, user=None, removed_answer=None):
     c = copy.deepcopy(company)
     meta_all = copy.deepcopy(c.get("book_meta") or {})
     who = user or myname.who()
-    res = {"changed": [], "removed_cols": [], "problems": list(book.get("problems") or []), "own_cols": {}}
+    res = {"changed": [], "removed_cols": [], "problems": list(book.get("problems") or []), "own_cols": {}, "rows": {}}
     if res["problems"]:
         res.update(company=company, recipes=recipes)
         return res
@@ -706,7 +707,7 @@ def apply(company, recipes, book, user=None, removed_answer=None):
                 new_rows.append((name, props))
             else:
                 held[name] = props
-        meta["_held"] = held
+        meta["_held"], res["rows"][sheet] = held, new_rows          # 4.380.0: the rows as read, by name (effortsetbook)
         meta_all[sheet] = meta
         if new_rows or _dig(c, _p) not in (None, [], {}):          # an empty sheet never empties what was not there
             c = put_rows(c, sheet, new_rows)

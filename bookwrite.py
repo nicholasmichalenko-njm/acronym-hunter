@@ -127,7 +127,7 @@ def _flat(d):
 
 
 # ------------------------------------------------------------------ table types and their looks
-def _table_types(book, label):
+def _table_types(book, label, effort=False):
     """Roles and Override as the plain columns; a kind a type changes becomes a look of its own on Table looks."""
     looks = book.get("Table looks") or []
     by_name = {str(r.get("Name") or "").strip().casefold(): r for r in looks}
@@ -154,7 +154,8 @@ def _table_types(book, label):
                 if k in tl:
                     vals[tl[k]] = "none" if v is None and k.startswith("edges.") else v
             sig = json.dumps(vals, sort_keys=True, default=str)
-            name = made.get(sig)
+            name = None if effort else made.get(sig)               # 4.380.0: in an effort's, a type's look is its own: laid
+            #                                                        over the Global row of its name, never another type's
             if name is None:
                 name = f"{display} {KIND_WORDS[role]}".strip()
                 name = name[:1].upper() + name[1:]
@@ -260,7 +261,7 @@ def _fonts(book, meta, label):
 def convert(book, metas, label, effort=False):
     """book: {tab: [row dict by the app's column names]}, in place: the plain shape. metas: {tab: book_meta}.
     label(tab, key): the app's column name for a key."""
-    _table_types(book, label)
+    _table_types(book, label, effort)
     _page_setups(book, label)
     _fonts(book, metas.get("Fonts allowed") or {}, label)
     for sheet, rows in book.items():

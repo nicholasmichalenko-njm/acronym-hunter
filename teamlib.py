@@ -23,7 +23,7 @@ import hashlib, json, os, re, shutil, time
 import bookreadme as BR
 import diag
 import effortset as ES
-import effortstyles as ESY
+import effortsetbook as EB
 from counted import s as _pl
 
 BOOK = "Global Standards.xlsx"
@@ -651,7 +651,7 @@ def _effort_write(ws, p, config_dir=None, kind=None, owner=None):
     what its Read me tab says."""
     import effortformat as EFM
     import standardsbook as SB
-    lay = ESY.under(ESY.rows(_effort_cfg(config_dir), ws), EFM.layer(ws))   # 4.354.1 (error E21): the set's own styles too
+    lay = EB.under(EB.rows(_effort_cfg(config_dir), ws), EFM.layer(ws))     # 4.380.0 (D70): all the effort's own set says
     names = _volume_names(config_dir)
     starts = BR.starts_word(_effort_cfg(config_dir), ws)
     ov = EFM.eff_of(ws).get("over_vol") or {}
@@ -688,7 +688,7 @@ def write_effort_book(ws, effort_path, effort_name, config_dir=None):
                          "written over it yet: " + x for x in theirs["problems"])
             return "unread"
         merged, rep = BM.merge(_base(cfg, p), _mine(lambda t: _effort_write(ws, t, config_dir, kind, owner)), theirs)
-        _changed, _problems, own = _apply_effort(ws, merged, config_dir, ESY.rows(cfg, ws))
+        _changed, _problems, own = _apply_effort(ws, merged, config_dir, EB.rows(cfg, ws))
         eb = dict(ws.get("effort_book") or {})
         eb["own_cols"] = own
         eb["refused"] = theirs.get("refused") or []         # 4.175.0
@@ -703,15 +703,16 @@ def write_effort_book(ws, effort_path, effort_name, config_dir=None):
     except PermissionError:
         return "waiting"
     eb = dict(ws.get("effort_book") or {})
-    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False, starts=BR.starts_word(cfg, ws) or "", styles=ESY.rows(cfg, ws))
+    eb.update(stamp=_stamp(p), sha=_sha(p), dirty=False, starts=BR.starts_word(cfg, ws) or "", values=EB.rows(cfg, ws))
+    eb.pop("styles", None)
     ws.set("effort_book", eb)
     BM.keep_base(cfg, p)
     return "written"
 
 
-def _apply_effort(ws, book, config_dir=None, styles=None):
-    """A reading of the effort's workbook into its layers. Returns (changed, problems, the columns people added). styles:
-    the part of it that is the effort's own set (effortstyles.rows), which goes back there."""
+def _apply_effort(ws, book, config_dir=None, values=None):
+    """A reading of the effort's workbook into its layers. Returns (changed, problems, the columns people added). values:
+    the part of it that is the effort's own set (effortsetbook.rows), which goes back there."""
     import effortformat as EFM
     import standardsbook as SB
     names = _volume_names(config_dir)
@@ -730,11 +731,7 @@ def _apply_effort(ws, book, config_dir=None, styles=None):
                                     "its rows were not read.")
                     continue
             part["problems"] = []
-            was, mine = EFM.layer(ws, tid), {} if tid else styles or {}
-            res = SB.apply(ESY.under(mine, was), None, part, removed_answer="drop")
-            lay = ESY.take(_effort_cfg(config_dir), ws, mine, was, res["company"])
-            lay.pop("book_meta", None)
-            EFM.set_layer(ws, lay, tid)
+            res = EB.read(_effort_cfg(config_dir), ws, tid, values, part)
             changed += [(sh, f"{n} ({lab})" if lab else n) for sh, n in res["changed"]]
             problems += [x for x in res["problems"] if x not in problems]
             own = own or res["own_cols"]
@@ -766,7 +763,7 @@ def read_effort_book(ws, effort_path, effort_name, force=False, config_dir=None)
         eb["stamp"] = now
         ws.set("effort_book", eb)
         return {"changed": [], "problems": book["problems"] or [why]}
-    changed, problems, own = _apply_effort(ws, book, config_dir, eb.get("styles"))
+    changed, problems, own = _apply_effort(ws, book, config_dir, eb.get("values"))
     eb.update(stamp=now, sha=sha, own_cols=own, refused=book.get("refused") or [])   # 4.175.0
     ws.set("effort_book", eb)
     __import__("bookmerge").keep_base(_effort_cfg(config_dir), p)   # 4.56.2: what the next merge compares with
@@ -781,7 +778,7 @@ def effort_tick(ws, effort_path, effort_name):
     try:
         p = effort_book_path(effort_path, effort_name, _effort_cfg())
         eb = ws.get("effort_book") or {}
-        if not os.path.isfile(p) or eb.get("dirty") or BR.starts_moved(_effort_cfg(), ws, eb) or ESY.moved(_effort_cfg(), ws, eb):
+        if not os.path.isfile(p) or eb.get("dirty") or BR.starts_moved(_effort_cfg(), ws, eb) or EB.moved(_effort_cfg(), ws, eb):
             return write_effort_book(ws, effort_path, effort_name)
         import bookmerge as BM
         if eb.get("stamp") == _stamp(p) and not os.path.isfile(BM.base_path(_effort_cfg(), p)):

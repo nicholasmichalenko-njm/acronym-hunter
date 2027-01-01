@@ -75,10 +75,10 @@ def held(win):
 def waits(win):
     """The app holds something the workbook does not."""
     import bookreadme as BR
-    import effortstyles as ESY
+    import effortsetbook as EB
     import teamlib as T
     cfg, eb = T._effort_cfg(), win.ws.get("effort_book") or {}
-    return bool(eb.get("dirty")) or BR.starts_moved(cfg, win.ws, eb) or ESY.moved(cfg, win.ws, eb)
+    return bool(eb.get("dirty")) or BR.starts_moved(cfg, win.ws, eb) or EB.moved(cfg, win.ws, eb)
 
 
 def global_books(win):
