@@ -144,6 +144,19 @@ for look in ("light", "dark"):
     check(f"D117 (4): the picked section stands out in the {look} look", apart(left, plain) >= 3, (left.name(), plain.name(), apart(left, plain)))
 S.set_look("light"); pump()
 
+# ---------------------------------------------------------------- E35: a note at the window's foot while a long file is read
+from skqt import closing as CL
+t = w.toaster; t.show_text("1 added to the library", ms=60000); pump()
+check("E35: a note is drawn plainly, not through an effect that draws the window again", t.isVisible() and not t.eff.isEnabled())
+CL._quick(t, True)
+try:
+    t.timer.stop(); t._fade(); pump()
+    check("E35: ... and goes at once while a file is read", not t.isVisible() and not t.eff.isEnabled())
+finally:
+    CL._quick(t, False)
+t.show_text("Saved", ms=60000); t.timer.stop(); t._fade()
+check("E35: ... and fades when nothing is read", t.eff.isEnabled() and until(lambda: not t.isVisible(), 3) and not t.eff.isEnabled())
+
 # ---------------------------------------------------------------- D2: after an effort is closed it opens again, and archives
 w.efforts_page.refresh(); w.close_effort(); pump()
 check("D2: a closed effort opens again from its card", w.efforts_page.open("Kestrel") and w.ws is not None)

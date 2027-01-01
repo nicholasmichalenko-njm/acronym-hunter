@@ -55,6 +55,11 @@ def _quick(who, on):
                 _timer(False)
 
 
+def reads_now():
+    """Whether something reads in the background."""
+    return bool(_quick_on)
+
+
 class Reads:
     """For a QThread that only reads: run its work inside reading(self.fn). cut() from the window's thread ends it at the
     next step of its Python code; a call into a reader's own library (a page, a picture) ends first."""

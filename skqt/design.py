@@ -602,10 +602,13 @@ class Toast(QLabel):
         super().__init__(parent)
         self.setObjectName("toast")
         self.hide()
-        self.eff = QGraphicsOpacityEffect(self)
+        # 4.379.0 (E35): the effect is on only while the note fades. Drawing through it draws the window again, and beside a file
+        # being read that held the window for 4 to 7 s: then the note goes without fading
+        self.eff = QGraphicsOpacityEffect(self); self.eff.setEnabled(False)
         self.setGraphicsEffect(self.eff)
         self.anim = QPropertyAnimation(self.eff, b"opacity", self)
         self.anim.setEasingCurve(QEasingCurve.OutCubic)
+        self.anim.finished.connect(self._gone)
         self.timer = QTimer(self, singleShot=True, timeout=self._fade)
         self._on_link, self.said = None, ""
         self.linkActivated.connect(self._linked)
@@ -627,7 +630,7 @@ class Toast(QLabel):
         p = self.parentWidget()
         self.move(max(12, (p.width() - self.width()) // 2), p.height() - self.height() - 46)
         self.anim.stop()
-        self.eff.setOpacity(1.0)
+        self.eff.setOpacity(1.0); self.eff.setEnabled(False)
         self.show()
         self.raise_()
         self.timer.start(ms)
@@ -638,11 +641,17 @@ class Toast(QLabel):
         if fn is not None:
             fn()
 
+    def _gone(self):
+        self.hide(); self.eff.setEnabled(False)
+
     def _fade(self):
+        from skqt import closing
+        if closing.reads_now():
+            return self._gone()
+        self.eff.setEnabled(True)
         self.anim.setDuration(350)
         self.anim.setStartValue(1.0)
         self.anim.setEndValue(0.0)
-        self.anim.finished.connect(self.hide)
         self.anim.start()
 
 
