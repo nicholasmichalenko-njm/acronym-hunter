@@ -115,6 +115,23 @@ def _write(path, files, types):
     return path
 
 
+def _own_styles(styles, body, whole):
+    """4.379.0 (D6): the glossary's styles (bytes) with each one the part names and only the file's own text has (whole, its
+    styles), and what it is based on. Without it Word shows the words as Normal, and saves them so."""
+    have, main = _xml(styles), {s.get(_q("styleId")): s for s in _xml(whole).iter(_q("style"))}
+    held = {s.get(_q("styleId")) for s in have.iter(_q("style"))}
+    want = [e.get(_q("val")) for e in body.iter(_q("pStyle"), _q("rStyle"), _q("tblStyle"))]
+    n = 0
+    while want:
+        sid = want.pop()
+        if sid in held or sid not in main:
+            continue
+        held.add(sid); n += 1
+        have.append(copy.deepcopy(main[sid]))
+        want += [e.get(_q("val")) for e in main[sid].iter(_q("basedOn"), _q("link"), _q("next"))]
+    return _bytes(have) if n else styles
+
+
 def out(got, path):
     """Writes the part (partvariant.load's answer) as a Word document of its own at path. Returns path."""
     _names, data, g, root, dp = got
@@ -122,6 +139,10 @@ def out(got, path):
     if not any(t == WML + "styles+xml" for t in types.values()) and "word/styles.xml" in data:      # a glossary with no styles: the file's
         files["word/styles.xml"], types["word/styles.xml"] = data["word/styles.xml"], WML + "styles+xml"
         _add_rel(rels, "styles", "styles.xml")
+    elif "word/styles.xml" in data:
+        at = next((n for n, t in types.items() if t == WML + "styles+xml"), "")
+        if at in files:
+            files[at] = _own_styles(files[at], dp.find("w:docPartBody", NS), data["word/styles.xml"])
     doc = etree.Element(_q("document"), nsmap={**{k: v for k, v in root.nsmap.items() if k}, "w": W, "r": R})
     for a, v in root.attrib.items():                   # mc:Ignorable goes with the names it ignores
         doc.set(a, v)

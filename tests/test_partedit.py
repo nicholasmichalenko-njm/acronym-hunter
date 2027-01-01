@@ -66,6 +66,29 @@ with zipfile.ZipFile(out) as z:
 check("nothing changed in Word: not a new version", PV.bring_back(lib, it, out) == (it, "same"))
 
 
+# 4.379.0 (D6): the part names a style only the file's own text has; the file to edit holds it, and what it is based on
+src6 = os.path.join(tmp, "Loose.docx")
+put(src6, [part("Loose", "Callouts", "docParts", "@@", "C3333333-3333-3333-3333-333333333333").replace("@@", "x")], [st("Note9", "Safety Note")])
+with zipfile.ZipFile(src6) as z:
+    items6 = {n: z.read(n) for n in z.namelist()}
+MAIN_ST = (f'<w:styles xmlns:w="{W}"><w:style w:type="paragraph" w:styleId="Base7"><w:name w:val="Callout Base"/></w:style>'
+           '<w:style w:type="paragraph" w:styleId="Only7"><w:name w:val="Callout Only Here"/><w:basedOn w:val="Base7"/></w:style>'
+           '<w:style w:type="paragraph" w:styleId="Spare7"><w:name w:val="Not Used"/></w:style></w:styles>')
+items6["word/styles.xml"] = MAIN_ST.encode()
+gd = items6["word/glossary/document.xml"].decode()
+items6["word/glossary/document.xml"] = re.sub(r"<w:docPartBody>.*?</w:docPartBody>", lambda _m: '<w:docPartBody><w:p><w:pPr><w:pStyle w:val="Only7"/></w:pPr>'
+                                              + t("A callout") + "</w:p></w:docPartBody>", gd, flags=re.S).encode()
+with zipfile.ZipFile(src6, "w") as z:
+    for n, b in items6.items():
+        z.writestr(n, b)
+import partvariant as PVR
+got6 = PVR.load(src6, "Loose")
+out6 = PE.out(got6, os.path.join(tmp, "edit6", "Loose.docx"))
+st6 = zipfile.ZipFile(out6).read("word/styles.xml").decode()
+check("D6: a style only the file's own text has comes along, with what it is based on", "Callout Only Here" in st6 and "Callout Base" in st6 and "Safety Note" in st6, st6)
+check("D6: ... and no other", "Not Used" not in st6)
+
+
 def saved_in_word(path, to, change):
     """As Word saves it: the parts renamed its way, the last section's properties, the words changed."""
     with zipfile.ZipFile(path) as z, zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED) as o:
