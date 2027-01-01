@@ -114,6 +114,11 @@ with zipfile.ZipFile(out) as z:
 check("... a comment where Word takes one, none in a header, footer or footnote", parts["word/document.xml"].count("<w:commentRangeStart") == 3
       and parts["word/comments.xml"].count("<w:comment ") == 3 and not any("comment" in parts[f"word/{x}.xml"] for x in ("header1", "footer1", "footnotes")))
 check("... tracked in the header", "<w:delText xml:space=\"preserve\">Priya Raghunatan</w:delText>" in parts["word/header1.xml"] and ">Priya Raghunathan<" in parts["word/header1.xml"], parts["word/header1.xml"][-600:])
+hurt = os.path.join(tmp, "Kestrel hurt.docx")
+with zipfile.ZipFile(src) as zi, zipfile.ZipFile(hurt, "w") as zo:
+    for n in zi.namelist():
+        zo.writestr(n, b"<w:hdr broken" if n == "word/header1.xml" else zi.read(n))
+check("a header that can't be read: the footer and the notes still are", {p["where"] for p in T.part_paras(hurt)} == {"Footer", "Footnote"})
 check("... and read again, the copy has none left", not mine(T.review(out, "full", {}, refs)), [(f["hit"], f["section"]) for f in mine(T.review(out, "full", {}, refs))])
 
 # ------------------------------------------------------------------ the rule

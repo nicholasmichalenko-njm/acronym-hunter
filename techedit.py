@@ -145,7 +145,13 @@ def part_paras(path):
         for kind, where in PARTS:
             for n in sorted(x for x in z.namelist() if re.fullmatch(rf"word/{kind}\d*\.xml", x)):
                 k += 1
-                for i, p in enumerate(etree.fromstring(z.read(n), parser=parser).iter(W + "p")):
+                try:
+                    root = etree.fromstring(z.read(n), parser=parser)
+                except etree.XMLSyntaxError:               # one that can't be read: the others still are
+                    import diag
+                    diag.swallowed()
+                    continue
+                for i, p in enumerate(root.iter(W + "p")):
                     st = p.find(f"{W}pPr/{W}pStyle")
                     out.append({"i": k * PART_STEP + i, "text": _ptext(p), "style": st.get(W + "val") if st is not None else "", "heading": False, "table": False,
                                 "outline": None, "list": False, "hide": _hidden(p), "gaps": _gaps(p), "inner": _inner(p),
