@@ -1,0 +1,206 @@
+CASE	right as the lists have it
+KNOWN	a agree alvarez and anna chief crew cruz de dr engineer is it joan john jose la leads lee mary mr pmp review robert sign tanner the with
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	Robert Tanner leads the crew. Priya Raghunathan, PMP, is the chief engineer.
+PARA	Joan Whitlock and John A. Whitlock review it.
+PARA	Mr. Tanner and Dr. Raghunathan agree with José Alvarez.
+PARA	Tanner, Robert
+PARA	Anna de la Cruz and Lee Voss sign.
+CASE	a letter wrong in the first or the last name
+KNOWN	a alvarez and anna checks cruz de is joan john jose la lead leads lee manager mary our program robert speaks taner tanner
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	Robert Taner leads.
+PARA	Our lead is Robret Tanner, and Priya Raghunatan checks.
+PARA	Program Manager Priya Ragunatan speaks.
+PLACE	0	0	Robert Taner	Robert Tanner	Robert Tanner is on Resumes.
+PLACE	1	12	Robret Tanner	Robert Tanner	Robert Tanner is on Resumes.
+PLACE	1	31	Priya Raghunatan	Priya Raghunathan	Priya Raghunathan is on Resumes.
+PLACE	2	16	Priya Ragunatan	Priya Raghunathan	Priya Raghunathan is on Resumes.
+CASE	two people on the lists are never taken for each other
+KNOWN	and both does here joan john jon smith too work
+PERSON	John Smith	Resumes
+PERSON	Joan Smith	the Author List
+PARA	John Smith and Joan Smith both work here.
+PARA	Jon Smith does too.
+PLACE	1	0	Jon Smith	John Smith / Joan Smith	Close to more than one name: John Smith (Resumes), Joan Smith (the Author List).
+CASE	as close to two people: pick
+KNOWN	joan john signs smith
+PERSON	John Smith	Resumes
+PERSON	Joan Smith	the Author List
+PARA	Johan Smith signs.
+PLACE	0	0	Johan Smith	John Smith / Joan Smith	Close to more than one name: John Smith (Resumes), Joan Smith (the Author List).
+CASE	a last name by itself
+KNOWN	a alvarez and anna ask cruz de desk joan john jose kestrel la lab lee mary mr ms or robert runs tanner tanners the unit
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	Whitlok runs the lab.
+PARA	Ask Mr. Vos or Ms. Tannar.
+PARA	The Tanners and a whitlok.
+PARA	The WHITLOK unit.
+PARA	Kestrel's Raghunatan's desk.
+PLACE	0	0	Whitlok	Whitlock	John A. Whitlock is on the Response Team.
+PLACE	1	8	Vos	Voss	Lee Voss is on Customer contacts.
+PLACE	1	19	Tannar	Tanner	Robert Tanner is on Resumes.
+PLACE	4	10	Raghunatan	Raghunathan	Priya Raghunathan is on Resumes.
+CASE	another person's name is not a misspelled last name
+KNOWN	a alvarez and anna cruz de joan john joined jose la lee mary paul robert tanner them
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	Paul Tannor and Whitlook Bormann joined.
+PARA	Tannor joined them.
+PLACE	1	0	Tannor	Tanner	Robert Tanner is on Resumes.
+CASE	two letters off: a name of six letters or more, and a last name alone starts the same
+KNOWN	and came carter dana owen signs stone
+PERSON	Dana Stone	Resumes
+PERSON	Owen Carter	Resumes
+PARA	Dana Stolle and Artem came.
+PARA	Owen Carrtar signs.
+PARA	Cartuer signs.
+PLACE	1	0	Owen Carrtar	Owen Carter	Owen Carter is on Resumes.
+PLACE	2	0	Cartuer	Carter	Owen Carter is on Resumes.
+CASE	an ordinary word is not a last name
+KNOWN	and anna baker bolton lee plan the towns
+PERSON	Anna Bakker	Resumes
+PERSON	Lee Boltan	Resumes
+PARA	Baker and Bolton towns. The Baker plan.
+CASE	an uneven full name
+KNOWN	a alan alvarez and anna bob cruz de it joan john jones jose la leads lee mary read robert sign smith tanner
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	Bob Tanner leads.
+PARA	John Whitlock and John Alan Whitlock sign.
+PARA	Mary Smith Jones and Jose Alvarez read it.
+PLACE	0	0	Bob Tanner	Robert Tanner	Robert Tanner is on Resumes.
+PLACE	1	0	John Whitlock	John A. Whitlock	John A. Whitlock is on the Response Team.
+PLACE	1	18	John Alan Whitlock	John A. Whitlock	John A. Whitlock is on the Response Team.
+PLACE	2	0	Mary Smith Jones	Mary Smith-Jones	Mary Smith-Jones is on Customer contacts.
+PLACE	2	21	Jose Alvarez	José Alvarez	José Alvarez is on the Author List.
+CASE	the effort's own lists disagree, and the draft mixes them
+KNOWN	bob bobby leads robert signs tanner waits
+PERSON	Robert Tanner	Resumes
+PERSON	Bob Tanner	the Response Team
+PARA	Robert Tanner leads.
+PARA	Bob Tanner signs.
+PARA	Bobby Tanner waits.
+PLACE	0	0	Robert Tanner	Robert Tanner / Bob Tanner	The effort's lists write this name more than one way: Robert Tanner (Resumes), Bob Tanner (the Response Team).
+PLACE	1	0	Bob Tanner	Robert Tanner / Bob Tanner	The effort's lists write this name more than one way: Robert Tanner (Resumes), Bob Tanner (the Response Team).
+PLACE	2	0	Bobby Tanner	Robert Tanner / Bob Tanner	The effort's lists write this name more than one way: Robert Tanner (Resumes), Bob Tanner (the Response Team).
+CASE	the lists disagree, and the draft keeps to one of them
+KNOWN	bob leads robert signs tanner
+PERSON	Robert Tanner	Resumes
+PERSON	Bob Tanner	the Response Team
+PARA	Bob Tanner signs.
+PARA	Bob Tanner leads.
+CASE	this is right
+KNOWN	a alvarez anna bob bobby cruz de helps joan john jose la leads lee mary robert tanner waits
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+KEEP	Bob Tanner
+KEEP	Whitlok
+PARA	Bob Tanner leads. Whitlok helps. Bobby Tanner waits.
+PLACE	0	33	Bobby Tanner	Robert Tanner	Robert Tanner is on Resumes.
+CASE	on no list: the form used most
+KNOWN	and checks crew john jon leads signs smith waits
+PARA	John Smith leads.
+PARA	John Smith signs, and John Smith's crew waits.
+PARA	Jon Smith checks.
+PLACE	2	0	Jon Smith	John Smith	Written John Smith 3 times, Jon Smith once.
+CASE	on no list, a tie: pick
+KNOWN	bob leads robert signs tanner
+PARA	Robert Tanner leads.
+PARA	Bob Tanner signs.
+PLACE	0	0	Robert Tanner	Robert Tanner / Bob Tanner	Written Robert Tanner once, Bob Tanner once.
+PLACE	1	0	Bob Tanner	Robert Tanner / Bob Tanner	Written Robert Tanner once, Bob Tanner once.
+CASE	on no list, known by a title
+KNOWN	checks dr leads signs
+PARA	Dr. Priyal Ragunath leads.
+PARA	Dr. Priyal Ragunath signs.
+PARA	Priyal Raghunath checks.
+PLACE	2	0	Priyal Raghunath	Priyal Ragunath	Written Priyal Ragunath 2 times, Priyal Raghunath once.
+CASE	on no list, a middle name
+KNOWN	anna checks finch leads m marie signs waits
+PARA	Anna Finch leads. Anna Finch signs.
+PARA	Anna Marie Finch checks.
+PARA	Anna M. Finch waits.
+PLACE	1	0	Anna Marie Finch	Anna Finch	Written Anna Finch 2 times, Anna Marie Finch once.
+PLACE	2	0	Anna M. Finch	Anna Finch	Written Anna Finch 2 times, Anna M. Finch once.
+CASE	places, products and headings are not people
+KNOWN	and beach carolina differ grant ground june kestrel mark north plan program programs review reviews rules section sections south station stations the too virginia will
+PARA	Grant Program rules. Grant Programs differ.
+PARA	Virginia Beach and North Carolina. South Carolina too.
+PARA	Mark Section 3. Mark Sections 4.
+PARA	Kestrel Ground Station. Kestrel Ground Stations.
+PARA	Will Review the plan. June Review. June Reviews.
+CASE	capitals keep their case
+KNOWN	a alvarez anna cruz de joan john jose la leads lee mary robert taner tanner
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	ROBERT TANER LEADS
+PARA	ROBERT TANNER
+PLACE	0	0	ROBERT TANER	ROBERT TANNER	Robert Tanner is on Resumes.
+CASE	a name that runs over a comma or a sentence is not one name
+KNOWN	a alvarez anna cruz de is joan john jose la lee mary met near road robert street tanner we
+PERSON	Robert Tanner	Resumes
+PERSON	Priya Raghunathan	Resumes
+PERSON	John A. Whitlock	the Response Team
+PERSON	Joan Whitlock	the Author List
+PERSON	Mary Smith-Jones	Customer contacts
+PERSON	José Alvarez	the Author List
+PERSON	Anna de la Cruz	the Response Team
+PERSON	Lee Voss	Customer contacts
+PARA	We met John. Whitlok Street is near.
+PARA	John, Whitlok Road.
+PLACE	0	13	Whitlok	Whitlock	John A. Whitlock is on the Response Team.
+PLACE	1	6	Whitlok	Whitlock	John A. Whitlock is on the Response Team.
+CASE	people on the lists written with a title, a credential or last name first
+KNOWN	and anna finch fitch robert taner tanner
+PERSON	Anna Finch	Customer contacts
+PERSON	Robert Tanner	the Author List
+PARA	Anna Finch and Robert Tanner.
+PARA	Anna Fitch and Robert Taner.
+PLACE	1	0	Anna Fitch	Anna Finch	Anna Finch is on Customer contacts.
+PLACE	1	15	Robert Taner	Robert Tanner	Robert Tanner is on the Author List.

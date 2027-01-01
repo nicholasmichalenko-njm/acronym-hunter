@@ -1,6 +1,14 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+PEOPLE'S NAMES IN COPY REVIEW (4.382.0)
+  - Copy Review lists a person's name that is misspelled, and a full name written another way, and says why.
+  - The right names are the effort's own: Resumes, Customer contacts, the Response Team and the Author List. Names on none
+    of them are compared with each other. A last name alone is listed only when it is misspelled.
+  - Where the lists have more than one name it could be, or write one person two ways, you pick.
+  - This Is Right keeps a name as written, for this effort only. The Style Sheet lists the names kept; take one off there.
+  - Rules has a row for it, People's names, on from the start. In Word: Check People's Names (Stationkeeper Macros 1.77.0).
+
 A CUSTOMER'S FILE THAT YOU ALSO SEND BACK (4.377.0)
   - We Return It, on a Customer Doc, says how it goes back: Fill It In, Write from It, Redline It or Send As Is. It is in Add
     Documents and Start an Effort, on the file's row and on the line above the list, and on the right-click in Documents.

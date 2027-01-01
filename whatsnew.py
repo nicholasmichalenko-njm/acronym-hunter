@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.382.0": ["Copy Review checks people's names. It lists a name that is misspelled, and a full name written another way, such as Bob Tanner where the effort has Robert Tanner. The right names are the ones already in the effort: Resumes, Customer contacts, the Response Team and the Author List. Names on none of them are compared with each other. Each place says why it is listed.",
+                "This Is Right keeps a name as written, for this effort only. The names kept are on the Style Sheet, where you can take one off. The check is a row on Rules, People's names, and starts on.",
+                "Stationkeeper Macros 1.77.0 goes with it. Check People's Names lists the same places in Word, and the Technical Edit windows have the same row, for a deck too. Tick and press Fix: each fix is a tracked change with a comment that says why."],
     "4.381.0": ["A customer's Word file whose headings are numbered by Word itself now shows those numbers: a requirement under 4.3.1 says 4.3.1 in the Matrix, in Shred and in a setup, in place of \"para 35\" or [REFERENCE MISSING]. Bullets, (a) and a list's plain 1. are not taken for section numbers, and a number typed in the heading is used as it is.",
                 "An effort you already shredded does not change by itself. Open the document in Shred and one line offers Add the Section Numbers. Your marks, notes and IDs stay, Undo puts it back, and Leave as They Are ends the offer for that document."],
     "4.380.0": ["Every value you change in an effort's own standards now reaches Word: fonts, settings, captions, table looks, page setups, numbering and a style set's own rows are written to the effort's standards workbook, not only its styles. What you take out of the effort is marked Retired there, and the Word macros stop using it. A value typed in that workbook comes back into the effort's own standards.",
@@ -769,30 +772,9 @@ WHATS_NEW = {
                "The same pattern is asked once, on the card: Also keep PCU from PCU-12, PCU-3? Yes (Enter) or Just this one. Yes also reads any PCU with a hyphen and a number found in a later scan as PCU.",
                "The card of a longer find has Keep part of it..., which shows the find as its pieces: pick the part that is the term and press Enter. Undo takes it back.",
                "Our drafts: a draft that writes PCU-28 uses PCU, for first use and spelled-out checks, and PCU-28 is not said as missing from the list."],
-    "4.95.2": ["A fix. Adding documents or a new version to a large compliance matrix no longer holds the window while the pieces are linked to the instructions they concern: above 2,000 pieces the linking runs in the background, and the window says Linking the pieces until it is done. The links are the same as before."],
-    "4.95.1": ["A fix. Making a Word file from a PDF no longer holds the window: Quick tools' Make a Word file from a PDF, Redlining's Prepare, Reviewer markups and Deliverables' Make a Word file build it in the background, and the window says Making the Word file until it is done. The file is the same as before. Keys, clicks and Close wait until it is done."],
-    "4.95.0": ["Acronym Finder: Move to an effort... takes the place of Send the list to an effort. It moves the documents the list was scanned from, every find with its places, and every decision (in the list, Not a term, for later with its reason) into an effort. The acronym scan is not run again.",
-               "The window is the one Quick tools' Shred uses: Move to, with A new effort first and then each effort by name. It also asks what the document is (Customer document, Reference, One of our drafts) and, for one document, its name.",
-               "The effort's Acronyms page then opens on the work: the finds are there to go on with, and a find not yet decided is still to decide. A term the effort has already decided keeps its own meaning; the Finder's is put under Other definitions and listed to review.",
-               "A document the effort already has is used, with no second copy. A copy of the effort from before, and of the Finder's list, is put in the effort's backups. The Finder's list then starts empty. There is no Undo for a move.",
-               "The Finder's top line reads Kept in: with the list's name.",
-               "Not yet: a program as the place to move to; the same for Make a Word file from a PDF, Reviewer markups and the Submission Check on one file."],
-    "4.94.0": ["Quick tools: Move to an effort... now also moves work into an effort that already exists. The window has Move to, with A new effort first and then each effort by name. Pick an effort and nothing else is asked.",
-               "The document, every piece with its type, and what was marked in Shred's passes (customer headings, deliverables, key dates, cards sent to the idea tray) land in that effort, and its Shred opens on the work. Nothing is read again.",
-               "A document the effort already has is used, with no second copy. A piece the effort has already marked keeps the effort's mark; a piece it has not marked takes the quick work's. The notice says how many of each.",
-               "Before anything changes, a copy of the effort is put in its backups, and a copy of the quick work beside it. There is no Undo for a move.",
-               "Not yet: a program as the place to move to, and the same for the Acronym Finder, Make a Word file from a PDF, Reviewer markups and the Submission Check on one file."],
-    "4.93.0": ["Quick tools: Shred to setup works at once, with no question about an effort. With an effort open it goes into that effort. With none open, the work is kept under the file's own name, and the line across the page reads Kept in: with that name.",
-               "Move to an effort... on that line makes it an effort: one small window asks the effort's name (the file's name is filled in) and where it is saved, which you choose. The document, every type and mark made in Shred, and the rest of the work move with it; nothing is read again. A copy of what was kept is put in the new effort's backups.",
-               "Quick tools lists work kept this way under Recent work, newest first, while there is any: double-click opens it, and Move to an effort... is under the list. It is not listed with the efforts.",
-               "Not yet: moving into an effort that already exists, and the same for the Acronym Finder, Make a Word file from a PDF, Reviewer markups and the Submission Check on one file. The Overview's doors still ask where the work goes."],
-    "4.92.0": ["Submission Check: the report now leads with Deliverables, for the whole effort. Each deliverable on the list is a line under its kind: one with no file is a fail; a Redline We Return with no tracked change or comment yet, and a Form We Fill In that is still as it arrived, need a person; a Document We Write passes once its Word file is a volume of the report. Nothing on the list is changed by the check.",
-               "Each volume's part of the report leads with Outline: the volume's headings against our outline, naming a heading that is not in the volume, one that was renamed, one out of order, and one that is not in our outline.",
-               "Then Template, when a template is picked for the volume: its starting pages are there and in the template's order, and no style is in use that the template does not have. With no template picked, the line needs a person and says where one is picked.",
-               "The order of the report is Deliverables, The whole effort, then each volume. With no deliverables list, no outline or no template, the line says Needs a person: never a pass. Double-click a line to open where it is fixed (Deliverables, Outline, Setup, Check a Draft)."],
 }
 
-from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.91.0 (4.357.0, 4.366.0, 4.375.0, 4.380.0: size limit)
+from whatsnew3 import EARLIER  # noqa: E402  4.47.0 to 4.95.2 (4.357.0, 4.366.0, 4.375.0, 4.380.0, 4.382.0: size limit)
 WHATS_NEW.update(EARLIER)
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

@@ -6,9 +6,10 @@ the app's own code. All fictional (Kestrel).
 - Allowed values.txt: what each column of a standards workbook accepts, its message in Excel and its words (bookguard).
   The app keeps the same two texts as tests/macro_*.txt; test_macrofixtures43800 stops a change the macros' SKW_Allowed has not had.
 - Wrong cells.xlsx and Wrong cells.txt: one workbook with cells the tools cannot use, and the app's line for each.
+- Names lists.txt and Names cases.txt (4.382.0): the names check's word lists, and made-up paragraphs with the app's places in them.
 - Kestrel set (Global).xlsx, Kestrel set (effort).xlsx, Kestrel set (whole).xlsx: an effort whose own set differs from the
   Global Standards. The effort's workbook laid over the Global one must read as the whole set does."""
-import copy, os, shutil, sys, tempfile
+import copy, os, re, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import openpyxl
@@ -27,6 +28,30 @@ def allowed():
             a = BG.accepts(tab, c)
             if a:
                 out.append("\t".join((tab, c, a["kind"], BG.says(tab, c), BG.message(tab, c)) + tuple(a.get("words") or ())))
+    return "\n".join(out) + "\n"
+
+
+def names_lists():
+    """4.382.0 (NC-1, NC-2): the word lists the names check and the macros' SKW_TeNames both hold, one a line."""
+    import namecheck as NC
+    rows = (("NICKNAMES", NC.NICKNAMES), ("GIVEN", NC.GIVEN), ("DOUBTFUL", " ".join(NC.DOUBTFUL)), ("TITLES", " ".join(NC.TITLES)), ("SUFFIXES", " ".join(NC.SUFFIXES)),
+            ("PARTICLES", " ".join(NC.PARTICLES)), ("CAP_PARTICLES", " ".join(NC.CAP_PARTICLES)), ("PLAIN", NC._PLAIN))
+    return "".join(f"{k}\t{v}\n" for k, v in rows)
+
+
+def names_cases():
+    """The made-up paragraphs both tools must answer alike (tests/names_cases.py), with the app's own places and reasons."""
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import namecheck as NC, names_cases as C, peoplenames as PN
+    out = []
+    for what, people, keep, paras, _want in C.CASES:
+        rows = PN.says([{"name": n, "from": f} for n, f in people])
+        out.append(f"CASE\t{what}")
+        words = {NC.squash(w) for t in paras + [r["name"] for r in rows] for w in NC._WORD.findall(re.sub("['\u2019][sS]\\b", "", t))}
+        out.append("KNOWN\t" + " ".join(sorted(w for w in words if NC._known(w))))     # Word asks its own speller; the test gives it these
+        out += [f"PERSON\t{r['name']}\t{r['from']}" for r in rows] + [f"KEEP\t{k}" for k in keep] + [f"PARA\t{t}" for t in paras]
+        out += [f"PLACE\t{x['para']}\t{x['start']}\t{x['hit']}\t{x['fix'] or ' / '.join(x['choices'])}\t{x['why']}"
+                for x in NC.places([{"i": i, "text": t} for i, t in enumerate(paras)], rows, keep)]
     return "\n".join(out) + "\n"
 
 
@@ -77,6 +102,13 @@ def _set_row(name, st, **props):
 def effort_set(out):
     """An effort's own set that differs in every kind of value; its workbook, the Global one and the whole set's."""
     tmp = tempfile.mkdtemp()
+    try:
+        return _effort_set(tmp, out)
+    finally:                                                  # 4.382.0 (D119): its own folder goes, also when something fails
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _effort_set(tmp, out):
     os.environ["AH_TEST"], os.environ["SK_DATA_DIR"] = "1", os.path.join(tmp, "Stationkeeper Data")
     import app_gui as A
     import effortset as ES, prodrules as PRL, standardsbook as SB, teamlib as T, workspace as W
@@ -130,7 +162,6 @@ def effort_set(out):
         g.write(f.read())
     whole = copy.deepcopy(PRL.load(cfg)["company"])
     SB.write(names[0], was); SB.write(names[2], whole)
-    shutil.rmtree(tmp, ignore_errors=True)
     return names
 
 
@@ -143,6 +174,8 @@ def _write(name, text, out):
 def main(out):
     os.makedirs(out, exist_ok=True)                            # before the app's own copies are written
     _write("Allowed values", allowed(), out)
+    _write("Names lists", names_lists(), out)
+    _write("Names cases", names_cases(), out)
     lines = wrong_cells(os.path.join(out, "Wrong cells.xlsx"))
     _write("Wrong cells", "\n".join(lines) + "\n", out)
     effort_set(out)

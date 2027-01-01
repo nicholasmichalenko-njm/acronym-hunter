@@ -28,6 +28,11 @@ now, was = MF.allowed().splitlines(), kept("macro_allowed_values.txt")
 check("what each column accepts is what the macros were given", now == was and len(now) > 100, differ(now, was))
 now, was = MF.wrong_cells(os.path.join(tempfile.mkdtemp(), "w.xlsx")), kept("macro_wrong_cells.txt")
 check("the cells that cannot be used, in the same words", now == was and len(now) > 30, differ(now, was))
+SAY = "change SKW_TeNames.bas in the macros too, then run tools/macro_fixtures.py"
+now, was = MF.names_lists().splitlines(), kept("macro_names_lists.txt")                                       # 4.382.0 (NC-1, NC-2)
+check("the names check's word lists are the macros' too", now == was and len(now) > 5, differ(now, was))
+now, was = MF.names_cases().splitlines(), kept("macro_names_cases.txt")
+check("the same made-up paragraphs, places and reasons for both", now == was and sum(x.startswith("PLACE") for x in now) > 30, differ(now, was))
 check("a tab of one's own, a column of one's own and a row with no name are never in it",
       not any(w in x for x in now for w in ("Kestrel notes", "My own column", "row 5")))
 print(f"{sum(checks)}/{len(checks)}")
