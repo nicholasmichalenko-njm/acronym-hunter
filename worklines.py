@@ -10,7 +10,7 @@ CHECKED = (
     ("techedit", "spelling", "No misspellings or typing slips, in text or figures",
      ("doubled", "spaces", "space_punct", "unmatched", "blank_paras", "spelling", "fig_spelling")),
     ("techedit", "one_way", "Terms, capitals, hyphens and acronyms one way",
-     ("variants", "hyphen_forms", "government", "capitals", "customer_terms", "acr_case", "acr_twice", "prefix_closed",
+     ("variants", "hyphen_forms", "government", "capitals", "names", "customer_terms", "acr_case", "acr_twice", "prefix_closed",
       "ly_hyphen", "compound_mod")),
     ("techedit", "numbers", "Numbers, units, dashes and punctuation follow Rules",
      ("range_dash", "unit_space", "numbers_small", "numbers_large", "serial_comma", "percent", "keep_together", "num_start",

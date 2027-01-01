@@ -20,6 +20,9 @@ def reads(path):
 def text(page, path, level, refs):
     """(the text's findings, its paragraphs, the rules read with) of a Word draft or a deck."""
     deck = TK.is_deck(path)
+    ep = getattr(page.host, "effort_path", "") or ""
+    if ep:                                                # 4.382.0 (NC-1): names kept as right in Word count here too
+        TS.take_in_names(page.host.ws, __import__("effortdata").folder(ep))
     sheet = TS.for_review(page.host.config_dir, page.host.ws, deck=deck)
     page.deck = TK.read(path) if deck else None
     if deck:

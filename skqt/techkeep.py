@@ -82,6 +82,9 @@ class Keeps:
                 continue
             if a.get("made") and a.get("draft") != pl["draft"]:
                 self.why_back[f["key"]] = f"Accepted on {a['label']}; the fix did not land."
+            elif f.get("choices"):                       # asked again when the one picked is no longer a right form
+                if a.get("pick") in f["choices"]:
+                    f["fix"], self.status[f["key"]] = a["pick"], TA.ACCEPTED
             elif f.get("xref") and a.get("target"):
                 if tg is None:
                     tg = self._targets(path)
@@ -115,6 +118,8 @@ class Keeps:
     # ------------------------------------------------------------ keeping them
     def _answer(self, f):
         a = TA.answer(f, self.status[f["key"]])
+        if f.get("choices") and a["st"] == TA.ACCEPTED:          # 4.382.0 (NC-1): which of the right names was picked
+            a = dict(a, pick=f["fix"])
         t = (f.get("xref") or {}).get("target") if a["st"] == TA.ACCEPTED else None
         return dict(a, target={k: t.get(k, "") for k in ("kind", "text")}) if t else a
 

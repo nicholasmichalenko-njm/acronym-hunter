@@ -13,13 +13,16 @@ Proper nouns also come from the acronym list's meanings (each capitalized word o
 terms; nothing is guessed from a word's look alone.
 
 From Word: "Add as a proper noun" writes Stationkeeper Data\\proper_nouns_word.json ({"format": 1, "added": [{"word",
-"document", "at"}]}); take_in_word() moves new words onto the sheet. Rules only; nothing leaves the PC."""
+"document", "at"}]}); take_in_word() moves new words onto the sheet. This Is Right on a person's name there writes
+names_right_word.json the same way ({"name", "document", "at"}; 4.382.0); take_in_names() moves those. Rules only; nothing leaves the PC."""
 import json, os, re
 
 import diag
 
 KEEP_KINDS = ("Document name", "Acronym", "Term")
 WORD_FILE = "proper_nouns_word.json"
+NAMES_FILE, NAMES_FORMAT = "names_right_word.json", 1               # formats.py "names kept as right in Word"
+ADDED, MACRO = "Added", "Added from Macro"
 _CAP = re.compile(r"\b[A-Z][a-z][A-Za-z'’-]*\b")
 SMALL = {"The", "A", "An", "And", "Or", "Of", "For", "To", "In", "On", "At", "By", "With", "From", "As", "Is", "Are", "Be"}
 
@@ -35,6 +38,10 @@ def sheet(ws):
             "words": list(s.get("words") or []), "customer_terms": dict(s.get("customer_terms") or {}),
             "keep": keep, "proper": sorted({str(w).strip() for w in s.get("proper") or [] if str(w).strip()}, key=str.casefold),
             "word_at": str(s.get("word_at") or ""),
+            # 4.382.0 (NC-1): names kept as right as written (This Is Right), and the time of the last one taken in from Word
+            "names_right": [{"name": str(x["name"]), "from": MACRO if x.get("from") == MACRO else ADDED}
+                            for x in s.get("names_right") or [] if isinstance(x, dict) and str(x.get("name") or "").strip()],
+            "names_at": str(s.get("names_at") or ""),
             # 4.267.0 (V1): weak promise words, the effort's own list once edited (the starter list until then)
             "weak": [str(w).strip() for w in s["weak"] if str(w).strip()] if isinstance(s.get("weak"), list)
             else list(__import__("techvoice").WEAK)}
@@ -78,6 +85,18 @@ def add_proper(s, words):
     return new
 
 
+def add_right(s, names, source=ADDED):
+    """This Is Right (4.382.0, NC-1): a person's name right as written, in this effort only. Returns the new ones."""
+    import namecheck as NC
+    have, new = {NC.key(x["name"]) for x in s["names_right"]}, []
+    for n in names:
+        n = " ".join(str(n or "").split())
+        if n and NC.key(n) not in have:
+            have.add(NC.key(n)); new.append(n)
+    s["names_right"] = sorted(s["names_right"] + [{"name": n, "from": source} for n in new], key=lambda x: x["name"].casefold())
+    return new
+
+
 def from_meanings(acronyms):
     """Capitalized words of the acronym list's meanings ({term: meaning}): Night Watch Office gives Night, Watch,
     Office. Small words (The, Of) are left out."""
@@ -113,6 +132,30 @@ def keep_kind_of(text, acronyms=None):
 def acronym_keeps(acronyms):
     """Acronyms with a space or slash (Eb/N0, DO 178): Word keeps them on one line."""
     return sorted({t for t in (acronyms or {}) if re.search(r"\S[ /]\S", t)}, key=str.casefold)
+
+
+def take_in_names(ws, data_dir):
+    """Names kept as right in Word (names_right_word.json) onto the sheet, marked Added from Macro. Returns the new ones. A file
+    that is missing, broken or newer than this version reads is left alone."""
+    p = os.path.join(data_dir or "", NAMES_FILE)
+    if ws is None or not data_dir or not os.path.isfile(p):
+        return []
+    try:
+        with open(p, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if int(data.get("format") or 0) > NAMES_FORMAT:
+            return []
+        s = sheet(ws)
+        later = [a for a in data.get("added") or [] if isinstance(a, dict) and str(a.get("at") or "") > s["names_at"]]
+    except (OSError, ValueError, TypeError, AttributeError):
+        diag.swallowed()
+        return []
+    if not later:
+        return []
+    new = add_right(s, [a.get("name") for a in later], MACRO)
+    s["names_at"] = max(str(a["at"]) for a in later)
+    save(ws, s)
+    return new
 
 
 def take_in_word(ws, data_dir):

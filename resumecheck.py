@@ -139,6 +139,12 @@ def cell(f, head):
 
 def who(f):
     """Who the resume is for: what he typed, else the first two lines above the first heading, else the document's name."""
+    got = named(f)
+    return got if got[0] else (f["name"], "")
+
+
+def named(f):
+    """who(), and ("", "") where only the document's name is left (4.382.0, NC-1: that is no right spelling of a person's)."""
     if f.get("who"):
         return f["who"], ""
     got = []
@@ -146,7 +152,7 @@ def who(f):
         t = re.sub(r"^(?:proposed\s+)?(?:name|role|position|title|labor category)\s*:\s*", "", " ".join(t.split()), flags=re.I)
         if t and len(t) <= 60 and RR.norm(t) not in _NOT_NAMES and not RR._FILL.search(t):
             got.append(t)
-    return (got[0], got[1] if len(got) > 1 else "") if got else (f["name"], "")
+    return (got[0], got[1] if len(got) > 1 else "") if got else ("", "")
 
 
 def state(c):

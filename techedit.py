@@ -14,6 +14,7 @@ import techcover as TCV
 from counted import s as _pl
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"     # a text box again, for an older Word
 FIX, CHECK = "Fix", "Check"
 GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Voice", "Customer language", "Persuasion",
           "Leftovers", "Acronyms", "Banned phrases", "Cross-references")
@@ -100,7 +101,8 @@ def read(path):
         num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
         out.append({"i": i, "text": text, "style": sid, "heading": head, "table": table,
                     "outline": int(ol.get(W + "val")) if ol is not None else None,
-                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p), "gaps": _gaps(p)})
+                    "list": (num is not None and not head) or sid.lower().startswith("list"), "hide": _hidden(p), "gaps": _gaps(p),
+                    "inner": _inner(p), "copy": any(a.tag == MC_FALLBACK for a in p.iterancestors())})
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
@@ -115,6 +117,39 @@ def _hidden(p):
         if n and v is not None and v.get(W + "val") not in ("0", "false", "off"):
             out.append((pos, pos + n))
         pos += n
+    return out
+
+
+def _inner(p):
+    """[(start, end)] of a text box's words in the paragraph that holds it: they are paragraphs of their own too (4.382.0)."""
+    out, pos = [], 0
+    for t in p.iter(W + "t"):
+        n = len(t.text or "")
+        if n and next(a for a in t.iterancestors() if a.tag == W + "p") is not p:
+            out.append((pos, pos + n))
+        pos += n
+    return out
+
+
+PARTS = (("header", "Header"), ("footer", "Footer"), ("footnotes", "Footnote"), ("endnotes", "Endnote"))
+PART_STEP = 1_000_000                                # a paragraph of the k-th part is numbered from k times this
+
+
+def part_paras(path):
+    """The paragraphs of the headers, footers, footnotes and endnotes (4.382.0, NC-1), as read() gives the text's, each with its
+    "part" and "where"."""
+    from lxml import etree
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False)
+    out, k = [], 0
+    with zipfile.ZipFile(path) as z:
+        for kind, where in PARTS:
+            for n in sorted(x for x in z.namelist() if re.fullmatch(rf"word/{kind}\d*\.xml", x)):
+                k += 1
+                for i, p in enumerate(etree.fromstring(z.read(n), parser=parser).iter(W + "p")):
+                    st = p.find(f"{W}pPr/{W}pStyle")
+                    out.append({"i": k * PART_STEP + i, "text": _ptext(p), "style": st.get(W + "val") if st is not None else "", "heading": False, "table": False,
+                                "outline": None, "list": False, "hide": _hidden(p), "gaps": _gaps(p), "inner": _inner(p),
+                                "copy": any(a.tag == MC_FALLBACK for a in p.iterancestors()), "part": n, "where": where})
     return out
 
 
@@ -232,6 +267,7 @@ def rules():
         ("blank_paras", "Mechanics", "Blank paragraphs used for spacing", CHECK, "two empty paragraphs"),
         ("variants", "Consistency", "One term written two ways in the draft", CHECK, "website and web site"),
         ("hyphen_forms", "Consistency", "A hyphenated word also written closed or open", CHECK, "re-use and reuse"),
+        ("names", "Consistency", "A person's name spelled or written another way", CHECK, "Jon Smith for John Smith"),   # NC-1 (4.382.0), namecheck.py
         ("government", "Consistency", "government in lower case when the draft capitalizes it for the customer", CHECK, "the government"),
         ("unit_space", "Consistency", "A number touching its unit", FIX, "5kg"),
         ("numbers_small", "Chicago style", "1 to 9 as numerals in running text (spell out)", CHECK, "7 engineers"),
@@ -565,11 +601,30 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             diag.swallowed()
     import techvoice as TV                                     # 4.267.0 (V1): person, tense and promises
     TV.review(paras, sheet, refs, on, lambda rid, p, a, b, fix, why, sec: _f(out, rid, p, a, b, fix, why, section=sec))
+    if on("names"):
+        _names(out, paras, sheet, refs, acr, sec_of, xpath)
     if on("file_left") and any(left.values()) and paras:
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)
         _f(out, "file_left", paras[0], 0, 0, "Accept or remove them before the copy goes out", what + " still in the file.", hit="")
     return [f for f in _no_overlap(TCV.without(out, paras)) if f["key"] not in skips]
+
+
+def _names(out, paras, sheet, refs, acr, sec_of, path):
+    """4.382.0 (NC-1): people's names, against the effort's own lists (refs "people") and against each other."""
+    import namecheck as NC
+    import techsheet as TS
+    try:
+        paras = list(paras) + (part_paras(path) if str(path or "").lower().endswith(".docx") else [])
+    except Exception:  # noqa: BLE001  a header that can't be read: the text is still checked
+        import diag
+        diag.swallowed()
+    by = {p["i"]: p for p in paras}
+    proper = TS.proper_nouns({"terms": sheet.get("terms") or {}, "proper": sheet.get("proper") or []}, acr)
+    for x in NC.places(paras, refs.get("people") or [], [r["name"] for r in sheet.get("names_right") or []], proper):
+        p = by[x["para"]]
+        _f(out, "names", p, x["start"], x["end"], NC.pick(x["choices"]) if x["choices"] else x["fix"], x["why"], section=p.get("where") or sec_of.get(x["para"], ""))
+        out[-1].update({k: v for k, v in (("choices", x["choices"]), ("part", p.get("part"))) if v})
 
 
 def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
@@ -606,7 +661,8 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
 
 # a finding covered by a stronger one on the same words is left out (a placeholder is not also a banned phrase)
 STRONGER = {"hyphen_forms": ("prefix_closed", "ly_hyphen", "compound_mod"), "banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
-            "passive": (), "acr_case": ("acr_twice",), "voice_weak": ("banned",)}
+            "passive": (), "acr_case": ("acr_twice",), "voice_weak": ("banned",),
+            "capitals": ("names",)}
 
 
 def _no_overlap(out):

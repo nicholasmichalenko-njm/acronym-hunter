@@ -60,6 +60,7 @@ WRITING_META = {
     "numbers_large": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit window"),
     "percent": (CHOICE, "9.20", "Copy Review checks it"),
     "capitals": (SWITCH, "8.1", "Copy Review checks it; Word: Technical Edit capitals"),
+    "names": (SWITCH, "", "Copy Review checks it; Word: Technical Edit window (People's names)"),     # 4.382.0 (NC-1)
     "keep_together": (SWITCH, "6.121", "Copy Review lists the places; Word: Keep Together joins them"),
     "long_sentence": (CHOICE, "", "Copy Review checks it"),
     # 4.262.0 (TE5, his cards of 2026-12-20 14:50 to 15:02 MT): numbers and dashes (G4, G6)
@@ -99,6 +100,7 @@ WRITING_META = {
 # Ours."): the Source column says Ours; the side panel says what it rests on.
 OURS = "Ours"
 BASIS = {
+    "names": "Ours. The right spelling is the one on Resumes, Customer contacts, the Response Team or the Author List; a name on none of them is compared with the rest of the draft.",
     "voice_person": "Ours. Chicago sets no rule for how a proposal names its writer.",
     "voice_tense": "Ours, resting on plain language: the Federal Plain Language Guidelines ask for the simplest verb form. "
                    "One tense per section is ours.",
@@ -186,6 +188,7 @@ WRITING_TEXT = {
     "numbers_small": "One to nine are spelled out in running text.", "numbers_large": "10 and up are numerals.",
     "serial_comma": "A list of three or more takes a comma before and or or.",
     "capitals": "Only proper nouns are capitalized in running text.",
+    "names": "A person's name is spelled right and written the same way throughout.",
     "keep_together": "Numbers and units, initials and numbered parts stay on one line.",
     "passive": "Active voice, unless who acted does not matter.", "wordy": "No wordy phrases (to, not in order to).",
     "nominal": "Verbs, not nouns made from verbs (decide, not make a decision).",

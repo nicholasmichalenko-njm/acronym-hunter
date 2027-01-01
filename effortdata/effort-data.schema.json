@@ -84,6 +84,9 @@
     },
     "RulesFrom": {
      "type": "string"
+    },
+    "NamesTakenIn": {
+     "type": "string"
     }
    },
    "required": [
@@ -474,6 +477,38 @@
     "required": [
      "write",
      "never"
+    ]
+   }
+  },
+  "people": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "from"
+    ]
+   }
+  },
+  "names_right": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
     ]
    }
   },

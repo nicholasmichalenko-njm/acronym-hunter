@@ -58,7 +58,7 @@ class StyleSheetPage(QWidget):
         keep.add(self._pair("Add words to keep together...", self.add_keep, self.remove_keep))
         g.addWidget(keep, 1, 0)
         proper = D.Card("Proper nouns", "Capitalized wherever they fall. The capitals check leaves them alone; the acronym "
-                        "list's meanings count too.")
+                        "list's meanings count too. People's names you kept as right are here as well.")
         self.proper = QTableWidget(0, 2); self.proper.setHorizontalHeaderLabels(["Word", "From"])
         self.proper.verticalHeader().setVisible(False)
         self.proper.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); proper.add(self.proper)
@@ -117,6 +117,7 @@ class StyleSheetPage(QWidget):
             return []
         import effortdata as ED
         new = TS.take_in_word(self.host.ws, ED.folder(path))
+        TS.take_in_names(self.host.ws, ED.folder(path))            # 4.382.0 (NC-1)
         if new:
             self.host.status(f"{len(new)} proper noun{_pl(len(new))} added from Word: {', '.join(new[:5])}.")
         return new
@@ -140,7 +141,9 @@ class StyleSheetPage(QWidget):
         rows += [(t, "Acronym (from the list)", False) for t in TS.acronym_keeps(acr)
                  if not any(k["text"].casefold() == t.casefold() for k in s["keep"])]
         self._fill(self.keep, rows)
-        self._fill(self.proper, sorted(((w, f, f == "Added") for w, f in TS.proper_nouns(s, acr).items()), key=lambda x: x[0].casefold()))
+        rows = [(w, f, f == "Added") for w, f in TS.proper_nouns(s, acr).items()]
+        rows += [(x["name"], "Name, " + TS.MACRO if x["from"] == TS.MACRO else "Name kept as right", True) for x in s["names_right"]]     # 4.382.0 (NC-1)
+        self._fill(self.proper, sorted(rows, key=lambda x: x[0].casefold()))
         self._none_yet()
 
     def _none_yet(self):
@@ -256,7 +259,8 @@ class StyleSheetPage(QWidget):
 
     def remove_proper(self):
         gone = set(self._picked(self.proper))
-        s = self.sheet(); s["proper"] = [w for w in s["proper"] if w not in gone]; self.save_sheet(s); self.fill_sheet()
+        s = self.sheet(); s["proper"] = [w for w in s["proper"] if w not in gone]
+        s["names_right"] = [x for x in s["names_right"] if x["name"] not in gone]; self.save_sheet(s); self.fill_sheet()
 
     def export_sheet(self, path=None):
         import volcheck as V
@@ -264,6 +268,7 @@ class StyleSheetPage(QWidget):
         rows = [(a, b) for a, b in sorted(s["terms"].items())] + [(w, "known word") for w in s["words"]]
         rows += [(k["text"], "kept together on one line") for k in s["keep"]]
         rows += [(w, "proper noun: capitalized") for w in s["proper"]]
+        rows += [(x["name"], "a person's name, right as written") for x in s["names_right"]]
         rows += [(w, "weak promise word: say what we will do") for w in s["weak"]]
         import ruleset as RS                               # RU2: the rules and values in use, from the Rules page
         off = RS.writing_off(self.host.config_dir, self.host.ws)

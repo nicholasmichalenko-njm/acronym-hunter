@@ -53,6 +53,36 @@ check("a line on a list that is no name is never a right spelling", N.person("Re
       and N.person("Tanner") is None)
 check("... and its words still do no harm", not run(["Senior Enginer leads"], [("Senior Engineer", RES)]) )
 
+# ------------------------------------------------------------------ a made-up management volume: places, companies, products, titles
+CREW = [(n, RES) for n in ("Robert Tanner|Priya Raghunathan|John A. Whitlock|Karen Baker|William Carter|Susan Parker|Mark Hunter|David Stone|Laura Marsh|Peter Lake|Grace Hall|"
+                           "Steven Cross|Linda Brooks|Paul Graham|James Fields|Nancy Wells|Brian Foster|Megan Price|Daniel Rivera|Samuel Park").split("|")]
+VOLUME = """Volume II Management Approach
+1.1 Program Management Organization
+Kestrel Program Manager Robert Tanner reports to the Kestrel Space Systems Division and has direct access to the Board of Directors.
+Mr. Tanner chairs the Integrated Product Team, the Risk Review Board and the Change Control Board at our Colorado Springs, Colorado, site.
+Deputy Program Manager Priya Raghunathan, PMP, leads the Ground Segment. Dr. Raghunathan holds a Doctor of Philosophy in Electrical Engineering.
+Chief Engineer John A. Whitlock owns the Technical Baseline. Mr. Whitlock led Heron Block 2, Osprey Lake Test Range and Falcon Ridge Operations Center work.
+1.2 Places and Facilities
+Work is done in Huntsville, Alabama; San Diego, California; Park City, Utah; Carter County, Oklahoma; Lake Charles, Louisiana; and Baker City, Oregon.
+The Marshall Hall Annex, the Brooks Street Laboratory and the Wells Avenue Warehouse are cleared to Secret. The Stone Mountain Data Center is the backup site.
+The Graham Building houses the Night Watch Office. Fields Point and Cross Creek host the antennas. Foster Road is closed in winter.
+1.3 Partners and Products
+Baxter Aerostructures, Parker Ridge Machining, Carver Instruments and Hunters Point Electronics support the Kestrel Team under Basic Ordering Agreements.
+The crew uses Kestrel Console 4, Raven Link, Merlin Scheduler, Microsoft Project, Jira and Oracle Primavera. Price Book and Marsh Model are our tools.
+May Status Review, April Design Review and the June Readiness Review follow the Grant Program Plan. Grant Programs and Faith Partners are listed in Appendix C.
+Karen Baker and William Carter share the Quality desk. Ms. Baker signs. Susan Parker and Mark Hunter share Supply Chain. Hunter and Parker rotate weekly.
+Laura Marsh, Peter Lake, Grace Hall and Steven Cross make up the Night Crew. Linda Brooks, Paul Graham and James Fields make up the Day Crew.
+Nancy Wells runs Training; Brian Foster runs Security. Megan Price, Daniel Rivera and Samuel Park write procedures. The Parks, Halls and Brookses know the site.
+Will Call is open. Mark Complete in the tool when done. Bill Payable and Rich Text are field names. Frank Talk sessions are held each Friday.
+Table 1-2. Key Personnel and Labor Categories
+Program Manager | Robert Tanner | 100% | Chief Engineer | John A. Whitlock | 50%
+Christina Station and Christine Valley are relay sites. Jackson Hole and Jackson Hale Field are not ours. Madison Avenue and Logan Airport are nearby.
+St. Mary Parish, Mary Esther and Santa Maria are customer sites. Elizabeth City and Elizabeth Town host crews. Victoria Falls and Virginia Beach do not.""".split("\n")
+g = run(VOLUME, CREW)
+check("a made-up management volume with its people on the lists: nothing listed", not g, [(x["hit"], x["fix"] or x["choices"], x["why"]) for x in g])
+g = run(VOLUME)
+check("... and with no list", not g, [(x["hit"], x["fix"] or x["choices"], x["why"]) for x in g])
+
 # ------------------------------------------------------------------ how fast
 long = paras([f"The Kestrel Ground Team at Site {i} keeps Night Watch Office records, and Robert Tanner signs them for Ms. Voss." for i in range(6000)])
 t0 = time.time(); N.places(long, [{"name": n, "from": f} for n, f in PEOPLE]); dt = time.time() - t0

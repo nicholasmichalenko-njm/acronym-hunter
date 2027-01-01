@@ -29,6 +29,10 @@ def static(m):
 
 missing = sorted(m for m in dyn - STD if f"'{m}'" not in spec and not static(m))
 check("every module reached only through __import__ is a hidden import of the build", not missing, missing)
+# 4.382.0 (D120): two modules that were gone long ago were still named, so each build printed an error for them
+named = set(re.findall(r"'((?:skqt|prodengine)(?:\.\w+)+)'", spec))
+gone = sorted(m for m in named if not any(os.path.exists(os.path.join(ROOT, *m.split(".")) + x) for x in (".py", os.sep + "__init__.py")))
+check("the build names no module of ours that is gone", len(named) > 100 and not gone, gone)
 # 4.331.0: a notebook.py of ours was left out of the build, which leaves out Jupyter's package of that name, and PyInstaller
 # runs its own step for any module so named: such a module needs another name
 m = re.search(r"^    excludes=(.*?)^    noarchive=", spec, re.S | re.M)

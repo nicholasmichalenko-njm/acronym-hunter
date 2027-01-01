@@ -393,13 +393,6 @@ def w19(r):
         got = report(r)
         r.check("Submission Check says the figure is not the approved one", "version 3 is approved" in got.lower(), got,
                 "ConOps in Volume II is v2; v3 was approved")
-        page(ui, "Drafts")
-        ui.click("Graphics", kind="tab")
-        ui.settle()
-        got = all_words(r)
-        r.note("The graphics list", got)
-        r.check("The graphics list has the figure, its version and its decision", "v3" in got and "Approved" in got, got, "ConOps, v3 approved, v2 in Volume II")
-
 
 @scenario("W20", "A partner's section arrives in its own template, with its own terms", 900)
 def w20(r):

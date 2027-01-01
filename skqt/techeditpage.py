@@ -136,7 +136,7 @@ class TechEditPage(QWidget, Keeps):
             diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
                 "customer_terms": self.sheet()["customer_terms"], "global_terms": team, "standard": self.standard(),
-                "company": self.company()}
+                "company": self.company(), "people": __import__("peoplenames").rows(h.config_dir, getattr(h, "ws", None), h.effort_name)}
 
     def company(self):
         """4.267.0 (V1): the company's short name (Folder plan)."""
@@ -434,8 +434,8 @@ class TechEditPage(QWidget, Keeps):
         self.detail.setHtml(f"<p><b>{html.escape(f['title'])}</b> ({f['level']}, {html.escape(f['group'])})</p>"
                             f"<p style='color:gray'>{html.escape(f['section'])}</p><p>{sent}</p>"
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
-        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
-        self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
+        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals", "names"))
+        self.b_sheet.setText({"capitals": "Add as a proper noun", "names": "This Is Right"}.get(f["rule"], "Add to the style sheet"))   # 4.229.0 (TE3), 4.382.0 (NC-1)
         self.b_acc.setEnabled(True); self.b_skip.setEnabled(True); self.b_off.setEnabled(True)
         self._say_back(f)
 
@@ -597,11 +597,33 @@ class TechEditPage(QWidget, Keeps):
             return 0
         if st == "Accepted" and findings is None and len(fs) == 1 and fs[0].get("xref") and XR.fix_of(fs[0]) is None:
             return 1 if self.choose_target(fs) else 0           # a broken one needs its target first
+        if st == "Accepted" and findings is None and fs and fs[0].get("choices") and all(f.get("choices") == fs[0]["choices"] for f in fs):
+            return self.choose_name(fs)                         # 4.382.0 (NC-1): more than one right form
         if st == "Accepted":
             fs = [f for f in fs if f["level"] != XR.OK]
+            ask = [f for f in fs if f.get("choices") and f["fix"] not in f["choices"]]
+            if ask:                                             # never picked for him
+                fs = [f for f in fs if f not in ask]
+                self.host.status(f"{len(ask)} name{_pl(len(ask))} still to pick: select one and press Accept.")
         for f in fs:
             self.status[f["key"]] = st
         self.keep(fs)                                     # 4.298.0: saved with the effort now, by their words
+        self.fill()
+        return len(fs)
+
+    def choose_name(self, fs, name=None):
+        """4.382.0 (NC-1): Accept on a name with more than one right form asks which. The one picked is the fix; a place already
+        written that way is left as it is. Returns how many were answered."""
+        f = fs[0]
+        if name is None:
+            from PySide6.QtWidgets import QInputDialog
+            name, ok = QInputDialog.getItem(self, "Pick the right name", f"{f['why']}\n\nWrite {f['hit']} as:", f["choices"], 0, False)
+            if not ok:
+                return 0
+        for f in fs:
+            f["fix"] = name
+            self.status[f["key"]] = "Skipped" if f["hit"] == name else "Accepted"
+        self.keep(fs)
         self.fill()
         return len(fs)
 
@@ -636,12 +658,16 @@ class TechEditPage(QWidget, Keeps):
                 s["customer_terms"][f["hit"].lower()] = f["fix"]
             elif f["rule"] == "capitals":                 # 4.229.0 (TE3): a name the rule did not know
                 TS.add_proper(s, [f["hit"]])
+            elif f["rule"] == "names":                    # 4.382.0 (NC-1): This Is Right, in this effort
+                TS.add_right(s, [f["hit"]])
         self.save_sheet(s)
         caps = {f["hit"].casefold() for f in fs if f["rule"] == "capitals"}
         right = {f["hit"].casefold() for f in fs if f["rule"] == FSP.RULE}
-        if caps or right:
+        kept = {f["hit"].casefold() for f in fs if f["rule"] == "names"}
+        if caps or right or kept:
             self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)
-                          and not (g["rule"] == FSP.RULE and g["hit"].casefold() in right)]
+                          and not (g["rule"] == FSP.RULE and g["hit"].casefold() in right)
+                          and not (g["rule"] == "names" and g["hit"].casefold() in kept)]
             self.note_work()
             self.fill()
         return s

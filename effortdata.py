@@ -95,7 +95,7 @@ def _acronyms(effort_path):
     return keep, ignore
 
 
-def rules(config_dir, ws, effort_path, std=None):
+def rules(config_dir, ws, effort_path, std=None, effort_name=""):
     """The rules the macros read, from the effort's standard, phrases, acronym list and page limits."""
     import banned as B
     import prodrules as PRL
@@ -143,6 +143,11 @@ def rules(config_dir, ws, effort_path, std=None):
     out["acronyms"], out["ignore"] = acr, ign
     out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}, config_dir))
     out["right_forms"] = right_forms(ws)                                     # 4.249.0 (M-TF)
+    import techsheet as TS                                     # 4.382.0 (NC-1): the people the effort names, and the names kept as right
+    s = TS.sheet(ws)
+    out["people"] = __import__("peoplenames").rows(config_dir, ws, effort_name)
+    out["names_right"] = [{"name": x["name"]} for x in s["names_right"]]
+    out["settings"]["NamesTakenIn"] = s["names_at"]
     import ruleset as RS                                       # RU1 (4.243.0): the values on Rules (his Q5 and Q6 the default)
     vals = RS.writing_values(config_dir, ws)
     out["settings"].update(NumberedPartsCapitalized=vals.get("numbered_parts") != "Lower case",
@@ -356,7 +361,7 @@ def _publish(config_dir, ws, effort_path, effort_name, app_version, force, std, 
     st = dict(ws.get("effort_data") or {})
     man = read_manifest(effort_path)
     have = bool(man)
-    r = rules(config_dir, ws, effort_path, std)
+    r = rules(config_dir, ws, effort_path, std, effort_name)
     rhash = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
     words = dictionary_words(config_dir, effort_path, ws)
     dhash = hashlib.sha256("\n".join(words).encode()).hexdigest()
@@ -465,6 +470,7 @@ def _inputs_stamp(w):
     paths = [w.effort_path, os.path.join(w.config_dir, "production_standards.json"), os.path.join(w.config_dir, "banned_words.csv"),
              os.path.join(A.CONFIG_DIR, "banned_words.csv"), os.path.join(w.config_dir, "custom_dictionaries.json"),
              os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json"),
+             os.path.join(w.ws.root, "resume_check.json"), os.path.join(w.config_dir, "author_list.json"),     # 4.382.0 (NC-1): the names
              os.path.join(w.ws.root, "record.json"),                   # 4.249.0 (M-TF): the Wall of Truth's right forms
              os.path.join(w.ws.p("documents"), "register.json"), RB._path(w.config_dir),   # 4.301.0 (PL-1): rules typed on Shred, the page-limited values
              _library_index(w),                                        # 4.343.0 (QP-4): a Quick Part changed, renamed or moved
@@ -477,7 +483,8 @@ def _inputs_stamp(w):
         except OSError:
             out.append((p, None, None))
     out.append(json.dumps([w.ws.get("prod_std") or {}, w.ws.get("final_exclude") or {}, w.ws.get("templates_used") or [],
-                           w.ws.get("volume_templates") or {}, w.ws.get("set_template") or {}], sort_keys=True, default=str))
+                           w.ws.get("volume_templates") or {}, w.ws.get("set_template") or {},
+                           w.ws.get("techedit_sheet") or {}], sort_keys=True, default=str))
     return tuple(out)
 
 

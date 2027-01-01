@@ -1,6 +1,6 @@
 """Technical Edit's edited copy (3.54.0, decision 5): the accepted findings written into a dated copy of the draft as tracked
 changes, each with a comment naming the rule, so the author accepts or rejects them in Word (Review > Accept). The
-original is only read. A finding with no replacement (a long sentence, a claim to prove) becomes a comment alone. GS1 (4.265.0): a misspelled
+original is only read. A name in a header, footer or note (4.382.0, NC-1) is a tracked change with no comment. A finding with no replacement (a long sentence, a claim to prove) becomes a comment alone. GS1 (4.265.0): a misspelled
 word in a figure is a comment alone on the figure's caption (its own "note"), since a picture cannot be edited in Word.
 
 write(src, findings, out_path, author="Technical Edit", when=None) -> {"changes": n, "comments": n, "skipped": n}
@@ -9,6 +9,8 @@ import copy as _copy, datetime, os, re, zipfile
 
 from lxml import etree
 
+from techedit import PART_STEP
+
 NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = "{%s}" % NS_W
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
@@ -16,7 +18,7 @@ CT_COMMENTS = "application/vnd.openxmlformats-officedocument.wordprocessingml.co
 REL_COMMENTS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"
 NO_FIX = ("Split it", "Fill it in", "Check the spelling, or add it to a dictionary", "Say who does it", "Rewrite",
           "Say what is better, with a number", "Say what the reader gets from it", "This effort's name", "Close it",
-          "Use spacing before and after instead", "Accept or remove them before the copy goes out")
+          "Use spacing before and after instead", "Pick one", "Accept or remove them before the copy goes out")
 
 
 def _parser():
@@ -75,7 +77,7 @@ def _split(p, at):
 
 
 def _change(p, start, end, new, rid, author, date, cid):
-    """Deletes [start, end) and inserts new as tracked changes, wrapped in comment cid. Returns False when the place moved."""
+    """Deletes [start, end) and inserts new as tracked changes, wrapped in comment cid (None: no comment). Returns False when the place moved."""
     if end > start:
         _split(p, start); _split(p, end)
     runs = [(r, s, t) for r, s, t in _runs_text(p) if s >= start and s + len(t) <= end and t]
@@ -92,9 +94,9 @@ def _change(p, start, end, new, rid, author, date, cid):
             return False
         first = anchor
     parent = first.getparent()
-    i = parent.index(first)
-    cs = etree.Element(W + "commentRangeStart"); cs.set(W + "id", str(cid))
-    parent.insert(i, cs)
+    if cid is not None:
+        cs = etree.Element(W + "commentRangeStart"); cs.set(W + "id", str(cid))
+        parent.insert(parent.index(first), cs)
     last = first
     if runs:
         d = etree.Element(W + "del"); d.set(W + "id", str(rid)); d.set(W + "author", author); d.set(W + "date", date)
@@ -109,6 +111,8 @@ def _change(p, start, end, new, rid, author, date, cid):
             ins.append(_clone_run(runs[0][0], new))
             parent.insert(parent.index(d) + 1, ins)
             last = ins
+    if cid is None:
+        return True
     ce = etree.Element(W + "commentRangeEnd"); ce.set(W + "id", str(cid))
     parent.insert(parent.index(last) + 1, ce)
     ref = etree.Element(W + "r")
@@ -136,7 +140,10 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
     zin = zipfile.ZipFile(src)
     names = zin.namelist()
     root = etree.fromstring(zin.read("word/document.xml"), parser=_parser())
-    paras = list(root.iter(W + "p"))
+    roots = {}                                          # 4.382.0 (NC-1): the headers, footers and notes that change
+    for n in {f["part"] for f in findings if f.get("part")} & set(names):
+        roots[n] = etree.fromstring(zin.read(n), parser=_parser())
+    lists = {n: list(r.iter(W + "p")) for n, r in dict(roots, **{"": root}).items()}
     if "word/comments.xml" in names:
         croot = etree.fromstring(zin.read("word/comments.xml"), parser=_parser())
         cid = 1 + max([int(c.get(W + "id") or 0) for c in croot.iter(W + "comment")] or [0])
@@ -146,10 +153,12 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
     done = {"changes": 0, "comments": 0, "skipped": 0, "left": []}      # left: the keys of the ones skipped (4.298.0)
     # right to left inside each paragraph, so earlier positions stay where they were
     for f in sorted(findings, key=lambda f: (f["para"], -f["start"], -f["end"])):
-        if not (0 <= f["para"] < len(paras)):
+        part = f.get("part") or ""
+        paras, at = lists.get(part, []), f["para"] % PART_STEP if part else f["para"]
+        if not (0 <= at < len(paras)):
             done["skipped"] += 1; done["left"].append(f.get("key"))
             continue
-        p = paras[f["para"]]
+        p = paras[at]
         text = "".join(x.text or "" for x in p.iter(W + "t") if not any(a.tag == W + "del" for a in x.iterancestors()))
         if f["end"] > f["start"] and text[f["start"]:f["end"]] != f["hit"]:
             done["skipped"] += 1; done["left"].append(f.get("key"))     # the draft changed since the review
@@ -160,12 +169,17 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
             note += f" Suggested: {f['fix']}."
         if f.get("note"):                              # GS1 (4.265.0): a word in a figure, said its own way
             note = f["note"]
-        ok = _change(p, f["start"], f["end"] if new else f["start"], new, rid, author, date, cid)
+        if part and not new:                           # Word takes no comment there, and there is nothing to change
+            done["skipped"] += 1; done["left"].append(f.get("key"))
+            continue
+        ok = _change(p, f["start"], f["end"] if new else f["start"], new, rid, author, date, None if part else cid)
         if not ok:
             done["skipped"] += 1; done["left"].append(f.get("key"))
             continue
-        croot.append(_comment(cid, author, date, note))
-        cid += 1; rid += 2
+        rid += 2
+        if not part:
+            croot.append(_comment(cid, author, date, note))
+            cid += 1
         done["changes" if new else "comments"] += 1
     body = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     cxml = etree.tostring(croot, xml_declaration=True, encoding="UTF-8", standalone=True)
@@ -173,7 +187,9 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for n in names:
             data = zin.read(n)
-            if n == "word/document.xml":
+            if n in roots:
+                data = etree.tostring(roots[n], xml_declaration=True, encoding="UTF-8", standalone=True)
+            elif n == "word/document.xml":
                 data = body
             elif n == "word/comments.xml":
                 data = cxml

@@ -113,7 +113,7 @@ def off(a, b):
     """1 or 2 when a is b misspelled, else 0."""
     if a == b or min(len(a), len(b)) < 2:
         return 0
-    most = 2 if max(len(a), len(b)) >= 6 else 1
+    most = 2 if min(len(a), len(b)) >= 6 else 1
     n = letters_off(a, b, most)
     return n if n <= most else 0
 
@@ -299,8 +299,13 @@ def last_as_written(f):
 
 
 # ------------------------------------------------------------------ the check
-def _lists(names):
+def lists(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def pick(choices):
+    """What a place with more than one right form asks."""
+    return "Pick one: " + ", ".join(choices[:-1]) + " or " + choices[-1]
 
 
 def _times(n):
@@ -313,7 +318,7 @@ def _read(p):
     if p.get("copy") or style.startswith(("toc", "tableoffigures")) or "customertext" in style or "quote" in style:
         return ""
     t = p["text"]
-    for a, b in list(p.get("hide") or ()) + list(p.get("box") or ()):
+    for a, b in list(p.get("hide") or ()) + list(p.get("inner") or ()):
         t = t[:a] + "\0" * (b - a) + t[b:]
     return t
 
@@ -350,15 +355,15 @@ class _Check:
         forms = [f for w in who for f in self.P.all[w]]
         a, b = toks[0][0], toks[-1][1]
         if len(forms) == 1:
-            self.add(i, a, b, t, forms[0]["text"], [], f"{forms[0]['text']} is on {_lists(forms[0]['from'])}.")
+            self.add(i, a, b, t, forms[0]["text"], [], f"{forms[0]['text']} is on {lists(forms[0]['from'])}.")
         elif len(who) == 1:
             self.add(i, a, b, t, "", [f["text"] for f in forms], self.ways(forms))
         else:
-            self.add(i, a, b, t, "", [f["text"] for f in forms], "Close to more than one name: " + ", ".join(f"{f['text']} ({_lists(f['from'])})" for f in forms) + ".")
+            self.add(i, a, b, t, "", [f["text"] for f in forms], "Close to more than one name: " + ", ".join(f"{f['text']} ({lists(f['from'])})" for f in forms) + ".")
 
     @staticmethod
     def ways(forms):
-        return "The effort's lists write this name more than one way: " + ", ".join(f"{f['text']} ({_lists(f['from'])})" for f in forms) + "."
+        return "The effort's lists write this name more than one way: " + ", ".join(f"{f['text']} ({lists(f['from'])})" for f in forms) + "."
 
     # ---- against the lists
     def run(self, i, t, run):
@@ -410,6 +415,8 @@ class _Check:
         sq = squash(w)
         if (len(sq) < 5 or w.isupper()) and not titled:
             return
+        if not titled and self.someone_else(t, run, at):
+            return
         m = (sq, titled)
         if m not in self.memo:
             self.memo[m] = self.lasts_near(sq, titled)
@@ -418,9 +425,16 @@ class _Check:
             return
         words = list(dict.fromkeys(last_as_written(f) for f in forms))
         if len(words) == 1:
-            self.add(i, a, b, t, words[0], [], f"{forms[0]['text']} is on {_lists(forms[0]['from'])}.")
+            self.add(i, a, b, t, words[0], [], f"{forms[0]['text']} is on {lists(forms[0]['from'])}.")
         else:
-            self.add(i, a, b, t, "", words, "Close to more than one name: " + ", ".join(f"{f['text']} ({_lists(f['from'])})" for f in forms) + ".")
+            self.add(i, a, b, t, "", words, "Close to more than one name: " + ", ".join(f"{f['text']} ({lists(f['from'])})" for f in forms) + ".")
+
+    @staticmethod
+    def someone_else(t, run, at):
+        """Part of another person's name: a given name before it (Paul Tannor), or a name that is no word after it."""
+        if at and run[at - 1][2] == "w" and squash(t[run[at - 1][0]:run[at - 1][1]]) in _GIVEN:
+            return True
+        return at + 1 < len(run) and run[at + 1][2] == "w" and not _known(squash(t[run[at + 1][0]:run[at + 1][1]]))
 
     def lasts_near(self, sq, titled):
         if sq in self.P.words or sq in self.P.lasts:
@@ -430,7 +444,7 @@ class _Check:
         best, got = 9, []
         for x, f in self.P.lasts.items():
             d = off(sq, x)
-            if d and d <= best:
+            if d and d <= best and (d == 1 or sq[0] == x[0]):
                 got = got + [f] if d == best else [f]
                 best = d
         return got
