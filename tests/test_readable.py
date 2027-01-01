@@ -4,7 +4,7 @@ requirements, compliance decisions (requirement, context, not used, not decided)
 contributors, acronyms and keywords. The copy is read back from the files alone (CSV and text): every item is there,
 by name and not by internal ID; the READ ME explains each file; customer document text is one file per version; the
 effort package carries the copy and unzips it; files are replaced whole (no temp files left)."""
-import csv, os, sys, tempfile, zipfile
+import datetime, csv, os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ.setdefault("AH_OCR_ENGINE", "tesseract")
@@ -96,7 +96,7 @@ def run():
     dl = read_csv(folder, "Deliverables.csv")
     assert dl[0]["Deliverable"] == "Volume I Technical" and dl[0]["Owner"] == "B. Chen" and dl[0]["Done for stages"].startswith(st0["name"] + " (")
     tl = read_csv(folder, "Timeline (paper trail).csv")
-    assert any("Task added: Draft the thermal design section" in r["What happened"] for r in tl) and all(r["When"][:4] == "2026" for r in tl)
+    assert any("Task added: Draft the thermal design section" in r["What happened"] for r in tl) and all(r["When"][:4] == str(datetime.date.today().year) for r in tl)
     req = {(r["Kind"], r["Subject"]): r for r in read_csv(folder, "Submission requirements.csv")}
     due = req[("Due", "Proposal")]
     assert due["Value"].startswith("December 22, 2026") and due["Version"] == "Amendment 1" and due["Changed in a newer version"] == "yes" \

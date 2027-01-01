@@ -2,7 +2,7 @@
 Draft 3 (tests/xreffix.py): New since Draft 2, Still there, Fixed since Draft 2 (fixed or taken out) and OK, matched by
 sentence and target, never by place; skipped stays skipped; accepted but still a problem is said; the earlier version is
 found on Documents."""
-import json, os, sys, tempfile
+import datetime, json, os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.environ.setdefault("SK_SANDBOX_TEMP", "temp_xrefchg")
@@ -63,7 +63,7 @@ class WS:
     def p(self, *a): return os.path.join(self.root, *a)
 ws = WS(os.path.join(d, "Kestrel" + W.DATA_SUFFIX)); os.makedirs(ws.p("documents"))
 lib = DVS.Library(ws.p("documents")).load()
-dd, _v = lib.add(p2, [{"text": "a"}], doc_name="Technical Volume", category="ours", draft=True, when="2026-12-18T09:00")
+dd, _v = lib.add(p2, [{"text": "a"}], doc_name="Technical Volume", category="ours", draft=True, when=f"{datetime.date.today().year}-12-18T09:00")
 lib.add(p3, [{"text": "b"}], doc_id=dd["id"], draft=True)
 e = C.earlier(ws, p3)
 check("the earlier version is the one before on Documents", e is not None and DVS.same_path(e["path"], p2)
