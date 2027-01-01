@@ -1,0 +1,12 @@
+{
+ "format": 3,
+ "skips": [
+  {
+   "term": "KT",
+   "word": "KTEST",
+   "added": "2027-01-01",
+   "note": "",
+   "forms": []
+  }
+ ]
+}

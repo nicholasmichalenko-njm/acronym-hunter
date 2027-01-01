@@ -597,6 +597,7 @@ class AssignPage(QWidget):
         fit = QPushButton("Fit width"); fit.clicked.connect(lambda: self.view.fit()); bar.addWidget(fit)
         self.fit_btn = fit
         self.note = D.label("", "muted"); v.addWidget(self.note)
+        __import__("skqt.numberline", fromlist=["x"]).install(self, v)   # 4.381.0 (D102): Word's section numbers, offered
         self.task_slot = QVBoxLayout(); v.addLayout(self.task_slot)     # 4.1.0: the extract's progress (shredpick)
         __import__("skqt.reshredbar", fromlist=["x"]).install(self, bar)    # 4.1.0: N to re-shred (Documents > Changes)
         self.sg_strip = QFrame(); self.sg_strip.setObjectName("sgBar")         # 3.18.0: the suggestions shown, and the score
@@ -1140,6 +1141,7 @@ class AssignPage(QWidget):
         self.file = f
         self.sheet = None
         self.show_queue()
+        __import__("skqt.numberline", fromlist=["x"]).refresh(self)      # 4.381.0
         xl = self.M.path_of(f) if self.cx is None else ""
         if xl and xl.lower().endswith((".xlsx", ".xlsm")) and self.sheet_on and os.path.isfile(xl):   # 2.96.0: Sheet view
             self.sheet_btn.setVisible(True)
@@ -3321,6 +3323,8 @@ class AssignPage(QWidget):
             self.host.status(msg)
         if self.sg_on:
             self.show_score()
+        if getattr(self, "_undoing", False):
+            __import__("skqt.numberline", fromlist=["x"]).refresh(self)  # 4.381.0: taken back, it is offered again
         __import__("skqt.custtree", fromlist=["x"]).refresh(self, sync=bool(getattr(self, "_undoing", False)))   # 4.88.0
 
     def do_req(self):

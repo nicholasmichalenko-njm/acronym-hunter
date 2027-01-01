@@ -114,7 +114,8 @@ class Review:
             except Exception:  # noqa: BLE001
                 extra = None
         self.undo.append((_copy(self.M.items), _copy(SD.setup_of(self.M)),
-                          _copy(getattr(self.M, "outline", None)), label or "", extra))
+                          _copy(getattr(self.M, "outline", None)), label or "", extra,
+                          _copy(getattr(self.M, "headings", None))))      # 4.381.0: the customer's headings (numberoffer)
         del self.undo[:-UNDO_STEPS]
         self._fresh = True
 
@@ -146,6 +147,8 @@ class Review:
         self.M.setup = setup
         if outline is not None:                       # 3.18.2: a section added, moved, renamed or taken out comes back
             self.M.outline[:] = outline
+        if len(rest) > 1 and rest[1] is not None:
+            self.M.headings[:] = rest[1]
         self.M.pending = True
         return True
 

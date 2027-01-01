@@ -1,0 +1,12 @@
+{
+ "format": 1,
+ "rules": [
+  {
+   "phrase": "proposals are limited to",
+   "cat": "L",
+   "why": "page limits are instructions",
+   "who": "root",
+   "added": "2027-01-01 16:43"
+  }
+ ]
+}
