@@ -44,7 +44,7 @@ def use(T):
     QToolButton#badge {{ background: {T['border']}; color: {T['text']}; border: none; border-radius: 8px; padding: 0 6px;
                         font-size: 11px; font-weight: 600; }}
     QToolButton#dots {{ border: none; color: {MUTED}; font-weight: 900; padding: 0 4px; background: transparent; }}
-    QToolButton#dots::menu-indicator, QToolButton#badge::menu-indicator {{ image: none; width: 0; }}
+    QToolButton#dots::menu-indicator, QToolButton#badge::menu-indicator, QToolButton#effort::menu-indicator {{ image: none; width: 0; }}
     QLabel#tag {{ border-radius: 8px; padding: 1px 6px; font-size: 10.5px; font-weight: 600; }}
     QPushButton#openTag {{ background: {T['warn_soft']}; color: {T['warn']}; border: none; border-radius: 8px; padding: 1px 6px;
                           font-size: 10.5px; font-weight: 600; min-height: 0; }}

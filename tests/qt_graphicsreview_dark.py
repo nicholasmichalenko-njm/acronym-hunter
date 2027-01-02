@@ -83,6 +83,17 @@ check("the header is dark", dark_at(w.width() - 300, 12 + w.menuBar().height()))
 check("the Comments panel is dark", dark_at(w.width() - 40, w.height() - 40))
 check("the Files panel is dark", dark_at(20, w.height() - 40))
 check("the picture keeps its own colors on the dark surround", QColor(shot.pixel(w.width() // 2, w.height() // 2)).lightness() > 200)
+
+
+def drawn(btn, text):
+    """How many pixels of the button, with these words on it, are not its background."""
+    was = btn.text(); btn.setText(text); img = btn.grab().toImage(); btn.setText(was)
+    back = img.pixel(1, 1)
+    return sum(img.pixel(x, y) != back for x in range(2, img.width() - 2) for y in range(2, img.height() - 2))
+
+
+check("the effort's name has its own arrow", "\u25be" in w.effort_btn.text(), w.effort_btn.text())
+check("and no second one is drawn over it (D122)", drawn(w.effort_btn, "") == 0, drawn(w.effort_btn, ""))
 w.close()
 
 n = sum(checks)
