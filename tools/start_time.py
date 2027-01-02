@@ -24,7 +24,7 @@ from skqt import design, motion                           # noqa: E402
 from skqt.mainwin import MainWindow                       # noqa: E402
 t2 = T()
 if what == "nohint":
-    del motion._Style.styleHint
+    del motion._Waits.styleHint
 if what == "nofmt":
     import skqt.prodstdpage as PS
 
