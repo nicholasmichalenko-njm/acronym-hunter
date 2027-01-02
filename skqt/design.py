@@ -250,7 +250,6 @@ QLabel#brand {{ color: #FFFFFF; font-size: {TYPE['title']}pt; font-weight: 600; 
 QLineEdit, QPlainTextEdit, QComboBox {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border_strong']};
                                        border-radius: {r['control']}px; padding: 4px 8px; selection-background-color: {t['accent']}; }}
 QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {{ border: 2px solid {t['focus']}; }}
-QComboBox::drop-down {{ border: none; background: transparent; }}
 {boxes.drop_arrow()}
 QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['text']}; selection-background-color: {t['accent_soft']};
                               selection-color: {t['text']}; border: 1px solid {t['border']}; }}

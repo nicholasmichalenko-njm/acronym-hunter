@@ -14,7 +14,9 @@ ARM = 13                 # pixels: a center line is at least this long each way 
 SMALL = 8                # pixels: a radius under this is a letter's size, not a hole's
 ROUND = 0.86             # the share of the way round that must be drawn
 MOST = 4000              # crossings looked at in one picture
+LARGEST = 600            # a radius over this is the part's own edge
 _A = np.deg2rad([a for a in range(0, 360, 4) if min(a % 90, 90 - a % 90) > 9])      # not where the center lines are
+_FEW = _A[::5]           # a first look: most crossings are letters and tables
 
 
 def _ink(gray):
@@ -26,37 +28,38 @@ def _crossings(ink):
     bw = ink.astype(np.uint8) * 255
     both = (IO.open_(bw, ARM, 1) > 0) & (IO.open_(bw, 1, ARM) > 0)
     ys, xs = np.nonzero(both)
-    out = {}
-    for y, x in zip(ys.tolist(), xs.tolist()):
-        for k in ((y // 6, x // 6), (y // 6 - 1, x // 6), (y // 6, x // 6 - 1), (y // 6 - 1, x // 6 - 1), (y // 6 - 1, x // 6 + 1)):
-            if k in out:
-                break
-        else:
-            k = (y // 6, x // 6)
-        a = out.setdefault(k, [0, 0, 0]); a[0] += x; a[1] += y; a[2] += 1
-        if len(out) > MOST:
-            return []
-    return [(a[0] / a[2], a[1] / a[2]) for a in out.values()]
+    if not len(ys):
+        return []
+    _k, at, n = np.unique((ys // 8).astype(np.int64) * (bw.shape[1] // 8 + 1) + xs // 8, return_inverse=True, return_counts=True)
+    if len(n) > MOST:                            # a page of large type, or a photo: no drawing
+        return []
+    return list(zip((np.bincount(at, xs) / n).tolist(), (np.bincount(at, ys) / n).tolist()))
+
+
+def _share(near, x, y, r, angles):
+    """The share of the way round that has ink, at each radius."""
+    h, w = near.shape
+    px = np.rint(x + np.outer(np.cos(angles), r)).astype(int); py = np.rint(y + np.outer(np.sin(angles), r)).astype(int)
+    ok = (px >= 0) & (px < w) & (py >= 0) & (py < h)
+    return (near[np.where(ok, py, 0), np.where(ok, px, 0)] & ok).mean(axis=0)
 
 
 def _ring(near, x, y, far):
     """The radius of the circle drawn round a point, or 0."""
     h, w = near.shape
     far = int(min(far, max(x, w - x, y, h - y)))
-    if far <= SMALL:
-        return 0
     r = np.arange(SMALL, far)
-    px = np.rint(x + np.outer(np.cos(_A), r)).astype(int); py = np.rint(y + np.outer(np.sin(_A), r)).astype(int)
-    ok = (px >= 0) & (px < w) & (py >= 0) & (py < h)
-    hit = np.zeros(ok.shape, bool); hit[ok] = near[py[ok], px[ok]]
-    share = hit.mean(axis=0)
-    good = np.nonzero(share >= ROUND)[0]
+    if len(r):
+        r = r[_share(near, x, y, r, _FEW) >= 0.7]
+    if not len(r):
+        return 0
+    good = r[_share(near, x, y, r, _A) >= ROUND]
     if not len(good):
         return 0
-    end = good[0]                                # the first circle out from the middle, at the middle of its stroke
-    while end + 1 < len(share) and share[end + 1] >= ROUND:
+    end = 0                                      # the first circle out from the middle, at the middle of its stroke
+    while end + 1 < len(good) and good[end + 1] == good[end] + 1:
         end += 1
-    return int(r[(good[0] + end) // 2]) if end - good[0] <= 14 else 0      # a dark patch is not a circle
+    return int((good[0] + good[end]) // 2) if end <= 14 else 0      # a dark patch is not a circle
 
 
 def holes(gray):
@@ -65,7 +68,7 @@ def holes(gray):
     if not spots:
         return []
     near = IO.dilate(ink.astype(np.uint8) * 255, 3, 3) > 0
-    far, out = min(gray.shape[:2]) // 2, []
+    far, out = min(LARGEST, min(gray.shape[:2]) // 2), []
     for x, y in spots:
         r = _ring(near, x, y, far)
         if r and not any(abs(x - a) + abs(y - b) < 8 and abs(r - c) < 8 for a, b, c in out):
