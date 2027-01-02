@@ -11,6 +11,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QStyle
+import hangguard
 from skqt import design as D, opening as OP
 from skqt.mainwin import MainWindow
 
@@ -55,5 +56,5 @@ win.show(); app.processEvents()
 check("the window's timers run as soon as it is up", fired == [1])
 n = sum(checks)
 print(f"QT START TICK 43830 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
-sys.stdout.flush()
-os._exit(0 if n == len(checks) else 1)
+
+hangguard.end(0 if n == len(checks) else 1)

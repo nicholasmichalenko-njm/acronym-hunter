@@ -89,5 +89,6 @@ if p:
     s = pstats.Stats(p)
     s.sort_stats("tottime").print_stats(30)
     s.sort_stats("cumtime").print_stats(60)
-sys.stdout.flush()
-os._exit(0)
+sys.path.insert(0, os.path.join(HERE, "tests"))
+import hangguard                                          # noqa: E402  ends without Windows' crash on unloading
+hangguard.end(0)

@@ -14,6 +14,7 @@ import office_pdf as OP
 OP.available = lambda: False
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QVBoxLayout, QWidget
+import hangguard
 from skqt import design as D
 from skqt.mainwin import MainWindow
 import techsheet as TS
@@ -77,5 +78,5 @@ for wide in (1440, 1500, 1920):
     check(f"{wide} wide: no heading runs into the next", len(heads) == 8 and not close, close)
 n = sum(checks)
 print(f"QT SMALL FAULTS 43830 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
-sys.stdout.flush()
-os._exit(0 if n == len(checks) else 1)
+
+hangguard.end(0 if n == len(checks) else 1)
