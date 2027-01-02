@@ -151,3 +151,12 @@ def place(readings, signs):
         if not found and (conf >= ADDED or core == "Ø"):                       # a diameter sign stands by itself on a drawing
             out.append([tuple(box), core, conf, "second reader"])
     return [tuple(r) for r in out]
+
+
+_TOLERANCE = re.compile(r"(?<![\w$\u00a3\u20ac.,])(\d*\.\d{3,})(?: ?\+ ?\u00a3| ?\u00a3| \+?t(?= ?\d?\.))( ?)(?=0?\.\d)")
+
+
+def tolerances(readings):
+    """4.383.0 (D118 (2)): "1.250 \u00a30.01" or "1.250 t 0.01" is a size and its tolerance, so the sign between is \u00b1. Only after a
+    number with three decimals or more, which no price has, and before one under 1. A plus alone stays: it can be meant."""
+    return [(*r[:1], _TOLERANCE.sub("\\1 \u00b1\\2", r[1]), *r[2:]) for r in readings]

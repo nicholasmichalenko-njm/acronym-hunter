@@ -451,6 +451,7 @@ class OnPage(QWidget):
         hit = [i for i, x in enumerate(self.items) if self.visible(i)
                and x["box"][0] - 3 <= pt.x() <= x["box"][2] + 3 and x["box"][1] - 3 <= pt.y() <= x["box"][3] + 3]
         self.drag_box = None
+        hit = hit or self.text.part_of(self, pt)          # 4.383.0 (D10): the dashed rest of a longer term selects its part
         if not hit:
             return self.select([])
         hit.sort(key=lambda k: (self.items[k]["box"][2] - self.items[k]["box"][0]))
@@ -515,7 +516,7 @@ class OnPage(QWidget):
             a, b = x["span"]
             if a < k:
                 continue
-            out.append(html.escape(text[k:a]))
+            out.append(self.text.before(self, i, text, k))      # 4.383.0 (D10): with the longer term's start, dashed too
             st = "sel" if i in self.sel else self.kind(x)
             word = html.escape(text[a:b])
             if st == "not" and not self.show_not:
@@ -526,7 +527,7 @@ class OnPage(QWidget):
                            f"font-weight:600'>{word}</a>")
             if x.get("whole") is not None and st != "not":    # the rest of the longer term, dashed
                 end = x["whole"]["span"][1]
-                out.append(f"<span style='text-decoration:underline;color:#1F5FAD'>{html.escape(text[b:end])}</span>")
+                out.append(self.text.rest(i, text[b:end]))
                 b = end
             k = b
         out.append(html.escape(text[k:]))

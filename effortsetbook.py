@@ -7,9 +7,10 @@ The workbook says what differs from the Global set the effort starts from, row b
   holds all of them; a shading or a line it took off is said as none, a switch it turned off as FALSE;
 - a Global row the effort does not have is a row with the Status Retired: the macros and the app leave it out;
 - on Fonts allowed a row is one font for one use, so a font the effort took off is its own Retired row;
+- a page-limited effort's values (rulelimits.preset_layer) are said as the app uses them, over the set's (4.383.0, D119);
 - Effort Formatting's changes lie on top, on the same rows.
-Read back, a cell goes where it came from: a formatting change's own to the formatting changes, the rest into the effort's
-set. A cell made blank, or a row taken out, is the Global value again. The Global set is never written.
+Read back, a cell goes where it came from: a formatting change's own to the formatting changes, a page-limited value there
+too (it is not the set's), the rest into the effort's set. A cell made blank, or a row taken out, is the Global value again. The Global set is never written.
 
     rows(config_dir, ws)              what the set says, in the standard's own shape (with book_meta for the rest of a row)
     moved(config_dir, ws, kept)       True when the workbook last written (kept: ws "effort_book") says something else
@@ -44,6 +45,12 @@ def _global(config_dir, ws):
     import prodrules as PRL
     with ES.as_set(ES.starts(config_dir, ws.root)):
         return PRL.load(config_dir)["company"]
+
+
+def _limited(config_dir, ws):
+    """What being page-limited sets for this effort: over its own set, under its formatting changes, as in for_effort."""
+    import ruleset as RS
+    return RS.preset_layer(config_dir, ws).get("variables") or {}
 
 
 def _paths():
@@ -152,7 +159,7 @@ def rows(config_dir, ws):
         else:
             _say_rows(part, metas, sheet, path, c, g)
     _say_sets(part, metas, c, g)
-    var, base = c.get("variables") or {}, g.get("variables") or {}
+    var, base = dict(c.get("variables") or {}, **_limited(config_dir, ws)), g.get("variables") or {}
     said = {k: v for k, v in var.items() if v not in (None, "") and not _like("", v, base.get(k))}
     if said:
         part["variables"] = said
@@ -430,7 +437,7 @@ def read(config_dir, ws, tid, part, book):
                     _take_rows(sheet, path, part, held, layer, got, company, glob, res["rows"][sheet], book)
         if "Styles" in res["rows"]:
             changed |= _take_sets(part, got, company, glob)
-        changed |= _take_settings(part, layer, got, company, glob, book)
+        changed |= _take_settings(part, layer, got, company, glob, book, _limited(config_dir, ws))
         if changed:
             with ES.as_effort(ws.root):
                 PRL.save(config_dir, data)
@@ -618,7 +625,7 @@ def _take_sets(part, got, company, glob):
     return changed
 
 
-def _take_settings(part, layer, got, company, glob, book):
+def _take_settings(part, layer, got, company, glob, book, limited=()):
     import standardsbook as SB
     if SB.SETTINGS not in book["sheets"]:
         return False
@@ -631,9 +638,14 @@ def _take_settings(part, layer, got, company, glob, book):
         var.pop(n, None)
         if new in (None, ""):
             new = (glob.get("variables") or {}).get(n)
-        if not _like("", new, v):
-            company.setdefault("variables", {})[n] = new
-            changed = True
+        if _like("", new, v):
+            continue
+        if n in limited:                                              # over the set's value, so only a formatting change wins
+            if new not in (None, ""):
+                var[n] = new
+            continue
+        company.setdefault("variables", {})[n] = new
+        changed = True
     for n in lay:
         if n not in cells:                                            # its row was taken out
             var.pop(n, None)

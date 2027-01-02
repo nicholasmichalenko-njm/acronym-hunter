@@ -74,7 +74,7 @@ a = Analysis(
     ['graphicsreview_main.py'],
     pathex=[],
     binaries=[],
-    datas=[('build/review/review_version.txt', '.'), ('assets/scanner.ico', 'assets'),
+    datas=[('build/review/review_version.txt', '.'), ('assets/scanner.ico', 'assets'), ('assets/drop_arrow.png', 'assets'),
            ('README.txt', 'docs'), ('OVERVIEW.md', 'docs'), ('SECURITY.md', 'docs')]
           + [('assets/brand/' + f, 'assets/brand') for f in (sorted(os.listdir('assets/brand'))
              if os.path.isdir('assets/brand') else []) if f.startswith('logo_') and f.lower().endswith('.png')],   # 4.202.0: every look's file; branding keeps three logos

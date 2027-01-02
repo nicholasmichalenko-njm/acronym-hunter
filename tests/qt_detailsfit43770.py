@@ -96,14 +96,14 @@ for wide in (1400, 1152, 960):
             dlg.grab().save(os.environ["SHOT"])
     dlg.close()
 
-# a window made narrower, one step at a time, with every answer: whole boxes at every width it can have
+# a window made narrower, one px at a time, with every answer (26 stepped over the widths that were cut; 4.383.0): whole boxes at every width it can have
 dlg = window(1500); dlg.rows[0]["stage"].set_to("Amendment")
 for how in ("fill", "draft"):
     dlg.rows[0]["ret"].pick(how); bad = []
-    for wide in range(1500, 700, -26):
+    for wide in range(1500, 700, -1):
         dlg.resize(wide, 560); app.processEvents()
         bad += [(wide, x) for x in wrong(dlg, 0) + wrong(dlg, 1)]
-        need = dlg.rows[0]["ask"].heightForWidth(dlg.table.columnWidth(3) - 8)
+        need = dlg.rows[0]["ask"].heightForWidth(dlg.rows[0]["ask"].geometry().width())
         if dlg.table.rowHeight(dlg.at[0]) <= need:
             bad.append((wide, "the row is too short"))
     check(f"made narrower with {how}: every box is whole all the way", not bad, bad[:4])

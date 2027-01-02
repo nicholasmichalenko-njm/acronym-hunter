@@ -118,7 +118,8 @@ class Lines:
 
     def fit(self, rows=None):
         """Each row as tall as its Details needs in the column as it is now."""
-        width, one = self.table.columnWidth(ASK), self.table.verticalHeader().defaultSectionSize()
+        width = self.table.columnWidth(ASK) - self.table.showGrid()          # the line between columns takes one of them (4.383.0)
+        one = self.table.verticalHeader().defaultSectionSize()
         for r in range(len(self.rows)) if rows is None else rows:
             tall = one if self.table.isColumnHidden(ASK) else self.rows[r]["ask"].tall(width, one)
             if self.table.rowHeight(self.at[r]) != tall:

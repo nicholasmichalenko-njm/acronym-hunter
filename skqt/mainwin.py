@@ -44,6 +44,7 @@ def _WAU():
 
 from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, SHOWN_AS, STANDARDS,
                       STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, members, remember)   # 4.175.0: the menu as data
+from .opening import tick                         # 4.383.0 (D46): the opening window keeps moving while the pages are built
 from .pagetitles import TITLES                    # 3.53.0: every page's title and line
 
 
@@ -131,6 +132,7 @@ class MainWindow(QMainWindow):
         self.beta_pill.setToolTip("Still being proven on real documents: check what it makes before you rely on it")
         trow.addWidget(self.beta_pill, 0, Qt.AlignVCenter); trow.addStretch(1)
         self.finish_line = __import__("skqt.finishline", fromlist=["x"]).FinishLine(self); tcol.addWidget(self.finish_line, 0, Qt.AlignLeft)   # 4.299.0 (BD-B)
+        tick()
         self.page_sub = D.label("", "muted"); self.page_sub.setMinimumWidth(120); tcol.addWidget(self.page_sub)   # 3.0.4: wraps; 3.9.0: 120 so the bar fits 1280
         bh.addLayout(tcol, 1)
         self.undo_btn = D.button("Undo", "ghost", lambda: self.undo_here(), "Undo the last change on this page (Ctrl+Z)")   # 3.18.2
@@ -178,16 +180,19 @@ class MainWindow(QMainWindow):
         self.efforts_page = EffortsHome(self)        # 2.91.0: Home: every effort, + Add an Effort, Unfiled work
         self.dash_page = DashPage(self)              # 3.12.0: its numbers and cards show on the Effort Dashboard
         self.home_page = HomePage(self)
+        tick()
         self.overview_page = __import__("skqt.overviewpage", fromlist=["x"]).OverviewPage(self)     # 4.27.0
         self.record_page = RecordPage(self)
         from .meetingspage import MeetingsPage
         self.meetings_page = MeetingsPage(self)                 # 3.20.0
         self.review_page = ReviewPage(self)
         self.acronym_page = AcronymPage(self); __import__("skqt.acrdecidetab", fromlist=["x"]).install(self.acronym_page)   # 4.169.0 (NT1): Decide's bar, Showing, Read again
+        tick()
         self.acrlist_page = EffortListPage(self)
         self.docs_page = DocsPage(self)
         from .librarypage import LibraryPage
         self.library_page = LibraryPage(self)        # 2.83.0
+        tick()
         self.ours_page = self.library_page           # 4.25.0: one list; "ours" opens it on its Internal chip
         self.lists_page = self.acrlist_page.submit    # 2.86.0; 3.37.0: shown in the Acronym List (Show > Lists to submit)
         self.requirements_page = RequirementsPage(self)
@@ -198,23 +203,28 @@ class MainWindow(QMainWindow):
         self.shredlist_page = ListPage(self)                            # 4.54.0: Shred as a table (4.19.0: a tree); no Quick shred page
         from .custqapage import CustQAPage
         self.custqa_page = CustQAPage(self)           # 2.98.0
+        tick()
         self.impact_page = ImpactPage(self)
         self.deliverables_page = DeliverablesPage(self)
         from .evalpage import EvalPage; self.evalcrit_page = EvalPage(self)   # 3.63.0
         from .sortpage import SortPage; self.sort_page = SortPage(self)       # 3.64.0
         from .studiopage import StudioPage; self.studio_page = StudioPage(self)   # 3.66.0
+        tick()
         from .applywordpage import ApplyWordPage; self.applyword_page = ApplyWordPage(self)   # 3.67.0
         self.qa_page = QAPage(self)
         self.keywords_page = KeywordsPage(self)
         self.exportall_page = ExportAllPage(self)
         self.settings_page = SettingsPage(self)
+        tick()
         self.read_page = ReadPage(self)
         self.structure_page = BuilderPage(self)
         self.assign_page = AssignPage(self)
+        tick()
         self.assign_page.task_slot.addWidget(self.read_page.panel)      # 4.1.0: the extract's progress shows on Shred
         self.verify_page = VerifyPage(self)
         from .outlinepage import OutlinePage; self.outline_page = OutlinePage(self)       # 4.3.0
         self.matrix_page = MatrixPage(self)
+        tick()
         self.setup_page = SetupMaker(self)
         from .postsubpage import PostSubPage
         self.postsub_page = PostSubPage(self)          # 2.91.0
@@ -224,25 +234,30 @@ class MainWindow(QMainWindow):
         self.storyboards_page = StoryboardPage(self)   # 3.2.0
         from .wallpage import WallPage
         self.truth_page = WallPage(self)               # 3.3.0
+        tick()
         from .checkspage import ChecksPage
         self.checks_page = ChecksPage(self)            # 3.4.0
         from .prodstdpage import StandardsPage
         from .prodfixpage import FixPage
         self.fixcopy_page = FixPage(self)              # 3.6.0
+        tick()
         from .auditpage import AuditPage
         self.audit_page = AuditPage(self)              # 3.17.0
         self.prodstd_page = StandardsPage(self)        # 3.6.0: every rule, three layers
+        tick()
         from .effortformatpage import EffortFormatPage
         self.effortfmt_page = EffortFormatPage(self); self.tplsets_page = __import__("skqt.tplsetspage", fromlist=["x"]).SetsPage(self)   # 3.36.0; 4.333.0 (TS-2)
         from .datacallspage import DataCallsPage
         self.datacalls_page = DataCallsPage(self)      # 3.39.0: internal data calls
         from .redlinepage import CheckPage      # 4.8.0: Redline; 4.354.0 (RL-A): the document's page
         self.redline_page, self.rcheck_page = __import__("skqt.redlinemarkpage", fromlist=["x"]).RedlinePage(self), CheckPage(self)
+        tick()
         from .markupspage import MarkupsPage              # 4.359.0 (RL-C): every reviewer's comments on a draft in one list
         self.markups_page = MarkupsPage(self)
         self.graphics_page = __import__("skqt.graphicspage", fromlist=["x"]).GraphicsPage(self)     # 4.25.5
         from .rulespage import RulesPage
         self.rules_page = RulesPage(self)              # 3.38.0: every production rule in one list
+        tick()
         from .libscreen import PageLayoutPage
         self.formatstd_page = PageLayoutPage(self)            # 4.28.0: Formatting and Layout on one screen
         from .stylespage import StylesPage
@@ -250,6 +265,7 @@ class MainWindow(QMainWindow):
         self.layoutstd_page = self.formatstd_page             # 4.28.0: one screen; the old name still reaches it
         from .partspage import PartsPage                  # 3.95.0: Parts, the library of pages and Quick Parts (3.87.0 Section designs)
         self.designs_page = PartsPage(self)
+        tick()
         from .techeditpage import TechEditPage
         self.techedit_page = TechEditPage(self)                  # 3.54.0
         from .toolshome import ToolsHome
@@ -259,6 +275,7 @@ class MainWindow(QMainWindow):
         from .profilespage import EffortProfilesPage
         from .templatespage import TemplatesPage
         self.profiles_page = EffortProfilesPage(self)          # 3.52.0
+        tick()
         self.templates_page = TemplatesPage(self)
         from .draftstatuspage import DraftStatusPage
         self.drafts_page = DraftStatusPage(self)       # 3.43.0: read the setup back
@@ -270,6 +287,7 @@ class MainWindow(QMainWindow):
         self.finalcheck_page = FinalCheckPage(self)    # 3.58.0: one ready-to-send report
         from .setupspage import SetupsPage
         self.setups_page = SetupsPage(self)            # 3.56.0: the starting draft, from a structure
+        tick()
         self.training_page = None                      # TL1 (4.272.0): the Training library; not in the SCIF build
         if __import__("scifbuild").has("skqt.trainlibpage"):
             self.training_page = __import__("skqt.trainlibpage", fromlist=["x"]).TrainingLibraryPage(self)
@@ -289,8 +307,10 @@ class MainWindow(QMainWindow):
         if self.training_page is not None:
             self.pages["training"] = self.training_page
         __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity
+        tick()
         for pg in dict.fromkeys(self.pages.values()):     # 4.3.0: Place, L to M and Coverage share the Shred page
             self.stack.addWidget(pg)
+            tick()
         from .roleview import NoticePage                 # 3.13.0: a tool for another role, or a Preview tool not turned on
         self.notice_page = NoticePage(self); self.stack.addWidget(self.notice_page)
         self.noeffort_page = __import__("skqt.noeffort", fromlist=["x"]).NoEffortPage(self); self.stack.addWidget(self.noeffort_page)   # 4.60.0

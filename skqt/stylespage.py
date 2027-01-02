@@ -28,7 +28,7 @@ SAMPLE_HEAD = "2.1  Telemetry, Tracking and Command"
 SAMPLE_CHAR = "shall describe"
 COLS = (210, 120, 190, 150, 140)          # 3.94.0's widths; 4.28.1: the name keeps its width, the details share the rest
 # 4.379.0 (D24): the box gives the details the room they need; the widths fit a window of 1,500
-NAME_W, BOX, SIZE_W = 210, (212, 58), 84   # 4.28.1 (answer 22): every preview box is one size; the style is drawn in it at true size
+NAME_W, BOX, SIZE_W, PART_W = 200, (212, 58), 76, 70   # 4.28.1 (answer 22): every preview box is one size; the style is drawn in it at true size
 NAMED = (("Black", ""), ("Red", "C00000"), ("Dark red", "8B0000"), ("Purple", "7030A0"), ("Blue", "2E74B5"), ("Navy", "1F3864"),
          ("Green", "00B050"), ("Brown", "B45309"), ("Gray", "808080"))
 
@@ -234,9 +234,9 @@ class StylesPage(QWidget):
         for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W)):     # 4.28.1; 4.97.0
             lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); lab.setContentsMargins(8 if t == "Kept in" else 0, 0, 0, 0); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
-            head.addWidget(D.label(t, "label", wrap=False), 1)
+            lab = D.label(t, "label", wrap=False); lab.setMinimumWidth(PART_W); head.addWidget(lab, 1)      # 4.383.0: never run together
         wv.addWidget(self.head_box); mid.addWidget(self.wide, 1)
-        self.rows = Rows(self)
+        self.rows = Rows(self); self.rows.setMinimumWidth(16 + NAME_W + BOX[0] + 12 + SIZE_W + SV.KEPT_W + 4 * PART_W + 16)     # 4.383.0: with its scroll bar
         self.rows.itemSelectionChanged.connect(lambda: self.strip.show_item(self.cur_item()))
         self.rows.itemDoubleClicked.connect(lambda li: self.review(li.data(Qt.UserRole)))    # 4.30.1: review or change it here
         wv.addWidget(self.rows, 1)
@@ -248,6 +248,10 @@ class StylesPage(QWidget):
         v.addLayout(body, 1)
         self.kept_newer = set()
         self.shown_ver = {}                                # {style family: the version its row shows}
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)                             # 4.383.0 (D118): on a 1,440 screen the rows need the room more
+        self.sets.setFixedWidth(210 if self.width() < 1252 else 260)
 
     # ------------------------------------------------------------ filling
     def refresh(self):
@@ -358,7 +362,7 @@ class StylesPage(QWidget):
             if key == "font":
                 fam = str(v.get("font") or "").replace('"', "").replace(";", "")       # the font named in itself
                 lab.setStyleSheet(f'font-family:"{fam}";' if fam else "")
-            lab.setMinimumWidth(60); h.addWidget(lab, 1)
+            lab.setMinimumWidth(PART_W); h.addWidget(lab, 1)
         return calm(w)
 
     def fill_notice(self):

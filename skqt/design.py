@@ -162,6 +162,7 @@ def contrast(a, b):
 
 # ------------------------------------------------------------------ the style
 def qss(t):
+    from . import boxes
     r = RADIUS
     return f"""
 * {{ font-family: "{UI_FONT}"; font-size: {TYPE['body']}pt; }}
@@ -249,6 +250,7 @@ QLabel#brand {{ color: #FFFFFF; font-size: {TYPE['title']}pt; font-weight: 600; 
 QLineEdit, QPlainTextEdit, QComboBox {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border_strong']};
                                        border-radius: {r['control']}px; padding: 4px 8px; selection-background-color: {t['accent']}; }}
 QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {{ border: 2px solid {t['focus']}; }}
+{boxes.drop_arrow()}
 QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['text']}; selection-background-color: {t['accent_soft']};
                               selection-color: {t['text']}; border: 1px solid {t['border']}; }}
 QTreeWidget, QTreeView, QTableView, QListWidget {{ background: {t['surface']}; alternate-background-color: {t['surface2']};
@@ -779,21 +781,4 @@ def legend(segments):
     return w
 
 
-class sheet_aside:
-    """4.59.4 (Nicholas 2026-11-23 14:24, the open stability items): build a window with the application's style sheet
-    set aside, and put the sheet back once, at the end. With the sheet on, Qt worked the whole sheet out again for every
-    part each time a part was put inside another (about 3,300 times for the main window), which was most of the start."""
-
-    def __init__(self, app):
-        self.app, self.sheet = app, ""
-
-    def __enter__(self):
-        self.sheet = self.app.styleSheet()
-        if self.sheet:
-            self.app.setStyleSheet("")
-        return self
-
-    def __exit__(self, *_a):
-        if self.sheet:
-            self.app.setStyleSheet(self.sheet)
-        return False
+from .sheetaside import sheet_aside            # noqa: E402,F401  4.383.0: its own file

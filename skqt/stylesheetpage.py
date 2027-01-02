@@ -54,14 +54,14 @@ class StyleSheetPage(QWidget):
                       "Acronyms with a space or slash are added for you.")
         self.keep = QTableWidget(0, 2); self.keep.setHorizontalHeaderLabels(["Words", "Kind"])
         self.keep.verticalHeader().setVisible(False)
-        self.keep.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); keep.add(self.keep)
+        self.keep.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); self.keep.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents); keep.add(self.keep)
         keep.add(self._pair("Add words to keep together...", self.add_keep, self.remove_keep))
         g.addWidget(keep, 1, 0)
         proper = D.Card("Proper nouns", "Capitalized wherever they fall. The capitals check leaves them alone; the acronym "
                         "list's meanings count too. People's names you kept as right are here as well.")
         self.proper = QTableWidget(0, 2); self.proper.setHorizontalHeaderLabels(["Word", "From"])
         self.proper.verticalHeader().setVisible(False)
-        self.proper.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); proper.add(self.proper)
+        self.proper.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); self.proper.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents); proper.add(self.proper)
         proper.add(self._pair("Add proper nouns...", self.add_proper, self.remove_proper))
         g.addWidget(proper, 1, 1)
         weak = D.Card("Weak promise words", "Flagged by Copy Review's voice check where we or the company promises "

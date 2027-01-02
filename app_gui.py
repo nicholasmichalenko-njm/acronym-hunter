@@ -954,8 +954,10 @@ def _ocr_once(image_bytes):
             got = __import__("ocrjoin").without_holes(got, clean_img, bare)     # 4.379.0 (D108, 2): a hole's arcs read as NI or NY
             got = sorted(got, key=lambda t: (round(t[1] / 20), t[0]))
             readings += [(back(t), t[4], t[5], "lines removed") for t in got]
+    readings = [x[4] for x in __import__("drawholes").without([(*(v * f for v in r[0]), r) for r in readings], clean_img)]   # 4.383.0 (D118)
     if _DOCTR_BOXES.signs:                 # 4.373.0 (PR-3): a word with a sign docTR and Tesseract have no letter for
         readings = __import__("symbolread").place(readings, _DOCTR_BOXES.signs)
+    readings = __import__("symbolread").tolerances(readings)     # 4.383.0 (D118)
     return "\n".join(r[1] for r in readings), readings
 
 _OCR_CALLS = [0]   # pictures sent to OCR while scanning the current file (a file with 0 does not depend on the reader)
@@ -2536,7 +2538,7 @@ def mark_alt_forms(findings, m):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.382.0"            # keep in step with version_info.txt
+APP_VERSION = "4.383.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}
