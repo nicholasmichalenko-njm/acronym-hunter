@@ -6,6 +6,7 @@ Run from the app's folder, in a folder of its own for data (nothing of the perso
 Made-up data only; nothing leaves the PC."""
 import builtins
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -44,7 +45,8 @@ real, out = builtins.__import__, design.sheet_aside.__exit__
 
 
 def counted(name, globals=None, locals=None, fromlist=(), level=0):        # noqa: A002  the outermost import of a module not loaded yet
-    if late[1] or name in sys.modules:
+    new = name not in sys.modules or any(f"{name}.{x}" not in sys.modules and not hasattr(sys.modules[name], x) for x in fromlist or ())
+    if late[1] or not new:
         return real(name, globals, locals, fromlist, level)
     late[1] = 1
     a = T()
@@ -83,12 +85,13 @@ w.show()
 app.processEvents()
 t5 = T()
 print(f"START {what or 'plain'}: engine {t1 - t0:.2f}, Qt and window code {t2 - t1:.2f}, window {t4 - t3:.2f} (of it: late imports "
-      f"{late[0]:.2f}, the style sheet {sheet[0]:.2f}), shown {t5 - t4:.2f}, all {t5 - t0:.2f} s; {len(app.allWidgets())} parts")
+      f"{'not timed' if p else format(late[0], '.2f')}, the style sheet {sheet[0]:.2f}), shown {t5 - t4:.2f}, all {t5 - t0:.2f} s; {len(app.allWidgets())} parts")
 if p:
     import pstats
     s = pstats.Stats(p)
     s.sort_stats("tottime").print_stats(30)
     s.sort_stats("cumtime").print_stats(60)
+shutil.rmtree(tmp, ignore_errors=True)
 sys.path.insert(0, os.path.join(HERE, "tests"))
 import hangguard                                          # noqa: E402  ends without Windows' crash on unloading
 hangguard.end(0)
