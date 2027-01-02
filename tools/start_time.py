@@ -43,13 +43,13 @@ late, sheet = [0.0, 0], [0.0]
 real, out = builtins.__import__, design.sheet_aside.__exit__
 
 
-def counted(name, g=None, loc=None, fl=(), lev=0):        # the outermost import of a module not loaded yet
+def counted(name, globals=None, locals=None, fromlist=(), level=0):        # noqa: A002  the outermost import of a module not loaded yet
     if late[1] or name in sys.modules:
-        return real(name, g, loc, fl, lev)
+        return real(name, globals, locals, fromlist, level)
     late[1] = 1
     a = T()
     try:
-        return real(name, g, loc, fl, lev)
+        return real(name, globals, locals, fromlist, level)
     finally:
         late[0] += T() - a
         late[1] = 0
