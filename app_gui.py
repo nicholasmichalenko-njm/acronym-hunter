@@ -2538,7 +2538,7 @@ def mark_alt_forms(findings, m):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.382.0"            # keep in step with version_info.txt
+APP_VERSION = "4.383.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 LOCK_STALE_HOURS = 12
 SKIP_DIRS = {"_internal", "_local_sandbox", "training_data", "logs", "config", "__pycache__", ".git", "Stationkeeper Data"}

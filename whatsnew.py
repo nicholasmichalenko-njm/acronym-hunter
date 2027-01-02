@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.383.0": ["Stationkeeper opens sooner, and the small opening window keeps moving while it loads, so it no longer looks stuck.",
+                "A value an effort sets for one volume, and its page-limited values, now reach the effort's standards workbook, and the Word macros use them in that volume only (Stationkeeper Macros 1.78.0).",
+                "A hole on a drawing is no longer read as letters, at any size. A size such as 1.250 \u00b10.01 keeps its plus-minus, and Check Picture's outline sits on the word itself when the line has signs beside it. A picture already read is read again only when it changes.",
+                "On Decide, a click anywhere on a longer term whose part is still to decide selects that part. Before, a click on its other letters closed the card.",
+                "Drop-down boxes no longer have a dark edge at the arrow, the Styles table fits a 1,440 wide screen with its headings apart, and the Style Sheet says in full where each proper noun came from."],
     "4.382.0": ["Copy Review checks people's names. It lists a name that is misspelled, and a full name written another way, such as Bob Tanner where the effort has Robert Tanner. The right names are the ones already in the effort: Resumes, Customer contacts, the Response Team and the Author List. Names on none of them are compared with each other. Each place says why it is listed.",
                 "This Is Right keeps a name as written, for this effort only. The names kept are on the Style Sheet, where you can take one off. The check is a row on Rules, People's names, and starts on.",
                 "Stationkeeper Macros 1.77.0 goes with it. Check People's Names lists the same places in Word, and the Technical Edit windows have the same row, for a deck too. Tick and press Fix: each fix is a tracked change with a comment that says why."],
