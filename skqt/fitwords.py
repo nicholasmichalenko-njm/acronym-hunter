@@ -7,6 +7,14 @@ its size), the 2 px edge of the button the keyboard is on, and the heavier lette
 a button's size takes all three in, so it does not change size when it is picked or reached with Tab. A button a page
 squeezes narrower than that anyway draws into its own padding, then a little tighter, then ends in "...": its words are
 never cut through a letter. Rules only; nothing leaves the PC."""
+# 4.383.0 (D46): at the top, not in each function: they are asked thousands of times while the main window is built
+import shiboken6
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QFontMetrics
+from PySide6.QtWidgets import QPushButton, QTabBar, QToolButton
+
+from . import titlecase as TC
+
 EDGE = 4             # the thicker edge (1 px more each side) and 2 px for letters that round up at 90 to 150%
 SPILL = 8            # how much of its padding (12 px a side) a button's words may use in all
 PAD = 24             # design.qss: a button's padding, left and right
@@ -15,25 +23,20 @@ HEAVY = 600          # design.qss and the pages' own styles: the weight of a mai
 
 
 def is_button(w):
-    from PySide6.QtWidgets import QPushButton, QToolButton
     return isinstance(w, (QPushButton, QToolButton))
 
 
 def _shown(w):
     """The button's words as drawn: in title case unless they are data."""
-    from . import titlecase as TC
     text = w.text() or ""
     return TC.tc(text) if TC.widget_wants(w) else text
 
 
 def _width(font, text):
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QFontMetrics
     return QFontMetrics(font).size(Qt.TextShowMnemonic, text).width()
 
 
 def _heavy(font):
-    from PySide6.QtGui import QFont
     if font.weight() >= HEAVY:
         return font
     f = QFont(font)
@@ -43,8 +46,6 @@ def _heavy(font):
 
 def _bare(w):
     """A tool button that shows only its picture."""
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QToolButton
     return isinstance(w, QToolButton) and w.toolButtonStyle() == Qt.ToolButtonIconOnly and not w.icon().isNull()
 
 
@@ -74,7 +75,6 @@ def tab_hint(orig):
     def hint(self, i, *a):
         s = orig(self, i, *a)
         try:
-            from . import titlecase as TC
             text = self.tabText(i) or ""
             if text:
                 f = _heavy(self.font())
@@ -90,8 +90,6 @@ def tab_hint(orig):
 def own_room(b):
     """A button Qt made (a question's, a file window's): its least width set from its words, since Qt does not ask
     button_hint for it. Called by the style as the button first gets its look."""
-    import shiboken6
-    from PySide6.QtGui import QFont
     from . import design as D
     if shiboken6.createdByPython(b) or not (b.text() or "").strip():
         return
@@ -107,13 +105,11 @@ def own_room(b):
 def fit(painter, rect, flags, text, t):
     """(the words to draw, a narrower font or None) for a button or a drop-down: as they are when they fit (its padding may help),
     else a little tighter (at most 8%), else as many as fit and "..."."""
-    from PySide6.QtCore import Qt
     if int(flags) & Qt.TextWordWrap.value or "\n" in t:
         return t, None
     room = rect.width() + _spill(painter, rect)
     if _width(painter.font(), t) <= room:
         return t, None
-    from PySide6.QtGui import QFont, QFontMetrics
     for pct in (98, 96, 94, 92):
         f = QFont(painter.font())
         f.setLetterSpacing(QFont.PercentageSpacing, pct)
@@ -124,7 +120,6 @@ def fit(painter, rect, flags, text, t):
 
 def smaller(font, text, room):
     """The largest font no smaller than a card's title that fits the words in the room; None when none does."""
-    from PySide6.QtGui import QFont, QFontMetrics
     from . import design as D
     f = QFont(font)
     size = int(font.pointSizeF())
@@ -145,10 +140,8 @@ def _spill(painter, rect):
 
 def flags_for(painter, flags):
     """A button's words are not cut at the edge of their box: fit() has already kept them inside the button."""
-    from PySide6.QtCore import Qt
     try:
         dev = painter.device()
     except RuntimeError:
         return flags
-    from PySide6.QtWidgets import QTabBar
     return int(flags) | Qt.TextDontClip.value if is_button(dev) or isinstance(dev, QTabBar) else flags

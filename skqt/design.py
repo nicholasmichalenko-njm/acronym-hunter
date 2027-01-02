@@ -249,6 +249,7 @@ QLabel#brand {{ color: #FFFFFF; font-size: {TYPE['title']}pt; font-weight: 600; 
 QLineEdit, QPlainTextEdit, QComboBox {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border_strong']};
                                        border-radius: {r['control']}px; padding: 4px 8px; selection-background-color: {t['accent']}; }}
 QLineEdit:focus, QPlainTextEdit:focus, QComboBox:focus {{ border: 2px solid {t['focus']}; }}
+QComboBox::drop-down {{ border: none; background: transparent; }}
 QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['text']}; selection-background-color: {t['accent_soft']};
                               selection-color: {t['text']}; border: 1px solid {t['border']}; }}
 QTreeWidget, QTreeView, QTableView, QListWidget {{ background: {t['surface']}; alternate-background-color: {t['surface2']};
@@ -791,9 +792,16 @@ class sheet_aside:
         self.sheet = self.app.styleSheet()
         if self.sheet:
             self.app.setStyleSheet("")
+        self._waits(False)
         return self
 
     def __exit__(self, *_a):
         if self.sheet:
             self.app.setStyleSheet(self.sheet)
+        self._waits(True)
         return False
+
+    def _waits(self, on):
+        style = getattr(self.app, "_sk_style", None)           # 4.383.0 (D46): motion._Waits
+        if style is not None:
+            style.waits(on)

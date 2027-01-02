@@ -50,11 +50,29 @@ def curve():
 
 
 # ------------------------------------------------------------------ tooltips wait half a second
-class _Style(QProxyStyle):
+class _Waits(QProxyStyle):
+    """What only matters once a window is up: the tooltips' wait, and room for a menu entry's words in title case. A style of
+    its own under _Style, so that it can be out of the way while a window is built: Qt asks for a hint or a size some 250,000
+    times then, and each of them came here (4.383.0, D46)."""
+
     def styleHint(self, hint, option=None, widget=None, data=None):
         if hint == QStyle.SH_ToolTip_WakeUpDelay:
             return TIP_WAIT
         return super().styleHint(hint, option, widget, data)
+
+    def sizeFromContents(self, ct, option, size, widget=None):
+        got = super().sizeFromContents(ct, option, size, widget)
+        from . import titlecase as TC
+        return TC.wider(ct, option, got, widget)
+
+
+class _Style(QProxyStyle):
+    def waits(self, on):
+        """Tooltips wait TIP_WAIT ms, or (while a window is built) Qt's own time. Draws nothing again."""
+        fusion = QStyleFactory.create("Fusion")
+        now = _Waits(fusion) if on else fusion
+        self.setBaseStyle(now)
+        self._base = now                                   # held here: Python would let go of it, and Qt put a plain one in its place
 
     # 4.290.0: titles and button text drawn in title case (skqt/titlecase.py); the words in the code stay as written
     def drawItemText(self, painter, rect, flags, pal, enabled, text, role=None):
@@ -95,11 +113,6 @@ class _Style(QProxyStyle):
             option = TC.row_option(option, widget)
         return super().drawControl(element, option, painter, widget)
 
-    def sizeFromContents(self, ct, option, size, widget=None):
-        got = super().sizeFromContents(ct, option, size, widget)
-        from . import titlecase as TC
-        return TC.wider(ct, option, got, widget)
-
     def polish(self, what):
         """4.292.0 (his words 2026-12-21 20:00 MT: "The justification of the headers and the content beneath them needs to be
         the same"): a table's headings start at the left, as its cells do (Qt centers them). A column whose cells are
@@ -114,7 +127,9 @@ class _Style(QProxyStyle):
 
 def style():
     """Fusion, with tooltips that wait TIP_WAIT ms."""
-    return _Style(QStyleFactory.create("Fusion"))
+    s = _Style(QStyleFactory.create("Fusion"))
+    s.waits(True)
+    return s
 
 
 # ------------------------------------------------------------------ the menu marker

@@ -16,6 +16,11 @@ lowered, and a word with a capital inside, a numeral, a dot, an underscore, a sl
 a version, an address) is left as written. Rules only; nothing leaves the PC."""
 import re
 
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QFontMetrics
+from PySide6.QtWidgets import (QComboBox, QGroupBox, QLabel, QMenu, QMenuBar, QPushButton, QStyle, QStyleOptionMenuItem, QStyleOptionViewItem,
+                               QTabBar, QToolButton, QWidget)
+
 KEEP = "sk_case"                 # widget property: "keep" leaves its text as written; "title" on a list of sections draws
                                  # its rows in title case (Settings' section list)
 UNITS = frozenset({"pt", "in", "mm", "cm"})      # after a number, a unit is left as written
@@ -102,7 +107,6 @@ def _line(text):
 
 def widget_wants(w):
     """Whether a widget's own text is drawn in title case."""
-    from PySide6.QtWidgets import QGroupBox, QLabel, QMenu, QMenuBar, QPushButton, QTabBar, QToolButton
     if w is None or kept(w):
         return False
     if isinstance(w, (QPushButton, QToolButton, QTabBar, QGroupBox, QMenu, QMenuBar)):
@@ -134,7 +138,6 @@ def item_text(painter, rect, flags, text):
         dev = painter.device()
     except RuntimeError:
         return text, None
-    from PySide6.QtWidgets import QComboBox, QTabBar, QWidget
     if not isinstance(dev, QWidget):
         return text, None
     from . import fitwords
@@ -147,7 +150,6 @@ def item_text(painter, rect, flags, text):
     t = tc(text)
     if fitwords.is_button(dev):                       # 4.324.0: never cut on both sides, whatever its room
         return fitwords.fit(painter, rect, flags, text, t)
-    from PySide6.QtCore import Qt
     if flags & Qt.TextWordWrap or "\n" in t:
         return t, None
     fm = painter.fontMetrics()
@@ -157,11 +159,9 @@ def item_text(painter, rect, flags, text):
     need, had = fm.horizontalAdvance(t), fm.horizontalAdvance(text)
     if need <= room:
         return t, None
-    from PySide6.QtWidgets import QLabel
     label = isinstance(dev, QLabel)
     if had > room and not label:                      # a tab or a box title: Qt has already shortened it
         return t, None
-    from PySide6.QtGui import QFont, QFontMetrics
     for pct in (98, 96, 94, 92):
         f = QFont(painter.font())
         f.setLetterSpacing(QFont.PercentageSpacing, pct)
@@ -185,7 +185,6 @@ def row_option(option, widget):
                 return option
     except (RuntimeError, AttributeError):
         return option
-    from PySide6.QtWidgets import QStyleOptionViewItem
     t = tc(option.text)
     if t == option.text:
         return option
@@ -198,7 +197,6 @@ def menu_option(option, widget):
     """A menu entry's option with its words in title case (its shortcut after the tab kept)."""
     if not widget_wants(widget) or not getattr(option, "text", ""):
         return option
-    from PySide6.QtWidgets import QStyleOptionMenuItem
     t = tc(option.text)
     if t == option.text:
         return option
@@ -209,7 +207,6 @@ def menu_option(option, widget):
 
 def wider(ct, option, size, widget):
     """A menu entry's size with room for its words in title case (buttons, tabs and titles: install_sizes)."""
-    from PySide6.QtWidgets import QStyle
     if ct not in (QStyle.CT_MenuItem, QStyle.CT_MenuBarItem):
         return size
     text = getattr(option, "text", "") or ""
@@ -226,7 +223,6 @@ def _grow(fm, text):
     t = tc(text)
     if t == text:
         return 0
-    from PySide6.QtCore import Qt
     a, b = t.split("\t")[0], text.split("\t")[0]
     return fm.size(Qt.TextShowMnemonic, a).width() - fm.size(Qt.TextShowMnemonic, b).width()
 
@@ -251,7 +247,6 @@ def install_sizes():
     its own text, which stays as the code wrote it; these widgets' size hints (asked by Qt's layouts) add the
     difference. Their least sizes are left as they were, so a narrow panel never grows a scroll bar: there the words are
     drawn a little tighter, or as written (item_text). Group box titles take the words in title case from their style option."""
-    from PySide6.QtWidgets import QGroupBox, QLabel, QPushButton, QTabBar, QToolButton
     if getattr(QPushButton.sizeHint, "_sk_title", False):
         return
     from . import fitwords
