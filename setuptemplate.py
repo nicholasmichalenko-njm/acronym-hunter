@@ -416,8 +416,9 @@ def style_ids(opts):
 
 
 def plan(M, config_dir, ws=None, effort_name="", info=None):
-    """3.25.0: what make_all will make, before anything is written: [{"volume", "template_name", "version", "std"}],
-    std being the standard in force for that volume with the effort's values on it (for the details view)."""
+    """3.25.0: what make_all will make, before anything is written: [{"volume", "template_name", "version", "std", "kind"}],
+    kind (4.383.0, D119) the volume kind it is, which its setup says (StationkeeperSetupKind) so the macros can use what the
+    effort's workbook sets for that kind alone; std being the standard in force for that volume with the effort's values on it (for the details view)."""
     import prodrules as PRL
     import setupdoc as SD
     import structparts as SP
@@ -430,7 +431,8 @@ def plan(M, config_dir, ws=None, effort_name="", info=None):
         std = SP.standard_for(config_dir, ws, vname) or PRL.for_effort(config_dir, ws)
         std = PRL.apply_context(PRL.engine_ready(std), ctx, volume_name=vname if len(groups) > 1 or vname else None)
         tname = TR.clean_name(f"{effort_name or stem} {vname}".strip()) or "Effort template"
-        out.append({"volume": vname, "template_name": tname, "version": TR.next_version(config_dir, tname), "std": std})
+        out.append({"volume": vname, "template_name": tname, "version": TR.next_version(config_dir, tname), "std": std,
+                    "kind": std.get("name") or ""})
     return out
 
 
@@ -598,7 +600,8 @@ def _make_all(M, folder, config_dir, ws, effort_name, info, when, context, word,
         part = "" if len(groups) == 1 else "_" + SD._safe(vname)
         path = os.path.join(folder, f"{stem}_Response_Setup{part}_{tag}.docx")
         write(job.copy, path, dm, da, opts, fills, {"StationkeeperMatrix": M.name or "", "StationkeeperSetupExported": stamp,
-                                                    "StationkeeperSetupPart": vname, "SK Template": tname, "SK Template Version": str(ver)},
+                                                    "StationkeeperSetupPart": vname, "StationkeeperSetupKind": p["kind"],
+                                                    "SK Template": tname, "SK Template Version": str(ver)},
               front_doc=df)
         try:                                           # 3.86.0: references and notes for authors on each heading
             import sectionnotes as SN
