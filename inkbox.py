@@ -12,6 +12,8 @@ import re
 
 import numpy as np
 
+import inkwords
+
 
 def gray_of(qimg):
     """A QImage as a 2-D array of grey levels (0 dark, 255 light), or None."""
@@ -157,6 +159,12 @@ def on_side(box, text):
     return len(text.strip()) >= 3 and box[3] - box[1] > 1.5 * (box[2] - box[0])
 
 
+def _tall(ink, runs):
+    """How tall the line's letters are: a Q's tail or a comma does not count."""
+    got = [int(np.ptp(np.nonzero(ink[:, a:e].any(axis=1))[0])) + 1 for a, e in runs]
+    return float(np.percentile(got, 60))
+
+
 def tighten(gray, box, text, a, b):
     """The box of text[a:b] in a reading of one line at box (x0, y0, x1, y1), put on the ink; the share-of-letters box
     when the ink cannot be matched to the reading."""
@@ -186,17 +194,18 @@ def tighten(gray, box, text, a, b):
         cols = ink.any(axis=0)
         runs = _runs(cols)
         words = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
-        segs = _split(runs, len(words))
+        segs, said = _split(runs, len(words)), [text[p:q] for p, q in words]
+        first = next(i for i, (s, e) in enumerate(words) if e > a)
+        last = next(i for i, (s, e) in reversed(list(enumerate(words))) if s < b)
+        if last < first:
+            return rough
+        segs = inkwords.fit(runs, said, _tall(ink, runs), first, last, segs) or segs     # 4.383.0 (D118): a word left out, or close gaps
         if segs is None:                                  # 4.187.9: the words cannot be told apart: at least on the line's rows
             wide = max(24, int(1.5 * (y1 - y0)))          # 4.226.0: the line's rows about the find, not across the page
             ys = np.nonzero(ink[:, max(0, int(rough[0]) - X0 - wide):max(1, int(round(rough[2])) - X0 + wide)].any(axis=1))[0]
             if not len(ys):
                 ys = np.nonzero(ink.any(axis=1))[0]
             return (rough[0], Y0 + int(ys[0]), rough[2], Y0 + int(ys[-1]) + 1)
-        first = next(i for i, (s, e) in enumerate(words) if e > a)
-        last = next(i for i, (s, e) in reversed(list(enumerate(words))) if s < b)
-        if last < first:
-            return rough
 
         def letters(i):
             s, e = segs[i]

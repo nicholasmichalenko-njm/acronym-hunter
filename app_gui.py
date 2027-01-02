@@ -954,8 +954,10 @@ def _ocr_once(image_bytes):
             got = __import__("ocrjoin").without_holes(got, clean_img, bare)     # 4.379.0 (D108, 2): a hole's arcs read as NI or NY
             got = sorted(got, key=lambda t: (round(t[1] / 20), t[0]))
             readings += [(back(t), t[4], t[5], "lines removed") for t in got]
+    readings = [x[4] for x in __import__("drawholes").without([(*(v * f for v in r[0]), r) for r in readings], clean_img)]   # 4.383.0 (D118)
     if _DOCTR_BOXES.signs:                 # 4.373.0 (PR-3): a word with a sign docTR and Tesseract have no letter for
         readings = __import__("symbolread").place(readings, _DOCTR_BOXES.signs)
+    readings = __import__("symbolread").tolerances(readings)     # 4.383.0 (D118)
     return "\n".join(r[1] for r in readings), readings
 
 _OCR_CALLS = [0]   # pictures sent to OCR while scanning the current file (a file with 0 does not depend on the reader)
