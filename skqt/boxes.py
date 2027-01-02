@@ -2,6 +2,9 @@
 an outline that is seen (the box token, at least 3 to 1 on every ground), a ticked one is filled in the accent with its
 mark, one between has a bar, and one that cannot be used is faint. The app's style (skqt/motion.py) calls paint() for a
 box on a page, in a table and in a tree, so no page draws its own. Nothing leaves the PC."""
+import os
+import sys
+
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QStyle
@@ -43,3 +46,16 @@ def paint(element, option, painter):
         elif on:
             painter.drawPolyline(QPolygonF([at(0.24, 0.52), at(0.43, 0.71), at(0.77, 0.31)]))
     painter.restore()
+
+
+def drop_arrow():
+    """4.383.0 (D118): the style sheet's words for a drop-down box's arrow. Left to itself Qt draws the arrow on a raised
+    button with a dark edge, in both looks; with these it draws only the picture. No picture, no words: Qt's own stays."""
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for base in (getattr(sys, "_MEIPASS", ""), here):
+        p = os.path.join(base, "assets", "drop_arrow.png")
+        if base and os.path.isfile(p):
+            p = p.replace(os.sep, "/").replace('"', "")
+            return ('QComboBox::drop-down { border: none; background: transparent; width: 18px; }\n'
+                    f'QComboBox::down-arrow {{ image: url("{p}"); width: 10px; height: 10px; }}')
+    return ""

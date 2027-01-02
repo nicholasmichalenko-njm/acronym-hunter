@@ -105,7 +105,7 @@ hiddenimports += ['skqt.keyspage', 'skqt.acrtopline', 'skqt.skipui', 'keys', 'sk
 hiddenimports += ['matrixover', 'overanswers', 'overrows', 'overnew', 'xlsxrows', 'wordrows', 'outsideword', 'skqt.overdoc', 'skqt.overpage', 'skqt.overnewview']   # 4.370.0: a matrix laid over the solicitation
 hiddenimports += ['rulenew', 'skqt.rulesnew', 'skqt.rulesfit']   # 4.371.0: Global rule changes on an effort
 hiddenimports += ['skqt.globalnotice', 'skqt.settingsbackview', 'skqt.settingsfit', 'skqt.yourname', 'effortnumber', 'settingsback', 'myname']   # 4.378.0
-datas += [('assets/scanner.ico', 'assets'), ('assets/trainer.ico', 'assets'), ('assets/scanner_256.png', 'assets')]   # window/taskbar icons; the menu's Stationkeeper mark (2.88.0)
+datas += [('assets/scanner.ico', 'assets'), ('assets/trainer.ico', 'assets'), ('assets/scanner_256.png', 'assets'), ('assets/drop_arrow.png', 'assets')]   # window/taskbar icons; the menu's Stationkeeper mark (2.88.0)
 if os.path.isdir('assets/brand'):              # 3.0.3: the company logos built into the program (logo_01.png...)
     datas += [('assets/brand', 'assets/brand')]
 datas += [('assets/common_words.txt', 'assets')]   # SCOWL common words: sentence-end words are not abbreviations

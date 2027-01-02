@@ -52,11 +52,19 @@ def make(size):
     return big.resize((size, size), Image.LANCZOS)
 
 
+def drop_arrow():
+    """4.383.0 (D118): a drop-down box's arrow, one gray that reads on white and on the dark look (skqt/design.py qss)."""
+    big = Image.new("RGBA", (480, 480), (118, 126, 138, 0))
+    ImageDraw.Draw(big).polygon([(60, 150), (420, 150), (240, 340)], fill=(118, 126, 138, 255))
+    return big.resize((40, 40), Image.LANCZOS)
+
+
 def main():
     sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
     imgs = [make(s) for s in sizes]
     imgs[-1].save(os.path.join(ROOT, "assets", "scanner.ico"), sizes=[(s, s) for s in sizes], append_images=imgs[:-1])
     imgs[-1].save(os.path.join(ROOT, "assets", "scanner_256.png"))
+    drop_arrow().save(os.path.join(ROOT, "assets", "drop_arrow.png"))
     return imgs
 
 
