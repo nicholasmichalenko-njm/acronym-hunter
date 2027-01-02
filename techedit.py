@@ -8,7 +8,7 @@ hit inside that paragraph's text, so techeditdocx can write the accepted ones as
 
 read(path) / rules() / LEVELS / review(path or paras, level, sheet, refs) / section_stats(paras) / grade(text).
 Nothing leaves the PC."""
-import os, re, zipfile
+import os, re, zipfile, zlib
 import fieldcheck as FC
 import techcover as TCV
 from counted import s as _pl
@@ -147,7 +147,7 @@ def part_paras(path):
                 k += 1
                 try:
                     root = etree.fromstring(z.read(n), parser=parser)
-                except etree.XMLSyntaxError:               # one that can't be read: the others still are
+                except (etree.XMLSyntaxError, zipfile.BadZipFile, zlib.error, EOFError, OSError, NotImplementedError, RuntimeError):     # one that can't be read: the others are
                     import diag
                     diag.swallowed()
                     continue

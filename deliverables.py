@@ -62,16 +62,21 @@ def mend(data):
         data.pop("deliverables", None)
         return
     good, bad = [], []
+    used = {str(d["id"]) for d in rows if isinstance(d, dict) and d.get("id")} if isinstance(rows, list) else set()
+    seen = set()
     for n, d in enumerate(rows if isinstance(rows, list) else [rows]):
         if not isinstance(d, dict) or not isinstance(d.get("name"), str) or not _clean(d["name"]):
             bad.append(d)
             continue
-        if not d.get("id"):
-            d["id"] = f"dl{n + 1:02d}"                         # the same at every reading until it is saved
+        if not d.get("id") or str(d["id"]) in seen:            # 4.383.0 (D118): never another row's
+            d["id"] = next(x for x in (f"dl{n + 1:02d}" + (f"-{k}" if k else "") for k in range(len(used) + 2)) if x not in used)
+            used.add(d["id"])                                  # the same at every reading until it is saved
+        seen.add(str(d["id"]))
         for k in ("kind", "owner", "format", "limit", "notes"):
             if not isinstance(d.get(k, ""), str):
                 d[k] = ""
             d.setdefault(k, "")
+        d["kind"] = d["kind"] or kind_of(d["name"])
         if not isinstance(d.get("status"), str):
             d["status"] = "Not started"
         good.append(d)
